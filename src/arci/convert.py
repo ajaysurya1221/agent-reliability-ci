@@ -13,8 +13,9 @@ from pathlib import Path
 from typing import TextIO
 
 from arci.hashing import canonical_json, hash_bytes
-from arci.importers import claude_plugin_eval, harbor, inspect_eval, promptfoo
+from arci.importers import claude_plugin_eval, harbor, inspect_eval, promptfoo, waza
 from arci.importers.promptfoo import PromptfooError, PromptfooResult
+from arci.importers.skill_creator import read_bounded
 from arci.outcome_report import escape_terminal
 
 _EXISTING_RESULTS = (
@@ -28,6 +29,7 @@ Converted = (
     | claude_plugin_eval.PluginEvalResult
     | harbor.HarborResult
     | inspect_eval.InspectResult
+    | waza.WazaResult
 )
 
 
@@ -40,6 +42,8 @@ def neutral_jsonl(result: Converted, source_sha256: str, reader: str | None = No
             if isinstance(result, harbor.HarborResult)
             else inspect_eval.READER
             if isinstance(result, inspect_eval.InspectResult)
+            else waza.READER
+            if isinstance(result, waza.WazaResult)
             else promptfoo.READER
         )
     lines: list[bytes] = []
@@ -197,6 +201,19 @@ def convert(
             selection = escape_terminal(result.selection)
             notices.extend(result.notices)
             digest = result.source_sha256
+        elif fmt == "waza":
+            if prompt is not None or provider is not None:
+                raise ValueError("--prompt and --provider are only available for promptfoo")
+            try:
+                raw = read_bounded(source, waza.MAX_BYTES)
+            except OSError as exc:
+                raise ValueError("cannot read source file") from exc
+            result = waza.read(raw, arm=arm)
+            # The file does not name the version of waza: a notice says what was checked.
+            reader, versions, tool = waza.READER, None, "waza"
+            selection = escape_terminal(result.selection)
+            notices.extend(result.notices)
+            digest = hash_bytes(raw)
         else:
             try:
                 raw = source.read_bytes()
@@ -204,7 +221,7 @@ def convert(
                 raise PromptfooError("cannot read source file") from exc
             if fmt == "promptfoo":
                 if arm is not None:
-                    raise PromptfooError("--arm is only available for claude-plugin-eval")
+                    raise PromptfooError("--arm is only available for claude-plugin-eval and waza")
                 result = promptfoo.read(raw, prompt=prompt, provider=provider)
                 reader, versions, tool = promptfoo.READER, promptfoo.TESTED_VERSIONS, "promptfoo"
                 selection = f"selected cell: {escape_terminal(str(result.selected_cell))}"

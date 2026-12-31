@@ -259,7 +259,9 @@ in `verdict.txt` and exits with status 130. If you press it while a finished ver
 printed, the lines already printed stay above the cancellation line. The exit status and the
 last line that starts with `ERROR:` or `VERDICT:` are the result. In a campaign that is sealed with a
 `manifest.json`, a closed terminal or a lost connection also stops the running launch, and there is no
-verdict. If the output goes to a file, the campaign is recorded as cancelled with status 129.
+verdict. If the output goes to a file, the campaign is recorded as cancelled with status 129. In a
+campaign without that file, the verdict stays the last line if you press Ctrl-C while ARCI prints the
+list of files after it. The exit status is still 130.
 
 A helper that starts its own session leaves the process group, so ARCI cannot stop it
 during clean-up. Process-group clean-up is tested in CI on Linux and by hand on macOS.

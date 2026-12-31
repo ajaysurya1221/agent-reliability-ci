@@ -26,6 +26,7 @@ from arci.importers import (
     round_label,
     skill_creator,
     swebench,
+    waza,
 )
 from arci.importers.detect import Format, detect
 from arci.importers.skill_creator import read_bounded
@@ -475,6 +476,34 @@ def _inspect(source: Path, options: Options) -> Side:
     )
 
 
+def _waza(raw: bytes, result: waza.WazaResult) -> Side:
+    runs = [
+        Run(
+            row.task_id,
+            row.round or 1,
+            None if cause is not None else _OUTCOMES[row.outcome],
+            None if cause is None else "crashed" if cause == "crashed" else "no grade",
+            check,
+        )
+        for row, cause, check in zip(result.rows, result.causes, result.checks, strict=True)
+        # A planned run that is not in the file is absent: the setting counts it.
+        if cause != "absent"
+    ]
+    return Side(
+        "Waza",
+        hash_bytes(raw),
+        "pass",
+        PASS_OR_FAIL,
+        tuple(runs),
+        name=result.arm,
+        listed=frozenset(result.tasks),
+        # Task filters and fail_fast leave tasks out without a word.
+        lists_all=False,
+        planned=result.planned,
+        notices=result.remarks,
+    )
+
+
 # --- one or two sources
 
 
@@ -510,6 +539,10 @@ def _open(source: Path, options: Options) -> _Source:
         return _Source(("",), lambda _name: _swebench(raw))
     if fmt == "claude-plugin-eval":
         return _Source(_plugin_sides(raw), lambda name: _plugin(raw, name, grade))
+    if fmt == "waza":
+        _only(grade, "pass", "a Waza result")
+        held = waza.arms(raw)
+        return _Source(tuple(held), lambda name: _waza(raw, held[name]))
     _only(grade, "pass", "promptfoo")
     cells = _plain_promptfoo(lambda: promptfoo.cells(raw))
     names = tuple(f"{cell.prompt} {cell.provider}" for cell in cells)

@@ -241,6 +241,16 @@ def silence_broken_pipe(stream: TextIO | None = None) -> None:
         os.dup2(sink.fileno(), (stream or sys.stdout).fileno())
 
 
+def _interrupted(cancellation: _Cancellation) -> int:
+    """Say so, and give the exit status of the signal. An error here would end in 1, which means
+    BLOCK."""
+    try:
+        print("arci check-change interrupted.", file=sys.stderr, flush=True)
+    except OSError:  # a full disk, or 2>&1 | tee and the same signal ended tee
+        silence_broken_pipe(sys.stderr)
+    return 128 + cancellation.signum
+
+
 def _has_waitid() -> bool:
     return callable(getattr(os, "waitid", None)) and all(
         hasattr(os, name) for name in ("P_PID", "WEXITED", "WNOWAIT", "WNOHANG")
@@ -2217,13 +2227,9 @@ def _launch_campaign(
                 plan_note=plan_note,
             )
     except _Cancelled:
-        if not v2:
-            raise
-        try:
-            print("arci check-change interrupted.", file=sys.stderr, flush=True)
-        except BrokenPipeError:  # 2>&1 | tee, and the same signal ended tee
-            silence_broken_pipe(sys.stderr)
-        return 128 + cancellation.signum
+        # A version-1 campaign handles its own signals. One gets here if it came while the
+        # caller's handlers were replaced or put back.
+        return _interrupted(cancellation)
     if v2 and cancellation.signum:
         return 128 + cancellation.signum
     return code
@@ -2477,8 +2483,7 @@ def continue_campaign(
                 print(OVER if cancellation.spawned else UNTOUCHED, file=sys.stderr)
                 raise
     except _Cancelled:
-        print("arci check-change interrupted.", file=sys.stderr)
-        return 128 + cancellation.signum
+        return _interrupted(cancellation)
     return 128 + cancellation.signum if cancellation.signum else code
 
 

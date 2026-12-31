@@ -238,6 +238,42 @@ def inspect_log(tests: Marks, *, status: str = "success", scorer: str = "match")
     }
 
 
+def waza(
+    tests: Marks, without: Marks | None = None, *, changed: frozenset[str] = frozenset()
+) -> dict[str, Any]:
+    """N is a check that could not start, which waza writes as an errored run."""
+
+    def runs(name: str, marks: str) -> list[dict[str, Any]]:
+        found: list[dict[str, Any]] = []
+        for number, mark in enumerate(marks, 1):
+            entry: dict[str, Any] = {"run_number": number, "attempts": 1, "prompt": "Do it"}
+            if mark in "PF":
+                kind = "file" if name in changed else "text"
+                check = {"identifier": "says", "type": kind, "passed": mark == "P", "details": {}}
+                entry["status"] = "passed" if mark == "P" else "failed"
+                entry["validations"] = {"says": check}
+            elif mark in "EN":
+                message = "stopped" if mark == "E" else "running graders: no such file"
+                entry.update(status="error", error_msg=message, validations=None)
+            else:
+                continue
+            found.append(entry)
+        return found
+
+    document: dict[str, Any] = {
+        "schemaVersion": "1.9",
+        "eval_id": "run-1",
+        "config": {"runs_per_test": max(map(len, tests.values())), "model_id": "model"},
+        "tasks": [{"test_id": name, "runs": runs(name, marks)} for name, marks in tests.items()],
+    }
+    if without is not None:
+        document["is_baseline"] = True
+        document["baseline_outcome"] = waza(without)
+        for task in document["tasks"]:
+            task["skill_impact"] = {"delta": 0}
+    return document
+
+
 def harbor_job(
     path: Path, tests: Marks, *, attempts: int | None = None, checksum: str = "one"
 ) -> Path:

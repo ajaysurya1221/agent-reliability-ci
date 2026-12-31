@@ -416,6 +416,8 @@ def planted(tmp_path: Path) -> dict[str, tuple[object, ...]]:
             formats.harbor_job(folder / "job-old", old),
             formats.harbor_job(folder / "job-new", new),
         ),
+        "waza": two("waza", formats.waza),
+        "waza --baseline": (formats.dump(folder / "arms.json", formats.waza(new, old)),),
     }
 
 
@@ -467,6 +469,7 @@ def corrupted(raw: bytes, generator: random.Random) -> bytes:
         "promptfoo",
         "inspect",
         "harbor",
+        "waza",
     ],
 )
 def test_damaged_files_end_in_an_answer_or_one_line(
@@ -487,6 +490,7 @@ def test_damaged_files_end_in_an_answer_or_one_line(
         "promptfoo": lambda: formats.dump(tmp_path / "f.json", formats.promptfoo({(0, "p"): old})),
         "inspect": lambda: formats.dump(tmp_path / "f.json", formats.inspect_log(old)),
         "harbor": lambda: formats.harbor_job(tmp_path / "job", {"a": "P"}),
+        "waza": lambda: formats.dump(tmp_path / "f.json", formats.waza(old, old)),
     }
     if kind == "csv":
         source = target = tmp_path / "f.csv"
@@ -495,7 +499,7 @@ def test_damaged_files_end_in_an_answer_or_one_line(
         source = target = make[kind]()
         if kind == "harbor":
             target = source / "a__000" / "result.json"
-    one_file = kind in ("skill-creator", "claude-plugin-eval")
+    one_file = kind in ("skill-creator", "claude-plugin-eval", "waza")
     arguments = (source,) if one_file else (source, source)
     raw = target.read_bytes()
     generator = random.Random(f"damage {kind}")
