@@ -8,7 +8,7 @@ node compare/public-site/browser-checks.mjs "$OUTPUT"
 ```
 
 The first command emits the complete static site. Two builds are byte-identical. The second
-serves the fourteen pages on loopback, blocks outside requests and tests six viewport widths
+serves the fifteen pages on loopback, blocks outside requests and tests six viewport widths
 from 320 to 1440 px with a disposable Chrome profile. Then [layout-checks.mjs](layout-checks.mjs) looks
 at every page and every recorded failure at fourteen window sizes for text that overlaps, is covered or
 is cut off. It takes about two and a half minutes. The browser
@@ -23,6 +23,7 @@ driver comes from the same pinned Git history as the Compare tests. The Linux CI
 | Tool at `/compare/`, `/switch/`, `/plan/` | [tool.mjs](tool.mjs), [tool.css](tool.css), `templates/compare.html` |
 | Guides, case study, 404 | [article.css](article.css), [prose.css](prose.css), `templates/` |
 | Research and the audit | [research.mjs](research.mjs), [audit.mjs](audit.mjs) and their styles |
+| Random Launch Order | [launch-order/](launch-order/) |
 | Simulation study | [evidence.css](evidence.css), rendered by [evidence.mjs](../preview-v4/evidence.mjs) |
 | Calculator | [calculator.css](calculator.css), `templates/calculator.html` |
 
@@ -106,6 +107,26 @@ Regenerate it with `node compare/public-site/animate.mjs --write` and check the 
 against the first report. A selected round can be shared with a URL such as
 `/research/?run=v1-v3&round=10`.
 
+## Random Launch Order
+
+The page at `/research/random-launch-order/` shows 40 recorded rounds of the live test in
+[bench/random_order/live](../../bench/random_order/live/README.md). [draws.py](launch-order/draws.py) draws 400
+orders for them from a fixed seed, asks ARCI's own rules about each one and writes the answers to
+[draws.json](launch-order/draws.json). The page shows them in that sequence and leaves none out. The recording itself is
+one of two of its kind, and the one in which Random Launch Order does better. So the script also counts the answers for
+the other one, and the page gives both. Write the file again after a change, and never pick a seed or a number of draws
+by its result:
+
+```sh
+PYTHONPATH=.:src python compare/public-site/launch-order/draws.py --write
+```
+
+`pytest tests/unit/website` computes everything again and compares. [words.js](launch-order/words.js) holds the sentences
+beside the bars. The build and the page both use it, so the first view is complete without JavaScript. The
+[page module](launch-order/page.mjs) stops the build if the report of the live test or the guide no longer says what the page
+says. The [checks](launch-order/checks.mjs) go through all 400 draws with the keyboard, and look at the button in a forced dark
+palette.
+
 ## DeepEval guide
 
 The [article](deepeval.html) uses the verified comparison guide layout. The [builder](deepeval.mjs)
@@ -139,7 +160,7 @@ download paths from that local file.
 
 `node compare/public-site/card.mjs --write home` draws `compare/social-card.png`, which `/`,
 the tools and the guides use. It is the first screen of the built home page. The other names are `icon`, `selection`, `research`, `audit`, `coverage`,
-`deepeval`, `calculator` and `missing`. The drawings read the same checked sources as the pages. Inspect each
+`deepeval`, `calculator`, `missing` and `order`. The drawings read the same checked sources as the pages. Inspect each
 1200 × 630 result for legibility and overlap before committing it. Font rasterization varies by
 platform.
 
