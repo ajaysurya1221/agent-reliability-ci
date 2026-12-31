@@ -1,0 +1,13 @@
+cell,campaigns,"Standard, PASS","Standard, BLOCK","Standard, rounds","Standard, squares","Case history, PASS","Case history, BLOCK","Case history, rounds","Case history, squares","Random order, PASS","Random order, BLOCK","Random order, rounds","Random order, squares"
+all 50 always pass; loss 0%,1000,1000,0,2000,4000,1000,0,6000,36000,1000,0,7000,49000
+all 50 always pass; loss 20%,1000,0,1000,3000,9000,0,1000,6000,36000,0,1000,7000,49000
+"40 always pass, 10 can go either way (70%); loss 0%",1000,1000,0,2699,8123,1000,0,6138,37900,1000,0,7601,58361
+"40 always pass, 10 can go either way (70%); loss 20%",1000,0,1000,4615,24515,0,1000,6210,38904,0,1000,7949,64165
+"25 always pass, 5 always fail, 20 can go either way (70%); loss 0%",1000,1000,0,3907,19157,1000,0,7062,52900,1000,0,9044,84198
+"25 always pass, 5 always fail, 20 can go either way (70%); loss 20%",1000,0,1000,6362,49604,0,1000,7497,59943,0,1000,9191,87645
+"all 50 can go either way, mostly right (90%); loss 0%",1000,1000,0,4032,20724,1000,0,7247,56093,1000,0,9298,90374
+"all 50 can go either way, mostly right (90%); loss 20%",1000,0,1000,5846,45502,0,1000,9518,104048,0,1000,11725,147811
+all 50 can go either way (70%); loss 0%,1000,994,0,9061,124319,999,0,12301,175627,999,0,13569,202425
+all 50 can go either way (70%); loss 20%,1000,0,996,9124,120526,0,1000,12875,191387,0,1000,14141,220439
+all 50 can go either way (50%); loss 0%,1000,973,0,11519,220759,1000,0,13636,215656,1000,0,14713,240441
+all 50 can go either way (50%); loss 20%,1000,0,996,9597,138163,0,1000,13272,205492,0,1000,14611,237617

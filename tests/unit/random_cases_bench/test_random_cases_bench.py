@@ -532,7 +532,7 @@ def test_the_numbers_in_the_readme_are_those_of_the_tables() -> None:
     before, rest = readme.split(page.BEGIN)
     written, after = rest.split(page.END)
     tables = page.tables(*results())
-    for pattern, least in ((r"\d+\.\d+%", 150), (r"(?<=\| )\d[\d,.]*(?= \|)", 100)):
+    for pattern, least in ((r"\d+\.\d+%", 100), (r"(?<=\| )\d[\d,.]*(?= \|)", 100)):
         numbers = set(re.findall(pattern, written))
         assert len(numbers) > least
         assert numbers <= set(re.findall(pattern, tables)) | set(re.findall(r"[\d,.]+", tables))

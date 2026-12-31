@@ -15,9 +15,9 @@
   contract](docs/STATISTICS_RANDOM_CASES.md), [design record 0054](docs/design/0054-random-cases-rule.md)
   - **When to choose it:** if your runs are expensive or slow, each task can run alone, and you want to know
     about the average over all tasks. It can save most in a large suite. With recorded answers for 106 tasks
-    and a margin 3 points away from the loss, it gave the right verdict in {{NUMBER: right share, miro, 3 points away from the loss, Random cases}} of the replays, and its cost was that of {{NUMBER: launches on average, miro, 3 points away from the loss, Random cases}} runs of the whole suite. For `case-history` it
-    was {{NUMBER: right share, miro, 3 points away from the loss, Case history}} and {{NUMBER: launches on average, miro, 3 points away from the loss, Case history}}. [All tables](bench/random_cases/TABLES.md)
-    compare the four rules.
+    and a margin 3 points away from the loss, it gave the right verdict in 93.9% of the replays, and its
+    cost was that of 32.1 runs of the whole suite. For `case-history` it was 98.9% and 37.1. [All
+    tables](bench/random_cases/TABLES.md) compare the four rules.
   - **What it does not cover:** a single broken task can hide behind the average, because ARCI may never draw
     it. An outage of a service that both versions use can hide a loss. The rule looks for outages and stops,
     but [it does not find all of them](docs/recipes/check-change.md#if-a-service-fails-during-the-campaign).

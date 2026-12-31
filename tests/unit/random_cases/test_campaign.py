@@ -320,8 +320,8 @@ def test_a_lost_pair_is_counted_and_the_campaign_goes_on(
 
 
 def survivors(out: Path) -> list[str]:
-    """Commands of this campaign that still run."""
-    found = subprocess.run(["ps", "-eo", "args"], capture_output=True, text=True, check=True)
+    """Commands of this campaign that still run. GNU readline sets COLUMNS=80, so ps needs -ww."""
+    found = subprocess.run(["ps", "-wweo", "args"], capture_output=True, text=True, check=True)
     return [line for line in found.stdout.splitlines() if str(out) in line and "-ISc" in line]
 
 

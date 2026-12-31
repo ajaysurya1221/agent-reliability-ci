@@ -1,0 +1,145 @@
+setting,way,campaigns,PASS,BLOCK,ERROR,pairs,squares
+PASS; A; nothing moves; 0.0,Random cases,100,100,0,0,45253,29636873
+PASS; A; nothing moves; 0.0,with 10 old results,100,100,0,0,30782,11651454
+PASS; A; nothing moves; 0.0,8 pairs at a time,100,100,0,0,51756,40891956
+BLOCK; A; nothing moves; 0.0,Random cases,100,0,100,0,55132,46605054
+BLOCK; A; nothing moves; 0.0,with 10 old results,100,0,100,0,33089,14311005
+BLOCK; A; nothing moves; 0.0,8 pairs at a time,100,0,99,0,58211,53525475
+PASS; B; nothing moves; 0.0,Random cases,100,100,0,0,74997,65944353
+PASS; B; nothing moves; 0.0,with 10 old results,100,100,0,0,56193,44462017
+PASS; B; nothing moves; 0.0,8 pairs at a time,100,100,0,0,82548,79281796
+BLOCK; B; nothing moves; 0.0,Random cases,100,0,100,0,78530,71551664
+BLOCK; B; nothing moves; 0.0,with 10 old results,100,0,100,0,60900,46131702
+BLOCK; B; nothing moves; 0.0,8 pairs at a time,100,0,100,0,80228,74216804
+PASS; C; nothing moves; 0.0,Random cases,100,100,0,0,38379,20446379
+PASS; C; nothing moves; 0.0,with 10 old results,100,100,0,0,27163,9240773
+PASS; C; nothing moves; 0.0,8 pairs at a time,100,100,0,0,40436,22984196
+BLOCK; C; nothing moves; 0.0,Random cases,100,0,100,0,41934,22928200
+BLOCK; C; nothing moves; 0.0,with 10 old results,100,0,100,0,34482,14897622
+BLOCK; C; nothing moves; 0.0,8 pairs at a time,100,0,100,0,44548,26141220
+PASS; D; nothing moves; 0.0,Random cases,100,100,0,0,130004,206834320
+PASS; D; nothing moves; 0.0,with 10 old results,100,100,0,0,111004,184204482
+PASS; D; nothing moves; 0.0,8 pairs at a time,100,99,0,0,142459,248621619
+BLOCK; D; nothing moves; 0.0,Random cases,100,1,97,0,142743,277089407
+BLOCK; D; nothing moves; 0.0,with 10 old results,100,0,100,0,112291,171201083
+BLOCK; D; nothing moves; 0.0,8 pairs at a time,100,0,99,0,147267,270178947
+PASS; E; nothing moves; 0.0,Random cases,100,85,0,0,28420,9945404
+PASS; E; nothing moves; 0.0,with 10 old results,100,88,0,0,23699,7102221
+PASS; E; nothing moves; 0.0,8 pairs at a time,100,76,0,0,34163,13083419
+BLOCK; E; nothing moves; 0.0,Random cases,100,0,77,0,30777,11312609
+BLOCK; E; nothing moves; 0.0,with 10 old results,100,0,95,0,24903,7364971
+BLOCK; E; nothing moves; 0.0,8 pairs at a time,100,0,75,0,31227,11519211
+PASS; F; nothing moves; 0.0,Random cases,100,98,0,0,65838,59370112
+PASS; F; nothing moves; 0.0,with 10 old results,100,100,0,0,46531,28329971
+PASS; F; nothing moves; 0.0,8 pairs at a time,100,100,0,0,56940,43481652
+BLOCK; F; nothing moves; 0.0,Random cases,100,0,95,0,70491,74610243
+BLOCK; F; nothing moves; 0.0,with 10 old results,100,0,100,0,48829,35645331
+BLOCK; F; nothing moves; 0.0,8 pairs at a time,100,0,96,0,68616,71087216
+PASS; A; the second launch of each round is harder; 0.6,Random cases,100,100,0,0,52387,41511593
+PASS; A; the second launch of each round is harder; 0.6,with 10 old results,100,100,0,0,35506,17911002
+PASS; A; the second launch of each round is harder; 0.6,8 pairs at a time,100,99,0,0,51491,39977827
+BLOCK; A; the second launch of each round is harder; 0.6,Random cases,100,0,100,0,42011,25746737
+BLOCK; A; the second launch of each round is harder; 0.6,with 10 old results,100,0,100,0,31876,14465876
+BLOCK; A; the second launch of each round is harder; 0.6,8 pairs at a time,100,0,99,0,39291,27607379
+PASS; B; the second launch of each round is harder; 0.6,Random cases,100,100,0,0,76778,69736360
+PASS; B; the second launch of each round is harder; 0.6,with 10 old results,100,100,0,0,66224,66556912
+PASS; B; the second launch of each round is harder; 0.6,8 pairs at a time,100,100,0,0,76676,70623268
+BLOCK; B; the second launch of each round is harder; 0.6,Random cases,100,0,100,0,83614,81441598
+BLOCK; B; the second launch of each round is harder; 0.6,with 10 old results,100,0,100,0,61137,50131643
+BLOCK; B; the second launch of each round is harder; 0.6,8 pairs at a time,100,0,100,0,78244,72117476
+PASS; C; the second launch of each round is harder; 0.6,Random cases,100,100,0,0,40393,24205943
+PASS; C; the second launch of each round is harder; 0.6,with 10 old results,100,100,0,0,30318,12678558
+PASS; C; the second launch of each round is harder; 0.6,8 pairs at a time,100,100,0,0,46132,29523076
+BLOCK; C; the second launch of each round is harder; 0.6,Random cases,100,0,100,0,48400,33106262
+BLOCK; C; the second launch of each round is harder; 0.6,with 10 old results,100,0,100,0,35949,17179763
+BLOCK; C; the second launch of each round is harder; 0.6,8 pairs at a time,100,0,100,0,53244,38697812
+PASS; D; the second launch of each round is harder; 0.6,Random cases,100,99,0,0,134739,230186477
+PASS; D; the second launch of each round is harder; 0.6,with 10 old results,100,100,0,0,96890,131776982
+PASS; D; the second launch of each round is harder; 0.6,8 pairs at a time,100,100,0,0,140788,248459780
+BLOCK; D; the second launch of each round is harder; 0.6,Random cases,100,0,97,0,162148,345187188
+BLOCK; D; the second launch of each round is harder; 0.6,with 10 old results,100,0,100,0,110486,168534264
+BLOCK; D; the second launch of each round is harder; 0.6,8 pairs at a time,100,0,100,0,157012,324691908
+PASS; E; the second launch of each round is harder; 0.6,Random cases,100,78,0,0,33287,12555441
+PASS; E; the second launch of each round is harder; 0.6,with 10 old results,100,94,0,0,26022,8180010
+PASS; E; the second launch of each round is harder; 0.6,8 pairs at a time,100,76,0,0,32475,11983659
+BLOCK; E; the second launch of each round is harder; 0.6,Random cases,100,1,71,0,32637,12516037
+BLOCK; E; the second launch of each round is harder; 0.6,with 10 old results,100,0,83,0,28908,9984052
+BLOCK; E; the second launch of each round is harder; 0.6,8 pairs at a time,100,0,80,0,33702,12761022
+PASS; F; the second launch of each round is harder; 0.6,Random cases,100,99,0,0,64200,64380166
+PASS; F; the second launch of each round is harder; 0.6,with 10 old results,100,99,0,0,52834,40603428
+PASS; F; the second launch of each round is harder; 0.6,8 pairs at a time,100,98,0,0,67146,61796210
+BLOCK; F; the second launch of each round is harder; 0.6,Random cases,100,0,99,0,53365,45563215
+BLOCK; F; the second launch of each round is harder; 0.6,with 10 old results,100,0,100,0,38636,19995968
+BLOCK; F; the second launch of each round is harder; 0.6,8 pairs at a time,100,0,100,0,55860,47169668
+PASS; A; good and bad stretches that last; 0.6,Random cases,100,100,0,0,44484,28260332
+PASS; A; good and bad stretches that last; 0.6,with 10 old results,100,100,0,0,36173,18064921
+PASS; A; good and bad stretches that last; 0.6,8 pairs at a time,100,99,0,0,49307,35917587
+BLOCK; A; good and bad stretches that last; 0.6,Random cases,100,0,98,0,61996,62787892
+BLOCK; A; good and bad stretches that last; 0.6,with 10 old results,100,0,99,0,44147,31444017
+BLOCK; A; good and bad stretches that last; 0.6,8 pairs at a time,100,0,97,0,61313,59837729
+PASS; B; good and bad stretches that last; 0.6,Random cases,100,100,0,0,74970,64754402
+PASS; B; good and bad stretches that last; 0.6,with 10 old results,100,100,0,0,62718,53219796
+PASS; B; good and bad stretches that last; 0.6,8 pairs at a time,100,100,0,0,76036,68349732
+BLOCK; B; good and bad stretches that last; 0.6,Random cases,100,0,100,0,84939,86266405
+BLOCK; B; good and bad stretches that last; 0.6,with 10 old results,100,0,100,0,63996,55659230
+BLOCK; B; good and bad stretches that last; 0.6,8 pairs at a time,100,0,100,0,86500,86994148
+PASS; C; good and bad stretches that last; 0.6,Random cases,100,100,0,0,34956,17223336
+PASS; C; good and bad stretches that last; 0.6,with 10 old results,100,100,0,0,28229,10700965
+PASS; C; good and bad stretches that last; 0.6,8 pairs at a time,100,100,0,0,35812,19232612
+BLOCK; C; good and bad stretches that last; 0.6,Random cases,100,0,100,0,41853,24258903
+BLOCK; C; good and bad stretches that last; 0.6,with 10 old results,100,0,100,0,35534,15541394
+BLOCK; C; good and bad stretches that last; 0.6,8 pairs at a time,100,0,100,0,46932,27888324
+PASS; D; good and bad stretches that last; 0.6,Random cases,100,100,0,0,138623,223977249
+PASS; D; good and bad stretches that last; 0.6,with 10 old results,100,98,0,2,100861,139650179
+PASS; D; good and bad stretches that last; 0.6,8 pairs at a time,100,99,0,1,140812,245933684
+BLOCK; D; good and bad stretches that last; 0.6,Random cases,100,0,99,0,172615,366392043
+BLOCK; D; good and bad stretches that last; 0.6,with 10 old results,100,0,100,0,126332,205421718
+BLOCK; D; good and bad stretches that last; 0.6,8 pairs at a time,100,0,98,1,156995,309308291
+PASS; E; good and bad stretches that last; 0.6,Random cases,100,83,0,0,30760,11008674
+PASS; E; good and bad stretches that last; 0.6,with 10 old results,100,93,0,0,24319,7198697
+PASS; E; good and bad stretches that last; 0.6,8 pairs at a time,100,84,0,0,32532,11825492
+BLOCK; E; good and bad stretches that last; 0.6,Random cases,100,0,67,0,34731,13867791
+BLOCK; E; good and bad stretches that last; 0.6,with 10 old results,100,0,84,0,29238,9968364
+BLOCK; E; good and bad stretches that last; 0.6,8 pairs at a time,100,0,58,0,37746,15593706
+PASS; F; good and bad stretches that last; 0.6,Random cases,100,99,0,0,57310,49325638
+PASS; F; good and bad stretches that last; 0.6,with 10 old results,100,100,0,0,47992,32501014
+PASS; F; good and bad stretches that last; 0.6,8 pairs at a time,100,98,0,0,65682,63585218
+BLOCK; F; good and bad stretches that last; 0.6,Random cases,100,0,93,0,72177,82526057
+BLOCK; F; good and bad stretches that last; 0.6,with 10 old results,100,0,100,0,60317,50478695
+BLOCK; F; good and bad stretches that last; 0.6,8 pairs at a time,100,0,92,0,72100,80459820
+PASS; A; a new moment for each launch; 0.6,Random cases,100,100,0,0,44311,27211341
+PASS; A; a new moment for each launch; 0.6,with 10 old results,100,100,0,0,36322,18676716
+PASS; A; a new moment for each launch; 0.6,8 pairs at a time,100,99,0,0,42795,29716147
+BLOCK; A; a new moment for each launch; 0.6,Random cases,100,0,94,0,64730,70301316
+BLOCK; A; a new moment for each launch; 0.6,with 10 old results,100,0,100,0,42744,25810718
+BLOCK; A; a new moment for each launch; 0.6,8 pairs at a time,100,0,98,0,63194,63234194
+PASS; B; a new moment for each launch; 0.6,Random cases,100,100,0,0,80152,79617310
+PASS; B; a new moment for each launch; 0.6,with 10 old results,100,100,0,0,58180,44788372
+PASS; B; a new moment for each launch; 0.6,8 pairs at a time,100,100,0,0,75628,69586740
+BLOCK; B; a new moment for each launch; 0.6,Random cases,100,0,100,0,89743,93623069
+BLOCK; B; a new moment for each launch; 0.6,with 10 old results,100,0,100,0,62322,50569780
+BLOCK; B; a new moment for each launch; 0.6,8 pairs at a time,100,0,100,0,92252,105152788
+PASS; C; a new moment for each launch; 0.6,Random cases,100,100,0,0,38040,22204176
+PASS; C; a new moment for each launch; 0.6,with 10 old results,100,100,0,0,25579,7977689
+PASS; C; a new moment for each launch; 0.6,8 pairs at a time,100,100,0,0,41948,24053780
+BLOCK; C; a new moment for each launch; 0.6,Random cases,100,0,100,0,44615,26164887
+BLOCK; C; a new moment for each launch; 0.6,with 10 old results,100,0,100,0,33228,15367500
+BLOCK; C; a new moment for each launch; 0.6,8 pairs at a time,100,0,100,0,47340,28200244
+PASS; D; a new moment for each launch; 0.6,Random cases,100,100,0,0,146561,259093343
+PASS; D; a new moment for each launch; 0.6,with 10 old results,100,100,0,0,89947,101897573
+PASS; D; a new moment for each launch; 0.6,8 pairs at a time,100,99,0,0,130699,228544083
+BLOCK; D; a new moment for each launch; 0.6,Random cases,100,0,100,0,149412,278922818
+BLOCK; D; a new moment for each launch; 0.6,with 10 old results,100,0,98,0,160042,352122270
+BLOCK; D; a new moment for each launch; 0.6,8 pairs at a time,100,0,96,0,182960,432470400
+PASS; E; a new moment for each launch; 0.6,Random cases,100,75,0,0,32896,12301876
+PASS; E; a new moment for each launch; 0.6,with 10 old results,100,88,0,0,26273,8406323
+PASS; E; a new moment for each launch; 0.6,8 pairs at a time,100,83,0,0,33042,12249938
+BLOCK; E; a new moment for each launch; 0.6,Random cases,100,0,57,0,37925,15728565
+BLOCK; E; a new moment for each launch; 0.6,with 10 old results,100,0,75,0,31949,11772185
+BLOCK; E; a new moment for each launch; 0.6,8 pairs at a time,100,0,65,0,35673,14151281
+PASS; F; a new moment for each launch; 0.6,Random cases,100,98,0,0,61863,56806001
+PASS; F; a new moment for each launch; 0.6,with 10 old results,100,100,0,0,43022,25201948
+PASS; F; a new moment for each launch; 0.6,8 pairs at a time,100,95,0,0,72399,76253503
+BLOCK; F; a new moment for each launch; 0.6,Random cases,100,0,93,0,77307,90425345
+BLOCK; F; a new moment for each launch; 0.6,with 10 old results,100,0,99,0,56235,43311549
+BLOCK; F; a new moment for each launch; 0.6,8 pairs at a time,100,0,95,0,75535,80051007

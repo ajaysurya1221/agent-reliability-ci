@@ -1,0 +1,1420 @@
+setting,way,campaigns,PASS,BLOCK,ERROR,pairs,squares
+"b29df38f, 2 points, PASS",Random cases,20,0,0,0,9600,4608000
+"b29df38f, 2 points, PASS",with 10 old results,20,10,0,0,6435,2608813
+"b29df38f, 2 points, PASS",8 pairs at a time,20,0,0,0,9600,4608000
+"b29df38f, 3 points, PASS",Random cases,20,0,0,0,9600,4608000
+"b29df38f, 3 points, PASS",with 10 old results,20,17,0,0,5132,1717312
+"b29df38f, 3 points, PASS",8 pairs at a time,20,1,0,0,9585,4593825
+"b29df38f, 4 points, PASS",Random cases,20,19,0,0,7124,2577408
+"b29df38f, 4 points, PASS",with 10 old results,20,19,0,0,3735,897951
+"b29df38f, 4 points, PASS",8 pairs at a time,20,20,0,0,7476,2851796
+"b29df38f, 10 points, PASS",Random cases,20,20,0,0,1369,96119
+"b29df38f, 10 points, PASS",with 10 old results,20,20,0,0,1015,66817
+"b29df38f, 10 points, PASS",8 pairs at a time,20,20,0,0,1580,128004
+"b29df38f, nothing changed",Random cases,20,20,0,0,4557,1038315
+"b29df38f, nothing changed",with 10 old results,20,20,0,0,1533,117511
+"b29df38f, nothing changed",8 pairs at a time,20,20,0,0,4660,1085780
+"b29df38f undone, 2 points, PASS",Random cases,20,0,0,0,9600,4608000
+"b29df38f undone, 2 points, PASS",with 10 old results,20,19,0,0,7318,2763174
+"b29df38f undone, 2 points, PASS",8 pairs at a time,20,0,0,0,9600,4608000
+"b29df38f undone, 3 points, PASS",Random cases,20,1,0,0,9493,4516729
+"b29df38f undone, 3 points, PASS",with 10 old results,20,19,0,0,3930,893216
+"b29df38f undone, 3 points, PASS",8 pairs at a time,20,1,0,0,9513,4532049
+"b29df38f undone, 4 points, PASS",Random cases,20,19,0,0,7605,2949727
+"b29df38f undone, 4 points, PASS",with 10 old results,20,20,0,0,3284,609862
+"b29df38f undone, 4 points, PASS",8 pairs at a time,20,20,0,0,7404,2788868
+"b29df38f undone, 10 points, PASS",Random cases,20,20,0,0,1394,100254
+"b29df38f undone, 10 points, PASS",with 10 old results,20,20,0,0,871,43343
+"b29df38f undone, 10 points, PASS",8 pairs at a time,20,20,0,0,1452,108292
+"b29df38f undone, nothing changed",Random cases,20,20,0,0,4346,993140
+"b29df38f undone, nothing changed",with 10 old results,20,20,0,0,2461,412451
+"b29df38f undone, nothing changed",8 pairs at a time,20,20,0,0,4852,1205844
+"0af4d4a2, 2 points, PASS",Random cases,20,0,0,0,14400,10368000
+"0af4d4a2, 2 points, PASS",with 10 old results,20,19,0,0,6876,2905740
+"0af4d4a2, 2 points, PASS",8 pairs at a time,20,0,0,0,14400,10368000
+"0af4d4a2, 3 points, PASS",Random cases,20,8,0,0,13810,9597116
+"0af4d4a2, 3 points, PASS",with 10 old results,20,20,0,0,3986,902702
+"0af4d4a2, 3 points, PASS",8 pairs at a time,20,10,0,0,13665,9395225
+"0af4d4a2, 4 points, PASS",Random cases,20,20,0,0,7829,3132007
+"0af4d4a2, 4 points, PASS",with 10 old results,20,20,0,0,2503,345855
+"0af4d4a2, 4 points, PASS",8 pairs at a time,20,20,0,0,8012,3256900
+"0af4d4a2, 10 points, PASS",Random cases,20,20,0,0,1668,143166
+"0af4d4a2, 10 points, PASS",with 10 old results,20,20,0,0,900,45354
+"0af4d4a2, 10 points, PASS",8 pairs at a time,20,20,0,0,1716,152404
+"0af4d4a2, nothing changed",Random cases,20,20,0,0,5221,1397963
+"0af4d4a2, nothing changed",with 10 old results,20,20,0,0,2371,366467
+"0af4d4a2, nothing changed",8 pairs at a time,20,20,0,0,5724,1679588
+"0af4d4a2 undone, 2 points, PASS",Random cases,20,0,0,0,14400,10368000
+"0af4d4a2 undone, 2 points, PASS",with 10 old results,20,18,0,0,7565,3393759
+"0af4d4a2 undone, 2 points, PASS",8 pairs at a time,20,0,0,0,14400,10368000
+"0af4d4a2 undone, 3 points, PASS",Random cases,20,6,0,0,13995,9823795
+"0af4d4a2 undone, 3 points, PASS",with 10 old results,20,19,0,0,4524,1489034
+"0af4d4a2 undone, 3 points, PASS",8 pairs at a time,20,3,0,0,14235,10143059
+"0af4d4a2 undone, 4 points, PASS",Random cases,20,20,0,0,8510,3725248
+"0af4d4a2 undone, 4 points, PASS",with 10 old results,20,20,0,0,2518,340868
+"0af4d4a2 undone, 4 points, PASS",8 pairs at a time,20,20,0,0,9044,4147348
+"0af4d4a2 undone, 10 points, PASS",Random cases,20,20,0,0,1574,126614
+"0af4d4a2 undone, 10 points, PASS",with 10 old results,20,20,0,0,942,49938
+"0af4d4a2 undone, 10 points, PASS",8 pairs at a time,20,20,0,0,1636,138292
+"0af4d4a2 undone, nothing changed",Random cases,20,20,0,0,5546,1599062
+"0af4d4a2 undone, nothing changed",with 10 old results,20,20,0,0,2175,289341
+"0af4d4a2 undone, nothing changed",8 pairs at a time,20,20,0,0,5788,1708132
+"02c624cc, 3 points, PASS",Random cases,20,2,0,0,20659,21348721
+"02c624cc, 3 points, PASS",with 10 old results,20,20,0,0,6981,2873049
+"02c624cc, 3 points, PASS",8 pairs at a time,20,4,0,0,20491,21027379
+"02c624cc, 4 points, PASS",Random cases,20,20,0,0,13051,8866543
+"02c624cc, 4 points, PASS",with 10 old results,20,20,0,0,4551,1512265
+"02c624cc, 4 points, PASS",8 pairs at a time,20,20,0,0,12828,8416100
+"02c624cc, 10 points, PASS",Random cases,20,20,0,0,1913,193231
+"02c624cc, 10 points, PASS",with 10 old results,20,20,0,0,1049,59415
+"02c624cc, 10 points, PASS",8 pairs at a time,20,20,0,0,2212,260916
+"02c624cc, nothing changed",Random cases,20,20,0,0,6058,1951066
+"02c624cc, nothing changed",with 10 old results,20,20,0,0,3001,585187
+"02c624cc, nothing changed",8 pairs at a time,20,20,0,0,6076,1968548
+"02c624cc undone, 2 points, PASS",Random cases,20,11,0,0,17711,16347283
+"02c624cc undone, 2 points, PASS",with 10 old results,20,12,0,0,14586,12692474
+"02c624cc undone, 2 points, PASS",8 pairs at a time,20,6,0,0,18990,18661206
+"02c624cc undone, 3 points, PASS",Random cases,20,20,0,0,11994,7633194
+"02c624cc undone, 3 points, PASS",with 10 old results,20,19,0,0,8875,5429783
+"02c624cc undone, 3 points, PASS",8 pairs at a time,20,20,0,0,11692,7395716
+"02c624cc undone, 4 points, PASS",Random cases,20,20,0,0,6748,2370930
+"02c624cc undone, 4 points, PASS",with 10 old results,20,20,0,0,4316,1306698
+"02c624cc undone, 4 points, PASS",8 pairs at a time,20,20,0,0,7012,2548916
+"02c624cc undone, 10 points, PASS",Random cases,20,20,0,0,1606,140782
+"02c624cc undone, 10 points, PASS",with 10 old results,20,20,0,0,1199,80881
+"02c624cc undone, 10 points, PASS",8 pairs at a time,20,20,0,0,1772,175620
+"02c624cc undone, nothing changed",Random cases,20,20,0,0,5719,1707759
+"02c624cc undone, nothing changed",with 10 old results,20,20,0,0,2896,533552
+"02c624cc undone, nothing changed",8 pairs at a time,20,20,0,0,5828,1789684
+"cb0e7dce, 2 points, PASS",Random cases,20,1,0,0,26279,34543201
+"cb0e7dce, 2 points, PASS",with 10 old results,20,17,0,0,15087,14693745
+"cb0e7dce, 2 points, PASS",8 pairs at a time,20,0,0,0,26400,34848000
+"cb0e7dce, 3 points, PASS",Random cases,20,20,0,0,16974,14837884
+"cb0e7dce, 3 points, PASS",with 10 old results,20,20,0,0,5847,2693375
+"cb0e7dce, 3 points, PASS",8 pairs at a time,20,20,0,0,15716,12611380
+"cb0e7dce, 4 points, PASS",Random cases,20,20,0,0,9069,4308759
+"cb0e7dce, 4 points, PASS",with 10 old results,20,20,0,0,5870,2445096
+"cb0e7dce, 4 points, PASS",8 pairs at a time,20,20,0,0,9548,4674244
+"cb0e7dce, 10 points, PASS",Random cases,20,20,0,0,1793,167111
+"cb0e7dce, 10 points, PASS",with 10 old results,20,20,0,0,1190,97680
+"cb0e7dce, 10 points, PASS",8 pairs at a time,20,20,0,0,1916,211620
+"cb0e7dce, nothing changed",Random cases,20,20,0,0,5651,1697933
+"cb0e7dce, nothing changed",with 10 old results,20,20,0,0,2775,520139
+"cb0e7dce, nothing changed",8 pairs at a time,20,20,0,0,6116,1929140
+"cb0e7dce undone, 2 points, PASS",Random cases,20,4,0,0,25736,33281314
+"cb0e7dce undone, 2 points, PASS",with 10 old results,20,20,0,0,9181,4933941
+"cb0e7dce undone, 2 points, PASS",8 pairs at a time,20,4,0,0,25612,32935764
+"cb0e7dce undone, 3 points, PASS",Random cases,20,20,0,0,14634,10999160
+"cb0e7dce undone, 3 points, PASS",with 10 old results,20,20,0,0,7127,3449673
+"cb0e7dce undone, 3 points, PASS",8 pairs at a time,20,20,0,0,13068,8839876
+"cb0e7dce undone, 4 points, PASS",Random cases,20,20,0,0,9078,4322014
+"cb0e7dce undone, 4 points, PASS",with 10 old results,20,20,0,0,3659,870779
+"cb0e7dce undone, 4 points, PASS",8 pairs at a time,20,20,0,0,7692,3082948
+"cb0e7dce undone, 10 points, PASS",Random cases,20,20,0,0,1586,136302
+"cb0e7dce undone, 10 points, PASS",with 10 old results,20,20,0,0,1108,68918
+"cb0e7dce undone, 10 points, PASS",8 pairs at a time,20,20,0,0,1860,192116
+"cb0e7dce undone, nothing changed",Random cases,20,20,0,0,5521,1554167
+"cb0e7dce undone, nothing changed",with 10 old results,20,20,0,0,3211,749893
+"cb0e7dce undone, nothing changed",8 pairs at a time,20,20,0,0,6180,2023348
+"4ec7f96c, 2 points, PASS",Random cases,20,16,0,0,22655,26240601
+"4ec7f96c, 2 points, PASS",with 10 old results,20,18,0,0,10969,7963123
+"4ec7f96c, 2 points, PASS",8 pairs at a time,20,14,0,0,22678,26394750
+"4ec7f96c, 3 points, PASS",Random cases,20,20,0,0,11295,6615709
+"4ec7f96c, 3 points, PASS",with 10 old results,20,20,0,0,5698,2357928
+"4ec7f96c, 3 points, PASS",8 pairs at a time,20,20,0,0,11924,7413268
+"4ec7f96c, 4 points, PASS",Random cases,20,20,0,0,7260,2690530
+"4ec7f96c, 4 points, PASS",with 10 old results,20,20,0,0,3965,1081811
+"4ec7f96c, 4 points, PASS",8 pairs at a time,20,20,0,0,7300,2780788
+"4ec7f96c, 10 points, PASS",Random cases,20,20,0,0,1503,119423
+"4ec7f96c, 10 points, PASS",with 10 old results,20,20,0,0,1340,169592
+"4ec7f96c, 10 points, PASS",8 pairs at a time,20,20,0,0,1524,123348
+"4ec7f96c, nothing changed",Random cases,20,20,0,0,5276,1449720
+"4ec7f96c, nothing changed",with 10 old results,20,20,0,0,2462,390632
+"4ec7f96c, nothing changed",8 pairs at a time,20,20,0,0,5420,1508612
+"4ec7f96c undone, 2 points, PASS",Random cases,20,0,0,0,26400,34848000
+"4ec7f96c undone, 2 points, PASS",with 10 old results,20,20,0,0,9287,5476413
+"4ec7f96c undone, 2 points, PASS",8 pairs at a time,20,0,0,0,26400,34848000
+"4ec7f96c undone, 3 points, PASS",Random cases,20,19,0,0,19959,20690325
+"4ec7f96c undone, 3 points, PASS",with 10 old results,20,20,0,0,5675,2081307
+"4ec7f96c undone, 3 points, PASS",8 pairs at a time,20,19,0,0,20747,21967603
+"4ec7f96c undone, 4 points, PASS",Random cases,20,20,0,0,10976,6236638
+"4ec7f96c undone, 4 points, PASS",with 10 old results,20,20,0,0,4253,1213983
+"4ec7f96c undone, 4 points, PASS",8 pairs at a time,20,20,0,0,11268,6479476
+"4ec7f96c undone, 10 points, PASS",Random cases,20,20,0,0,1672,141768
+"4ec7f96c undone, 10 points, PASS",with 10 old results,20,20,0,0,1081,74865
+"4ec7f96c undone, 10 points, PASS",8 pairs at a time,20,20,0,0,1788,176676
+"4ec7f96c undone, nothing changed",Random cases,20,20,0,0,5650,1644472
+"4ec7f96c undone, nothing changed",with 10 old results,20,20,0,0,2740,462692
+"4ec7f96c undone, nothing changed",8 pairs at a time,20,20,0,0,5452,1554116
+"7d80f074, 3 points, PASS",Random cases,20,10,0,0,25438,32470146
+"7d80f074, 3 points, PASS",with 10 old results,20,20,0,0,5714,2490502
+"7d80f074, 3 points, PASS",8 pairs at a time,20,11,0,0,25019,31465115
+"7d80f074, 4 points, PASS",Random cases,20,20,0,0,12931,8506049
+"7d80f074, 4 points, PASS",with 10 old results,20,20,0,0,3812,987802
+"7d80f074, 4 points, PASS",8 pairs at a time,20,20,0,0,12556,8048452
+"7d80f074, 10 points, PASS",Random cases,20,20,0,0,1797,166377
+"7d80f074, 10 points, PASS",with 10 old results,20,20,0,0,1149,82765
+"7d80f074, 10 points, PASS",8 pairs at a time,20,20,0,0,1956,202164
+"7d80f074, nothing changed",Random cases,20,20,0,0,5714,1673068
+"7d80f074, nothing changed",with 10 old results,20,20,0,0,2600,442920
+"7d80f074, nothing changed",8 pairs at a time,20,20,0,0,5652,1614612
+"7d80f074 undone, 2 points, PASS",Random cases,20,17,0,0,19512,19830942
+"7d80f074 undone, 2 points, PASS",with 10 old results,20,19,0,0,10552,7339502
+"7d80f074 undone, 2 points, PASS",8 pairs at a time,20,19,0,0,21763,24285475
+"7d80f074 undone, 3 points, PASS",Random cases,20,20,0,0,10178,5400016
+"7d80f074 undone, 3 points, PASS",with 10 old results,20,20,0,0,5822,2227732
+"7d80f074 undone, 3 points, PASS",8 pairs at a time,20,20,0,0,11844,7339508
+"7d80f074 undone, 4 points, PASS",Random cases,20,20,0,0,6899,2501327
+"7d80f074 undone, 4 points, PASS",with 10 old results,20,20,0,0,4881,1550425
+"7d80f074 undone, 4 points, PASS",8 pairs at a time,20,20,0,0,6628,2312884
+"7d80f074 undone, 10 points, PASS",Random cases,20,20,0,0,1476,117190
+"7d80f074 undone, 10 points, PASS",with 10 old results,20,20,0,0,1421,146857
+"7d80f074 undone, 10 points, PASS",8 pairs at a time,20,20,0,0,1532,123172
+"7d80f074 undone, nothing changed",Random cases,20,20,0,0,5300,1438926
+"7d80f074 undone, nothing changed",with 10 old results,20,20,0,0,2490,448000
+"7d80f074 undone, nothing changed",8 pairs at a time,20,20,0,0,5356,1469316
+"a0170aa4, 3 points, PASS",Random cases,20,14,0,0,29125,42821853
+"a0170aa4, 3 points, PASS",with 10 old results,20,20,0,0,6713,3545679
+"a0170aa4, 3 points, PASS",8 pairs at a time,20,19,0,0,27443,38136099
+"a0170aa4, 4 points, PASS",Random cases,20,20,0,0,12830,8479352
+"a0170aa4, 4 points, PASS",with 10 old results,20,20,0,0,6412,2904958
+"a0170aa4, 4 points, PASS",8 pairs at a time,20,20,0,0,13484,9423108
+"a0170aa4, 10 points, PASS",Random cases,20,20,0,0,1726,160314
+"a0170aa4, 10 points, PASS",with 10 old results,20,20,0,0,1507,185537
+"a0170aa4, 10 points, PASS",8 pairs at a time,20,20,0,0,1908,191444
+"a0170aa4, nothing changed",Random cases,20,20,0,0,5001,1286373
+"a0170aa4, nothing changed",with 10 old results,20,20,0,0,2434,437200
+"a0170aa4, nothing changed",8 pairs at a time,20,20,0,0,5396,1476628
+"a0170aa4 undone, 2 points, PASS",Random cases,20,20,0,0,17718,17694908
+"a0170aa4 undone, 2 points, PASS",with 10 old results,20,18,0,0,11162,10974444
+"a0170aa4 undone, 2 points, PASS",8 pairs at a time,20,19,0,0,18531,19691139
+"a0170aa4 undone, 3 points, PASS",Random cases,20,20,0,0,10343,5880875
+"a0170aa4 undone, 3 points, PASS",with 10 old results,20,20,0,0,6502,3178398
+"a0170aa4 undone, 3 points, PASS",8 pairs at a time,20,20,0,0,8804,4160820
+"a0170aa4 undone, 4 points, PASS",Random cases,20,20,0,0,6056,1982948
+"a0170aa4 undone, 4 points, PASS",with 10 old results,20,20,0,0,4511,1481571
+"a0170aa4 undone, 4 points, PASS",8 pairs at a time,20,20,0,0,7060,2718228
+"a0170aa4 undone, 10 points, PASS",Random cases,20,20,0,0,1481,118425
+"a0170aa4 undone, 10 points, PASS",with 10 old results,20,20,0,0,1407,143533
+"a0170aa4 undone, 10 points, PASS",8 pairs at a time,20,20,0,0,1492,115860
+"a0170aa4 undone, nothing changed",Random cases,20,20,0,0,5477,1594871
+"a0170aa4 undone, nothing changed",with 10 old results,20,20,0,0,2644,549590
+"a0170aa4 undone, nothing changed",8 pairs at a time,20,20,0,0,5284,1475764
+"d119b5a1, 2 points, PASS",Random cases,20,20,0,0,15691,13235873
+"d119b5a1, 2 points, PASS",with 10 old results,20,18,0,0,18564,20883446
+"d119b5a1, 2 points, PASS",8 pairs at a time,20,20,0,0,13388,10070340
+"d119b5a1, 2 points, BLOCK",Random cases,20,0,2,0,31569,49990905
+"d119b5a1, 2 points, BLOCK",with 10 old results,20,0,20,0,10000,5521570
+"d119b5a1, 2 points, BLOCK",8 pairs at a time,20,0,3,0,31379,49387555
+"d119b5a1, 3 points, PASS",Random cases,20,20,0,0,7956,3564900
+"d119b5a1, 3 points, PASS",with 10 old results,20,20,0,0,14043,11007095
+"d119b5a1, 3 points, PASS",8 pairs at a time,20,20,0,0,7684,3235956
+"d119b5a1, 4 points, PASS",Random cases,20,20,0,0,5205,1516701
+"d119b5a1, 4 points, PASS",with 10 old results,20,20,0,0,6627,2795777
+"d119b5a1, 4 points, PASS",8 pairs at a time,20,20,0,0,4964,1345972
+"d119b5a1, 10 points, PASS",Random cases,20,20,0,0,1514,130588
+"d119b5a1, 10 points, PASS",with 10 old results,20,20,0,0,1777,227497
+"d119b5a1, 10 points, PASS",8 pairs at a time,20,20,0,0,1468,127396
+"d119b5a1, nothing changed",Random cases,20,20,0,0,5231,1413949
+"d119b5a1, nothing changed",with 10 old results,20,20,0,0,2602,408620
+"d119b5a1, nothing changed",8 pairs at a time,20,20,0,0,5196,1446468
+"d119b5a1 undone, 10 points, PASS",Random cases,20,20,0,0,2244,259130
+"d119b5a1 undone, 10 points, PASS",with 10 old results,20,20,0,0,1216,86584
+"d119b5a1 undone, 10 points, PASS",8 pairs at a time,20,20,0,0,2428,302884
+"d119b5a1 undone, nothing changed",Random cases,20,20,0,0,5099,1334431
+"d119b5a1 undone, nothing changed",with 10 old results,20,20,0,0,2375,342545
+"d119b5a1 undone, nothing changed",8 pairs at a time,20,20,0,0,5188,1364596
+"a4d0d42f, 2 points, PASS",Random cases,20,17,0,0,24028,30314618
+"a4d0d42f, 2 points, PASS",with 10 old results,20,18,0,0,11934,11694196
+"a4d0d42f, 2 points, PASS",8 pairs at a time,20,19,0,0,22555,26302355
+"a4d0d42f, 3 points, PASS",Random cases,20,20,0,0,11777,7182819
+"a4d0d42f, 3 points, PASS",with 10 old results,20,20,0,0,7065,2977119
+"a4d0d42f, 3 points, PASS",8 pairs at a time,20,20,0,0,11580,7031332
+"a4d0d42f, 4 points, PASS",Random cases,20,20,0,0,7492,2991254
+"a4d0d42f, 4 points, PASS",with 10 old results,20,20,0,0,4921,2043191
+"a4d0d42f, 4 points, PASS",8 pairs at a time,20,20,0,0,7420,3007268
+"a4d0d42f, 10 points, PASS",Random cases,20,20,0,0,1553,132555
+"a4d0d42f, 10 points, PASS",with 10 old results,20,20,0,0,1472,182490
+"a4d0d42f, 10 points, PASS",8 pairs at a time,20,20,0,0,1652,143828
+"a4d0d42f, nothing changed",Random cases,20,20,0,0,5310,1454188
+"a4d0d42f, nothing changed",with 10 old results,20,20,0,0,2758,498790
+"a4d0d42f, nothing changed",8 pairs at a time,20,20,0,0,5204,1394068
+"a4d0d42f undone, 2 points, PASS",Random cases,20,0,0,0,32800,53792000
+"a4d0d42f undone, 2 points, PASS",with 10 old results,20,20,0,0,10224,5896436
+"a4d0d42f undone, 2 points, PASS",8 pairs at a time,20,3,0,0,32715,53517443
+"a4d0d42f undone, 3 points, PASS",Random cases,20,20,0,0,17126,15229158
+"a4d0d42f undone, 3 points, PASS",with 10 old results,20,20,0,0,5346,1663968
+"a4d0d42f undone, 3 points, PASS",8 pairs at a time,20,20,0,0,19316,19059668
+"a4d0d42f undone, 4 points, PASS",Random cases,20,20,0,0,10210,5526570
+"a4d0d42f undone, 4 points, PASS",with 10 old results,20,20,0,0,4871,1701373
+"a4d0d42f undone, 4 points, PASS",8 pairs at a time,20,20,0,0,9828,5033012
+"a4d0d42f undone, 10 points, PASS",Random cases,20,20,0,0,1652,147322
+"a4d0d42f undone, 10 points, PASS",with 10 old results,20,20,0,0,1484,154520
+"a4d0d42f undone, 10 points, PASS",8 pairs at a time,20,20,0,0,1844,181460
+"a4d0d42f undone, nothing changed",Random cases,20,20,0,0,5839,1784935
+"a4d0d42f undone, nothing changed",with 10 old results,20,20,0,0,2202,283398
+"a4d0d42f undone, nothing changed",8 pairs at a time,20,20,0,0,5300,1494612
+"e4b1b788, 3 points, PASS",Random cases,20,10,0,0,31893,51097943
+"e4b1b788, 3 points, PASS",with 10 old results,20,20,0,0,4812,1293136
+"e4b1b788, 3 points, PASS",8 pairs at a time,20,8,0,0,32520,52997640
+"e4b1b788, 4 points, PASS",Random cases,20,20,0,0,13337,9137275
+"e4b1b788, 4 points, PASS",with 10 old results,20,20,0,0,3475,701765
+"e4b1b788, 4 points, PASS",8 pairs at a time,20,20,0,0,13868,9906564
+"e4b1b788, 10 points, PASS",Random cases,20,20,0,0,1824,173088
+"e4b1b788, 10 points, PASS",with 10 old results,20,20,0,0,924,50036
+"e4b1b788, 10 points, PASS",8 pairs at a time,20,20,0,0,1908,188244
+"e4b1b788, nothing changed",Random cases,20,20,0,0,4821,1194361
+"e4b1b788, nothing changed",with 10 old results,20,20,0,0,2388,401604
+"e4b1b788, nothing changed",8 pairs at a time,20,20,0,0,4908,1249412
+"e4b1b788 undone, 2 points, PASS",Random cases,20,20,0,0,17621,16576691
+"e4b1b788 undone, 2 points, PASS",with 10 old results,20,18,0,0,13142,13447212
+"e4b1b788 undone, 2 points, PASS",8 pairs at a time,20,20,0,0,16428,13993604
+"e4b1b788 undone, 3 points, PASS",Random cases,20,20,0,0,8727,4138525
+"e4b1b788 undone, 3 points, PASS",with 10 old results,20,20,0,0,5472,2094410
+"e4b1b788 undone, 3 points, PASS",8 pairs at a time,20,20,0,0,10036,5313620
+"e4b1b788 undone, 4 points, PASS",Random cases,20,20,0,0,5697,1716711
+"e4b1b788 undone, 4 points, PASS",with 10 old results,20,20,0,0,3920,1197948
+"e4b1b788 undone, 4 points, PASS",8 pairs at a time,20,20,0,0,5772,1734340
+"e4b1b788 undone, 10 points, PASS",Random cases,20,20,0,0,1412,108752
+"e4b1b788 undone, 10 points, PASS",with 10 old results,20,20,0,0,874,41794
+"e4b1b788 undone, 10 points, PASS",8 pairs at a time,20,20,0,0,1460,113876
+"e4b1b788 undone, nothing changed",Random cases,20,20,0,0,4961,1263081
+"e4b1b788 undone, nothing changed",with 10 old results,20,20,0,0,2196,325902
+"e4b1b788 undone, nothing changed",8 pairs at a time,20,20,0,0,4844,1220996
+"38a7a7e8, 4 points, PASS",Random cases,20,20,0,0,15483,12124423
+"38a7a7e8, 4 points, PASS",with 10 old results,20,20,0,0,3553,805771
+"38a7a7e8, 4 points, PASS",8 pairs at a time,20,20,0,0,15636,12451348
+"38a7a7e8, 10 points, PASS",Random cases,20,20,0,0,1820,170772
+"38a7a7e8, 10 points, PASS",with 10 old results,20,20,0,0,1091,72623
+"38a7a7e8, 10 points, PASS",8 pairs at a time,20,20,0,0,1924,190452
+"38a7a7e8, nothing changed",Random cases,20,20,0,0,5187,1401115
+"38a7a7e8, nothing changed",with 10 old results,20,20,0,0,2620,463360
+"38a7a7e8, nothing changed",8 pairs at a time,20,20,0,0,5436,1527076
+"38a7a7e8 undone, 2 points, PASS",Random cases,20,20,0,0,15543,12498919
+"38a7a7e8 undone, 2 points, PASS",with 10 old results,20,20,0,0,14294,13579452
+"38a7a7e8 undone, 2 points, PASS",8 pairs at a time,20,20,0,0,16148,13433620
+"38a7a7e8 undone, 3 points, PASS",Random cases,20,20,0,0,8862,4112276
+"38a7a7e8 undone, 3 points, PASS",with 10 old results,20,20,0,0,6659,3500861
+"38a7a7e8 undone, 3 points, PASS",8 pairs at a time,20,20,0,0,9220,4503028
+"38a7a7e8 undone, 4 points, PASS",Random cases,20,20,0,0,5301,1468427
+"38a7a7e8 undone, 4 points, PASS",with 10 old results,20,20,0,0,4831,1766817
+"38a7a7e8 undone, 4 points, PASS",8 pairs at a time,20,20,0,0,5980,1904868
+"38a7a7e8 undone, 10 points, PASS",Random cases,20,20,0,0,1423,108627
+"38a7a7e8 undone, 10 points, PASS",with 10 old results,20,20,0,0,1347,135765
+"38a7a7e8 undone, 10 points, PASS",8 pairs at a time,20,20,0,0,1716,153684
+"38a7a7e8 undone, nothing changed",Random cases,20,20,0,0,5329,1455649
+"38a7a7e8 undone, nothing changed",with 10 old results,20,20,0,0,2250,352362
+"38a7a7e8 undone, nothing changed",8 pairs at a time,20,20,0,0,5628,1621412
+"8bbf34cc, 2 points, PASS",Random cases,20,20,0,0,25862,34851730
+"8bbf34cc, 2 points, PASS",with 10 old results,20,20,0,0,13507,12394993
+"8bbf34cc, 2 points, PASS",8 pairs at a time,20,20,0,0,24012,29498564
+"8bbf34cc, 3 points, PASS",Random cases,20,20,0,0,12964,8785194
+"8bbf34cc, 3 points, PASS",with 10 old results,20,20,0,0,9034,5317448
+"8bbf34cc, 3 points, PASS",8 pairs at a time,20,20,0,0,12044,7593668
+"8bbf34cc, 4 points, PASS",Random cases,20,20,0,0,6923,2565113
+"8bbf34cc, 4 points, PASS",with 10 old results,20,20,0,0,4500,1782154
+"8bbf34cc, 4 points, PASS",8 pairs at a time,20,20,0,0,7372,2846148
+"8bbf34cc, 10 points, PASS",Random cases,20,20,0,0,1618,140398
+"8bbf34cc, 10 points, PASS",with 10 old results,20,20,0,0,1606,199480
+"8bbf34cc, 10 points, PASS",8 pairs at a time,20,20,0,0,1788,177444
+"8bbf34cc, nothing changed",Random cases,20,20,0,0,4936,1255382
+"8bbf34cc, nothing changed",with 10 old results,20,20,0,0,2447,418361
+"8bbf34cc, nothing changed",8 pairs at a time,20,20,0,0,5340,1450596
+"8bbf34cc undone, 2 points, PASS",Random cases,20,1,0,0,38216,73055296
+"8bbf34cc undone, 2 points, PASS",with 10 old results,20,20,0,0,11865,8403985
+"8bbf34cc undone, 2 points, PASS",8 pairs at a time,20,3,0,0,38066,72533986
+"8bbf34cc undone, 3 points, PASS",Random cases,20,20,0,0,18034,16908360
+"8bbf34cc undone, 3 points, PASS",with 10 old results,20,20,0,0,6905,3225733
+"8bbf34cc undone, 3 points, PASS",8 pairs at a time,20,20,0,0,18012,16630372
+"8bbf34cc undone, 4 points, PASS",Random cases,20,20,0,0,9382,4554672
+"8bbf34cc undone, 4 points, PASS",with 10 old results,20,20,0,0,3953,1026417
+"8bbf34cc undone, 4 points, PASS",8 pairs at a time,20,20,0,0,10068,5260692
+"8bbf34cc undone, 10 points, PASS",Random cases,20,20,0,0,1656,151660
+"8bbf34cc undone, 10 points, PASS",with 10 old results,20,20,0,0,945,54937
+"8bbf34cc undone, 10 points, PASS",8 pairs at a time,20,20,0,0,1956,200372
+"8bbf34cc undone, nothing changed",Random cases,20,20,0,0,6032,1858076
+"8bbf34cc undone, nothing changed",with 10 old results,20,20,0,0,2583,444579
+"8bbf34cc undone, nothing changed",8 pairs at a time,20,20,0,0,5884,1830180
+"9072e8e8, 2 points, PASS",Random cases,20,20,0,0,24106,30190952
+"9072e8e8, 2 points, PASS",with 10 old results,20,20,0,0,9615,6207207
+"9072e8e8, 2 points, PASS",8 pairs at a time,20,20,0,0,24468,31847700
+"9072e8e8, 3 points, PASS",Random cases,20,20,0,0,11965,7556555
+"9072e8e8, 3 points, PASS",with 10 old results,20,20,0,0,5078,1502896
+"9072e8e8, 3 points, PASS",8 pairs at a time,20,20,0,0,12196,7779124
+"9072e8e8, 4 points, PASS",Random cases,20,20,0,0,7123,2738459
+"9072e8e8, 4 points, PASS",with 10 old results,20,20,0,0,4409,1337795
+"9072e8e8, 4 points, PASS",8 pairs at a time,20,20,0,0,7836,3200356
+"9072e8e8, 10 points, PASS",Random cases,20,20,0,0,1735,165259
+"9072e8e8, 10 points, PASS",with 10 old results,20,20,0,0,1050,72072
+"9072e8e8, 10 points, PASS",8 pairs at a time,20,20,0,0,1668,145524
+"9072e8e8, nothing changed",Random cases,20,20,0,0,4702,1165612
+"9072e8e8, nothing changed",with 10 old results,20,20,0,0,2383,319685
+"9072e8e8, nothing changed",8 pairs at a time,20,20,0,0,5092,1350452
+"9072e8e8 undone, 2 points, PASS",Random cases,20,19,0,0,35335,64363261
+"9072e8e8 undone, 2 points, PASS",with 10 old results,20,20,0,0,8915,4892201
+"9072e8e8 undone, 2 points, PASS",8 pairs at a time,20,20,0,0,35764,65208148
+"9072e8e8 undone, 3 points, PASS",Random cases,20,20,0,0,15638,12606364
+"9072e8e8 undone, 3 points, PASS",with 10 old results,20,20,0,0,5308,1654550
+"9072e8e8 undone, 3 points, PASS",8 pairs at a time,20,20,0,0,15452,12322148
+"9072e8e8 undone, 4 points, PASS",Random cases,20,20,0,0,7676,3054950
+"9072e8e8 undone, 4 points, PASS",with 10 old results,20,20,0,0,4237,1310089
+"9072e8e8 undone, 4 points, PASS",8 pairs at a time,20,20,0,0,8812,4024964
+"9072e8e8 undone, 10 points, PASS",Random cases,20,20,0,0,1479,111563
+"9072e8e8 undone, 10 points, PASS",with 10 old results,20,20,0,0,1094,66900
+"9072e8e8 undone, 10 points, PASS",8 pairs at a time,20,20,0,0,1628,141412
+"9072e8e8 undone, nothing changed",Random cases,20,20,0,0,5320,1504416
+"9072e8e8 undone, nothing changed",with 10 old results,20,20,0,0,2626,394054
+"9072e8e8 undone, nothing changed",8 pairs at a time,20,20,0,0,5244,1503396
+"c7779fed, 2 points, PASS",Random cases,20,19,0,0,42030,89772042
+"c7779fed, 2 points, PASS",with 10 old results,20,20,0,0,8484,4259704
+"c7779fed, 2 points, PASS",8 pairs at a time,20,18,0,0,40802,84663442
+"c7779fed, 3 points, PASS",Random cases,20,20,0,0,16494,13862234
+"c7779fed, 3 points, PASS",with 10 old results,20,20,0,0,5100,1599628
+"c7779fed, 3 points, PASS",8 pairs at a time,20,20,0,0,16076,13175748
+"c7779fed, 4 points, PASS",Random cases,20,20,0,0,9004,4230194
+"c7779fed, 4 points, PASS",with 10 old results,20,20,0,0,2789,441423
+"c7779fed, 4 points, PASS",8 pairs at a time,20,20,0,0,9372,4461668
+"c7779fed, 10 points, PASS",Random cases,20,20,0,0,1452,110542
+"c7779fed, 10 points, PASS",with 10 old results,20,20,0,0,932,50664
+"c7779fed, 10 points, PASS",8 pairs at a time,20,20,0,0,1724,157604
+"c7779fed, nothing changed",Random cases,20,20,0,0,5216,1439286
+"c7779fed, nothing changed",with 10 old results,20,20,0,0,2929,525229
+"c7779fed, nothing changed",8 pairs at a time,20,20,0,0,5564,1599268
+"c7779fed undone, 2 points, PASS",Random cases,20,20,0,0,23949,29409573
+"c7779fed undone, 2 points, PASS",with 10 old results,20,20,0,0,8236,4308846
+"c7779fed undone, 2 points, PASS",8 pairs at a time,20,20,0,0,23788,29605124
+"c7779fed undone, 3 points, PASS",Random cases,20,20,0,0,12389,7809471
+"c7779fed undone, 3 points, PASS",with 10 old results,20,20,0,0,5064,1602060
+"c7779fed undone, 3 points, PASS",8 pairs at a time,20,20,0,0,10916,6300596
+"c7779fed undone, 4 points, PASS",Random cases,20,20,0,0,6964,2526226
+"c7779fed undone, 4 points, PASS",with 10 old results,20,20,0,0,4444,1386862
+"c7779fed undone, 4 points, PASS",8 pairs at a time,20,20,0,0,7068,2585828
+"c7779fed undone, 10 points, PASS",Random cases,20,20,0,0,1653,144335
+"c7779fed undone, 10 points, PASS",with 10 old results,20,20,0,0,1146,83010
+"c7779fed undone, 10 points, PASS",8 pairs at a time,20,20,0,0,1540,124276
+"c7779fed undone, nothing changed",Random cases,20,20,0,0,4983,1305699
+"c7779fed undone, nothing changed",with 10 old results,20,20,0,0,2033,226677
+"c7779fed undone, nothing changed",8 pairs at a time,20,20,0,0,5484,1548548
+"24dfbccf, 2 points, PASS",Random cases,20,20,0,0,32282,53145376
+"24dfbccf, 2 points, PASS",with 10 old results,20,20,0,0,9218,4824438
+"24dfbccf, 2 points, PASS",8 pairs at a time,20,20,0,0,31892,51851540
+"24dfbccf, 3 points, PASS",Random cases,20,20,0,0,12838,8498216
+"24dfbccf, 3 points, PASS",with 10 old results,20,20,0,0,5254,1667852
+"24dfbccf, 3 points, PASS",8 pairs at a time,20,20,0,0,14412,10614212
+"24dfbccf, 4 points, PASS",Random cases,20,20,0,0,7863,3180343
+"24dfbccf, 4 points, PASS",with 10 old results,20,20,0,0,3042,540454
+"24dfbccf, 4 points, PASS",8 pairs at a time,20,20,0,0,7980,3293060
+"24dfbccf, 10 points, PASS",Random cases,20,20,0,0,1545,130147
+"24dfbccf, 10 points, PASS",with 10 old results,20,20,0,0,1106,92166
+"24dfbccf, 10 points, PASS",8 pairs at a time,20,20,0,0,1700,153908
+"24dfbccf, nothing changed",Random cases,20,20,0,0,5165,1477801
+"24dfbccf, nothing changed",with 10 old results,20,20,0,0,2390,324032
+"24dfbccf, nothing changed",8 pairs at a time,20,20,0,0,5260,1515332
+"24dfbccf undone, 2 points, PASS",Random cases,20,20,0,0,29512,45419022
+"24dfbccf undone, 2 points, PASS",with 10 old results,20,20,0,0,11455,9418367
+"24dfbccf undone, 2 points, PASS",8 pairs at a time,20,20,0,0,29636,45759732
+"24dfbccf undone, 3 points, PASS",Random cases,20,20,0,0,12808,8557830
+"24dfbccf undone, 3 points, PASS",with 10 old results,20,20,0,0,8204,5018302
+"24dfbccf undone, 3 points, PASS",8 pairs at a time,20,20,0,0,13652,9571860
+"24dfbccf undone, 4 points, PASS",Random cases,20,20,0,0,7463,2887303
+"24dfbccf undone, 4 points, PASS",with 10 old results,20,20,0,0,3923,1359783
+"24dfbccf undone, 4 points, PASS",8 pairs at a time,20,20,0,0,7740,3174180
+"24dfbccf undone, 10 points, PASS",Random cases,20,20,0,0,1542,124292
+"24dfbccf undone, 10 points, PASS",with 10 old results,20,20,0,0,1579,179307
+"24dfbccf undone, 10 points, PASS",8 pairs at a time,20,20,0,0,1756,163812
+"24dfbccf undone, nothing changed",Random cases,20,20,0,0,5178,1375514
+"24dfbccf undone, nothing changed",with 10 old results,20,20,0,0,2114,268090
+"24dfbccf undone, nothing changed",8 pairs at a time,20,20,0,0,5444,1524596
+"466b5360, 2 points, PASS",Random cases,20,20,0,0,37338,71567284
+"466b5360, 2 points, PASS",with 10 old results,20,20,0,0,7856,3529362
+"466b5360, 2 points, PASS",8 pairs at a time,20,19,0,0,39339,79932211
+"466b5360, 3 points, PASS",Random cases,20,20,0,0,15489,12223169
+"466b5360, 3 points, PASS",with 10 old results,20,20,0,0,4299,1092797
+"466b5360, 3 points, PASS",8 pairs at a time,20,20,0,0,15932,12970916
+"466b5360, 4 points, PASS",Random cases,20,20,0,0,8930,4125508
+"466b5360, 4 points, PASS",with 10 old results,20,20,0,0,2926,457580
+"466b5360, 4 points, PASS",8 pairs at a time,20,20,0,0,9148,4318116
+"466b5360, 10 points, PASS",Random cases,20,20,0,0,1494,117136
+"466b5360, 10 points, PASS",with 10 old results,20,20,0,0,968,54884
+"466b5360, 10 points, PASS",8 pairs at a time,20,20,0,0,1740,157764
+"466b5360, nothing changed",Random cases,20,20,0,0,5457,1584667
+"466b5360, nothing changed",with 10 old results,20,20,0,0,2210,309182
+"466b5360, nothing changed",8 pairs at a time,20,20,0,0,5188,1418996
+"466b5360 undone, 2 points, PASS",Random cases,20,20,0,0,26504,36125360
+"466b5360 undone, 2 points, PASS",with 10 old results,20,20,0,0,8547,6137721
+"466b5360 undone, 2 points, PASS",8 pairs at a time,20,20,0,0,26812,36926884
+"466b5360 undone, 3 points, PASS",Random cases,20,20,0,0,13011,8821437
+"466b5360 undone, 3 points, PASS",with 10 old results,20,20,0,0,8457,5184815
+"466b5360 undone, 3 points, PASS",8 pairs at a time,20,20,0,0,12756,8446612
+"466b5360 undone, 4 points, PASS",Random cases,20,20,0,0,6958,2533104
+"466b5360 undone, 4 points, PASS",with 10 old results,20,20,0,0,3735,1064755
+"466b5360 undone, 4 points, PASS",8 pairs at a time,20,20,0,0,7868,3197348
+"466b5360 undone, 10 points, PASS",Random cases,20,20,0,0,1726,156240
+"466b5360 undone, 10 points, PASS",with 10 old results,20,20,0,0,1025,61991
+"466b5360 undone, 10 points, PASS",8 pairs at a time,20,20,0,0,1556,125972
+"466b5360 undone, nothing changed",Random cases,20,20,0,0,5501,1568031
+"466b5360 undone, nothing changed",with 10 old results,20,20,0,0,2296,305106
+"466b5360 undone, nothing changed",8 pairs at a time,20,20,0,0,5124,1353588
+"77c11b19, 2 points, PASS",Random cases,20,20,0,0,39353,79504331
+"77c11b19, 2 points, PASS",with 10 old results,20,20,0,0,15050,12976972
+"77c11b19, 2 points, PASS",8 pairs at a time,20,19,0,0,41019,87296947
+"77c11b19, 3 points, PASS",Random cases,20,20,0,0,16994,15103056
+"77c11b19, 3 points, PASS",with 10 old results,20,20,0,0,6590,2751572
+"77c11b19, 3 points, PASS",8 pairs at a time,20,20,0,0,18412,17641092
+"77c11b19, 4 points, PASS",Random cases,20,20,0,0,8980,4236206
+"77c11b19, 4 points, PASS",with 10 old results,20,20,0,0,4534,1238556
+"77c11b19, 4 points, PASS",8 pairs at a time,20,20,0,0,9332,4598484
+"77c11b19, 10 points, PASS",Random cases,20,20,0,0,1626,140644
+"77c11b19, 10 points, PASS",with 10 old results,20,20,0,0,1153,78113
+"77c11b19, 10 points, PASS",8 pairs at a time,20,20,0,0,1652,148180
+"77c11b19, nothing changed",Random cases,20,20,0,0,5633,1670235
+"77c11b19, nothing changed",with 10 old results,20,20,0,0,3168,721584
+"77c11b19, nothing changed",8 pairs at a time,20,20,0,0,5604,1656756
+"77c11b19 undone, 2 points, PASS",Random cases,20,20,0,0,26234,36316250
+"77c11b19 undone, 2 points, PASS",with 10 old results,20,20,0,0,10534,9322984
+"77c11b19 undone, 2 points, PASS",8 pairs at a time,20,20,0,0,24476,32733540
+"77c11b19 undone, 3 points, PASS",Random cases,20,20,0,0,14205,11028915
+"77c11b19 undone, 3 points, PASS",with 10 old results,20,20,0,0,5628,1970214
+"77c11b19 undone, 3 points, PASS",8 pairs at a time,20,20,0,0,13100,9127300
+"77c11b19 undone, 4 points, PASS",Random cases,20,20,0,0,8528,3850698
+"77c11b19 undone, 4 points, PASS",with 10 old results,20,20,0,0,5783,2519877
+"77c11b19 undone, 4 points, PASS",8 pairs at a time,20,20,0,0,8076,3396036
+"77c11b19 undone, 10 points, PASS",Random cases,20,20,0,0,1594,140294
+"77c11b19 undone, 10 points, PASS",with 10 old results,20,20,0,0,1097,73547
+"77c11b19 undone, 10 points, PASS",8 pairs at a time,20,20,0,0,1740,163524
+"77c11b19 undone, nothing changed",Random cases,20,20,0,0,5849,1845573
+"77c11b19 undone, nothing changed",with 10 old results,20,20,0,0,2580,382614
+"77c11b19 undone, nothing changed",8 pairs at a time,20,20,0,0,5500,1562532
+"a90e4a97, 2 points, PASS",Random cases,20,20,0,0,24216,31766644
+"a90e4a97, 2 points, PASS",with 10 old results,20,20,0,0,9906,8057552
+"a90e4a97, 2 points, PASS",8 pairs at a time,20,20,0,0,21604,24683060
+"a90e4a97, 3 points, PASS",Random cases,20,20,0,0,11320,6777602
+"a90e4a97, 3 points, PASS",with 10 old results,20,20,0,0,6130,3361626
+"a90e4a97, 3 points, PASS",8 pairs at a time,20,20,0,0,11892,7486420
+"a90e4a97, 4 points, PASS",Random cases,20,20,0,0,6449,2211751
+"a90e4a97, 4 points, PASS",with 10 old results,20,20,0,0,3077,673229
+"a90e4a97, 4 points, PASS",8 pairs at a time,20,20,0,0,6876,2507492
+"a90e4a97, 10 points, PASS",Random cases,20,20,0,0,1627,141607
+"a90e4a97, 10 points, PASS",with 10 old results,20,20,0,0,1131,89401
+"a90e4a97, 10 points, PASS",8 pairs at a time,20,20,0,0,1716,160724
+"a90e4a97, nothing changed",Random cases,20,20,0,0,5153,1359839
+"a90e4a97, nothing changed",with 10 old results,20,20,0,0,2220,312844
+"a90e4a97, nothing changed",8 pairs at a time,20,20,0,0,5484,1569028
+"a90e4a97 undone, 2 points, PASS",Random cases,20,7,0,0,54928,151316626
+"a90e4a97 undone, 2 points, PASS",with 10 old results,20,20,0,0,13494,11471684
+"a90e4a97 undone, 2 points, PASS",8 pairs at a time,20,11,0,0,53267,142690347
+"a90e4a97 undone, 3 points, PASS",Random cases,20,20,0,0,20372,21392268
+"a90e4a97 undone, 3 points, PASS",with 10 old results,20,20,0,0,5139,1670201
+"a90e4a97 undone, 3 points, PASS",8 pairs at a time,20,20,0,0,21196,23136196
+"a90e4a97 undone, 4 points, PASS",Random cases,20,20,0,0,9930,5060924
+"a90e4a97 undone, 4 points, PASS",with 10 old results,20,20,0,0,4364,1436924
+"a90e4a97 undone, 4 points, PASS",8 pairs at a time,20,20,0,0,10292,5424084
+"a90e4a97 undone, 10 points, PASS",Random cases,20,20,0,0,1665,146465
+"a90e4a97 undone, 10 points, PASS",with 10 old results,20,20,0,0,1083,65379
+"a90e4a97 undone, 10 points, PASS",8 pairs at a time,20,20,0,0,1756,159588
+"a90e4a97 undone, nothing changed",Random cases,20,20,0,0,5119,1369989
+"a90e4a97 undone, nothing changed",with 10 old results,20,20,0,0,2462,353608
+"a90e4a97 undone, nothing changed",8 pairs at a time,20,20,0,0,6076,1923364
+"57728d8c, 2 points, PASS",Random cases,20,20,0,0,20217,23063793
+"57728d8c, 2 points, PASS",with 10 old results,20,20,0,0,16313,19944975
+"57728d8c, 2 points, PASS",8 pairs at a time,20,20,0,0,19908,21649396
+"57728d8c, 3 points, PASS",Random cases,20,20,0,0,12424,8242922
+"57728d8c, 3 points, PASS",with 10 old results,20,20,0,0,7538,4375584
+"57728d8c, 3 points, PASS",8 pairs at a time,20,20,0,0,11228,6909540
+"57728d8c, 4 points, PASS",Random cases,20,20,0,0,7166,2758840
+"57728d8c, 4 points, PASS",with 10 old results,20,20,0,0,4965,2132105
+"57728d8c, 4 points, PASS",8 pairs at a time,20,20,0,0,7684,3253492
+"57728d8c, 10 points, PASS",Random cases,20,20,0,0,1500,117614
+"57728d8c, 10 points, PASS",with 10 old results,20,20,0,0,1451,180391
+"57728d8c, 10 points, PASS",8 pairs at a time,20,20,0,0,1636,146484
+"57728d8c, nothing changed",Random cases,20,20,0,0,5570,1591458
+"57728d8c, nothing changed",with 10 old results,20,20,0,0,2908,540216
+"57728d8c, nothing changed",8 pairs at a time,20,20,0,0,5892,1776116
+"57728d8c undone, 3 points, PASS",Random cases,20,20,0,0,25761,34194157
+"57728d8c undone, 3 points, PASS",with 10 old results,20,20,0,0,4806,1261400
+"57728d8c undone, 3 points, PASS",8 pairs at a time,20,20,0,0,24660,30812692
+"57728d8c undone, 4 points, PASS",Random cases,20,20,0,0,12687,8330043
+"57728d8c undone, 4 points, PASS",with 10 old results,20,20,0,0,4285,1023853
+"57728d8c undone, 4 points, PASS",8 pairs at a time,20,20,0,0,13436,9177764
+"57728d8c undone, 10 points, PASS",Random cases,20,20,0,0,1956,204320
+"57728d8c undone, 10 points, PASS",with 10 old results,20,20,0,0,1037,57059
+"57728d8c undone, 10 points, PASS",8 pairs at a time,20,20,0,0,1916,193956
+"57728d8c undone, nothing changed",Random cases,20,20,0,0,5688,1689302
+"57728d8c undone, nothing changed",with 10 old results,20,20,0,0,2211,290883
+"57728d8c undone, nothing changed",8 pairs at a time,20,20,0,0,5132,1356996
+"ed6f3c79, 2 points, PASS",Random cases,20,20,0,0,32957,57388839
+"ed6f3c79, 2 points, PASS",with 10 old results,20,20,0,0,11257,8329103
+"ed6f3c79, 2 points, PASS",8 pairs at a time,20,20,0,0,32732,55233380
+"ed6f3c79, 3 points, PASS",Random cases,20,20,0,0,14964,11570538
+"ed6f3c79, 3 points, PASS",with 10 old results,20,20,0,0,5769,2175043
+"ed6f3c79, 3 points, PASS",8 pairs at a time,20,20,0,0,15916,13002628
+"ed6f3c79, 4 points, PASS",Random cases,20,20,0,0,8909,4558507
+"ed6f3c79, 4 points, PASS",with 10 old results,20,20,0,0,3627,747467
+"ed6f3c79, 4 points, PASS",8 pairs at a time,20,20,0,0,8580,3898100
+"ed6f3c79, 10 points, PASS",Random cases,20,20,0,0,1567,133497
+"ed6f3c79, 10 points, PASS",with 10 old results,20,20,0,0,1025,64617
+"ed6f3c79, 10 points, PASS",8 pairs at a time,20,20,0,0,1676,147140
+"ed6f3c79, nothing changed",Random cases,20,20,0,0,5138,1367414
+"ed6f3c79, nothing changed",with 10 old results,20,20,0,0,2796,476674
+"ed6f3c79, nothing changed",8 pairs at a time,20,20,0,0,5308,1474340
+"ed6f3c79 undone, 2 points, PASS",Random cases,20,20,0,0,29487,45362801
+"ed6f3c79 undone, 2 points, PASS",with 10 old results,20,20,0,0,10925,8135921
+"ed6f3c79 undone, 2 points, PASS",8 pairs at a time,20,20,0,0,28748,43317956
+"ed6f3c79 undone, 3 points, PASS",Random cases,20,20,0,0,13932,10122842
+"ed6f3c79 undone, 3 points, PASS",with 10 old results,20,20,0,0,5938,2584902
+"ed6f3c79 undone, 3 points, PASS",8 pairs at a time,20,20,0,0,13452,9554884
+"ed6f3c79 undone, 4 points, PASS",Random cases,20,20,0,0,7917,3342951
+"ed6f3c79 undone, 4 points, PASS",with 10 old results,20,20,0,0,4592,1407112
+"ed6f3c79 undone, 4 points, PASS",8 pairs at a time,20,20,0,0,7172,2723828
+"ed6f3c79 undone, 10 points, PASS",Random cases,20,20,0,0,1616,136180
+"ed6f3c79 undone, 10 points, PASS",with 10 old results,20,20,0,0,866,42676
+"ed6f3c79 undone, 10 points, PASS",8 pairs at a time,20,20,0,0,1668,156532
+"ed6f3c79 undone, nothing changed",Random cases,20,20,0,0,5249,1417791
+"ed6f3c79 undone, nothing changed",with 10 old results,20,20,0,0,2848,498122
+"ed6f3c79 undone, nothing changed",8 pairs at a time,20,20,0,0,5572,1656564
+"999a09cd, 2 points, PASS",Random cases,20,20,0,0,20204,21573874
+"999a09cd, 2 points, PASS",with 10 old results,20,20,0,0,13859,13536697
+"999a09cd, 2 points, PASS",8 pairs at a time,20,20,0,0,21684,24606036
+"999a09cd, 3 points, PASS",Random cases,20,20,0,0,10941,6243807
+"999a09cd, 3 points, PASS",with 10 old results,20,20,0,0,7836,5081240
+"999a09cd, 3 points, PASS",8 pairs at a time,20,20,0,0,9628,4860644
+"999a09cd, 4 points, PASS",Random cases,20,20,0,0,5372,1490426
+"999a09cd, 4 points, PASS",with 10 old results,20,20,0,0,3330,847256
+"999a09cd, 4 points, PASS",8 pairs at a time,20,20,0,0,6628,2293556
+"999a09cd, 10 points, PASS",Random cases,20,20,0,0,1654,151666
+"999a09cd, 10 points, PASS",with 10 old results,20,20,0,0,1361,128875
+"999a09cd, 10 points, PASS",8 pairs at a time,20,20,0,0,1572,127540
+"999a09cd, nothing changed",Random cases,20,20,0,0,5107,1404765
+"999a09cd, nothing changed",with 10 old results,20,20,0,0,2275,318179
+"999a09cd, nothing changed",8 pairs at a time,20,20,0,0,5012,1318292
+"999a09cd undone, 3 points, PASS",Random cases,20,20,0,0,25131,32151929
+"999a09cd undone, 3 points, PASS",with 10 old results,20,20,0,0,4693,1220607
+"999a09cd undone, 3 points, PASS",8 pairs at a time,20,20,0,0,24156,29771108
+"999a09cd undone, 4 points, PASS",Random cases,20,20,0,0,11174,6407074
+"999a09cd undone, 4 points, PASS",with 10 old results,20,20,0,0,2929,490537
+"999a09cd undone, 4 points, PASS",8 pairs at a time,20,20,0,0,12252,7643492
+"999a09cd undone, 10 points, PASS",Random cases,20,20,0,0,1716,151148
+"999a09cd undone, 10 points, PASS",with 10 old results,20,20,0,0,1098,72850
+"999a09cd undone, 10 points, PASS",8 pairs at a time,20,20,0,0,1844,178004
+"999a09cd undone, nothing changed",Random cases,20,20,0,0,5393,1518767
+"999a09cd undone, nothing changed",with 10 old results,20,20,0,0,2668,444976
+"999a09cd undone, nothing changed",8 pairs at a time,20,20,0,0,5404,1509220
+"b29df38f-luna, 2 points, PASS",Random cases,20,0,0,0,9600,4608000
+"b29df38f-luna, 2 points, PASS",with 10 old results,20,10,0,0,7809,3306841
+"b29df38f-luna, 2 points, PASS",8 pairs at a time,20,0,0,0,9600,4608000
+"b29df38f-luna, 3 points, PASS",Random cases,20,0,0,0,9600,4608000
+"b29df38f-luna, 3 points, PASS",with 10 old results,20,15,0,0,5961,2139531
+"b29df38f-luna, 3 points, PASS",8 pairs at a time,20,0,0,0,9600,4608000
+"b29df38f-luna, 4 points, PASS",Random cases,20,18,0,0,7980,3252044
+"b29df38f-luna, 4 points, PASS",with 10 old results,20,20,0,0,3012,509422
+"b29df38f-luna, 4 points, PASS",8 pairs at a time,20,16,0,0,7752,3080128
+"b29df38f-luna, 10 points, PASS",Random cases,20,20,0,0,1776,161304
+"b29df38f-luna, 10 points, PASS",with 10 old results,20,20,0,0,968,54534
+"b29df38f-luna, 10 points, PASS",8 pairs at a time,20,20,0,0,1756,158436
+"b29df38f-luna, nothing changed",Random cases,20,20,0,0,6437,2122993
+"b29df38f-luna, nothing changed",with 10 old results,20,20,0,0,2286,302576
+"b29df38f-luna, nothing changed",8 pairs at a time,20,20,0,0,6324,2031060
+"b29df38f-luna undone, 3 points, PASS",Random cases,20,0,0,0,9600,4608000
+"b29df38f-luna undone, 3 points, PASS",with 10 old results,20,18,0,0,5241,1681407
+"b29df38f-luna undone, 3 points, PASS",8 pairs at a time,20,0,0,0,9600,4608000
+"b29df38f-luna undone, 4 points, PASS",Random cases,20,0,0,0,9600,4608000
+"b29df38f-luna undone, 4 points, PASS",with 10 old results,20,19,0,0,3477,803307
+"b29df38f-luna undone, 4 points, PASS",8 pairs at a time,20,1,0,0,9577,4586449
+"b29df38f-luna undone, 10 points, PASS",Random cases,20,20,0,0,1843,173137
+"b29df38f-luna undone, 10 points, PASS",with 10 old results,20,20,0,0,1053,67467
+"b29df38f-luna undone, 10 points, PASS",8 pairs at a time,20,20,0,0,1964,198148
+"b29df38f-luna undone, nothing changed",Random cases,20,20,0,0,6382,2074950
+"b29df38f-luna undone, nothing changed",with 10 old results,20,20,0,0,2458,342182
+"b29df38f-luna undone, nothing changed",8 pairs at a time,20,20,0,0,6644,2256084
+"0af4d4a2-luna, 2 points, PASS",Random cases,20,0,0,0,14400,10368000
+"0af4d4a2-luna, 2 points, PASS",with 10 old results,20,15,0,0,9180,4793796
+"0af4d4a2-luna, 2 points, PASS",8 pairs at a time,20,0,0,0,14400,10368000
+"0af4d4a2-luna, 3 points, PASS",Random cases,20,1,0,0,14382,10342404
+"0af4d4a2-luna, 3 points, PASS",with 10 old results,20,20,0,0,6415,2367069
+"0af4d4a2-luna, 3 points, PASS",8 pairs at a time,20,1,0,0,14337,10281249
+"0af4d4a2-luna, 4 points, PASS",Random cases,20,20,0,0,10607,5761257
+"0af4d4a2-luna, 4 points, PASS",with 10 old results,20,20,0,0,3522,751464
+"0af4d4a2-luna, 4 points, PASS",8 pairs at a time,20,17,0,0,10736,6053968
+"0af4d4a2-luna, 10 points, PASS",Random cases,20,20,0,0,2132,246714
+"0af4d4a2-luna, 10 points, PASS",with 10 old results,20,20,0,0,1183,84389
+"0af4d4a2-luna, 10 points, PASS",8 pairs at a time,20,20,0,0,2028,221188
+"0af4d4a2-luna, nothing changed",Random cases,20,20,0,0,6931,2515173
+"0af4d4a2-luna, nothing changed",with 10 old results,20,20,0,0,2892,470656
+"0af4d4a2-luna, nothing changed",8 pairs at a time,20,20,0,0,7204,2719412
+"0af4d4a2-luna undone, 2 points, PASS",Random cases,20,0,0,0,14400,10368000
+"0af4d4a2-luna undone, 2 points, PASS",with 10 old results,20,12,0,0,11373,7137691
+"0af4d4a2-luna undone, 2 points, PASS",8 pairs at a time,20,0,0,0,14400,10368000
+"0af4d4a2-luna undone, 3 points, PASS",Random cases,20,1,0,0,14362,10314724
+"0af4d4a2-luna undone, 3 points, PASS",with 10 old results,20,18,0,0,7788,3532670
+"0af4d4a2-luna undone, 3 points, PASS",8 pairs at a time,20,1,0,0,14169,10088721
+"0af4d4a2-luna undone, 4 points, PASS",Random cases,20,17,0,0,11645,6996101
+"0af4d4a2-luna undone, 4 points, PASS",with 10 old results,20,20,0,0,4781,1456869
+"0af4d4a2-luna undone, 4 points, PASS",8 pairs at a time,20,20,0,0,11227,6477123
+"0af4d4a2-luna undone, 10 points, PASS",Random cases,20,20,0,0,2218,270108
+"0af4d4a2-luna undone, 10 points, PASS",with 10 old results,20,20,0,0,1343,118353
+"0af4d4a2-luna undone, 10 points, PASS",8 pairs at a time,20,20,0,0,2532,333876
+"0af4d4a2-luna undone, nothing changed",Random cases,20,20,0,0,7714,3086624
+"0af4d4a2-luna undone, nothing changed",with 10 old results,20,20,0,0,3226,663838
+"0af4d4a2-luna undone, nothing changed",8 pairs at a time,20,20,0,0,7284,2758228
+"02c624cc-luna, 2 points, PASS",Random cases,20,0,0,0,20800,21632000
+"02c624cc-luna, 2 points, PASS",with 10 old results,20,9,0,0,17797,16765223
+"02c624cc-luna, 2 points, PASS",8 pairs at a time,20,1,0,0,20609,21271201
+"02c624cc-luna, 3 points, PASS",Random cases,20,13,0,0,16622,14582394
+"02c624cc-luna, 3 points, PASS",with 10 old results,20,17,0,0,10444,7071756
+"02c624cc-luna, 3 points, PASS",8 pairs at a time,20,15,0,0,15775,13326991
+"02c624cc-luna, 4 points, PASS",Random cases,20,20,0,0,10750,6264706
+"02c624cc-luna, 4 points, PASS",with 10 old results,20,19,0,0,7367,4093053
+"02c624cc-luna, 4 points, PASS",8 pairs at a time,20,20,0,0,9940,5148308
+"02c624cc-luna, 10 points, PASS",Random cases,20,20,0,0,1940,209424
+"02c624cc-luna, 10 points, PASS",with 10 old results,20,20,0,0,1698,206632
+"02c624cc-luna, 10 points, PASS",8 pairs at a time,20,20,0,0,2492,348836
+"02c624cc-luna, nothing changed",Random cases,20,20,0,0,8225,3681775
+"02c624cc-luna, nothing changed",with 10 old results,20,20,0,0,6220,2537210
+"02c624cc-luna, nothing changed",8 pairs at a time,20,20,0,0,7548,3082148
+"02c624cc-luna undone, 2 points, PASS",Random cases,20,0,0,0,20800,21632000
+"02c624cc-luna undone, 2 points, PASS",with 10 old results,20,13,0,0,15388,13577266
+"02c624cc-luna undone, 2 points, PASS",8 pairs at a time,20,0,0,0,20800,21632000
+"02c624cc-luna undone, 3 points, PASS",Random cases,20,7,0,0,19742,19669268
+"02c624cc-luna undone, 3 points, PASS",with 10 old results,20,19,0,0,12717,9328407
+"02c624cc-luna undone, 3 points, PASS",8 pairs at a time,20,12,0,0,18548,17475996
+"02c624cc-luna undone, 4 points, PASS",Random cases,20,20,0,0,13558,9827484
+"02c624cc-luna undone, 4 points, PASS",with 10 old results,20,20,0,0,7426,3673412
+"02c624cc-luna undone, 4 points, PASS",8 pairs at a time,20,20,0,0,12988,8769700
+"02c624cc-luna undone, 10 points, PASS",Random cases,20,20,0,0,2175,260869
+"02c624cc-luna undone, 10 points, PASS",with 10 old results,20,20,0,0,1596,200238
+"02c624cc-luna undone, 10 points, PASS",8 pairs at a time,20,20,0,0,2268,283876
+"02c624cc-luna undone, nothing changed",Random cases,20,20,0,0,7644,3205156
+"02c624cc-luna undone, nothing changed",with 10 old results,20,20,0,0,4437,1165065
+"02c624cc-luna undone, nothing changed",8 pairs at a time,20,20,0,0,7628,3124420
+"cb0e7dce-luna, 3 points, PASS",Random cases,20,1,0,0,26349,34715961
+"cb0e7dce-luna, 3 points, PASS",with 10 old results,20,19,0,0,14299,11961785
+"cb0e7dce-luna, 3 points, PASS",8 pairs at a time,20,1,0,0,26400,34848000
+"cb0e7dce-luna, 4 points, PASS",Random cases,20,20,0,0,17664,16302398
+"cb0e7dce-luna, 4 points, PASS",with 10 old results,20,20,0,0,6290,2321600
+"cb0e7dce-luna, 4 points, PASS",8 pairs at a time,20,19,0,0,19395,19869475
+"cb0e7dce-luna, 10 points, PASS",Random cases,20,20,0,0,2717,389955
+"cb0e7dce-luna, 10 points, PASS",with 10 old results,20,20,0,0,1533,142831
+"cb0e7dce-luna, 10 points, PASS",8 pairs at a time,20,20,0,0,2588,369124
+"cb0e7dce-luna, nothing changed",Random cases,20,20,0,0,7472,3051062
+"cb0e7dce-luna, nothing changed",with 10 old results,20,20,0,0,4550,1453982
+"cb0e7dce-luna, nothing changed",8 pairs at a time,20,20,0,0,8324,3802100
+"cb0e7dce-luna undone, 2 points, PASS",Random cases,20,12,0,0,21941,25826537
+"cb0e7dce-luna undone, 2 points, PASS",with 10 old results,20,9,0,0,22026,26591984
+"cb0e7dce-luna undone, 2 points, PASS",8 pairs at a time,20,8,0,0,22384,26670808
+"cb0e7dce-luna undone, 3 points, PASS",Random cases,20,19,0,0,14389,12265181
+"cb0e7dce-luna undone, 3 points, PASS",with 10 old results,20,15,0,0,13875,13920279
+"cb0e7dce-luna undone, 3 points, PASS",8 pairs at a time,20,19,0,0,14059,11685043
+"cb0e7dce-luna undone, 4 points, PASS",Random cases,20,20,0,0,9778,5961660
+"cb0e7dce-luna undone, 4 points, PASS",with 10 old results,20,20,0,0,8751,5873607
+"cb0e7dce-luna undone, 4 points, PASS",8 pairs at a time,20,20,0,0,9076,4518740
+"cb0e7dce-luna undone, 10 points, PASS",Random cases,20,20,0,0,2057,264957
+"cb0e7dce-luna undone, 10 points, PASS",with 10 old results,20,20,0,0,2286,443160
+"cb0e7dce-luna undone, 10 points, PASS",8 pairs at a time,20,20,0,0,2580,444692
+"cb0e7dce-luna undone, nothing changed",Random cases,20,20,0,0,8073,3640713
+"cb0e7dce-luna undone, nothing changed",with 10 old results,20,20,0,0,5427,1820397
+"cb0e7dce-luna undone, nothing changed",8 pairs at a time,20,20,0,0,7612,3246756
+"4ec7f96c-luna, 2 points, PASS",Random cases,20,13,0,0,20153,22177749
+"4ec7f96c-luna, 2 points, PASS",with 10 old results,20,11,0,0,18439,20757789
+"4ec7f96c-luna, 2 points, PASS",8 pairs at a time,20,13,0,0,21213,24066173
+"4ec7f96c-luna, 2 points, BLOCK",Random cases,20,0,0,0,26400,34848000
+"4ec7f96c-luna, 2 points, BLOCK",with 10 old results,20,0,12,0,22060,25725060
+"4ec7f96c-luna, 2 points, BLOCK",8 pairs at a time,20,0,2,0,25738,33350194
+"4ec7f96c-luna, 3 points, PASS",Random cases,20,19,0,0,12233,8939325
+"4ec7f96c-luna, 3 points, PASS",with 10 old results,20,14,0,0,17501,19657177
+"4ec7f96c-luna, 3 points, PASS",8 pairs at a time,20,19,0,0,12395,9571635
+"4ec7f96c-luna, 4 points, PASS",Random cases,20,20,0,0,7819,3495281
+"4ec7f96c-luna, 4 points, PASS",with 10 old results,20,18,0,0,9981,8060109
+"4ec7f96c-luna, 4 points, PASS",8 pairs at a time,20,20,0,0,8292,4233268
+"4ec7f96c-luna, 10 points, PASS",Random cases,20,20,0,0,2131,287407
+"4ec7f96c-luna, 10 points, PASS",with 10 old results,20,20,0,0,1827,229715
+"4ec7f96c-luna, 10 points, PASS",8 pairs at a time,20,20,0,0,2244,282484
+"4ec7f96c-luna, nothing changed",Random cases,20,20,0,0,6176,2100056
+"4ec7f96c-luna, nothing changed",with 10 old results,20,20,0,0,4163,1242459
+"4ec7f96c-luna, nothing changed",8 pairs at a time,20,20,0,0,6596,2457588
+"4ec7f96c-luna undone, 10 points, PASS",Random cases,20,20,0,0,2760,400392
+"4ec7f96c-luna undone, 10 points, PASS",with 10 old results,20,20,0,0,1842,191682
+"4ec7f96c-luna undone, 10 points, PASS",8 pairs at a time,20,20,0,0,2796,405892
+"4ec7f96c-luna undone, nothing changed",Random cases,20,20,0,0,7217,2913969
+"4ec7f96c-luna undone, nothing changed",with 10 old results,20,20,0,0,4257,1212727
+"4ec7f96c-luna undone, nothing changed",8 pairs at a time,20,20,0,0,7628,3274948
+"7d80f074-luna, 2 points, PASS",Random cases,20,10,0,0,22088,25687598
+"7d80f074-luna, 2 points, PASS",with 10 old results,20,6,0,0,22668,27926162
+"7d80f074-luna, 2 points, PASS",8 pairs at a time,20,16,0,0,19672,21087520
+"7d80f074-luna, 2 points, BLOCK",Random cases,20,0,0,0,26400,34848000
+"7d80f074-luna, 2 points, BLOCK",with 10 old results,20,0,12,0,21299,24446891
+"7d80f074-luna, 2 points, BLOCK",8 pairs at a time,20,0,0,0,26400,34848000
+"7d80f074-luna, 3 points, PASS",Random cases,20,18,0,0,12381,10205769
+"7d80f074-luna, 3 points, PASS",with 10 old results,20,12,0,0,19336,21997468
+"7d80f074-luna, 3 points, PASS",8 pairs at a time,20,18,0,0,13602,12042258
+"7d80f074-luna, 4 points, PASS",Random cases,20,20,0,0,6786,2761188
+"7d80f074-luna, 4 points, PASS",with 10 old results,20,20,0,0,10635,7737473
+"7d80f074-luna, 4 points, PASS",8 pairs at a time,20,20,0,0,9452,5377796
+"7d80f074-luna, 10 points, PASS",Random cases,20,20,0,0,2014,276154
+"7d80f074-luna, 10 points, PASS",with 10 old results,20,20,0,0,2328,459436
+"7d80f074-luna, 10 points, PASS",8 pairs at a time,20,20,0,0,2220,317444
+"7d80f074-luna, nothing changed",Random cases,20,20,0,0,7587,3190633
+"7d80f074-luna, nothing changed",with 10 old results,20,20,0,0,6501,3129493
+"7d80f074-luna, nothing changed",8 pairs at a time,20,20,0,0,7364,2916980
+"7d80f074-luna undone, 10 points, PASS",Random cases,20,20,0,0,3008,504798
+"7d80f074-luna undone, 10 points, PASS",with 10 old results,20,20,0,0,1915,306045
+"7d80f074-luna undone, 10 points, PASS",8 pairs at a time,20,20,0,0,2652,380388
+"7d80f074-luna undone, nothing changed",Random cases,20,20,0,0,6636,2401448
+"7d80f074-luna undone, nothing changed",with 10 old results,20,20,0,0,4581,1664937
+"7d80f074-luna undone, nothing changed",8 pairs at a time,20,20,0,0,7116,2697540
+"a0170aa4-luna, 4 points, PASS",Random cases,20,18,0,0,20760,22747304
+"a0170aa4-luna, 4 points, PASS",with 10 old results,20,20,0,0,7778,3454418
+"a0170aa4-luna, 4 points, PASS",8 pairs at a time,20,20,0,0,21100,23489540
+"a0170aa4-luna, 10 points, PASS",Random cases,20,20,0,0,2606,370604
+"a0170aa4-luna, 10 points, PASS",with 10 old results,20,20,0,0,1506,140378
+"a0170aa4-luna, 10 points, PASS",8 pairs at a time,20,20,0,0,2372,318068
+"a0170aa4-luna, nothing changed",Random cases,20,20,0,0,6849,2566143
+"a0170aa4-luna, nothing changed",with 10 old results,20,20,0,0,2996,636334
+"a0170aa4-luna, nothing changed",8 pairs at a time,20,20,0,0,6924,2588356
+"a0170aa4-luna undone, 2 points, PASS",Random cases,20,12,0,0,24868,33678376
+"a0170aa4-luna undone, 2 points, PASS",with 10 old results,20,9,0,0,24353,33801703
+"a0170aa4-luna undone, 2 points, PASS",8 pairs at a time,20,18,0,0,20154,22314690
+"a0170aa4-luna undone, 3 points, PASS",Random cases,20,20,0,0,12986,9812996
+"a0170aa4-luna undone, 3 points, PASS",with 10 old results,20,16,0,0,16471,17924853
+"a0170aa4-luna undone, 3 points, PASS",8 pairs at a time,20,20,0,0,13116,9559716
+"a0170aa4-luna undone, 4 points, PASS",Random cases,20,20,0,0,8622,4256754
+"a0170aa4-luna undone, 4 points, PASS",with 10 old results,20,20,0,0,6594,3367908
+"a0170aa4-luna undone, 4 points, PASS",8 pairs at a time,20,20,0,0,7404,3463684
+"a0170aa4-luna undone, 10 points, PASS",Random cases,20,20,0,0,1909,210447
+"a0170aa4-luna undone, 10 points, PASS",with 10 old results,20,20,0,0,1921,297349
+"a0170aa4-luna undone, 10 points, PASS",8 pairs at a time,20,20,0,0,2260,293780
+"a0170aa4-luna undone, nothing changed",Random cases,20,20,0,0,6831,2523317
+"a0170aa4-luna undone, nothing changed",with 10 old results,20,20,0,0,3752,829640
+"a0170aa4-luna undone, nothing changed",8 pairs at a time,20,20,0,0,6756,2559412
+"d119b5a1-luna, 2 points, PASS",Random cases,20,9,0,0,29365,43853577
+"d119b5a1-luna, 2 points, PASS",with 10 old results,20,18,0,0,13172,11313302
+"d119b5a1-luna, 2 points, PASS",8 pairs at a time,20,8,0,0,29752,44820072
+"d119b5a1-luna, 3 points, PASS",Random cases,20,20,0,0,17237,16078139
+"d119b5a1-luna, 3 points, PASS",with 10 old results,20,20,0,0,8163,4486127
+"d119b5a1-luna, 3 points, PASS",8 pairs at a time,20,20,0,0,15788,13389316
+"d119b5a1-luna, 4 points, PASS",Random cases,20,20,0,0,10210,5681864
+"d119b5a1-luna, 4 points, PASS",with 10 old results,20,20,0,0,4802,1466148
+"d119b5a1-luna, 4 points, PASS",8 pairs at a time,20,20,0,0,10252,5782468
+"d119b5a1-luna, 10 points, PASS",Random cases,20,20,0,0,2156,257092
+"d119b5a1-luna, 10 points, PASS",with 10 old results,20,20,0,0,1294,104894
+"d119b5a1-luna, 10 points, PASS",8 pairs at a time,20,20,0,0,2092,248836
+"d119b5a1-luna, nothing changed",Random cases,20,20,0,0,7004,2743468
+"d119b5a1-luna, nothing changed",with 10 old results,20,20,0,0,3571,738865
+"d119b5a1-luna, nothing changed",8 pairs at a time,20,20,0,0,8132,3689204
+"d119b5a1-luna undone, 2 points, PASS",Random cases,20,1,0,0,31970,51104900
+"d119b5a1-luna undone, 2 points, PASS",with 10 old results,20,18,0,0,16451,18170709
+"d119b5a1-luna undone, 2 points, PASS",8 pairs at a time,20,2,0,0,31778,50518850
+"d119b5a1-luna undone, 3 points, PASS",Random cases,20,20,0,0,17109,15029335
+"d119b5a1-luna undone, 3 points, PASS",with 10 old results,20,20,0,0,9621,6737639
+"d119b5a1-luna undone, 3 points, PASS",8 pairs at a time,20,20,0,0,18300,17836196
+"d119b5a1-luna undone, 4 points, PASS",Random cases,20,20,0,0,10450,5727150
+"d119b5a1-luna undone, 4 points, PASS",with 10 old results,20,20,0,0,5753,2776521
+"d119b5a1-luna undone, 4 points, PASS",8 pairs at a time,20,20,0,0,10084,5387444
+"d119b5a1-luna undone, 10 points, PASS",Random cases,20,20,0,0,2090,232096
+"d119b5a1-luna undone, 10 points, PASS",with 10 old results,20,20,0,0,1633,186969
+"d119b5a1-luna undone, 10 points, PASS",8 pairs at a time,20,20,0,0,2140,265188
+"d119b5a1-luna undone, nothing changed",Random cases,20,20,0,0,6750,2515002
+"d119b5a1-luna undone, nothing changed",with 10 old results,20,20,0,0,3186,718526
+"d119b5a1-luna undone, nothing changed",8 pairs at a time,20,20,0,0,6740,2325524
+"a4d0d42f-luna, 2 points, PASS",Random cases,20,18,0,0,21500,24891234
+"a4d0d42f-luna, 2 points, PASS",with 10 old results,20,16,0,0,20957,28009647
+"a4d0d42f-luna, 2 points, PASS",8 pairs at a time,20,18,0,0,20378,23877186
+"a4d0d42f-luna, 3 points, PASS",Random cases,20,20,0,0,11412,7792154
+"a4d0d42f-luna, 3 points, PASS",with 10 old results,20,20,0,0,8442,4672880
+"a4d0d42f-luna, 3 points, PASS",8 pairs at a time,20,20,0,0,12860,9724068
+"a4d0d42f-luna, 4 points, PASS",Random cases,20,20,0,0,7789,3453439
+"a4d0d42f-luna, 4 points, PASS",with 10 old results,20,20,0,0,6152,3078620
+"a4d0d42f-luna, 4 points, PASS",8 pairs at a time,20,20,0,0,7180,2991812
+"a4d0d42f-luna, 10 points, PASS",Random cases,20,20,0,0,1766,185894
+"a4d0d42f-luna, 10 points, PASS",with 10 old results,20,20,0,0,1880,266530
+"a4d0d42f-luna, 10 points, PASS",8 pairs at a time,20,20,0,0,2028,223364
+"a4d0d42f-luna, nothing changed",Random cases,20,20,0,0,6478,2271444
+"a4d0d42f-luna, nothing changed",with 10 old results,20,20,0,0,3118,684504
+"a4d0d42f-luna, nothing changed",8 pairs at a time,20,20,0,0,6396,2190372
+"a4d0d42f-luna undone, 4 points, PASS",Random cases,20,20,0,0,20771,22337553
+"a4d0d42f-luna undone, 4 points, PASS",with 10 old results,20,20,0,0,7170,3304324
+"a4d0d42f-luna undone, 4 points, PASS",8 pairs at a time,20,20,0,0,23380,28142228
+"a4d0d42f-luna undone, 10 points, PASS",Random cases,20,20,0,0,2168,249332
+"a4d0d42f-luna undone, 10 points, PASS",with 10 old results,20,20,0,0,1420,139606
+"a4d0d42f-luna undone, 10 points, PASS",8 pairs at a time,20,20,0,0,2324,288660
+"a4d0d42f-luna undone, nothing changed",Random cases,20,20,0,0,7170,2654102
+"a4d0d42f-luna undone, nothing changed",with 10 old results,20,20,0,0,3961,1057515
+"a4d0d42f-luna undone, nothing changed",8 pairs at a time,20,20,0,0,5812,1793876
+"e4b1b788-luna, 10 points, PASS",Random cases,20,20,0,0,3031,479427
+"e4b1b788-luna, 10 points, PASS",with 10 old results,20,20,0,0,1489,124197
+"e4b1b788-luna, 10 points, PASS",8 pairs at a time,20,20,0,0,3012,472308
+"e4b1b788-luna, nothing changed",Random cases,20,20,0,0,6620,2389580
+"e4b1b788-luna, nothing changed",with 10 old results,20,20,0,0,4851,1487245
+"e4b1b788-luna, nothing changed",8 pairs at a time,20,20,0,0,5988,1913396
+"e4b1b788-luna undone, 2 points, PASS",Random cases,20,17,0,0,17424,19835770
+"e4b1b788-luna undone, 2 points, PASS",with 10 old results,20,14,0,0,19948,27071604
+"e4b1b788-luna undone, 2 points, PASS",8 pairs at a time,20,15,0,0,20271,26022191
+"e4b1b788-luna undone, 2 points, BLOCK",Random cases,20,0,10,0,29811,46005439
+"e4b1b788-luna undone, 2 points, BLOCK",with 10 old results,20,0,16,0,18878,24041694
+"e4b1b788-luna undone, 2 points, BLOCK",8 pairs at a time,20,0,14,0,28981,43115837
+"e4b1b788-luna undone, 3 points, PASS",Random cases,20,19,0,0,10402,7757902
+"e4b1b788-luna undone, 3 points, PASS",with 10 old results,20,20,0,0,10700,9535486
+"e4b1b788-luna undone, 3 points, PASS",8 pairs at a time,20,18,0,0,11898,10769122
+"e4b1b788-luna undone, 3 points, BLOCK",Random cases,20,0,13,0,29338,43956314
+"e4b1b788-luna undone, 3 points, BLOCK",with 10 old results,20,0,20,0,10598,6418566
+"e4b1b788-luna undone, 3 points, BLOCK",8 pairs at a time,20,0,13,0,28909,42802285
+"e4b1b788-luna undone, 4 points, PASS",Random cases,20,20,0,0,8880,6061354
+"e4b1b788-luna undone, 4 points, PASS",with 10 old results,20,20,0,0,9566,6225738
+"e4b1b788-luna undone, 4 points, PASS",8 pairs at a time,20,20,0,0,7140,3180980
+"e4b1b788-luna undone, 10 points, PASS",Random cases,20,20,0,0,1544,141584
+"e4b1b788-luna undone, 10 points, PASS",with 10 old results,20,20,0,0,2156,358516
+"e4b1b788-luna undone, 10 points, PASS",8 pairs at a time,20,20,0,0,2108,358308
+"e4b1b788-luna undone, nothing changed",Random cases,20,20,0,0,6676,2361996
+"e4b1b788-luna undone, nothing changed",with 10 old results,20,20,0,0,2972,638334
+"e4b1b788-luna undone, nothing changed",8 pairs at a time,20,20,0,0,6420,2189588
+"38a7a7e8-luna, 3 points, PASS",Random cases,20,3,0,0,34710,60330516
+"38a7a7e8-luna, 3 points, PASS",with 10 old results,20,20,0,0,10288,5952342
+"38a7a7e8-luna, 3 points, PASS",8 pairs at a time,20,3,0,0,34915,60997763
+"38a7a7e8-luna, 4 points, PASS",Random cases,20,20,0,0,17065,14886767
+"38a7a7e8-luna, 4 points, PASS",with 10 old results,20,20,0,0,5922,2166846
+"38a7a7e8-luna, 4 points, PASS",8 pairs at a time,20,20,0,0,16220,13440740
+"38a7a7e8-luna, 10 points, PASS",Random cases,20,20,0,0,2037,216951
+"38a7a7e8-luna, 10 points, PASS",with 10 old results,20,20,0,0,1220,90312
+"38a7a7e8-luna, 10 points, PASS",8 pairs at a time,20,20,0,0,2204,257252
+"38a7a7e8-luna, nothing changed",Random cases,20,20,0,0,6584,2223042
+"38a7a7e8-luna, nothing changed",with 10 old results,20,20,0,0,2943,531795
+"38a7a7e8-luna, nothing changed",8 pairs at a time,20,20,0,0,6588,2248740
+"38a7a7e8-luna undone, 2 points, PASS",Random cases,20,19,0,0,24301,31464323
+"38a7a7e8-luna undone, 2 points, PASS",with 10 old results,20,20,0,0,14609,14517841
+"38a7a7e8-luna undone, 2 points, PASS",8 pairs at a time,20,20,0,0,23252,29036692
+"38a7a7e8-luna undone, 3 points, PASS",Random cases,20,20,0,0,12165,9448217
+"38a7a7e8-luna undone, 3 points, PASS",with 10 old results,20,20,0,0,10253,8324359
+"38a7a7e8-luna undone, 3 points, PASS",8 pairs at a time,20,20,0,0,13460,9936148
+"38a7a7e8-luna undone, 4 points, PASS",Random cases,20,20,0,0,7801,3580071
+"38a7a7e8-luna undone, 4 points, PASS",with 10 old results,20,20,0,0,6984,3470128
+"38a7a7e8-luna undone, 4 points, PASS",8 pairs at a time,20,20,0,0,7556,3212916
+"38a7a7e8-luna undone, 10 points, PASS",Random cases,20,20,0,0,1743,189955
+"38a7a7e8-luna undone, 10 points, PASS",with 10 old results,20,20,0,0,1499,192993
+"38a7a7e8-luna undone, 10 points, PASS",8 pairs at a time,20,20,0,0,2172,295972
+"38a7a7e8-luna undone, nothing changed",Random cases,20,20,0,0,5718,1806040
+"38a7a7e8-luna undone, nothing changed",with 10 old results,20,20,0,0,3734,833108
+"38a7a7e8-luna undone, nothing changed",8 pairs at a time,20,20,0,0,6820,2576436
+"8bbf34cc-luna, 2 points, PASS",Random cases,20,19,0,0,22647,29803953
+"8bbf34cc-luna, 2 points, PASS",with 10 old results,20,16,0,0,20725,30642247
+"8bbf34cc-luna, 2 points, PASS",8 pairs at a time,20,19,0,0,20027,21855139
+"8bbf34cc-luna, 3 points, PASS",Random cases,20,20,0,0,14623,12805611
+"8bbf34cc-luna, 3 points, PASS",with 10 old results,20,20,0,0,13002,13103846
+"8bbf34cc-luna, 3 points, PASS",8 pairs at a time,20,20,0,0,9812,5433876
+"8bbf34cc-luna, 4 points, PASS",Random cases,20,20,0,0,8075,3892033
+"8bbf34cc-luna, 4 points, PASS",with 10 old results,20,20,0,0,7760,4981172
+"8bbf34cc-luna, 4 points, PASS",8 pairs at a time,20,20,0,0,7660,3435012
+"8bbf34cc-luna, 10 points, PASS",Random cases,20,20,0,0,1527,160203
+"8bbf34cc-luna, 10 points, PASS",with 10 old results,20,20,0,0,1377,133613
+"8bbf34cc-luna, 10 points, PASS",8 pairs at a time,20,20,0,0,2068,256916
+"8bbf34cc-luna, nothing changed",Random cases,20,20,0,0,6772,2470432
+"8bbf34cc-luna, nothing changed",with 10 old results,20,20,0,0,4397,1207291
+"8bbf34cc-luna, nothing changed",8 pairs at a time,20,20,0,0,6692,2454836
+"8bbf34cc-luna undone, 4 points, PASS",Random cases,20,20,0,0,23653,28812965
+"8bbf34cc-luna undone, 4 points, PASS",with 10 old results,20,20,0,0,7398,3568264
+"8bbf34cc-luna undone, 4 points, PASS",8 pairs at a time,20,20,0,0,22172,25281764
+"8bbf34cc-luna undone, 10 points, PASS",Random cases,20,20,0,0,2129,238107
+"8bbf34cc-luna undone, 10 points, PASS",with 10 old results,20,20,0,0,1269,116069
+"8bbf34cc-luna undone, 10 points, PASS",8 pairs at a time,20,20,0,0,2300,295204
+"8bbf34cc-luna undone, nothing changed",Random cases,20,20,0,0,6144,2092724
+"8bbf34cc-luna undone, nothing changed",with 10 old results,20,20,0,0,4305,1209585
+"8bbf34cc-luna undone, nothing changed",8 pairs at a time,20,20,0,0,6732,2528196
+"9072e8e8-luna, 2 points, PASS",Random cases,20,17,0,0,35322,67117420
+"9072e8e8-luna, 2 points, PASS",with 10 old results,20,19,0,0,21604,30723394
+"9072e8e8-luna, 2 points, PASS",8 pairs at a time,20,15,0,0,37831,75858671
+"9072e8e8-luna, 3 points, PASS",Random cases,20,20,0,0,17066,15623566
+"9072e8e8-luna, 3 points, PASS",with 10 old results,20,20,0,0,8780,5263626
+"9072e8e8-luna, 3 points, PASS",8 pairs at a time,20,20,0,0,16340,14311828
+"9072e8e8-luna, 4 points, PASS",Random cases,20,20,0,0,9724,5496414
+"9072e8e8-luna, 4 points, PASS",with 10 old results,20,20,0,0,8877,5080531
+"9072e8e8-luna, 4 points, PASS",8 pairs at a time,20,20,0,0,9780,5280468
+"9072e8e8-luna, 10 points, PASS",Random cases,20,20,0,0,1925,227533
+"9072e8e8-luna, 10 points, PASS",with 10 old results,20,20,0,0,2524,453672
+"9072e8e8-luna, 10 points, PASS",8 pairs at a time,20,20,0,0,2252,293572
+"9072e8e8-luna, nothing changed",Random cases,20,20,0,0,6405,2250313
+"9072e8e8-luna, nothing changed",with 10 old results,20,20,0,0,4429,1233855
+"9072e8e8-luna, nothing changed",8 pairs at a time,20,20,0,0,6708,2550612
+"9072e8e8-luna undone, 2 points, PASS",Random cases,20,18,0,0,34520,63747216
+"9072e8e8-luna undone, 2 points, PASS",with 10 old results,20,20,0,0,18118,19964630
+"9072e8e8-luna undone, 2 points, PASS",8 pairs at a time,20,18,0,0,34434,62898002
+"9072e8e8-luna undone, 3 points, PASS",Random cases,20,20,0,0,15450,13746878
+"9072e8e8-luna undone, 3 points, PASS",with 10 old results,20,20,0,0,13383,11086039
+"9072e8e8-luna undone, 3 points, PASS",8 pairs at a time,20,20,0,0,16828,14939428
+"9072e8e8-luna undone, 4 points, PASS",Random cases,20,20,0,0,11642,7559306
+"9072e8e8-luna undone, 4 points, PASS",with 10 old results,20,20,0,0,6534,2787322
+"9072e8e8-luna undone, 4 points, PASS",8 pairs at a time,20,20,0,0,9292,5049028
+"9072e8e8-luna undone, 10 points, PASS",Random cases,20,20,0,0,2092,264304
+"9072e8e8-luna undone, 10 points, PASS",with 10 old results,20,20,0,0,1239,88425
+"9072e8e8-luna undone, 10 points, PASS",8 pairs at a time,20,20,0,0,2036,242772
+"9072e8e8-luna undone, nothing changed",Random cases,20,20,0,0,7188,2910284
+"9072e8e8-luna undone, nothing changed",with 10 old results,20,20,0,0,5579,2225753
+"9072e8e8-luna undone, nothing changed",8 pairs at a time,20,20,0,0,6908,2616484
+"sonnet-to-haiku, 2 points, PASS",Random cases,20,15,0,0,40939,109972747
+"sonnet-to-haiku, 2 points, PASS",with 10 old results,20,9,0,0,51038,149758990
+"sonnet-to-haiku, 2 points, PASS",8 pairs at a time,20,16,0,0,36904,91759808
+"sonnet-to-haiku, 2 points, BLOCK",Random cases,20,0,20,0,22693,27780175
+"sonnet-to-haiku, 2 points, BLOCK",with 10 old results,20,0,20,0,17341,24264853
+"sonnet-to-haiku, 2 points, BLOCK",8 pairs at a time,20,0,20,0,24380,34795428
+"sonnet-to-haiku, 3 points, PASS",Random cases,20,20,0,0,21041,32786923
+"sonnet-to-haiku, 3 points, PASS",with 10 old results,20,20,0,0,17508,19912284
+"sonnet-to-haiku, 3 points, PASS",8 pairs at a time,20,20,0,0,11196,8326564
+"sonnet-to-haiku, 3 points, BLOCK",Random cases,20,0,20,0,23319,29108065
+"sonnet-to-haiku, 3 points, BLOCK",with 10 old results,20,0,20,0,8499,5597495
+"sonnet-to-haiku, 3 points, BLOCK",8 pairs at a time,20,0,20,0,22452,26259156
+"sonnet-to-haiku, 4 points, PASS",Random cases,20,20,0,0,10210,7258558
+"sonnet-to-haiku, 4 points, PASS",with 10 old results,20,20,0,0,15850,15611172
+"sonnet-to-haiku, 4 points, PASS",8 pairs at a time,20,20,0,0,12732,10775716
+"sonnet-to-haiku, 10 points, PASS",Random cases,20,20,0,0,1983,254167
+"sonnet-to-haiku, 10 points, PASS",with 10 old results,20,20,0,0,3496,662352
+"sonnet-to-haiku, 10 points, PASS",8 pairs at a time,20,20,0,0,2932,603988
+"sonnet-to-haiku, nothing changed",Random cases,20,20,0,0,5031,1311093
+"sonnet-to-haiku, nothing changed",with 10 old results,20,20,0,0,2546,377136
+"sonnet-to-haiku, nothing changed",8 pairs at a time,20,20,0,0,5364,1505364
+"sonnet-to-haiku undone, 10 points, PASS",Random cases,20,20,0,0,2845,423685
+"sonnet-to-haiku undone, 10 points, PASS",with 10 old results,20,20,0,0,3640,811556
+"sonnet-to-haiku undone, 10 points, PASS",8 pairs at a time,20,20,0,0,2668,373636
+"sonnet-to-haiku undone, nothing changed",Random cases,20,20,0,0,5027,1334141
+"sonnet-to-haiku undone, nothing changed",with 10 old results,20,20,0,0,2186,297562
+"sonnet-to-haiku undone, nothing changed",8 pairs at a time,20,20,0,0,5156,1371700
+"cb0e7dce-terra-to-luna, 4 points, PASS",Random cases,20,12,0,0,23194,27433092
+"cb0e7dce-terra-to-luna, 4 points, PASS",with 10 old results,20,17,0,0,15209,14401877
+"cb0e7dce-terra-to-luna, 4 points, PASS",8 pairs at a time,20,13,0,0,23357,27966909
+"cb0e7dce-terra-to-luna, 10 points, PASS",Random cases,20,20,0,0,2526,346712
+"cb0e7dce-terra-to-luna, 10 points, PASS",with 10 old results,20,20,0,0,3048,695664
+"cb0e7dce-terra-to-luna, 10 points, PASS",8 pairs at a time,20,20,0,0,2932,474836
+"cb0e7dce-terra-to-luna, nothing changed",Random cases,20,20,0,0,7124,2625996
+"cb0e7dce-terra-to-luna, nothing changed",with 10 old results,20,20,0,0,4180,1307310
+"cb0e7dce-terra-to-luna, nothing changed",8 pairs at a time,20,20,0,0,7068,2609380
+"cb0e7dce-terra-to-luna undone, 2 points, PASS",Random cases,20,9,0,0,22001,25639191
+"cb0e7dce-terra-to-luna undone, 2 points, PASS",with 10 old results,20,11,0,0,17953,20055885
+"cb0e7dce-terra-to-luna undone, 2 points, PASS",8 pairs at a time,20,6,0,0,23526,28894182
+"cb0e7dce-terra-to-luna undone, 3 points, PASS",Random cases,20,20,0,0,12700,9629094
+"cb0e7dce-terra-to-luna undone, 3 points, PASS",with 10 old results,20,14,0,0,15947,16873809
+"cb0e7dce-terra-to-luna undone, 3 points, PASS",8 pairs at a time,20,16,0,0,18312,18951936
+"cb0e7dce-terra-to-luna undone, 4 points, PASS",Random cases,20,20,0,0,12692,10206720
+"cb0e7dce-terra-to-luna undone, 4 points, PASS",with 10 old results,20,17,0,0,14922,14423962
+"cb0e7dce-terra-to-luna undone, 4 points, PASS",8 pairs at a time,20,20,0,0,9252,5284916
+"cb0e7dce-terra-to-luna undone, 10 points, PASS",Random cases,20,20,0,0,1927,224529
+"cb0e7dce-terra-to-luna undone, 10 points, PASS",with 10 old results,20,20,0,0,2184,368392
+"cb0e7dce-terra-to-luna undone, 10 points, PASS",8 pairs at a time,20,20,0,0,2108,275620
+"cb0e7dce-terra-to-luna undone, nothing changed",Random cases,20,20,0,0,6770,2687264
+"cb0e7dce-terra-to-luna undone, nothing changed",with 10 old results,20,20,0,0,5683,2274325
+"cb0e7dce-terra-to-luna undone, nothing changed",8 pairs at a time,20,20,0,0,7812,3590900
+"38a7a7e8-terra-to-luna, 4 points, PASS",Random cases,20,19,0,0,28440,40953234
+"38a7a7e8-terra-to-luna, 4 points, PASS",with 10 old results,20,20,0,0,8105,4150413
+"38a7a7e8-terra-to-luna, 4 points, PASS",8 pairs at a time,20,16,0,0,29784,45191264
+"38a7a7e8-terra-to-luna, 10 points, PASS",Random cases,20,20,0,0,2559,347041
+"38a7a7e8-terra-to-luna, 10 points, PASS",with 10 old results,20,20,0,0,2807,586433
+"38a7a7e8-terra-to-luna, 10 points, PASS",8 pairs at a time,20,20,0,0,2268,285028
+"38a7a7e8-terra-to-luna, nothing changed",Random cases,20,20,0,0,5980,1822154
+"38a7a7e8-terra-to-luna, nothing changed",with 10 old results,20,20,0,0,2125,266157
+"38a7a7e8-terra-to-luna, nothing changed",8 pairs at a time,20,20,0,0,5884,1764260
+"38a7a7e8-terra-to-luna undone, 2 points, PASS",Random cases,20,18,0,0,18286,21048314
+"38a7a7e8-terra-to-luna undone, 2 points, PASS",with 10 old results,20,17,0,0,17395,21692223
+"38a7a7e8-terra-to-luna undone, 2 points, PASS",8 pairs at a time,20,17,0,0,21289,26761793
+"38a7a7e8-terra-to-luna undone, 3 points, PASS",Random cases,20,20,0,0,12030,9000046
+"38a7a7e8-terra-to-luna undone, 3 points, PASS",with 10 old results,20,20,0,0,11718,10867072
+"38a7a7e8-terra-to-luna undone, 3 points, PASS",8 pairs at a time,20,20,0,0,13316,10771828
+"38a7a7e8-terra-to-luna undone, 4 points, PASS",Random cases,20,20,0,0,7014,2927422
+"38a7a7e8-terra-to-luna undone, 4 points, PASS",with 10 old results,20,20,0,0,8379,5174841
+"38a7a7e8-terra-to-luna undone, 4 points, PASS",8 pairs at a time,20,20,0,0,8524,4155076
+"38a7a7e8-terra-to-luna undone, 10 points, PASS",Random cases,20,20,0,0,1601,150067
+"38a7a7e8-terra-to-luna undone, 10 points, PASS",with 10 old results,20,20,0,0,1328,135974
+"38a7a7e8-terra-to-luna undone, 10 points, PASS",8 pairs at a time,20,20,0,0,2012,251492
+"38a7a7e8-terra-to-luna undone, nothing changed",Random cases,20,20,0,0,6233,2146125
+"38a7a7e8-terra-to-luna undone, nothing changed",with 10 old results,20,20,0,0,4205,1155811
+"38a7a7e8-terra-to-luna undone, nothing changed",8 pairs at a time,20,20,0,0,6204,2066340
+"9072e8e8-terra-to-luna, 10 points, PASS",Random cases,20,20,0,0,4646,1107782
+"9072e8e8-terra-to-luna, 10 points, PASS",with 10 old results,20,20,0,0,2916,644232
+"9072e8e8-terra-to-luna, 10 points, PASS",8 pairs at a time,20,20,0,0,5452,1535300
+"9072e8e8-terra-to-luna, nothing changed",Random cases,20,20,0,0,6632,2324810
+"9072e8e8-terra-to-luna, nothing changed",with 10 old results,20,20,0,0,2483,353385
+"9072e8e8-terra-to-luna, nothing changed",8 pairs at a time,20,20,0,0,6348,2114628
+"9072e8e8-terra-to-luna undone, 2 points, PASS",Random cases,20,12,0,0,36200,77286368
+"9072e8e8-terra-to-luna undone, 2 points, PASS",with 10 old results,20,6,0,0,41448,93747010
+"9072e8e8-terra-to-luna undone, 2 points, PASS",8 pairs at a time,20,9,0,0,39225,87577017
+"9072e8e8-terra-to-luna undone, 2 points, BLOCK",Random cases,20,0,18,0,26557,43316287
+"9072e8e8-terra-to-luna undone, 2 points, BLOCK",with 10 old results,20,0,18,0,23548,38533718
+"9072e8e8-terra-to-luna undone, 2 points, BLOCK",8 pairs at a time,20,0,20,0,27428,43647540
+"9072e8e8-terra-to-luna undone, 3 points, PASS",Random cases,20,17,0,0,25205,44036299
+"9072e8e8-terra-to-luna undone, 3 points, PASS",with 10 old results,20,20,0,0,20205,26596383
+"9072e8e8-terra-to-luna undone, 3 points, PASS",8 pairs at a time,20,20,0,0,29724,49520356
+"9072e8e8-terra-to-luna undone, 3 points, BLOCK",Random cases,20,0,20,0,13336,10271126
+"9072e8e8-terra-to-luna undone, 3 points, BLOCK",with 10 old results,20,0,20,0,11856,9823312
+"9072e8e8-terra-to-luna undone, 3 points, BLOCK",8 pairs at a time,20,0,20,0,16724,15195796
+"9072e8e8-terra-to-luna undone, 4 points, PASS",Random cases,20,20,0,0,11486,11153104
+"9072e8e8-terra-to-luna undone, 4 points, PASS",with 10 old results,20,20,0,0,15618,14776796
+"9072e8e8-terra-to-luna undone, 4 points, PASS",8 pairs at a time,20,20,0,0,11812,8866228
+"9072e8e8-terra-to-luna undone, 4 points, BLOCK",Random cases,20,0,20,0,12825,9858327
+"9072e8e8-terra-to-luna undone, 4 points, BLOCK",with 10 old results,20,0,20,0,8428,4160772
+"9072e8e8-terra-to-luna undone, 4 points, BLOCK",8 pairs at a time,20,0,20,0,12652,8737156
+"9072e8e8-terra-to-luna undone, 10 points, PASS",Random cases,20,20,0,0,2764,547202
+"9072e8e8-terra-to-luna undone, 10 points, PASS",with 10 old results,20,20,0,0,3247,725731
+"9072e8e8-terra-to-luna undone, 10 points, PASS",8 pairs at a time,20,20,0,0,2692,564596
+"9072e8e8-terra-to-luna undone, nothing changed",Random cases,20,20,0,0,6768,2599638
+"9072e8e8-terra-to-luna undone, nothing changed",with 10 old results,20,20,0,0,5007,1716995
+"9072e8e8-terra-to-luna undone, nothing changed",8 pairs at a time,20,20,0,0,6548,2418836
+"b29df38f-haiku-to-luna, 2 points, PASS",Random cases,20,3,0,0,8387,3936075
+"b29df38f-haiku-to-luna, 2 points, PASS",with 10 old results,20,1,0,0,9153,4378689
+"b29df38f-haiku-to-luna, 2 points, PASS",8 pairs at a time,20,0,0,0,9600,4608000
+"b29df38f-haiku-to-luna, 2 points, BLOCK",Random cases,20,0,7,0,8723,3935989
+"b29df38f-haiku-to-luna, 2 points, BLOCK",with 10 old results,20,0,11,0,7229,2952609
+"b29df38f-haiku-to-luna, 2 points, BLOCK",8 pairs at a time,20,0,6,0,9150,4232886
+"b29df38f-haiku-to-luna, 3 points, PASS",Random cases,20,7,0,0,8214,3630730
+"b29df38f-haiku-to-luna, 3 points, PASS",with 10 old results,20,8,0,0,8241,3756473
+"b29df38f-haiku-to-luna, 3 points, PASS",8 pairs at a time,20,5,0,0,8669,3924021
+"b29df38f-haiku-to-luna, 3 points, BLOCK",Random cases,20,0,16,0,7440,2881194
+"b29df38f-haiku-to-luna, 3 points, BLOCK",with 10 old results,20,1,19,0,4071,1034747
+"b29df38f-haiku-to-luna, 3 points, BLOCK",8 pairs at a time,20,0,15,0,7335,2917695
+"b29df38f-haiku-to-luna, 4 points, PASS",Random cases,20,10,0,0,6786,2881422
+"b29df38f-haiku-to-luna, 4 points, PASS",with 10 old results,20,16,0,0,7590,3021594
+"b29df38f-haiku-to-luna, 4 points, PASS",8 pairs at a time,20,12,0,0,7099,2912299
+"b29df38f-haiku-to-luna, 4 points, BLOCK",Random cases,20,0,20,0,6121,2019269
+"b29df38f-haiku-to-luna, 4 points, BLOCK",with 10 old results,20,0,20,0,3846,827980
+"b29df38f-haiku-to-luna, 4 points, BLOCK",8 pairs at a time,20,0,19,0,6051,1986803
+"b29df38f-haiku-to-luna, 10 points, PASS",Random cases,20,20,0,0,2363,383197
+"b29df38f-haiku-to-luna, 10 points, PASS",with 10 old results,20,20,0,0,2829,476755
+"b29df38f-haiku-to-luna, 10 points, PASS",8 pairs at a time,20,20,0,0,2684,463012
+"b29df38f-haiku-to-luna, nothing changed",Random cases,20,20,0,0,4829,1210057
+"b29df38f-haiku-to-luna, nothing changed",with 10 old results,20,20,0,0,2571,440001
+"b29df38f-haiku-to-luna, nothing changed",8 pairs at a time,20,20,0,0,5132,1389764
+"b29df38f-haiku-to-luna undone, nothing changed",Random cases,20,20,0,0,6629,2243461
+"b29df38f-haiku-to-luna undone, nothing changed",with 10 old results,20,20,0,0,2262,290454
+"b29df38f-haiku-to-luna undone, nothing changed",8 pairs at a time,20,20,0,0,6660,2243700
+"0af4d4a2-haiku-to-luna, 2 points, PASS",Random cases,20,4,0,0,11986,8357690
+"0af4d4a2-haiku-to-luna, 2 points, PASS",with 10 old results,20,2,0,0,13679,9776341
+"0af4d4a2-haiku-to-luna, 2 points, PASS",8 pairs at a time,20,6,0,0,12158,8348918
+"0af4d4a2-haiku-to-luna, 2 points, BLOCK",Random cases,20,0,13,0,11972,7587250
+"0af4d4a2-haiku-to-luna, 2 points, BLOCK",with 10 old results,20,0,9,0,12006,7964636
+"0af4d4a2-haiku-to-luna, 2 points, BLOCK",8 pairs at a time,20,0,8,0,12376,8088872
+"0af4d4a2-haiku-to-luna, 3 points, PASS",Random cases,20,6,0,0,12857,8807125
+"0af4d4a2-haiku-to-luna, 3 points, PASS",with 10 old results,20,8,0,0,11851,8148739
+"0af4d4a2-haiku-to-luna, 3 points, PASS",8 pairs at a time,20,6,0,0,11982,8066710
+"0af4d4a2-haiku-to-luna, 3 points, BLOCK",Random cases,20,0,20,0,7916,3318252
+"0af4d4a2-haiku-to-luna, 3 points, BLOCK",with 10 old results,20,0,17,0,7386,3597594
+"0af4d4a2-haiku-to-luna, 3 points, BLOCK",8 pairs at a time,20,0,19,0,8747,4100451
+"0af4d4a2-haiku-to-luna, 4 points, PASS",Random cases,20,17,0,0,8263,4843945
+"0af4d4a2-haiku-to-luna, 4 points, PASS",with 10 old results,20,14,0,0,9412,5495498
+"0af4d4a2-haiku-to-luna, 4 points, PASS",8 pairs at a time,20,16,0,0,10344,6435328
+"0af4d4a2-haiku-to-luna, 4 points, BLOCK",Random cases,20,0,20,0,6907,2532791
+"0af4d4a2-haiku-to-luna, 4 points, BLOCK",with 10 old results,20,0,18,0,5067,1944409
+"0af4d4a2-haiku-to-luna, 4 points, BLOCK",8 pairs at a time,20,0,20,0,7980,3452548
+"0af4d4a2-haiku-to-luna, 10 points, PASS",Random cases,20,20,0,0,2436,395026
+"0af4d4a2-haiku-to-luna, 10 points, PASS",with 10 old results,20,20,0,0,2634,396590
+"0af4d4a2-haiku-to-luna, 10 points, PASS",8 pairs at a time,20,20,0,0,2548,462804
+"0af4d4a2-haiku-to-luna, nothing changed",Random cases,20,20,0,0,5858,1746178
+"0af4d4a2-haiku-to-luna, nothing changed",with 10 old results,20,20,0,0,1962,214890
+"0af4d4a2-haiku-to-luna, nothing changed",8 pairs at a time,20,20,0,0,5844,1743636
+"0af4d4a2-haiku-to-luna undone, nothing changed",Random cases,20,20,0,0,6913,2489181
+"0af4d4a2-haiku-to-luna undone, nothing changed",with 10 old results,20,20,0,0,2690,449268
+"0af4d4a2-haiku-to-luna undone, nothing changed",8 pairs at a time,20,20,0,0,7540,2946260
+"02c624cc-haiku-to-luna, 2 points, PASS",Random cases,20,3,0,0,19718,20046276
+"02c624cc-haiku-to-luna, 2 points, PASS",with 10 old results,20,3,0,0,18959,19250133
+"02c624cc-haiku-to-luna, 2 points, PASS",8 pairs at a time,20,5,1,0,18430,18520822
+"02c624cc-haiku-to-luna, 2 points, BLOCK",Random cases,20,0,18,0,10890,7181182
+"02c624cc-haiku-to-luna, 2 points, BLOCK",with 10 old results,20,0,6,0,16908,16481568
+"02c624cc-haiku-to-luna, 2 points, BLOCK",8 pairs at a time,20,0,11,0,15243,13692779
+"02c624cc-haiku-to-luna, 3 points, PASS",Random cases,20,12,0,0,16593,15512971
+"02c624cc-haiku-to-luna, 3 points, PASS",with 10 old results,20,11,0,0,16023,14478743
+"02c624cc-haiku-to-luna, 3 points, PASS",8 pairs at a time,20,10,0,0,16426,15109002
+"02c624cc-haiku-to-luna, 3 points, BLOCK",Random cases,20,0,19,0,10861,6573191
+"02c624cc-haiku-to-luna, 3 points, BLOCK",with 10 old results,20,0,16,0,9745,7456811
+"02c624cc-haiku-to-luna, 3 points, BLOCK",8 pairs at a time,20,0,20,0,9116,4688740
+"02c624cc-haiku-to-luna, 4 points, PASS",Random cases,20,16,0,0,13961,10929483
+"02c624cc-haiku-to-luna, 4 points, PASS",with 10 old results,20,13,0,0,12363,10573059
+"02c624cc-haiku-to-luna, 4 points, PASS",8 pairs at a time,20,15,0,0,15151,13046447
+"02c624cc-haiku-to-luna, 4 points, BLOCK",Random cases,20,0,20,0,7190,3142612
+"02c624cc-haiku-to-luna, 4 points, BLOCK",with 10 old results,20,0,20,0,7138,3882002
+"02c624cc-haiku-to-luna, 4 points, BLOCK",8 pairs at a time,20,0,20,0,7652,3294516
+"02c624cc-haiku-to-luna, 10 points, PASS",Random cases,20,20,0,0,2723,588327
+"02c624cc-haiku-to-luna, 10 points, PASS",with 10 old results,20,20,0,0,3352,659060
+"02c624cc-haiku-to-luna, 10 points, PASS",8 pairs at a time,20,20,0,0,3172,673844
+"02c624cc-haiku-to-luna, 10 points, BLOCK",Random cases,20,0,20,0,5047,1306727
+"02c624cc-haiku-to-luna, 10 points, BLOCK",with 10 old results,20,0,20,0,1822,199556
+"02c624cc-haiku-to-luna, 10 points, BLOCK",8 pairs at a time,20,0,20,0,5252,1412340
+"02c624cc-haiku-to-luna, nothing changed",Random cases,20,20,0,0,5833,1779365
+"02c624cc-haiku-to-luna, nothing changed",with 10 old results,20,20,0,0,3250,678842
+"02c624cc-haiku-to-luna, nothing changed",8 pairs at a time,20,20,0,0,5828,1741940
+"02c624cc-haiku-to-luna undone, nothing changed",Random cases,20,20,0,0,7097,2679197
+"02c624cc-haiku-to-luna undone, nothing changed",with 10 old results,20,20,0,0,3367,716289
+"02c624cc-haiku-to-luna undone, nothing changed",8 pairs at a time,20,20,0,0,8116,3453780
+"cb0e7dce-haiku-to-luna, 2 points, PASS",Random cases,20,7,0,0,19469,23791623
+"cb0e7dce-haiku-to-luna, 2 points, PASS",with 10 old results,20,2,0,0,24808,31968800
+"cb0e7dce-haiku-to-luna, 2 points, PASS",8 pairs at a time,20,7,0,0,21903,26513863
+"cb0e7dce-haiku-to-luna, 2 points, BLOCK",Random cases,20,0,15,0,16857,16918677
+"cb0e7dce-haiku-to-luna, 2 points, BLOCK",with 10 old results,20,0,9,0,22128,27075192
+"cb0e7dce-haiku-to-luna, 2 points, BLOCK",8 pairs at a time,20,0,10,0,22442,26328234
+"cb0e7dce-haiku-to-luna, 3 points, PASS",Random cases,20,9,0,0,20347,23797717
+"cb0e7dce-haiku-to-luna, 3 points, PASS",with 10 old results,20,10,0,0,19765,22513061
+"cb0e7dce-haiku-to-luna, 3 points, PASS",8 pairs at a time,20,12,0,0,17676,20479116
+"cb0e7dce-haiku-to-luna, 3 points, BLOCK",Random cases,20,0,18,0,16121,15014959
+"cb0e7dce-haiku-to-luna, 3 points, BLOCK",with 10 old results,20,0,16,0,13184,13302880
+"cb0e7dce-haiku-to-luna, 3 points, BLOCK",8 pairs at a time,20,0,19,0,15515,13381395
+"cb0e7dce-haiku-to-luna, 4 points, PASS",Random cases,20,19,0,0,13825,13004139
+"cb0e7dce-haiku-to-luna, 4 points, PASS",with 10 old results,20,17,0,0,14881,13865445
+"cb0e7dce-haiku-to-luna, 4 points, PASS",8 pairs at a time,20,19,0,0,12746,11267746
+"cb0e7dce-haiku-to-luna, 4 points, BLOCK",Random cases,20,0,19,0,13908,10680892
+"cb0e7dce-haiku-to-luna, 4 points, BLOCK",with 10 old results,20,0,18,0,10627,8764207
+"cb0e7dce-haiku-to-luna, 4 points, BLOCK",8 pairs at a time,20,0,20,0,13732,10259124
+"cb0e7dce-haiku-to-luna, 10 points, PASS",Random cases,20,20,0,0,2422,401702
+"cb0e7dce-haiku-to-luna, 10 points, PASS",with 10 old results,20,20,0,0,3256,742356
+"cb0e7dce-haiku-to-luna, 10 points, PASS",8 pairs at a time,20,20,0,0,2740,609620
+"cb0e7dce-haiku-to-luna, nothing changed",Random cases,20,20,0,0,6378,2151302
+"cb0e7dce-haiku-to-luna, nothing changed",with 10 old results,20,20,0,0,3124,684134
+"cb0e7dce-haiku-to-luna, nothing changed",8 pairs at a time,20,20,0,0,5852,1788132
+"cb0e7dce-haiku-to-luna undone, 10 points, PASS",Random cases,20,20,0,0,4835,1190499
+"cb0e7dce-haiku-to-luna undone, 10 points, PASS",with 10 old results,20,20,0,0,3079,510015
+"cb0e7dce-haiku-to-luna undone, 10 points, PASS",8 pairs at a time,20,20,0,0,5444,1536244
+"cb0e7dce-haiku-to-luna undone, nothing changed",Random cases,20,20,0,0,7975,3566063
+"cb0e7dce-haiku-to-luna undone, nothing changed",with 10 old results,20,20,0,0,6267,2467623
+"cb0e7dce-haiku-to-luna undone, nothing changed",8 pairs at a time,20,20,0,0,7148,2921988
+"4ec7f96c-haiku-to-luna, 2 points, PASS",Random cases,20,5,0,0,22243,27716903
+"4ec7f96c-haiku-to-luna, 2 points, PASS",with 10 old results,20,1,0,0,25117,33106969
+"4ec7f96c-haiku-to-luna, 2 points, PASS",8 pairs at a time,20,4,0,0,24612,31587780
+"4ec7f96c-haiku-to-luna, 2 points, BLOCK",Random cases,20,0,13,0,18131,19816183
+"4ec7f96c-haiku-to-luna, 2 points, BLOCK",with 10 old results,20,0,6,0,22803,28038361
+"4ec7f96c-haiku-to-luna, 2 points, BLOCK",8 pairs at a time,20,0,11,0,19195,21402011
+"4ec7f96c-haiku-to-luna, 3 points, PASS",Random cases,20,13,0,0,19329,22463359
+"4ec7f96c-haiku-to-luna, 3 points, PASS",with 10 old results,20,5,0,0,22705,28982673
+"4ec7f96c-haiku-to-luna, 3 points, PASS",8 pairs at a time,20,16,0,0,16088,16639648
+"4ec7f96c-haiku-to-luna, 3 points, BLOCK",Random cases,20,0,20,0,9575,5315623
+"4ec7f96c-haiku-to-luna, 3 points, BLOCK",with 10 old results,20,0,11,0,18350,20829012
+"4ec7f96c-haiku-to-luna, 3 points, BLOCK",8 pairs at a time,20,0,20,0,12036,8143604
+"4ec7f96c-haiku-to-luna, 4 points, PASS",Random cases,20,19,0,0,10228,8077700
+"4ec7f96c-haiku-to-luna, 4 points, PASS",with 10 old results,20,13,0,0,16213,16969083
+"4ec7f96c-haiku-to-luna, 4 points, PASS",8 pairs at a time,20,20,0,0,12540,10622500
+"4ec7f96c-haiku-to-luna, 4 points, BLOCK",Random cases,20,0,20,0,9572,4914588
+"4ec7f96c-haiku-to-luna, 4 points, BLOCK",with 10 old results,20,0,17,0,11120,10119336
+"4ec7f96c-haiku-to-luna, 4 points, BLOCK",8 pairs at a time,20,0,20,0,9700,5379380
+"4ec7f96c-haiku-to-luna, 10 points, PASS",Random cases,20,20,0,0,2633,548933
+"4ec7f96c-haiku-to-luna, 10 points, PASS",with 10 old results,20,20,0,0,2117,378803
+"4ec7f96c-haiku-to-luna, 10 points, PASS",8 pairs at a time,20,20,0,0,4252,1009252
+"4ec7f96c-haiku-to-luna, nothing changed",Random cases,20,20,0,0,6025,1901595
+"4ec7f96c-haiku-to-luna, nothing changed",with 10 old results,20,20,0,0,2461,388371
+"4ec7f96c-haiku-to-luna, nothing changed",8 pairs at a time,20,20,0,0,5724,1682788
+"4ec7f96c-haiku-to-luna undone, nothing changed",Random cases,20,20,0,0,7401,2870615
+"4ec7f96c-haiku-to-luna undone, nothing changed",with 10 old results,20,20,0,0,5256,1964108
+"4ec7f96c-haiku-to-luna undone, nothing changed",8 pairs at a time,20,20,0,0,7068,2735972
+"7d80f074-haiku-to-luna, 2 points, PASS",Random cases,20,6,0,0,21101,26540625
+"7d80f074-haiku-to-luna, 2 points, PASS",with 10 old results,20,4,0,0,22363,28596333
+"7d80f074-haiku-to-luna, 2 points, PASS",8 pairs at a time,20,8,0,0,21384,26623944
+"7d80f074-haiku-to-luna, 2 points, BLOCK",Random cases,20,0,16,0,16169,15453683
+"7d80f074-haiku-to-luna, 2 points, BLOCK",with 10 old results,20,1,4,0,21766,27873228
+"7d80f074-haiku-to-luna, 2 points, BLOCK",8 pairs at a time,20,0,14,0,17958,18471582
+"7d80f074-haiku-to-luna, 3 points, PASS",Random cases,20,17,0,0,15119,14591917
+"7d80f074-haiku-to-luna, 3 points, PASS",with 10 old results,20,13,0,0,18196,20181998
+"7d80f074-haiku-to-luna, 3 points, PASS",8 pairs at a time,20,16,0,0,18872,19644384
+"7d80f074-haiku-to-luna, 3 points, BLOCK",Random cases,20,0,20,0,9484,4918592
+"7d80f074-haiku-to-luna, 3 points, BLOCK",with 10 old results,20,0,12,0,16450,17750562
+"7d80f074-haiku-to-luna, 3 points, BLOCK",8 pairs at a time,20,0,20,0,9540,5632244
+"7d80f074-haiku-to-luna, 4 points, PASS",Random cases,20,20,0,0,10063,6623349
+"7d80f074-haiku-to-luna, 4 points, PASS",with 10 old results,20,19,0,0,12643,9606741
+"7d80f074-haiku-to-luna, 4 points, PASS",8 pairs at a time,20,19,0,0,14363,12452243
+"7d80f074-haiku-to-luna, 4 points, BLOCK",Random cases,20,0,20,0,7617,3427499
+"7d80f074-haiku-to-luna, 4 points, BLOCK",with 10 old results,20,1,19,0,6456,3412888
+"7d80f074-haiku-to-luna, 4 points, BLOCK",8 pairs at a time,20,0,20,0,8316,3753124
+"7d80f074-haiku-to-luna, 10 points, PASS",Random cases,20,20,0,0,3376,755090
+"7d80f074-haiku-to-luna, 10 points, PASS",with 10 old results,20,20,0,0,2706,465250
+"7d80f074-haiku-to-luna, 10 points, PASS",8 pairs at a time,20,20,0,0,2708,523668
+"7d80f074-haiku-to-luna, nothing changed",Random cases,20,20,0,0,5189,1411977
+"7d80f074-haiku-to-luna, nothing changed",with 10 old results,20,20,0,0,2306,320536
+"7d80f074-haiku-to-luna, nothing changed",8 pairs at a time,20,20,0,0,5508,1547380
+"7d80f074-haiku-to-luna undone, nothing changed",Random cases,20,20,0,0,7308,3059612
+"7d80f074-haiku-to-luna undone, nothing changed",with 10 old results,20,20,0,0,3979,1077697
+"7d80f074-haiku-to-luna undone, nothing changed",8 pairs at a time,20,20,0,0,6652,2335268
+"a0170aa4-haiku-to-luna, 2 points, PASS",Random cases,20,6,0,0,26741,38798655
+"a0170aa4-haiku-to-luna, 2 points, PASS",with 10 old results,20,7,0,0,26821,38456525
+"a0170aa4-haiku-to-luna, 2 points, PASS",8 pairs at a time,20,8,0,0,25152,36125304
+"a0170aa4-haiku-to-luna, 2 points, BLOCK",Random cases,20,0,15,0,21972,26876508
+"a0170aa4-haiku-to-luna, 2 points, BLOCK",with 10 old results,20,0,9,0,23583,33329289
+"a0170aa4-haiku-to-luna, 2 points, BLOCK",8 pairs at a time,20,0,15,0,20095,23044607
+"a0170aa4-haiku-to-luna, 3 points, PASS",Random cases,20,17,0,0,17093,19047585
+"a0170aa4-haiku-to-luna, 3 points, PASS",with 10 old results,20,17,0,0,20594,24952596
+"a0170aa4-haiku-to-luna, 3 points, PASS",8 pairs at a time,20,15,0,0,19935,25261247
+"a0170aa4-haiku-to-luna, 3 points, BLOCK",Random cases,20,0,20,0,12792,9560984
+"a0170aa4-haiku-to-luna, 3 points, BLOCK",with 10 old results,20,0,14,0,18812,24452566
+"a0170aa4-haiku-to-luna, 3 points, BLOCK",8 pairs at a time,20,0,20,0,12108,8398788
+"a0170aa4-haiku-to-luna, 4 points, PASS",Random cases,20,20,0,0,12990,11287358
+"a0170aa4-haiku-to-luna, 4 points, PASS",with 10 old results,20,19,0,0,14478,13651536
+"a0170aa4-haiku-to-luna, 4 points, PASS",8 pairs at a time,20,20,0,0,10828,9495876
+"a0170aa4-haiku-to-luna, 4 points, BLOCK",Random cases,20,0,20,0,9458,4794436
+"a0170aa4-haiku-to-luna, 4 points, BLOCK",with 10 old results,20,0,20,0,7325,3644153
+"a0170aa4-haiku-to-luna, 4 points, BLOCK",8 pairs at a time,20,0,20,0,8892,4196644
+"a0170aa4-haiku-to-luna, 10 points, PASS",Random cases,20,20,0,0,2447,438951
+"a0170aa4-haiku-to-luna, 10 points, PASS",with 10 old results,20,20,0,0,2908,516322
+"a0170aa4-haiku-to-luna, 10 points, PASS",8 pairs at a time,20,20,0,0,2916,578484
+"a0170aa4-haiku-to-luna, nothing changed",Random cases,20,20,0,0,5313,1476847
+"a0170aa4-haiku-to-luna, nothing changed",with 10 old results,20,20,0,0,2872,485142
+"a0170aa4-haiku-to-luna, nothing changed",8 pairs at a time,20,20,0,0,5092,1381428
+"a0170aa4-haiku-to-luna undone, nothing changed",Random cases,20,20,0,0,6310,2217036
+"a0170aa4-haiku-to-luna undone, nothing changed",with 10 old results,20,20,0,0,4574,1331132
+"a0170aa4-haiku-to-luna undone, nothing changed",8 pairs at a time,20,20,0,0,6268,2107812
+"d119b5a1-haiku-to-luna, 2 points, PASS",Random cases,20,9,0,0,23179,32447221
+"d119b5a1-haiku-to-luna, 2 points, PASS",with 10 old results,20,5,0,0,26743,40758799
+"d119b5a1-haiku-to-luna, 2 points, PASS",8 pairs at a time,20,15,0,0,21447,27813567
+"d119b5a1-haiku-to-luna, 2 points, BLOCK",Random cases,20,0,17,0,20356,23512528
+"d119b5a1-haiku-to-luna, 2 points, BLOCK",with 10 old results,20,0,9,0,22860,32567948
+"d119b5a1-haiku-to-luna, 2 points, BLOCK",8 pairs at a time,20,0,18,0,19890,22723666
+"d119b5a1-haiku-to-luna, 3 points, PASS",Random cases,20,18,0,0,13620,15150658
+"d119b5a1-haiku-to-luna, 3 points, PASS",with 10 old results,20,16,0,0,19265,23686669
+"d119b5a1-haiku-to-luna, 3 points, PASS",8 pairs at a time,20,18,0,0,13666,14646322
+"d119b5a1-haiku-to-luna, 3 points, BLOCK",Random cases,20,0,20,0,15124,12642810
+"d119b5a1-haiku-to-luna, 3 points, BLOCK",with 10 old results,20,0,20,0,11327,9912889
+"d119b5a1-haiku-to-luna, 3 points, BLOCK",8 pairs at a time,20,0,20,0,13180,9213732
+"d119b5a1-haiku-to-luna, 4 points, PASS",Random cases,20,20,0,0,9358,6144270
+"d119b5a1-haiku-to-luna, 4 points, PASS",with 10 old results,20,20,0,0,10401,8555975
+"d119b5a1-haiku-to-luna, 4 points, PASS",8 pairs at a time,20,20,0,0,9700,7300148
+"d119b5a1-haiku-to-luna, 4 points, BLOCK",Random cases,20,0,20,0,11940,7460158
+"d119b5a1-haiku-to-luna, 4 points, BLOCK",with 10 old results,20,0,20,0,7054,3709208
+"d119b5a1-haiku-to-luna, 4 points, BLOCK",8 pairs at a time,20,0,20,0,12244,8177556
+"d119b5a1-haiku-to-luna, 10 points, PASS",Random cases,20,20,0,0,2355,420627
+"d119b5a1-haiku-to-luna, 10 points, PASS",with 10 old results,20,20,0,0,2691,479121
+"d119b5a1-haiku-to-luna, 10 points, PASS",8 pairs at a time,20,20,0,0,2876,600996
+"d119b5a1-haiku-to-luna, nothing changed",Random cases,20,20,0,0,5706,1687774
+"d119b5a1-haiku-to-luna, nothing changed",with 10 old results,20,20,0,0,2575,389119
+"d119b5a1-haiku-to-luna, nothing changed",8 pairs at a time,20,20,0,0,5908,1797908
+"d119b5a1-haiku-to-luna undone, 10 points, PASS",Random cases,20,20,0,0,5152,1372158
+"d119b5a1-haiku-to-luna undone, 10 points, PASS",with 10 old results,20,20,0,0,1549,138351
+"d119b5a1-haiku-to-luna undone, 10 points, PASS",8 pairs at a time,20,20,0,0,5668,1660724
+"d119b5a1-haiku-to-luna undone, nothing changed",Random cases,20,20,0,0,6524,2314652
+"d119b5a1-haiku-to-luna undone, nothing changed",with 10 old results,20,20,0,0,3486,717228
+"d119b5a1-haiku-to-luna undone, nothing changed",8 pairs at a time,20,20,0,0,6660,2422516
+"a4d0d42f-haiku-to-luna, 2 points, PASS",Random cases,20,11,0,0,20268,29250952
+"a4d0d42f-haiku-to-luna, 2 points, PASS",with 10 old results,20,4,0,0,30121,46841519
+"a4d0d42f-haiku-to-luna, 2 points, PASS",8 pairs at a time,20,9,0,0,21433,32131321
+"a4d0d42f-haiku-to-luna, 2 points, BLOCK",Random cases,20,0,20,0,15636,13728750
+"a4d0d42f-haiku-to-luna, 2 points, BLOCK",with 10 old results,20,0,19,0,18452,21700442
+"a4d0d42f-haiku-to-luna, 2 points, BLOCK",8 pairs at a time,20,0,20,0,15476,15182292
+"a4d0d42f-haiku-to-luna, 3 points, PASS",Random cases,20,18,0,0,14605,16458137
+"a4d0d42f-haiku-to-luna, 3 points, PASS",with 10 old results,20,11,0,0,23954,33370602
+"a4d0d42f-haiku-to-luna, 3 points, PASS",8 pairs at a time,20,20,0,0,16436,16889428
+"a4d0d42f-haiku-to-luna, 3 points, BLOCK",Random cases,20,0,20,0,11704,7421390
+"a4d0d42f-haiku-to-luna, 3 points, BLOCK",with 10 old results,20,1,19,0,10262,6698606
+"a4d0d42f-haiku-to-luna, 3 points, BLOCK",8 pairs at a time,20,0,20,0,10580,5839508
+"a4d0d42f-haiku-to-luna, 4 points, PASS",Random cases,20,20,0,0,14312,13525152
+"a4d0d42f-haiku-to-luna, 4 points, PASS",with 10 old results,20,18,0,0,15644,15317140
+"a4d0d42f-haiku-to-luna, 4 points, PASS",8 pairs at a time,20,18,0,0,16402,17675250
+"a4d0d42f-haiku-to-luna, 4 points, BLOCK",Random cases,20,0,20,0,8314,3815068
+"a4d0d42f-haiku-to-luna, 4 points, BLOCK",with 10 old results,20,0,20,0,5084,1708588
+"a4d0d42f-haiku-to-luna, 4 points, BLOCK",8 pairs at a time,20,0,20,0,7996,3521956
+"a4d0d42f-haiku-to-luna, 10 points, PASS",Random cases,20,20,0,0,2206,396718
+"a4d0d42f-haiku-to-luna, 10 points, PASS",with 10 old results,20,20,0,0,2989,555331
+"a4d0d42f-haiku-to-luna, 10 points, PASS",8 pairs at a time,20,20,0,0,2892,567876
+"a4d0d42f-haiku-to-luna, nothing changed",Random cases,20,20,0,0,5601,1615307
+"a4d0d42f-haiku-to-luna, nothing changed",with 10 old results,20,20,0,0,2730,478620
+"a4d0d42f-haiku-to-luna, nothing changed",8 pairs at a time,20,20,0,0,5300,1463124
+"a4d0d42f-haiku-to-luna undone, nothing changed",Random cases,20,20,0,0,6188,2007216
+"a4d0d42f-haiku-to-luna undone, nothing changed",with 10 old results,20,20,0,0,2650,410306
+"a4d0d42f-haiku-to-luna undone, nothing changed",8 pairs at a time,20,20,0,0,5964,1834308
+"e4b1b788-haiku-to-luna, 2 points, PASS",Random cases,20,10,0,0,24256,36264152
+"e4b1b788-haiku-to-luna, 2 points, PASS",with 10 old results,20,4,0,0,29236,46980276
+"e4b1b788-haiku-to-luna, 2 points, PASS",8 pairs at a time,20,8,0,0,26608,41060888
+"e4b1b788-haiku-to-luna, 2 points, BLOCK",Random cases,20,0,17,0,19647,22647057
+"e4b1b788-haiku-to-luna, 2 points, BLOCK",with 10 old results,20,0,13,0,23653,32097461
+"e4b1b788-haiku-to-luna, 2 points, BLOCK",8 pairs at a time,20,0,17,0,22673,29228721
+"e4b1b788-haiku-to-luna, 3 points, PASS",Random cases,20,18,0,0,19367,23766323
+"e4b1b788-haiku-to-luna, 3 points, PASS",with 10 old results,20,13,0,0,24734,35180460
+"e4b1b788-haiku-to-luna, 3 points, PASS",8 pairs at a time,20,17,0,0,17817,20907905
+"e4b1b788-haiku-to-luna, 3 points, BLOCK",Random cases,20,0,20,0,15070,12333100
+"e4b1b788-haiku-to-luna, 3 points, BLOCK",with 10 old results,20,0,19,0,16900,17663912
+"e4b1b788-haiku-to-luna, 3 points, BLOCK",8 pairs at a time,20,0,20,0,14124,11110788
+"e4b1b788-haiku-to-luna, 4 points, PASS",Random cases,20,20,0,0,13015,11949809
+"e4b1b788-haiku-to-luna, 4 points, PASS",with 10 old results,20,20,0,0,14247,13058773
+"e4b1b788-haiku-to-luna, 4 points, PASS",8 pairs at a time,20,20,0,0,12004,10446004
+"e4b1b788-haiku-to-luna, 4 points, BLOCK",Random cases,20,0,20,0,12187,7797895
+"e4b1b788-haiku-to-luna, 4 points, BLOCK",with 10 old results,20,0,20,0,10551,8143779
+"e4b1b788-haiku-to-luna, 4 points, BLOCK",8 pairs at a time,20,0,20,0,13756,9839780
+"e4b1b788-haiku-to-luna, 10 points, PASS",Random cases,20,20,0,0,2935,597647
+"e4b1b788-haiku-to-luna, 10 points, PASS",with 10 old results,20,20,0,0,3269,608077
+"e4b1b788-haiku-to-luna, 10 points, PASS",8 pairs at a time,20,20,0,0,3356,860260
+"e4b1b788-haiku-to-luna, nothing changed",Random cases,20,20,0,0,5108,1352366
+"e4b1b788-haiku-to-luna, nothing changed",with 10 old results,20,20,0,0,2090,301910
+"e4b1b788-haiku-to-luna, nothing changed",8 pairs at a time,20,20,0,0,5092,1337908
+"e4b1b788-haiku-to-luna undone, 10 points, PASS",Random cases,20,20,0,0,4114,876308
+"e4b1b788-haiku-to-luna undone, 10 points, PASS",with 10 old results,20,20,0,0,1587,147737
+"e4b1b788-haiku-to-luna undone, 10 points, PASS",8 pairs at a time,20,20,0,0,3860,798996
+"e4b1b788-haiku-to-luna undone, nothing changed",Random cases,20,20,0,0,6335,2204377
+"e4b1b788-haiku-to-luna undone, nothing changed",with 10 old results,20,20,0,0,4696,1496782
+"e4b1b788-haiku-to-luna undone, nothing changed",8 pairs at a time,20,20,0,0,6212,2207220
+"38a7a7e8-haiku-to-luna, 2 points, PASS",Random cases,20,8,0,0,27542,43846910
+"38a7a7e8-haiku-to-luna, 2 points, PASS",with 10 old results,20,3,0,0,33161,56514001
+"38a7a7e8-haiku-to-luna, 2 points, PASS",8 pairs at a time,20,4,0,0,29948,50578868
+"38a7a7e8-haiku-to-luna, 2 points, BLOCK",Random cases,20,0,16,0,23519,31281681
+"38a7a7e8-haiku-to-luna, 2 points, BLOCK",with 10 old results,20,1,12,0,24944,37022744
+"38a7a7e8-haiku-to-luna, 2 points, BLOCK",8 pairs at a time,20,0,19,0,19635,22077459
+"38a7a7e8-haiku-to-luna, 3 points, PASS",Random cases,20,12,0,0,24966,38974034
+"38a7a7e8-haiku-to-luna, 3 points, PASS",with 10 old results,20,9,0,0,27898,44174476
+"38a7a7e8-haiku-to-luna, 3 points, PASS",8 pairs at a time,20,19,0,0,17147,21171811
+"38a7a7e8-haiku-to-luna, 3 points, BLOCK",Random cases,20,0,20,0,14094,10859402
+"38a7a7e8-haiku-to-luna, 3 points, BLOCK",with 10 old results,20,0,19,0,17132,18058892
+"38a7a7e8-haiku-to-luna, 3 points, BLOCK",8 pairs at a time,20,0,20,0,15092,12564692
+"38a7a7e8-haiku-to-luna, 4 points, PASS",Random cases,20,20,0,0,9529,7630151
+"38a7a7e8-haiku-to-luna, 4 points, PASS",with 10 old results,20,18,0,0,17826,21223572
+"38a7a7e8-haiku-to-luna, 4 points, PASS",8 pairs at a time,20,19,0,0,13339,12683811
+"38a7a7e8-haiku-to-luna, 4 points, BLOCK",Random cases,20,0,20,0,13488,10041234
+"38a7a7e8-haiku-to-luna, 4 points, BLOCK",with 10 old results,20,0,20,0,7076,3958620
+"38a7a7e8-haiku-to-luna, 4 points, BLOCK",8 pairs at a time,20,0,20,0,14076,11012900
+"38a7a7e8-haiku-to-luna, 10 points, PASS",Random cases,20,20,0,0,2502,452612
+"38a7a7e8-haiku-to-luna, 10 points, PASS",with 10 old results,20,20,0,0,3759,847799
+"38a7a7e8-haiku-to-luna, 10 points, PASS",8 pairs at a time,20,20,0,0,1852,259108
+"38a7a7e8-haiku-to-luna, nothing changed",Random cases,20,20,0,0,5314,1467838
+"38a7a7e8-haiku-to-luna, nothing changed",with 10 old results,20,20,0,0,2311,348505
+"38a7a7e8-haiku-to-luna, nothing changed",8 pairs at a time,20,20,0,0,5172,1385556
+"38a7a7e8-haiku-to-luna undone, 10 points, PASS",Random cases,20,20,0,0,4282,945876
+"38a7a7e8-haiku-to-luna undone, 10 points, PASS",with 10 old results,20,20,0,0,2169,270715
+"38a7a7e8-haiku-to-luna undone, 10 points, PASS",8 pairs at a time,20,20,0,0,4292,959732
+"38a7a7e8-haiku-to-luna undone, nothing changed",Random cases,20,20,0,0,6319,2195861
+"38a7a7e8-haiku-to-luna undone, nothing changed",with 10 old results,20,20,0,0,4131,1212667
+"38a7a7e8-haiku-to-luna undone, nothing changed",8 pairs at a time,20,20,0,0,7396,2838836
+"8bbf34cc-haiku-to-luna, 2 points, PASS",Random cases,20,6,0,0,33310,60332330
+"8bbf34cc-haiku-to-luna, 2 points, PASS",with 10 old results,20,7,0,0,31852,56988076
+"8bbf34cc-haiku-to-luna, 2 points, PASS",8 pairs at a time,20,8,0,0,28968,51474120
+"8bbf34cc-haiku-to-luna, 2 points, BLOCK",Random cases,20,0,19,0,22096,27908970
+"8bbf34cc-haiku-to-luna, 2 points, BLOCK",with 10 old results,20,0,11,0,27111,46892741
+"8bbf34cc-haiku-to-luna, 2 points, BLOCK",8 pairs at a time,20,0,16,0,24248,33996704
+"8bbf34cc-haiku-to-luna, 3 points, PASS",Random cases,20,19,0,0,19943,25024099
+"8bbf34cc-haiku-to-luna, 3 points, PASS",with 10 old results,20,12,0,0,26439,42023257
+"8bbf34cc-haiku-to-luna, 3 points, PASS",8 pairs at a time,20,16,0,0,21384,30790592
+"8bbf34cc-haiku-to-luna, 3 points, BLOCK",Random cases,20,0,20,0,14776,11670122
+"8bbf34cc-haiku-to-luna, 3 points, BLOCK",with 10 old results,20,0,20,0,15235,16752571
+"8bbf34cc-haiku-to-luna, 3 points, BLOCK",8 pairs at a time,20,0,20,0,17948,17730916
+"8bbf34cc-haiku-to-luna, 4 points, PASS",Random cases,20,20,0,0,9988,6895192
+"8bbf34cc-haiku-to-luna, 4 points, PASS",with 10 old results,20,19,0,0,16541,18988789
+"8bbf34cc-haiku-to-luna, 4 points, PASS",8 pairs at a time,20,20,0,0,14164,13606804
+"8bbf34cc-haiku-to-luna, 4 points, BLOCK",Random cases,20,0,20,0,13305,9619533
+"8bbf34cc-haiku-to-luna, 4 points, BLOCK",with 10 old results,20,0,20,0,10645,7903059
+"8bbf34cc-haiku-to-luna, 4 points, BLOCK",8 pairs at a time,20,0,20,0,14476,11215428
+"8bbf34cc-haiku-to-luna, 10 points, PASS",Random cases,20,20,0,0,3224,729556
+"8bbf34cc-haiku-to-luna, 10 points, PASS",with 10 old results,20,20,0,0,3889,984037
+"8bbf34cc-haiku-to-luna, 10 points, PASS",8 pairs at a time,20,20,0,0,2780,533476
+"8bbf34cc-haiku-to-luna, nothing changed",Random cases,20,20,0,0,5192,1430122
+"8bbf34cc-haiku-to-luna, nothing changed",with 10 old results,20,20,0,0,2785,466063
+"8bbf34cc-haiku-to-luna, nothing changed",8 pairs at a time,20,20,0,0,5804,1793924
+"8bbf34cc-haiku-to-luna undone, 10 points, PASS",Random cases,20,20,0,0,4992,1322614
+"8bbf34cc-haiku-to-luna undone, 10 points, PASS",with 10 old results,20,20,0,0,2117,263137
+"8bbf34cc-haiku-to-luna undone, 10 points, PASS",8 pairs at a time,20,20,0,0,4612,1130612
+"8bbf34cc-haiku-to-luna undone, nothing changed",Random cases,20,20,0,0,6294,2158326
+"8bbf34cc-haiku-to-luna undone, nothing changed",with 10 old results,20,20,0,0,3612,1011884
+"8bbf34cc-haiku-to-luna undone, nothing changed",8 pairs at a time,20,20,0,0,6572,2377860
+"9072e8e8-haiku-to-luna, 2 points, PASS",Random cases,20,18,0,0,23628,35635086
+"9072e8e8-haiku-to-luna, 2 points, PASS",with 10 old results,20,13,0,0,33713,69282385
+"9072e8e8-haiku-to-luna, 2 points, PASS",8 pairs at a time,20,14,0,0,31189,60580973
+"9072e8e8-haiku-to-luna, 3 points, PASS",Random cases,20,20,0,0,13589,13508177
+"9072e8e8-haiku-to-luna, 3 points, PASS",with 10 old results,20,18,1,0,23641,38342619
+"9072e8e8-haiku-to-luna, 3 points, PASS",8 pairs at a time,20,20,0,0,17532,19359396
+"9072e8e8-haiku-to-luna, 4 points, PASS",Random cases,20,20,0,0,8420,4859264
+"9072e8e8-haiku-to-luna, 4 points, PASS",with 10 old results,20,20,0,0,13841,13431081
+"9072e8e8-haiku-to-luna, 4 points, PASS",8 pairs at a time,20,20,0,0,7884,4686916
+"9072e8e8-haiku-to-luna, 10 points, PASS",Random cases,20,20,0,0,2492,448678
+"9072e8e8-haiku-to-luna, 10 points, PASS",with 10 old results,20,20,0,0,2996,736836
+"9072e8e8-haiku-to-luna, 10 points, PASS",8 pairs at a time,20,20,0,0,1940,210580
+"9072e8e8-haiku-to-luna, nothing changed",Random cases,20,20,0,0,4765,1182291
+"9072e8e8-haiku-to-luna, nothing changed",with 10 old results,20,20,0,0,2612,415796
+"9072e8e8-haiku-to-luna, nothing changed",8 pairs at a time,20,20,0,0,5452,1597636
+"9072e8e8-haiku-to-luna undone, 4 points, PASS",Random cases,20,20,0,0,29553,45754163
+"9072e8e8-haiku-to-luna undone, 4 points, PASS",with 10 old results,20,20,0,0,12251,8075449
+"9072e8e8-haiku-to-luna undone, 4 points, PASS",8 pairs at a time,20,20,0,0,27604,38802196
+"9072e8e8-haiku-to-luna undone, 10 points, PASS",Random cases,20,20,0,0,2573,368501
+"9072e8e8-haiku-to-luna undone, 10 points, PASS",with 10 old results,20,20,0,0,1870,229870
+"9072e8e8-haiku-to-luna undone, 10 points, PASS",8 pairs at a time,20,20,0,0,2492,336036
+"9072e8e8-haiku-to-luna undone, nothing changed",Random cases,20,20,0,0,6557,2399283
+"9072e8e8-haiku-to-luna undone, nothing changed",with 10 old results,20,20,0,0,4715,1328431
+"9072e8e8-haiku-to-luna undone, nothing changed",8 pairs at a time,20,20,0,0,6924,2808900

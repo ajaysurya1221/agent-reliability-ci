@@ -1,0 +1,253 @@
+setting,way,campaigns,PASS,BLOCK,ERROR,pairs,squares
+PASS; A; no outage,Random cases,100,100,0,0,39098,22164450
+PASS; A; no outage,with 10 old results,100,99,0,0,34662,18669486
+PASS; A; no outage,8 pairs at a time,100,100,0,0,53060,42242852
+PASS; B; no outage,Random cases,100,100,0,0,78880,74238342
+PASS; B; no outage,with 10 old results,100,100,0,0,55446,41338404
+PASS; B; no outage,8 pairs at a time,100,100,0,0,84372,81733188
+PASS; C; no outage,Random cases,100,100,0,0,38048,21481612
+PASS; C; no outage,with 10 old results,100,100,0,0,25909,7830445
+PASS; C; no outage,8 pairs at a time,100,100,0,0,41780,23874052
+PASS; D; no outage,Random cases,100,100,0,0,147061,268188859
+PASS; D; no outage,with 10 old results,100,100,0,0,116460,188440406
+PASS; D; no outage,8 pairs at a time,100,100,0,0,136732,227146004
+PASS; E; no outage,Random cases,100,81,0,0,31276,11300982
+PASS; E; no outage,with 10 old results,100,86,0,0,26996,8849070
+PASS; E; no outage,8 pairs at a time,100,81,0,0,31857,11642065
+PASS; F; no outage,Random cases,100,99,0,0,66930,64879060
+PASS; F; no outage,with 10 old results,100,100,0,0,50298,33845142
+PASS; F; no outage,8 pairs at a time,100,99,0,0,69570,68380194
+BLOCK; A; no outage,Random cases,100,0,100,0,52770,44694602
+BLOCK; A; no outage,with 10 old results,100,0,100,0,34247,15074187
+BLOCK; A; no outage,8 pairs at a time,100,0,100,0,51220,39607748
+BLOCK; B; no outage,Random cases,100,0,100,0,75059,65418045
+BLOCK; B; no outage,with 10 old results,100,0,100,0,60594,48973674
+BLOCK; B; no outage,8 pairs at a time,100,0,100,0,77724,69463572
+BLOCK; C; no outage,Random cases,100,0,100,0,47605,28993565
+BLOCK; C; no outage,with 10 old results,100,0,100,0,31178,11462142
+BLOCK; C; no outage,8 pairs at a time,100,0,100,0,41620,22121284
+BLOCK; D; no outage,Random cases,100,0,99,0,137129,244353369
+BLOCK; D; no outage,with 10 old results,100,0,100,0,110507,157917997
+BLOCK; D; no outage,8 pairs at a time,100,0,100,0,154508,294120052
+BLOCK; E; no outage,Random cases,100,0,74,0,33751,13184609
+BLOCK; E; no outage,with 10 old results,100,0,89,0,26092,8051898
+BLOCK; E; no outage,8 pairs at a time,100,0,85,0,32156,11810852
+BLOCK; F; no outage,Random cases,100,0,99,0,57276,49239670
+BLOCK; F; no outage,with 10 old results,100,0,100,0,44829,25551793
+BLOCK; F; no outage,8 pairs at a time,100,0,98,0,62034,60810946
+PASS; A; nothing works any more,Random cases,100,1,0,99,5615,398239
+PASS; A; nothing works any more,with 10 old results,100,2,0,98,5544,379586
+PASS; A; nothing works any more,8 pairs at a time,100,1,0,99,5996,437172
+PASS; B; nothing works any more,Random cases,100,0,0,100,5846,425754
+PASS; B; nothing works any more,with 10 old results,100,0,0,100,6425,487419
+PASS; B; nothing works any more,8 pairs at a time,100,0,0,100,6652,532180
+PASS; C; nothing works any more,Random cases,100,1,0,99,5138,338692
+PASS; C; nothing works any more,with 10 old results,100,0,0,100,5734,405756
+PASS; C; nothing works any more,8 pairs at a time,100,0,0,100,5844,434372
+PASS; D; nothing works any more,Random cases,100,0,0,100,5635,403901
+PASS; D; nothing works any more,with 10 old results,100,0,0,100,6297,471587
+PASS; D; nothing works any more,8 pairs at a time,100,0,0,100,6524,501716
+PASS; E; nothing works any more,Random cases,100,1,0,99,6505,497917
+PASS; E; nothing works any more,with 10 old results,100,0,0,100,5751,412071
+PASS; E; nothing works any more,8 pairs at a time,100,1,0,99,6348,481908
+PASS; F; nothing works any more,Random cases,100,0,0,100,6052,454442
+PASS; F; nothing works any more,with 10 old results,100,1,0,99,5514,379998
+PASS; F; nothing works any more,8 pairs at a time,100,1,0,99,5956,438948
+BLOCK; A; nothing works any more,Random cases,100,0,1,99,5785,403485
+BLOCK; A; nothing works any more,with 10 old results,100,0,1,99,5744,400954
+BLOCK; A; nothing works any more,8 pairs at a time,100,0,2,98,6356,486852
+BLOCK; B; nothing works any more,Random cases,100,0,0,100,5833,423063
+BLOCK; B; nothing works any more,with 10 old results,100,0,0,100,6155,452541
+BLOCK; B; nothing works any more,8 pairs at a time,100,0,0,100,5780,407364
+BLOCK; C; nothing works any more,Random cases,100,0,0,100,5394,377594
+BLOCK; C; nothing works any more,with 10 old results,100,0,1,99,5343,371371
+BLOCK; C; nothing works any more,8 pairs at a time,100,0,1,99,6324,493828
+BLOCK; D; nothing works any more,Random cases,100,0,0,100,5986,438474
+BLOCK; D; nothing works any more,with 10 old results,100,0,0,100,5821,416071
+BLOCK; D; nothing works any more,8 pairs at a time,100,0,0,100,6356,483652
+BLOCK; E; nothing works any more,Random cases,100,0,2,98,5804,417822
+BLOCK; E; nothing works any more,with 10 old results,100,0,3,97,5803,415761
+BLOCK; E; nothing works any more,8 pairs at a time,100,0,0,100,5820,422484
+BLOCK; F; nothing works any more,Random cases,100,0,0,100,5850,429356
+BLOCK; F; nothing works any more,with 10 old results,100,0,0,100,5648,396420
+BLOCK; F; nothing works any more,8 pairs at a time,100,0,1,99,6356,480452
+PASS; A; 20% of the right answers still come,Random cases,100,1,0,99,7372,628130
+PASS; A; 20% of the right answers still come,with 10 old results,100,3,0,97,6836,571374
+PASS; A; 20% of the right answers still come,8 pairs at a time,100,1,0,99,7420,634324
+PASS; B; 20% of the right answers still come,Random cases,100,0,0,100,7669,678985
+PASS; B; 20% of the right answers still come,with 10 old results,100,0,0,100,7407,637847
+PASS; B; 20% of the right answers still come,8 pairs at a time,100,0,0,100,7300,636708
+PASS; C; 20% of the right answers still come,Random cases,100,2,0,98,6539,524761
+PASS; C; 20% of the right answers still come,with 10 old results,100,4,1,95,6589,512605
+PASS; C; 20% of the right answers still come,8 pairs at a time,100,1,0,99,7620,676132
+PASS; D; 20% of the right answers still come,Random cases,100,0,0,100,7114,586734
+PASS; D; 20% of the right answers still come,with 10 old results,100,0,0,100,6851,556097
+PASS; D; 20% of the right answers still come,8 pairs at a time,100,0,0,100,7060,601284
+PASS; E; 20% of the right answers still come,Random cases,100,4,0,95,7292,784312
+PASS; E; 20% of the right answers still come,with 10 old results,100,1,0,99,6786,552392
+PASS; E; 20% of the right answers still come,8 pairs at a time,100,2,0,98,7972,772196
+PASS; F; 20% of the right answers still come,Random cases,100,2,0,98,7222,596730
+PASS; F; 20% of the right answers still come,with 10 old results,100,0,0,100,7152,605624
+PASS; F; 20% of the right answers still come,8 pairs at a time,100,1,0,99,7404,640436
+BLOCK; A; 20% of the right answers still come,Random cases,100,0,2,98,7161,577385
+BLOCK; A; 20% of the right answers still come,with 10 old results,100,0,1,99,6616,518690
+BLOCK; A; 20% of the right answers still come,8 pairs at a time,100,0,3,97,6532,500388
+BLOCK; B; 20% of the right answers still come,Random cases,100,0,0,100,7152,617292
+BLOCK; B; 20% of the right answers still come,with 10 old results,100,0,0,100,6980,580944
+BLOCK; B; 20% of the right answers still come,8 pairs at a time,100,0,0,100,7324,631188
+BLOCK; C; 20% of the right answers still come,Random cases,100,0,2,98,7095,598283
+BLOCK; C; 20% of the right answers still come,with 10 old results,100,0,2,98,6707,534927
+BLOCK; C; 20% of the right answers still come,8 pairs at a time,100,0,2,98,7484,651604
+BLOCK; D; 20% of the right answers still come,Random cases,100,0,0,100,6974,585978
+BLOCK; D; 20% of the right answers still come,with 10 old results,100,0,0,100,7036,581590
+BLOCK; D; 20% of the right answers still come,8 pairs at a time,100,0,0,100,7412,631300
+BLOCK; E; 20% of the right answers still come,Random cases,100,0,3,94,8984,1352644
+BLOCK; E; 20% of the right answers still come,with 10 old results,100,0,1,99,6572,510432
+BLOCK; E; 20% of the right answers still come,8 pairs at a time,100,0,3,96,7747,841315
+BLOCK; F; 20% of the right answers still come,Random cases,100,0,2,98,6694,534828
+BLOCK; F; 20% of the right answers still come,with 10 old results,100,0,0,100,6323,486487
+BLOCK; F; 20% of the right answers still come,8 pairs at a time,100,0,3,97,7148,599092
+PASS; A; 40% of the right answers still come,Random cases,100,26,0,35,102508,171883994
+PASS; A; 40% of the right answers still come,with 10 old results,100,11,0,85,27217,25289505
+PASS; A; 40% of the right answers still come,8 pairs at a time,100,27,1,30,105729,181760265
+PASS; B; 40% of the right answers still come,Random cases,100,28,0,38,199005,741758489
+PASS; B; 40% of the right answers still come,with 10 old results,100,1,1,97,25315,27439737
+PASS; B; 40% of the right answers still come,8 pairs at a time,100,37,0,40,170269,593833485
+PASS; C; 40% of the right answers still come,Random cases,100,24,0,27,258462,973719038
+PASS; C; 40% of the right answers still come,with 10 old results,100,7,0,88,50516,109739388
+PASS; C; 40% of the right answers still come,8 pairs at a time,100,14,0,32,253102,965298222
+PASS; D; 40% of the right answers still come,Random cases,100,5,0,44,231800,947838958
+PASS; D; 40% of the right answers still come,with 10 old results,100,5,0,93,32517,48108021
+PASS; D; 40% of the right answers still come,8 pairs at a time,100,16,0,30,251046,1013199646
+PASS; E; 40% of the right answers still come,Random cases,100,20,0,26,33304,14095190
+PASS; E; 40% of the right answers still come,with 10 old results,100,10,0,39,30921,12973453
+PASS; E; 40% of the right answers still come,8 pairs at a time,100,16,0,20,37572,16384612
+PASS; F; 40% of the right answers still come,Random cases,100,18,0,44,90159,153695925
+PASS; F; 40% of the right answers still come,with 10 old results,100,7,0,90,23919,20560673
+PASS; F; 40% of the right answers still come,8 pairs at a time,100,12,0,39,113827,202382739
+BLOCK; A; 40% of the right answers still come,Random cases,100,0,3,42,114085,206445457
+BLOCK; A; 40% of the right answers still come,with 10 old results,100,0,3,92,22533,21090651
+BLOCK; A; 40% of the right answers still come,8 pairs at a time,100,1,4,41,108862,199773006
+BLOCK; B; 40% of the right answers still come,Random cases,100,2,1,41,245691,1010283885
+BLOCK; B; 40% of the right answers still come,with 10 old results,100,0,4,96,18757,7303259
+BLOCK; B; 40% of the right answers still come,8 pairs at a time,100,0,0,48,228024,936838912
+BLOCK; C; 40% of the right answers still come,Random cases,100,0,2,33,265592,1041198990
+BLOCK; C; 40% of the right answers still come,with 10 old results,100,0,5,95,22820,8957510
+BLOCK; C; 40% of the right answers still come,8 pairs at a time,100,0,3,48,204355,786201235
+BLOCK; D; 40% of the right answers still come,Random cases,100,0,0,45,242605,992578321
+BLOCK; D; 40% of the right answers still come,with 10 old results,100,0,3,97,16701,8082877
+BLOCK; D; 40% of the right answers still come,8 pairs at a time,100,1,1,48,222538,907833826
+BLOCK; E; 40% of the right answers still come,Random cases,100,1,2,23,38756,17597552
+BLOCK; E; 40% of the right answers still come,with 10 old results,100,0,5,61,25256,9497758
+BLOCK; E; 40% of the right answers still come,8 pairs at a time,100,1,4,18,40767,18545639
+BLOCK; F; 40% of the right answers still come,Random cases,100,1,3,37,119642,219308388
+BLOCK; F; 40% of the right answers still come,with 10 old results,100,1,1,95,20898,14474506
+BLOCK; F; 40% of the right answers still come,8 pairs at a time,100,2,4,36,118002,215255290
+PASS; A; 60% of the right answers still come,Random cases,100,38,0,0,139512,250384194
+PASS; A; 60% of the right answers still come,with 10 old results,100,45,1,1,134926,231691806
+PASS; A; 60% of the right answers still come,8 pairs at a time,100,36,0,1,145397,260366533
+PASS; B; 60% of the right answers still come,Random cases,100,41,0,0,346725,1336804597
+PASS; B; 60% of the right answers still come,with 10 old results,100,25,0,0,360183,1467882787
+PASS; B; 60% of the right answers still come,8 pairs at a time,100,42,0,0,336258,1332244314
+PASS; C; 60% of the right answers still come,Random cases,100,21,0,0,354749,1378527731
+PASS; C; 60% of the right answers still come,with 10 old results,100,20,1,1,346060,1347593380
+PASS; C; 60% of the right answers still come,8 pairs at a time,100,27,1,0,337948,1306338972
+PASS; D; 60% of the right answers still come,Random cases,100,11,0,0,393965,1643697049
+PASS; D; 60% of the right answers still come,with 10 old results,100,6,0,1,395200,1672036304
+PASS; D; 60% of the right answers still come,8 pairs at a time,100,10,0,0,392506,1645786026
+PASS; E; 60% of the right answers still come,Random cases,100,21,0,0,42709,19599313
+PASS; E; 60% of the right answers still come,with 10 old results,100,24,0,0,40025,18413573
+PASS; E; 60% of the right answers still come,8 pairs at a time,100,15,1,0,43448,20221088
+PASS; F; 60% of the right answers still come,Random cases,100,22,0,1,166260,308305208
+PASS; F; 60% of the right answers still come,with 10 old results,100,30,0,0,155912,283205886
+PASS; F; 60% of the right answers still come,8 pairs at a time,100,21,0,0,169725,315802661
+BLOCK; A; 60% of the right answers still come,Random cases,100,1,2,0,186486,357602180
+BLOCK; A; 60% of the right answers still come,with 10 old results,100,0,5,0,183451,350701597
+BLOCK; A; 60% of the right answers still come,8 pairs at a time,100,1,5,1,179199,342908087
+BLOCK; B; 60% of the right answers still come,Random cases,100,0,5,1,400601,1691325567
+BLOCK; B; 60% of the right answers still come,with 10 old results,100,1,3,2,399803,1690248451
+BLOCK; B; 60% of the right answers still come,8 pairs at a time,100,2,3,0,404445,1708466581
+BLOCK; C; 60% of the right answers still come,Random cases,100,1,2,0,391869,1566472529
+BLOCK; C; 60% of the right answers still come,with 10 old results,100,0,5,2,373165,1488325583
+BLOCK; C; 60% of the right answers still come,8 pairs at a time,100,0,3,0,388251,1552021555
+BLOCK; D; 60% of the right answers still come,Random cases,100,3,5,0,391878,1654493348
+BLOCK; D; 60% of the right answers still come,with 10 old results,100,1,2,3,401219,1692345841
+BLOCK; D; 60% of the right answers still come,8 pairs at a time,100,0,5,0,404349,1708592341
+BLOCK; E; 60% of the right answers still come,Random cases,100,0,7,0,45380,21523222
+BLOCK; E; 60% of the right answers still come,with 10 old results,100,2,5,0,45296,21496568
+BLOCK; E; 60% of the right answers still come,8 pairs at a time,100,0,4,0,46524,22178100
+BLOCK; F; 60% of the right answers still come,Random cases,100,3,4,2,175941,335825223
+BLOCK; F; 60% of the right answers still come,with 10 old results,100,0,6,2,179011,341399419
+BLOCK; F; 60% of the right answers still come,8 pairs at a time,100,2,5,0,179351,342942503
+PASS; A; 80% of the right answers still come,Random cases,100,53,0,0,126142,210571044
+PASS; A; 80% of the right answers still come,with 10 old results,100,57,0,0,136901,229439713
+PASS; A; 80% of the right answers still come,8 pairs at a time,100,50,0,0,144465,247033457
+PASS; B; 80% of the right answers still come,Random cases,100,54,0,0,298243,1111748389
+PASS; B; 80% of the right answers still come,with 10 old results,100,34,0,0,340505,1357110873
+PASS; B; 80% of the right answers still come,8 pairs at a time,100,49,1,0,322866,1229500402
+PASS; C; 80% of the right answers still come,Random cases,100,41,1,0,312831,1177057629
+PASS; C; 80% of the right answers still come,with 10 old results,100,40,0,0,330633,1251208615
+PASS; C; 80% of the right answers still come,8 pairs at a time,100,39,0,0,344159,1298826135
+PASS; D; 80% of the right answers still come,Random cases,100,22,0,0,364207,1485850059
+PASS; D; 80% of the right answers still come,with 10 old results,100,12,0,0,388485,1613367579
+PASS; D; 80% of the right answers still come,8 pairs at a time,100,13,0,0,396037,1645874909
+PASS; E; 80% of the right answers still come,Random cases,100,22,0,0,42533,19340737
+PASS; E; 80% of the right answers still come,with 10 old results,100,17,0,0,42508,19857732
+PASS; E; 80% of the right answers still come,8 pairs at a time,100,23,0,0,42582,19456278
+PASS; F; 80% of the right answers still come,Random cases,100,37,0,0,154038,277265796
+PASS; F; 80% of the right answers still come,with 10 old results,100,29,0,0,153790,281379592
+PASS; F; 80% of the right answers still come,8 pairs at a time,100,34,0,0,158170,283115986
+BLOCK; A; 80% of the right answers still come,Random cases,100,1,26,0,155789,289456667
+BLOCK; A; 80% of the right answers still come,with 10 old results,100,0,21,0,162448,302226710
+BLOCK; A; 80% of the right answers still come,8 pairs at a time,100,0,11,0,179363,341155451
+BLOCK; B; 80% of the right answers still come,Random cases,100,1,19,0,363880,1498955530
+BLOCK; B; 80% of the right answers still come,with 10 old results,100,0,11,0,385647,1616538443
+BLOCK; B; 80% of the right answers still come,8 pairs at a time,100,0,13,0,393972,1640933148
+BLOCK; C; 80% of the right answers still come,Random cases,100,1,5,0,380211,1519109805
+BLOCK; C; 80% of the right answers still come,with 10 old results,100,1,11,0,362487,1440707765
+BLOCK; C; 80% of the right answers still come,8 pairs at a time,100,0,10,0,368394,1463993738
+BLOCK; D; 80% of the right answers still come,Random cases,100,0,5,0,407960,1718076256
+BLOCK; D; 80% of the right answers still come,with 10 old results,100,0,5,0,407229,1720154949
+BLOCK; D; 80% of the right answers still come,8 pairs at a time,100,0,7,0,400799,1687820887
+BLOCK; E; 80% of the right answers still come,Random cases,100,0,11,0,45166,21234944
+BLOCK; E; 80% of the right answers still come,with 10 old results,100,1,10,0,44008,20703206
+BLOCK; E; 80% of the right answers still come,8 pairs at a time,100,0,6,0,46158,21900374
+BLOCK; F; 80% of the right answers still come,Random cases,100,0,10,0,178389,338393711
+BLOCK; F; 80% of the right answers still come,with 10 old results,100,1,17,0,170252,321047604
+BLOCK; F; 80% of the right answers still come,8 pairs at a time,100,0,11,0,175610,333609706
+PASS; A; nothing works any more in one run of each pair,Random cases,100,15,1,0,167723,317239667
+PASS; A; nothing works any more in one run of each pair,with 10 old results,100,15,0,0,169301,318691241
+PASS; A; nothing works any more in one run of each pair,8 pairs at a time,100,14,0,0,169502,321771822
+PASS; B; nothing works any more in one run of each pair,Random cases,100,24,1,0,351274,1430482626
+PASS; B; nothing works any more in one run of each pair,with 10 old results,100,12,2,0,381686,1600461204
+PASS; B; nothing works any more in one run of each pair,8 pairs at a time,100,15,0,0,381967,1579462127
+PASS; C; nothing works any more in one run of each pair,Random cases,100,9,0,0,368863,1466867215
+PASS; C; nothing works any more in one run of each pair,with 10 old results,100,11,0,0,368615,1463124313
+PASS; C; nothing works any more in one run of each pair,8 pairs at a time,100,7,0,0,382687,1524149943
+PASS; D; nothing works any more in one run of each pair,Random cases,100,7,2,0,391358,1644734504
+PASS; D; nothing works any more in one run of each pair,with 10 old results,100,9,3,0,381418,1609272524
+PASS; D; nothing works any more in one run of each pair,8 pairs at a time,100,9,1,0,393186,1647719738
+PASS; E; nothing works any more in one run of each pair,Random cases,100,14,0,0,43561,20300499
+PASS; E; nothing works any more in one run of each pair,with 10 old results,100,9,1,0,44277,20960975
+PASS; E; nothing works any more in one run of each pair,8 pairs at a time,100,7,0,0,46367,21968951
+PASS; F; nothing works any more in one run of each pair,Random cases,100,17,0,0,169438,318667142
+PASS; F; nothing works any more in one run of each pair,with 10 old results,100,17,0,0,166027,312768725
+PASS; F; nothing works any more in one run of each pair,8 pairs at a time,100,7,0,0,182311,345550535
+BLOCK; A; nothing works any more in one run of each pair,Random cases,100,3,9,0,170265,324684983
+BLOCK; A; nothing works any more in one run of each pair,with 10 old results,100,1,6,0,179070,342874984
+BLOCK; A; nothing works any more in one run of each pair,8 pairs at a time,100,0,7,0,178895,342853591
+BLOCK; B; nothing works any more in one run of each pair,Random cases,100,1,2,0,411798,1743926230
+BLOCK; B; nothing works any more in one run of each pair,with 10 old results,100,0,3,0,411519,1743848041
+BLOCK; B; nothing works any more in one run of each pair,8 pairs at a time,100,2,3,0,404317,1708397205
+BLOCK; C; nothing works any more in one run of each pair,Random cases,100,0,5,0,380465,1520045005
+BLOCK; C; nothing works any more in one run of each pair,with 10 old results,100,1,7,0,368699,1472082767
+BLOCK; C; nothing works any more in one run of each pair,8 pairs at a time,100,0,6,0,376430,1504032662
+BLOCK; D; nothing works any more in one run of each pair,Random cases,100,4,5,0,390669,1641367961
+BLOCK; D; nothing works any more in one run of each pair,with 10 old results,100,0,3,0,411551,1743855465
+BLOCK; D; nothing works any more in one run of each pair,8 pairs at a time,100,2,1,0,411619,1743871011
+BLOCK; E; nothing works any more in one run of each pair,Random cases,100,0,5,0,46064,21937080
+BLOCK; E; nothing works any more in one run of each pair,with 10 old results,100,0,9,0,44361,21021469
+BLOCK; E; nothing works any more in one run of each pair,8 pairs at a time,100,1,1,0,47210,22593938
+BLOCK; F; nothing works any more in one run of each pair,Random cases,100,0,7,0,179197,342922713
+BLOCK; F; nothing works any more in one run of each pair,with 10 old results,100,1,4,0,182817,350248579
+BLOCK; F; nothing works any more in one run of each pair,8 pairs at a time,100,0,2,0,188258,361272130

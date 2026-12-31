@@ -48,23 +48,25 @@ run:
 
 | Answers | The margin is | Standard | Case history | Random order | Random cases |
 |---|---|---:|---:|---:|---:|
-| miro-mcp-server | 2 points away from the loss | 36.4% (65.8) | 85.3% (55.7) | 73.1% (62.9) | {{NUMBER: right share and launches, miro, 2 points away, Random cases}} |
-| miro-mcp-server | 3 points away from the loss | 75.4% (42.5) | 98.9% (37.1) | 96.6% (43.9) | {{NUMBER: right share and launches, miro, 3 points away, Random cases}} |
-| miro-mcp-server | 4 points away from the loss | 93.4% (24.9) | 100.0% (25.6) | 99.8% (32.9) | {{NUMBER: right share and launches, miro, 4 points away, Random cases}} |
-| miro-mcp-server | 10 points away from the loss | 100.0% (5.2) | 100.0% (13.1) | 100.0% (16.9) | {{NUMBER: right share and launches, miro, 10 points away, Random cases}} |
-| study of 21 changes | 2 points away from the loss | 47.2% (62.5) | 74.1% (56.6) | 62.0% (65.6) | {{NUMBER: right share and launches, decafclaw, 2 points away, Random cases}} |
-| study of 21 changes | 3 points away from the loss | 81.7% (43.7) | 94.5% (39.2) | 89.7% (48.9) | {{NUMBER: right share and launches, decafclaw, 3 points away, Random cases}} |
-| study of 21 changes | 4 points away from the loss | 95.9% (29.8) | 99.4% (28.4) | 97.6% (37.5) | {{NUMBER: right share and launches, decafclaw, 4 points away, Random cases}} |
-| study of 21 changes | 10 points away from the loss | 100.0% (8.3) | 100.0% (13.6) | 100.0% (17.5) | {{NUMBER: right share and launches, decafclaw, 10 points away, Random cases}} |
-| study of 21 changes | 5 points, nothing changed | 99.8% (17.3) | 99.9% (21.7) | 99.5% (28.0) | {{NUMBER: right share and launches, decafclaw, nothing changed, Random cases}} |
+| miro-mcp-server | 2 points away from the loss | 36.4% (65.8) | 85.3% (55.7) | 73.1% (62.9) | 64.1% (52.7) |
+| miro-mcp-server | 3 points away from the loss | 75.4% (42.5) | 98.9% (37.1) | 96.6% (43.9) | 93.9% (32.1) |
+| miro-mcp-server | 4 points away from the loss | 93.4% (24.9) | 100.0% (25.6) | 99.8% (32.9) | 99.9% (19.9) |
+| miro-mcp-server | 10 points away from the loss | 100.0% (5.2) | 100.0% (13.1) | 100.0% (16.9) | 100.0% (3.9) |
+| study of 21 changes | 2 points away from the loss | 47.2% (62.5) | 74.1% (56.6) | 62.0% (65.6) | 59.5% (60.0) |
+| study of 21 changes | 3 points away from the loss | 81.7% (43.7) | 94.5% (39.2) | 89.7% (48.9) | 81.5% (43.2) |
+| study of 21 changes | 4 points away from the loss | 95.9% (29.8) | 99.4% (28.4) | 97.6% (37.5) | 97.0% (30.6) |
+| study of 21 changes | 10 points away from the loss | 100.0% (8.3) | 100.0% (13.6) | 100.0% (17.5) | 100.0% (7.1) |
+| study of 21 changes | 5 points, nothing changed | 99.8% (17.3) | 99.9% (21.7) | 99.5% (28.0) | 100.0% (18.5) |
 
 The answers were recorded in runs of the whole suite. They do not show what changes if a task runs alone.
 The rule with case history was chosen with the answers of the study, so its numbers may look too good there.
 
 **With the margin at exactly the real loss,** both verdicts are wrong. On miro-mcp-server, the new rule said
-PASS in {{NUMBER: wrong PASS, mean, miro-margin, Random cases}} of the campaigns and BLOCK in {{NUMBER: wrong BLOCK, mean, miro-margin, Random cases}} on average. In all 12,600 made-up campaigns of this kind, with
-and without good and bad moments, it said PASS in 1.93% and BLOCK in 1.71%. The highest share of one wrong verdict in a single setting was {{NUMBER: highest wrong share of a single setting, made-up margin table, Random cases}}. With so few campaigns for each setting, a number over 2.5% can come by chance. If the bad
-stretches were long and strong, the rule often took them for an outage and ended in ERROR.
+PASS in 1.58% of the campaigns and BLOCK in 1.67% on average. In all 12,600 made-up campaigns of this kind,
+with and without good and bad moments, it said PASS in 1.93% and BLOCK in 1.71%. The highest share of one
+wrong verdict in a single setting was 6.00%, and with 10 old results it was 9.00%, which are 9 of 100
+campaigns. There are 252 such shares, each from 100 campaigns, so a number over 2.5% can come by chance. If
+the bad stretches were long and strong, the rule often took them for an outage and ended in ERROR.
 
 **Good and bad moments** move all tasks of a launch with the older rules, and one run with the new one. So
 these numbers do not compare the rules on equal terms. In half of the campaigns nothing had changed, so PASS
@@ -73,16 +75,19 @@ right verdict:
 
 | Good and bad moments | Standard | Case history | Random order | Random cases |
 |---|---:|---:|---:|---:|
-| nothing moves | 82.8% | 90.2% | 88.5% | {{NUMBER: right share, made-up, nothing moves, Random cases}} |
-| the second launch of each round is harder | 82.9% | 71.1% | 84.3% | {{NUMBER: right share, made-up, second launch harder, Random cases}} |
-| good and bad stretches that last | 80.9% | 82.2% | 79.3% | {{NUMBER: right share, made-up, stretches that last, Random cases}} |
-| a new moment for each launch | 80.9% | 55.0% | 61.7% | {{NUMBER: right share, made-up, new moment for each launch, Random cases}} |
+| nothing moves | 82.8% | 90.2% | 88.5% | 96.0% |
+| the second launch of each round is harder | 82.9% | 71.1% | 84.3% | 95.2% |
+| good and bad stretches that last | 80.9% | 82.2% | 79.3% | 94.9% |
+| a new moment for each launch | 80.9% | 55.0% | 61.7% | 93.1% |
 
-**Where it saves runs, and where it does not.** In {{NUMBER: how many of the 12 lines with 50 tasks need fewer runs with Random cases than with the cheapest older rule}} of 12 lines with 50 tasks, the new rule needed fewer runs than the cheapest of the older rules. In all 24 lines of table 4, it needed between {{NUMBER: smallest value of the last column of table 4, both parts, with the name of its line}} and {{NUMBER: largest value of the last column of table 4, both parts, with the name of its line}} for each run of the cheapest older rule.
+**Where it saves runs, and where it does not.** In 8 of 12 lines with 50 tasks, the new rule needed fewer
+runs than the cheapest of the older rules. In all 24 lines of table 4, it needed between 0.45 runs (suite D
+with 106 tasks, if PASS is right) and 1.19 runs (all 50 tasks can go either way (70%), with a loss of 20
+points) for each run of the cheapest older rule.
 
 **Outages.** If a service that both versions use goes down completely and stays down, a real loss of twice
-the margin got a PASS in {{NUMBER: PASS share, outages, nothing works any more, loses twice the margin, Random cases}} of the campaigns. If 40% of the right answers still came, it was {{NUMBER: PASS share, outages, 40% of the right answers still come, loses twice the margin, Random cases}}. If nothing worked any more in one run of
-each pair, it was {{NUMBER: PASS share, outages, nothing works any more in one run of each pair, loses twice the margin, Random cases}}.
+the margin got a PASS in 0.0% of the campaigns. If 40% of the right answers still came, it was 0.7%. If
+nothing worked any more in one run of each pair, it was 1.3%.
 
 ## What still goes wrong
 

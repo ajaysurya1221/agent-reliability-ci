@@ -1,0 +1,37 @@
+setting,way,campaigns,PASS,BLOCK,ERROR,pairs,squares
+all 50 always pass; loss 0%,Random cases,400,400,0,0,15070,567850
+all 50 always pass; loss 0%,with 10 old results,400,400,0,0,15136,572800
+all 50 always pass; loss 0%,8 pairs at a time,400,400,0,0,16400,672400
+all 50 always pass; loss 20%,Random cases,400,0,400,0,26506,2011186
+all 50 always pass; loss 20%,with 10 old results,400,1,399,0,26359,1991037
+all 50 always pass; loss 20%,8 pairs at a time,400,0,400,0,27928,2199392
+"40 always pass, 10 can go either way (70%); loss 0%",Random cases,400,400,0,0,32439,3878389
+"40 always pass, 10 can go either way (70%); loss 0%",with 10 old results,400,400,0,0,24641,1898311
+"40 always pass, 10 can go either way (70%); loss 0%",8 pairs at a time,400,400,0,0,36384,4640944
+"40 always pass, 10 can go either way (70%); loss 20%",Random cases,400,0,400,0,46905,7199575
+"40 always pass, 10 can go either way (70%); loss 20%",with 10 old results,400,0,400,0,40453,5054181
+"40 always pass, 10 can go either way (70%); loss 20%",8 pairs at a time,400,0,400,0,50272,8230448
+"25 always pass, 5 always fail, 20 can go either way (70%); loss 0%",Random cases,400,400,0,0,54856,10783322
+"25 always pass, 5 always fail, 20 can go either way (70%); loss 0%",with 10 old results,400,400,0,0,42489,6280979
+"25 always pass, 5 always fail, 20 can go either way (70%); loss 0%",8 pairs at a time,400,400,0,0,53888,10010736
+"25 always pass, 5 always fail, 20 can go either way (70%); loss 20%",Random cases,400,0,400,0,69478,16184372
+"25 always pass, 5 always fail, 20 can go either way (70%); loss 20%",with 10 old results,400,0,400,0,54978,9759746
+"25 always pass, 5 always fail, 20 can go either way (70%); loss 20%",8 pairs at a time,400,0,400,0,73488,17800976
+"all 50 can go either way, mostly right (90%); loss 0%",Random cases,400,400,0,0,81750,26091226
+"all 50 can go either way, mostly right (90%); loss 0%",with 10 old results,400,400,0,0,58946,12569274
+"all 50 can go either way, mostly right (90%); loss 0%",8 pairs at a time,400,400,0,0,84736,27002992
+"all 50 can go either way, mostly right (90%); loss 20%",Random cases,400,1,399,0,123257,61746723
+"all 50 can go either way, mostly right (90%); loss 20%",with 10 old results,400,0,400,0,97292,36961914
+"all 50 can go either way, mostly right (90%); loss 20%",8 pairs at a time,400,1,399,0,144856,76847968
+all 50 can go either way (70%); loss 0%,Random cases,400,400,0,0,189671,142639619
+all 50 can go either way (70%); loss 0%,with 10 old results,400,400,0,0,123185,59083171
+all 50 can go either way (70%); loss 0%,8 pairs at a time,400,400,0,0,197496,149743520
+all 50 can go either way (70%); loss 20%,Random cases,400,1,398,0,219784,185728318
+all 50 can go either way (70%); loss 20%,with 10 old results,400,0,400,0,137841,73074855
+all 50 can go either way (70%); loss 20%,8 pairs at a time,400,0,399,0,220535,182791679
+all 50 can go either way (50%); loss 0%,Random cases,400,395,0,0,218445,190787817
+all 50 can go either way (50%); loss 0%,with 10 old results,400,399,0,0,152013,87967451
+all 50 can go either way (50%); loss 0%,8 pairs at a time,400,395,0,0,231579,210776587
+all 50 can go either way (50%); loss 20%,Random cases,400,0,400,0,189557,146352529
+all 50 can go either way (50%); loss 20%,with 10 old results,400,0,399,1,146500,73810324
+all 50 can go either way (50%); loss 20%,8 pairs at a time,400,0,396,1,203573,162077373
