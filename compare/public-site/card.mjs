@@ -61,40 +61,17 @@ function selectionCard() {
   const data = evidence();
   assert.deepEqual(data, selection(fileURLToPath(file("../../"))));
   render(data); // Enforce the same reviewed JSON digest and publication flags as the evidence page.
-  const {laws, panels:[dedicated]} = data;
+  const [dedicated] = data.panels;
   assert.equal(dedicated.name, "Dedicated");
-  const near = laws.filter(row => row.loss === 0.75);
-  assert.equal(near.length, 8);
-  function summary(rows) {
-    const n = rows.reduce((sum, row) => sum + row.scored, 0);
-    const mean = (policy, key) => rows.reduce((sum, row) => sum + row.decisions[policy][key], 0) / n;
-    const bellman = 100 * mean("hybrid", "correct"), raw = 100 * mean("K10", "correct");
-    assert.equal(mean("K10", "launches"), 20);
-    return {n, bellman, raw, delta:bellman - raw, launches:mean("hybrid", "launches").toFixed(2)};
-  }
-  const all = summary([dedicated]), subset = summary(near);
-  assert(all.delta > 0 && subset.delta < 0);
-  function row(label, {bellman, raw, delta}) {
-    // Both bars use a shared zero and the same ±2.5 percentage point scale.
-    const width = Math.abs(delta) * 20;
-    assert(width <= 50);
-    return `<div class="line ${delta < 0 ? "negative" : ""}"><span>${label}</span><b>${bellman.toFixed(2)}%</b><b>${raw.toFixed(2)}%</b>
-      <div class="axis"><div style="width:${width}%"></div></div><b>${delta < 0 ? "−" : "+"}${Math.abs(delta).toFixed(2)}</b></div>`;
-  }
-  return frame("Simulation study", `<h1>Bellman vs. raw agentstats K10</h1>
-<p>Correct decisions in ${all.n.toLocaleString("en-US")} simulated campaigns on the dedicated panel</p>
-<main><div class="line labels"><span>Simulated loss</span><span>Bellman</span><span>Raw K10</span><span>Bellman minus K10 (points)</span></div>
-${row("All 24 settings", all)}${row("0.75× the margin", subset)}</main>
-<footer><div><strong>Selection study</strong><br>Confirmation and qualification pending</div>
-<div><strong>Mean launches per campaign</strong><br>Bellman ${all.launches} overall · ${subset.launches} at 0.75× · K10 always 20</div></footer>`, `
-h1 {font-size:66px}
-main {background:#fffffff0; border-radius:28px; box-shadow:0 0 0 1px #0a223014, 0 26px 60px -34px #0a223066; padding:0 28px; margin-inline:-28px}
-.line {display:grid; grid-template-columns:300px 190px 190px 250px 142px; align-items:center; height:78px; text-align:right; border-top:1px solid var(--line)} .line b {font-weight:550; font-size:42px; letter-spacing:-.045em}
-.line > :first-child {text-align:left; font-weight:600}
-.labels {height:56px; border:0; font-size:22px; font-weight:600; color:var(--soft)} .labels span:last-child {grid-column:4 / 6}
-.axis {position:relative; height:100%; margin-left:35px} .axis::before {content:""; position:absolute; left:50%; height:100%; border-left:1.5px solid var(--rim)}
-.axis div {position:absolute; top:calc(50% - 14px); left:50%; height:28px; border-radius:4px; background:var(--ink)} .negative .axis div {left:auto; right:50%; background:#fff; border:3px solid}
-footer {font-size:22px} footer div + div {text-align:right}`);
+  const right = policy => 100 * dedicated.decisions[policy].correct / dedicated.scored;
+  const row = (name, share) => `<p><span>${name}</span><b>${Math.round(share)}%</b></p><div><i style="width:${share}%"></i></div>`;
+  assert(right("hybrid") > right("K10"));
+  return frame("Simulation study", `<h1>When AI agents rarely disagree</h1>
+<main>${row("An experimental rule was right in", right("hybrid"))}${row("A simpler check was right in", right("K10"))}</main>
+<footer><span>${dedicated.scored.toLocaleString("en-US")} simulated tests. The rest ended without a correct answer.</span></footer>`, `
+h1 {font-size:76px} main p {display:flex; justify-content:space-between; align-items:baseline; font-size:32px; font-weight:550} main b {font-size:64px; font-weight:500; letter-spacing:-.05em; line-height:1}
+main div {height:34px; margin:12px 0 30px; border-radius:17px; overflow:hidden; background:var(--wash); box-shadow:inset 0 0 0 1px var(--line)} main div:last-child {margin-bottom:0} main i {display:block; height:100%; background:var(--ink)} main div:last-child i {background:var(--rim)}
+footer {color:var(--soft)}`);
 }
 
 function researchCard() {

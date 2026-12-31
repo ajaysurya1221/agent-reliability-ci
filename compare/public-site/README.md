@@ -8,7 +8,7 @@ node compare/public-site/browser-checks.mjs "$OUTPUT"
 ```
 
 The first command emits the complete static site. Two builds are byte-identical. The second
-serves the fifteen pages on loopback, blocks outside requests and tests six viewport widths
+serves the sixteen pages on loopback, blocks outside requests and tests six viewport widths
 from 320 to 1440 px with a disposable Chrome profile. Then [layout-checks.mjs](layout-checks.mjs) looks
 at every page and every recorded failure at fourteen window sizes for text that overlaps, is covered or
 is cut off. It takes about two and a half minutes. The browser
@@ -20,10 +20,11 @@ driver comes from the same pinned Git history as the Compare tests. The Linux CI
 |---|---|
 | Every page: font, colours, header, footer | [shell.mjs](shell.mjs), [theme.css](theme.css) |
 | Home page `/` | [home/](home/) |
-| Tool at `/compare/`, `/switch/`, `/plan/` | [tool.mjs](tool.mjs), [tool.css](tool.css), `templates/compare.html` |
+| Tool at `/compare/`, `/switch/`, `/plan/` | [tool.mjs](tool.mjs), [tool.css](tool.css), [quick-plan.js](quick-plan.js), `templates/compare.html` |
 | Guides, case study, 404 | [article.css](article.css), [prose.css](prose.css), `templates/` |
 | Research and the audit | [research.mjs](research.mjs), [audit.mjs](audit.mjs) and their styles |
 | Random Launch Order | [launch-order/](launch-order/) |
+| Security and privacy, `/.well-known/security.txt` | [security.mjs](security.mjs) |
 | Simulation study | [evidence.css](evidence.css), rendered by [evidence.mjs](../preview-v4/evidence.mjs) |
 | Calculator | [calculator.css](calculator.css), `templates/calculator.html` |
 
@@ -48,11 +49,12 @@ in the copy and the recording disagree. [rule.js](home/rule.js) is ARCI's defaul
 page draws the line, answers for other limits and forecasts a test of your size with it.
 [scene.js](home/scene.js) paints the light with WebGL and the page falls back to CSS gradients.
 
-[proof.mjs](home/proof.mjs) draws the 51 dots and the two fields of 100 dots right after the first view.
-Their places and numbers come from
-[TABLES.md](../../bench/decafclaw_history/results/TABLES.md) and the
+[proof.mjs](home/proof.mjs) draws the proof right after the first view: 51 dots, one for each comparison whose real
+loss was measured, 100 dots for a single run of each version beside 100 for ARCI, and the two bars of the live test.
+Their places and numbers come from [TABLES.md](../../bench/decafclaw_history/results/TABLES.md) and the
 [record of the live test](../../bench/random_order/live/README.md). The build stops when a sentence on the
-page no longer fits those files.
+page no longer fits those files. The 51 answers came from ARCI's default rule and the live test from Random Launch
+Order, so never put a number of one beside a promise of the other.
 
 The finished first view is part of the page, so it reads the same without JavaScript. After a change to
 the page, its scripts or the recording, write it again:
@@ -165,7 +167,7 @@ download paths from that local file.
 ## Link previews and the icon
 
 `node compare/public-site/card.mjs --write home` draws `compare/social-card.png`, which `/`,
-the tools and the guides use. It is the first screen of the built home page. The other names are `icon`, `selection`, `research`, `audit`, `coverage`,
+the tools and the guides use. It is the first screen of the built home page. The other names are `icon`, `touch`, `selection`, `research`, `audit`, `coverage`,
 `deepeval`, `calculator`, `missing` and `order`. The drawings read the same checked sources as the pages. Inspect each
 1200 × 630 result for legibility and overlap before committing it. Font rasterization varies by
 platform.
