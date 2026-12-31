@@ -127,6 +127,16 @@ def test_the_name_is_worked_out_as_pytest_does(nodeid: str, prefix: str | None, 
     assert case_id(nodeid, prefix) == name
 
 
+def test_a_rare_letter_is_written_as_this_pytest_writes_it(suite: Path) -> None:
+    """pytest 8.4 escapes a letter like this one in the JUnit file, and pytest 9.1 does not."""
+    test = "def test_\U00020bb7():\n    pass\n\n\ndef test_b():\n    pass\n"
+    (suite / "tests" / "test_one.py").write_text(test, encoding="utf-8")
+    first = names(one(suite, None)[1])[0]
+    assert first in ("tests.test_one::test_\U00020bb7", "tests.test_one::test_#x20BB7")
+    run, text = one(suite, first)
+    assert names(text) == [first], run.stdout
+
+
 def test_an_unknown_test_runs_nothing(suite: Path) -> None:
     run, text = one(suite, "tests.test_one::test_missing")
     assert run.returncode == 4

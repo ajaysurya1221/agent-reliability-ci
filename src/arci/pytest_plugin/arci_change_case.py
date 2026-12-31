@@ -12,16 +12,7 @@ import os
 import re
 
 import pytest
-
-# What pytest escapes in its JUnit file (_pytest/junitxml.py, bin_xml_escape).
-_ESCAPED = re.compile(
-    "[^\u0009\u000a\u000d\u0020-\u007e\u0080-\ud7ff\ue000-\ufffd\U00010000-\U0010ffff]"
-)
-
-
-def _escape(match: re.Match[str]) -> str:
-    number = ord(match[0])
-    return f"#x{number:02X}" if number <= 0xFF else f"#x{number:04X}"
+from _pytest.junitxml import bin_xml_escape
 
 
 def case_id(nodeid: str, prefix: str | None = None) -> str:
@@ -31,7 +22,8 @@ def case_id(nodeid: str, prefix: str | None = None) -> str:
     names[0] = re.sub(r"\.py$", "", names[0].replace("/", "."))
     names[-1] += bracket + parameters
     folder = ".".join([prefix, *names[:-1]] if prefix else names[:-1])
-    return f"{folder}::{_ESCAPED.sub(_escape, names[-1])}"
+    # pytest's own function, because not every version of pytest escapes the same characters.
+    return f"{folder}::{bin_xml_escape(names[-1])}"
 
 
 def _leave_environment() -> None:
