@@ -85,6 +85,11 @@ for (const path of [study, paired, deepEval, missing, "/guides/ai-agent-regressi
   assert.deepEqual(page.match(/script-src [^;]*;/g), ["script-src 'sha256-" + createHash("sha256").update(copyScript).digest("base64") + "';"], path);
 }
 assert.doesNotMatch(html.get("/guides/llm-switching-costs/").toString(), /<script(?! type="application\/ld\+json")/);
+// The security page says that a visit sends nothing to other sites. Without these two, the host asks browsers for reports.
+const everywhere = readFileSync(join(root, "_headers"), "utf8").split(/\n(?=\/)/)[0];
+assert(everywhere.startsWith("/*\n"));
+for (const line of ['NEL: {"report_to":"cf-nel","max_age":0}', 'Report-To: {"group":"cf-nel","max_age":0,"endpoints":[]}'])
+  assert(everywhere.split("\n  ").includes(line), "Missing header: " + line);
 assert.deepEqual(readFileSync(join(root,"robots.txt"),"utf8").trim().split(/\r?\n/).filter(Boolean),
   ["User-agent: *", "Allow: /", "Sitemap: " + site + "/sitemap.xml"]);
 const listed = [...readFileSync(join(root, "sitemap.xml"), "utf8").matchAll(/<loc>([^<]+)<\/loc>/g)];

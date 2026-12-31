@@ -217,10 +217,11 @@ canonical URLs, headers, legacy redirects, a missing URL, the downloads and ever
 sitemap after deployment. `/compare/` used to redirect to `/`. Check that it now serves the tool,
 also in a browser that followed the old redirect. No page may present an older release than
 `pyproject.toml` as the current one. Recorded results keep the version that made them. Every file
-must arrive unchanged, and no answer of arcievals.com may send `nel` or `report-to`. If not, switch
-off Email Address Obfuscation and Network Error Logging for the zone in Cloudflare. HTML pages carry
-no `etag`, also on the address of the deployment itself, so our settings are not the cause. Verify
-`/` and `/compare/` in Search Console.
+must arrive unchanged; if not, switch off Email Address Obfuscation for the zone in Cloudflare. Every
+answer must send `nel` and `report-to` with `"max_age":0`. Cloudflare Pages adds its own
+values otherwise, also when Network Error Logging is off for the zone, and browsers then report failed
+visits to Cloudflare. HTML pages carry no `etag`, also on the address of the deployment itself, so our
+settings are not the cause. Verify `/` and `/compare/` in Search Console.
 Search impressions and clicks are separate from successful sitemap submission.
 
 The simulator is a selection record. Publishing this site neither changes the released CLI nor

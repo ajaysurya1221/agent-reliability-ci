@@ -317,9 +317,12 @@ files.set("/_redirects", [[archive, study], [archive.slice(0,-1), study], ["/art
   ["/security.txt", "/.well-known/security.txt"], ["/guides", guidesList], ["/guides/", guidesList], ["/case-studies", lab], ["/case-studies/", lab], ["/evidence", lab], ["/evidence/", lab]]
   .map(([from, to]) => from + " " + to + " 301\n").join(""));
 // Each page carries its own stricter policy. The header says what a page cannot say about itself.
+// Cloudflare Pages would ask browsers to report failed visits to Cloudflare. Our own NEL and Report-To stand in
+// for its two headers and make browsers forget that request.
 files.set("/_headers", "/*\n  Strict-Transport-Security: max-age=31536000\n  Content-Security-Policy: frame-ancestors 'none'; base-uri 'none'\n" +
   "  X-Content-Type-Options: nosniff\n  Referrer-Policy: no-referrer\n" +
-  "  X-Frame-Options: DENY\n  Permissions-Policy: camera=(), microphone=(), geolocation=()\n");
+  "  X-Frame-Options: DENY\n  Permissions-Policy: camera=(), microphone=(), geolocation=()\n" +
+  '  NEL: {"report_to":"cf-nel","max_age":0}\n  Report-To: {"group":"cf-nel","max_age":0,"endpoints":[]}\n');
 files.set("/robots.txt", pinned("robots.txt", "User-agent: *\nAllow: /\n\nSitemap: " + origin + "/sitemap.xml\n"));
 files.set("/sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
   [...pages.keys()].map(path => "  <url><loc>" + origin + path + "</loc><lastmod>" + dates[path].changed + "</lastmod></url>").join("\n") + "\n</urlset>\n");
