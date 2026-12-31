@@ -1095,6 +1095,29 @@ def test_a_signal_while_the_campaign_is_read(
     assert not (tmp_path / "next").exists() and files(paused) == before
 
 
+@pytest.mark.parametrize("broken", ["closed pipe", "full disk"])
+def test_a_signal_when_nothing_can_be_printed(
+    tmp_path: Path, paused: Path, monkeypatch: pytest.MonkeyPatch, broken: str
+) -> None:
+    """With 2>&1 | tee, the same Ctrl-C ends tee. An error then would end in 1: BLOCK."""
+
+    def interrupted(_: Path) -> object:
+        return signal.raise_signal(signal.SIGINT)
+
+    if broken == "full disk":
+        if not Path("/dev/full").exists():
+            pytest.skip("this system has no /dev/full")
+        writer = os.open("/dev/full", os.O_WRONLY)
+    else:
+        reader, writer = os.pipe()
+        os.close(reader)
+    monkeypatch.setattr(change_resume, "verify_campaign", interrupted)
+    with os.fdopen(writer, "w") as stream:
+        monkeypatch.setattr(sys, "stderr", stream)
+        assert go_on(paused, tmp_path / "next") == 128 + signal.SIGINT
+    assert not (tmp_path / "next").exists()
+
+
 @pytest.mark.skipif(os.name != "posix", reason="needs POSIX files")
 def test_modes_and_pipes(tmp_path: Path, paused: Path, capsys: Capture) -> None:
     # A command may leave a private file, or an open one in a private folder.

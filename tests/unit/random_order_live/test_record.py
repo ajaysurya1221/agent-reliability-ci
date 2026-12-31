@@ -16,12 +16,13 @@ from collections.abc import Callable, Generator, Iterator
 from contextlib import contextmanager
 from pathlib import Path
 from random import Random
+from types import SimpleNamespace
 from typing import Any
 
 import pytest
 
 from bench.case_history.miro import record as miro
-from bench.random_order.live import design, record
+from bench.random_order.live import design, record, stand_in
 from bench.random_order.live.stand_in import StandIn, no_trouble
 
 KEY = "sk-stand-in-0123456789"
@@ -597,20 +598,34 @@ def test_only_the_first_call_of_each_kind_pays_for_the_texts(folder: Path, apart
 def test_it_goes_on_if_a_long_pause_made_the_service_forget_the_texts(
     folder: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """All open calls of a launch hang, and when they are made again, each pays for the texts."""
+    """All open calls of a launch hang, and when they are made again, each pays for the texts.
+
+    The clock stands still but for that pause, so a slow machine changes nothing."""
+    now = [time.time()]
+    hung = threading.Barrier(SIZE, lambda: now.append(now[-1] + 400), timeout=60)
+    asked_again = threading.Barrier(SIZE, timeout=60)
+    call_of = threading.local()  # the stand-in answers each call in a thread of its own
 
     def hang(call: int) -> str | None:
+        call_of.this_thread = call
         if not 30 < call <= 30 + SIZE:
             return None
-        time.sleep(1.0)
+        hung.wait()
         return "down"
 
+    def sleep(_: float) -> None:
+        """The first answer would bring the texts back, so it waits until all have asked again."""
+        if 30 + SIZE < getattr(call_of, "this_thread", 0) <= 30 + 2 * SIZE:
+            asked_again.wait()
+
+    clock = SimpleNamespace(time=lambda: now[-1], monotonic=lambda: now[-1], sleep=sleep)
     monkeypatch.setattr(record, "PAUSE", 0.0)
-    monkeypatch.setattr(record, "STILL_WARM", 0.5)
-    with listening(folder, hang, wait=0.05) as server:
-        server.keeps = 0.8
+    monkeypatch.setattr(record, "time", clock)
+    monkeypatch.setattr(stand_in, "time", clock)
+    with listening(folder, hang) as server:
         assert record.run(folder, server.url, 5.0, 1) == 0
-    assert dear(folder) >= SIZE
+        assert server.calls == ALL + SIZE
+    assert len(now) == 2 and dear(folder) == 1 + SIZE
 
 
 @pytest.mark.usefixtures("no_commands")

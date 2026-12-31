@@ -12,6 +12,10 @@
 - **Fix:** an error without a text, for example when the memory runs out, now ends in one line and exit
   code 3. Before, some commands ended in a Python traceback and exit code 1, which is also the code for
   BLOCK.
+- **Fix:** Ctrl-C at the moment when `arci check-change` had just printed its verdict could end in exit
+  code 1, which means BLOCK, even after a PASS. Now the exit status is 130, as for Ctrl-C at any other
+  time, and 143 for SIGTERM. The verdict that is already in `verdict.txt` stays. The same fix covers
+  `arci check-change --resume` with its output in a pipe that the same Ctrl-C closed.
 
 ## v3.16.0 (2026-12-30)
 
