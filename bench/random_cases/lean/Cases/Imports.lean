@@ -1,0 +1,11 @@
+import Mathlib.Algebra.BigOperators.Field
+import Mathlib.Algebra.BigOperators.Fin
+import Mathlib.Algebra.Order.BigOperators.Ring.Finset
+import Mathlib.Algebra.Order.Ring.Pow
+import Mathlib.Data.Fintype.BigOperators
+import Mathlib.Data.Rat.Floor
+import Mathlib.Data.Real.Archimedean
+import Mathlib.Tactic.FieldSimp
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Positivity
+import Mathlib.Tactic.Ring

@@ -6,9 +6,11 @@ option, and it is never a default. The design record is [0054](design/0054-rando
 In texts about ARCI, the rule is called **Random Case Draw**. A **case** is one task of your list. A
 **pair** is one case, run once with the old and once with the new version.
 
-**What is known so far:** the limit for wrong verdicts has a proof, which is on this page. No outside
-specialist has checked it yet, and there was no live test with fresh answers. How often the rule decides,
-and after how many pairs, is known only from [replays](../bench/random_cases/TABLES.md).
+**What is known so far:** the limit for wrong verdicts has a proof, which is on this page. The
+program Lean has checked [a proof of the same limit](../bench/random_cases/lean/README.md) step by step, for
+the rule with all its rounding. It did not check the Python program or every sentence of this page. No
+outside specialist has checked the proof yet, and there was no live test with fresh answers. How often the
+rule decides, and after how many pairs, is known only from [replays](../bench/random_cases/TABLES.md).
 
 The rule asks the same question as the standard one: is the mean loss below or above one margin? But it
 does not run the whole list in every round. ARCI draws one case at random and tosses a coin for which

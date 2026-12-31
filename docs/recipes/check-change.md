@@ -1666,9 +1666,10 @@ See the [statistical contract](../STATISTICS_RANDOM_ORDER.md) and [design record
 **Status: opt-in.** You get this rule, Random Case Draw, only with `--rule random-cases`. It is never the
 default. It is not released yet: you need the version after 3.16.0.
 
-**What is known so far:** the limit for wrong verdicts [has a proof](../STATISTICS_RANDOM_CASES.md), but
-no outside specialist has checked it yet. There was no live test with fresh answers of a model either. How
-often the rule decides, and after how many runs, is known only from
+**What is known so far:** the limit for wrong verdicts [has a proof](../STATISTICS_RANDOM_CASES.md), and
+a computer [has checked it](../../bench/random_cases/lean/README.md). No outside specialist has checked it
+yet. There was no live test with fresh answers of a model either. How often the rule decides, and after how
+many runs, is known only from
 [replays](../../bench/random_cases/TABLES.md) of recorded and made-up answers.
 
 The other rules run your whole suite in every round. This rule runs single tasks. One task, run once with

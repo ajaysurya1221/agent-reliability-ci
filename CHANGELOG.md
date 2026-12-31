@@ -24,8 +24,12 @@
     If a service fails that one version uses and the other one does not, a PASS or a BLOCK can be wrong. The
     rule also does not see what changes when a task runs alone. It does not work with `--against`,
     `--resume` or the GitHub Action yet.
-  - **What is known so far:** the limit has a proof, but no outside specialist has checked it yet. There was no
-    live test with fresh answers of a model. All numbers come from replays of recorded and made-up answers.
+  - **What is known so far:** the limit has a proof, and a computer has checked it: [a Lean 4
+    project](bench/random_cases/lean/README.md) proves the 2.5% for the rule with all its rounding, under the
+    conditions of the contract. A script plays the Python program and the rule in Lean on 12,000 single
+    pairs and 15,048 made-up campaigns, without a difference. No outside specialist has checked the proof
+    yet. There was no live test with fresh answers of a model. All numbers about how often the rule decides
+    come from replays of recorded and made-up answers.
 - **New reader for Waza results.** `arci compare`, `arci convert --from waza` and `arci audit --from waza`
   read the JSON file of `waza run`. A file from `--baseline` holds both sides, with and without the skill,
   so `arci compare results.json` is enough. A run that crashed, was not graded or is not in the file is

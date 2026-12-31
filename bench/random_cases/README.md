@@ -233,8 +233,8 @@ How campaigns of the new rule end if a service goes down for good, with one pair
 - **A service that only one version uses.** No table has this. If it goes down, all runs of one
   version fail, and no rule here can see that this is not the fault of the version.
 - The tables do not prove the limit. The proof does, and [the
-  contract](../../docs/STATISTICS_RANDOM_CASES.md) names its conditions. A table can only find a big
-  mistake.
+  contract](../../docs/STATISTICS_RANDOM_CASES.md) names its conditions. [The folder
+  `lean`](lean/README.md) has a proof that a computer checks. A table can only find a big mistake.
 - We do not know how strong good and bad moments are in practice.
 - The recorded launches come from two projects. The comparisons of one project share versions and
   cases, so they are not separate tests.

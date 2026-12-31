@@ -355,7 +355,7 @@ Choose this rule if your runs are expensive or slow, each task can run alone, an
 
 Do not choose it if each task matters to you on its own. ARCI may never draw a task that broke, and then a PASS hides it. If a service that both versions use goes down, ARCI tries to notice that and stops, but [it does not see every outage](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/check-change.md#if-a-service-fails-during-the-campaign). If a service fails that one of your two versions uses and the other one does not, a PASS or a BLOCK can be wrong.
 
-The 2.5% has [a proof](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/STATISTICS_RANDOM_CASES.md), but no outside specialist has checked it yet. There was no live test with fresh answers of a model either. So we know from replays alone how often this rule decides.
+The 2.5% has [a proof](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/STATISTICS_RANDOM_CASES.md), and a computer (the program Lean) [has checked it](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/bench/random_cases/lean/README.md). No outside specialist has checked it yet. There was no live test with fresh answers of a model either. So we know from replays alone how often this rule decides.
 
 </details>
 
