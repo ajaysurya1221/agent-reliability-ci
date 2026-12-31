@@ -100,12 +100,13 @@ ${auditViews(submissions).histogram()}
 </div>
 <div class="contents" role="navigation" aria-label="Research index">
 <a href="#real-changes">Real changes</a>
+<a href="#bad-minutes">Bad minutes</a>
 <a href="#small-losses">Small losses</a>
 <a href="#service-down">Service down</a>
 <a href="#missing">Missing grades</a>
 <a href="#recording">Replay a check</a>
 <a href="#method">Stopping rule</a>
-<a href="#trials">Registered study</a>
+<a href="#trials">96 tasks</a>
 <a href="#simulations">Simulations</a>
 <a href="#run-local">Try it</a>
 </div>
@@ -121,14 +122,19 @@ ${auditViews(submissions).histogram()}
 <p>Two earlier trials, on <a href="${repo}/blob/main/bench/hermes_trial/README.md#the-real-runs">hermes-agent</a> and <a href="${repo}/blob/main/bench/decafclaw_trial/README.md#the-real-run">decafclaw</a>, also ended in PASS. There nobody knew the real loss.</p>
 </div></section>
 
+<section class="detail" id="bad-minutes">
+<div><h2>What if a bad minute hits just one version?</h2><p class="kind">Live test of Random Launch Order</p></div>
+<div><p>Then many of its tasks fail at once, and it looks worse than it is. For this, ARCI has a rule called Random Launch Order. You have to choose it yourself. In one live test with 14,880 fresh answers of a real model, its share of wrong answers stayed below the limit that it promises. The test had one model and one project, and we made the bad minutes ourselves. The right answer came in 75.9% of the comparisons, less often than we had expected. <a href="/research/random-launch-order/">See how it works, in one picture</a></p>
+</div></section>
+
 <section class="detail" id="small-losses">
 <div><h2>Can it see a small loss?</h2><p class="kind">Experimental, not recommended yet</p></div>
-<div><p>If the real loss is close to your limit, the standard rule often runs out of rounds. Since version 3.15.0, ARCI has another rule for this case. It compares each task with its own earlier rounds. So if only the new version fails a task, and does so every time, that no longer looks like chance.</p>
+<div><p>If the real loss is close to your limit, ARCI’s default rule often runs out of rounds. Since version 3.15.0, ARCI has another rule for this case, the case-history rule. It compares each task with its own earlier rounds. So if only the new version fails a task, and does so every time, that no longer looks like chance.</p>
 ${chart()}
-<p>Far from the limit, the standard rule is quicker, also if nothing changed. The new rule needs at least 13 launches for a PASS or BLOCK. Most of the versions we compared do not follow each other. For the three real updates among them, the standard rule was right in 51% of the replays at 2 points, and the new rule in 85%. At 3 points it was 92% and 97%.</p>
-<p><strong>We do not recommend the new rule yet.</strong> In this test, hardly any launch was good or bad as a whole. Real services have such moments, and then the new rule can be wrong far more often. In a made-up example, a service was down for both versions in 15% of the rounds. The new rule gave a wrong PASS in 29% of the tests, the standard rule in 5%.</p>
-<p>The standard rule stays the default, and <code>--rule case-history</code> turns the new one on. Also set your limit to the loss that you still accept, for example <code>--margin 1/20</code> for 5 points. <a href="${repo}/blob/v3.16.0/docs/recipes/check-change.md#case-history-rule">How to use it</a></p>
-<p>Both rules allow at most a 1 in 40 chance of each wrong answer, <a href="${repo}/blob/v3.16.0/docs/STATISTICS_CASE_HISTORY.md">under conditions</a> that ARCI cannot check for you. For the new rule, a computer has checked <a href="${repo}/blob/v3.16.0/bench/case_history/lean/README.md">the proof</a> step by step. <a href="${repo}/blob/v3.16.0/bench/case_history/miro/TABLES.md">Every table of this test</a></p>
+<p>Far from the limit, the default rule is quicker, also if nothing changed. The case-history rule needs at least 13 launches for a PASS or BLOCK. Most of the versions we compared do not follow each other. For the three real updates among them, the default rule was right in 51% of the replays at 2 points, and the case-history rule in 85%. At 3 points it was 92% and 97%.</p>
+<p><strong>We do not recommend the case-history rule yet.</strong> In this test, hardly any launch was good or bad as a whole. Real services have such moments, and then it can be wrong far more often. In a made-up example, a service was down for both versions in 15% of the rounds. The case-history rule gave a wrong PASS in 29% of the tests, the default rule in 5%. If a bad moment can hit just one of the two versions, use <a href="/research/random-launch-order/">Random Launch Order</a> instead. It does not help if the service is down for both.</p>
+<p>You get the default rule unless you choose another one. <code>--rule case-history</code> turns the case-history rule on. Also set your limit to the loss that you still accept, for example <code>--margin 1/20</code> for 5 points. <a href="${repo}/blob/v3.16.0/docs/recipes/check-change.md#case-history-rule">How to use it</a></p>
+<p>Both rules allow at most a 1 in 40 chance of each wrong answer, <a href="${repo}/blob/v3.16.0/docs/STATISTICS_CASE_HISTORY.md">under conditions</a> that ARCI cannot check for you. For the case-history rule, a computer has checked <a href="${repo}/blob/v3.16.0/bench/case_history/lean/README.md">the proof</a> step by step. <a href="${repo}/blob/v3.16.0/bench/case_history/miro/TABLES.md">Every table of this test</a></p>
 </div></section>
 
 <section class="detail" id="service-down">

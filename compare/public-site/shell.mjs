@@ -57,6 +57,7 @@ const columns = [
   ["Research", [
     ["/research/", "All research"],
     ["/research/#real-changes", "Is ARCI’s answer right?"],
+    ["/research/random-launch-order/", "When a bad minute hits one version"],
     ["/research/missing-grades/", "When missing grades undo a win"],
     ["/research/agent-evaluation-audit/", "Terminal-Bench 2.0 study"],
     ["/case-studies/evaluation-coverage/", "OpenHands on SWE-bench"],

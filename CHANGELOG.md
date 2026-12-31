@@ -16,6 +16,11 @@
   code 1, which means BLOCK, even after a PASS. Now the exit status is 130, as for Ctrl-C at any other
   time, and 143 for SIGTERM. The verdict that is already in `verdict.txt` stays. The same fix covers
   `arci check-change --resume` with its output in a pipe that the same Ctrl-C closed.
+- **The proof of Random Launch Order is checked by a computer:** [a Lean 4
+  proof](bench/random_order/lean/README.md) of the 2.5% limit of `arci check-change --rule random-order`,
+  for any number of tasks, 6 to 40 rounds and every rounding of the rule. It has the same conditions as
+  [the contract](docs/STATISTICS_RANDOM_ORDER.md#the-model). The rule itself did not change. A script plays
+  the Python program and the rule in Lean on 36,001 bets and 1,200 made-up campaigns, without a difference.
 
 ## v3.16.0 (2026-12-30)
 

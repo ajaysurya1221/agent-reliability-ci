@@ -1,0 +1,70 @@
+/* The page about Random Launch Order. A bar is one launch, and its length is how many tasks passed. The first launch
+   of a round had the good minute. In the markup it belongs to the old version. A turned round gives it to the new one. */
+.band.wide { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); padding-block: clamp(12px, 1.6vw, 40px) clamp(24px, 2.4vw, 46px); }
+.band.wide h1 { max-width: none; font-size: clamp(38px, 4.15vw, 78px); }
+.band.wide > p { margin: 0; font-size: clamp(17px, 1.4vw, 22px); max-width: 34em; }
+
+.order { margin: 0; }
+.who { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 22px; margin-bottom: 14px; } .who p { margin: 0; font-weight: 650; } .who .toggle { margin: 0; }
+.order .instrument { grid-template-columns: minmax(0, 1fr) minmax(290px, 29%); }
+.order .plot { display: flex; flex-direction: column; }
+.order .side { margin: 0; align-items: center; color: var(--ink); } .order .side span { font-size: 17px; font-weight: 600; color: inherit; } .order .side ~ .side { margin-top: 0; }
+.order .side strong { margin-right: 5px; font-size: 30px; line-height: 1.1; font-weight: 600; letter-spacing: -.04em; vertical-align: -2px; } .order .side strong span { font-size: inherit; }
+.comb { position: relative; display: flex; flex: 1; min-height: clamp(220px, 23vw, 400px); margin: 12px 0; --move: transform .55s cubic-bezier(.6, 0, .25, 1); }
+.comb::before { content: ""; position: absolute; inset: calc(50% - 1px) 0 auto; height: 2px; background: var(--ink); }
+.comb b { position: relative; flex: 1; }
+.comb i { position: absolute; left: 20%; right: 20%; bottom: calc(50% + 5px); height: calc((50% - 5px) * var(--n) / 15); border-radius: 99px; background: var(--ink); transition: var(--move); transition-delay: calc(var(--i) * 7ms); }
+.comb i + i { background: var(--rim); transform: translateY(calc(100% + 10px)); }
+.order:has(#chance:checked) .turned i { transform: translateY(calc(100% + 10px)); }
+.order:has(#chance:checked) .turned i + i { transform: none; }
+/* the answer, at the end of the round in which it came */
+.mark { position: absolute; z-index: 1; left: calc(var(--at) * 2.5%); inset-block: -4px; border-left: 2px solid; margin-left: -1px; }
+.mark::before { content: ""; position: absolute; left: -1px; top: 50%; width: 22px; height: 22px; box-sizing: border-box; border: 3.5px solid #fff; border-radius: 50%; background: currentColor; transform: translate(-50%, -50%); }
+.mark[data-said=t] { color: var(--red); } .mark[data-said=s] { color: var(--ship); } .mark[data-said=c] { display: none; }
+.comb-key { display: flex; flex-wrap: wrap; gap: 4px 26px; margin-top: 16px; max-width: none; font-size: 16px; font-weight: 600; }
+.comb-key span::before { content: ""; display: inline-block; width: 7px; height: 20px; margin-right: 10px; border-radius: 9px; vertical-align: -4px; background: var(--ink); }
+.comb-key span + span::before { height: 13px; background: var(--rim); vertical-align: -1px; }
+.comb-key .answer::before { width: 15px; height: 15px; vertical-align: -2px; border-radius: 50%; background: var(--red); } .comb-key .answer[data-said=s]::before { background: var(--ship); } .comb-key .answer[data-said=c] { visibility: hidden; }
+
+.says { display: grid; align-content: start; padding: clamp(24px, 2.6vw, 42px); background: var(--deep); color: #fff; --ring: #fff; }
+.says p { margin: 0; color: #d6e4ea; } .says .looks { margin-bottom: 6px; font-size: 22px; line-height: 1.25; font-weight: 600; letter-spacing: -.015em; color: #fff; } .says .who-says { margin-top: 14px; }
+.says strong { display: block; margin: 2px 0 8px; font-size: clamp(50px, 5vw, 84px); font-weight: 550; line-height: 1.05; letter-spacing: -.045em; } .says strong[data-said=t] { color: var(--coral); } .says strong[data-said=s] { color: var(--mint); } .says strong[data-said=c] { font-size: 44px; line-height: calc(1.05 * clamp(50px, 5vw, 84px)); }
+.says .truth { margin-top: 4px; color: #fff; font-weight: 600; }
+.says .beside { margin-top: 15px; padding-top: 14px; border-top: 1px solid #ffffff2b; font-size: 16px; }
+.again { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-top: 16px; } .again p { font-size: 16px; }
+.again button { border-color: #fff; background: #fff; color: var(--deep); padding-inline: 24px; } main .again button:hover { background: #def4ed; border-color: #def4ed; color: var(--deep); }
+.says > * { grid-area: 1 / 1; }
+.order .drawn { display: none; } .order:has(#chance:checked) .fixed { display: none; } .order:has(#chance:checked) .drawn { display: revert; } .order:has(#chance:checked) .mark.drawn[data-said=c] { display: none; }
+.order figcaption { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px clamp(28px, 4vw, 64px); margin-top: 18px; font-size: 16px; font-weight: 500; letter-spacing: 0; line-height: 1.5; color: var(--soft); }
+
+/* two recordings in one table */
+#how tbody :is(th, td) { padding-block: 9px; font-weight: 500; } #how [scope=rowgroup] { padding-block: 18px 3px; border-bottom: 0; font-weight: 650; }
+
+/* wrong answers of the live test, with the promise as a line */
+.wrong { --most: 20; } .wrong > p { margin: 22px 0 0; font-weight: 650; }
+.wrong div { grid-template-columns: 11.5em 1fr 4em; margin: 8px 0; } .wrong span { position: relative; overflow: visible; } .wrong i { border-radius: 9px; background: var(--rim); } .wrong div:nth-of-type(odd) i { background: var(--ink); }
+.wrong span::after { content: ""; position: absolute; left: 12.5%; inset-block: -4px; border-left: 2px dashed var(--ink); }
+.wrong .limit { margin: 14px 0 0; font-size: 16px; font-weight: 500; color: var(--soft); }
+.copybox { position: relative; } .copybox b { font-weight: inherit; white-space: nowrap; } .copybox span { display: inline-block; width: 100%; box-sizing: border-box; padding-left: 4ch; text-indent: -4ch; } .copybox button { position: absolute; right: 16px; top: 16px; min-height: 44px; background: #fff; border-color: #fff; }
+
+/* side by side, the box keeps its height when the choice changes */
+@media (min-width: 861px) { .order .says .drawn, .order:has(#chance:checked) .says .fixed { display: block; visibility: hidden; } .order:has(#chance:checked) .says .drawn { visibility: visible; } }
+@media (max-width: 1023px) { .band.wide { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 860px) { .order .instrument, .order figcaption { grid-template-columns: minmax(0, 1fr); } }
+/* on a small screen the answer comes first, so that it is in view with the choice above it and the bars below it */
+@media screen and (max-width: 860px) { .order .says { order: -1; } }
+@media (max-width: 699px) {
+  .who { gap: 8px; margin-bottom: 10px; } .who .toggle { width: 100%; } .who .toggle label { flex: auto; } .comb { min-height: 210px; margin: 8px 0; } .comb i { left: 15%; right: 15%; }
+  .order .side span { font-size: 16px; } .order .side strong { font-size: 26px; } .mark::before { width: 18px; height: 18px; border-width: 3px; }
+  .says { padding: 20px 16px 26px; } .comb-key { gap: 4px 16px; } .comb-key span::before { margin-right: 7px; } .comb-key .answer { padding-left: 22px; text-indent: -22px; }
+  .copybox button { position: static; margin-top: 12px; border-color: var(--rim); }
+  .wrong div { grid-template-columns: 1fr 4em; gap: 2px 12px; } .wrong div b { grid-column: 1 / -1; font-weight: 600; }
+}
+@media (max-width: 430px) { .says .looks { min-height: 2.5em; } } /* so that the button stays where it is */
+@supports not selector(:has(*)) { .who { display: none; } }
+@media print {
+  .who { display: none; } .band.wide > p { margin-top: 12px; }
+  .order { break-inside: auto; } .order .instrument { break-inside: avoid; }
+  .order .instrument { grid-template-columns: minmax(0, 1fr) 225px; } .order .says { padding: 24px 20px; }
+}
+@media (forced-colors: active) { .comb, .says, .comb-key { forced-color-adjust: none; } }

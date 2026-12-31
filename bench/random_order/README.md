@@ -123,8 +123,8 @@ noise and many more lines.
 - **No table has a service that only one version uses.** If such a service is down, the same version fails
   in both orders, and the draw does not help. The contract has numbers for this too.
 - The tables do not prove the limit. The proof does, and [the
-  contract](../../docs/STATISTICS_RANDOM_ORDER.md) names its conditions. A table can only find a big
-  mistake.
+  contract](../../docs/STATISTICS_RANDOM_ORDER.md) names its conditions. [The folder
+  `lean`](lean/README.md) has a proof that a computer checks. A table can only find a big mistake.
 - In all made-up campaigns, the cases of a launch are independent once its moment is known. If the
   result of one case changes the result of another one, the limit has no proof.
 - We do not know how strong good and bad moments are in practice. In the recorded launches of

@@ -20,12 +20,12 @@ for (const words of ["For the three real changes among them, it was 97% against 
 
 export const chart = () => `<figure class="reach">
 <figcaption>How often the right answer came</figcaption>
-<p class="reach-key"><span>Standard rule</span><span>New rule</span></p>
+<p class="reach-key"><span>Default rule</span><span>Case-history rule</span></p>
 <div class="reach-head" aria-hidden="true"><span>Loss and limit are</span><span class="reach-scale"><i>0%</i><i>50%</i><i>100%</i></span><span>Average launches</span></div>
 <ul>
 ${distances.map(({points, standard, before, history, after}) => {
   const [a, b, x, y] = [standard, history, before, after].map(Math.round), same = a === b;
-  return `<li${same ? ' class="same"' : ""}><b><span class="narrow">Loss and limit are </span>${points} points apart</b><span class="reach-track" style="--a:${standard};--b:${history}" role="img" aria-label="Right answer: ${a}% with the standard rule, ${b}% with the new rule"><i></i><s></s><u></u><em>${same ? "both " : ""}${a}%</em>${same ? "" : `<strong>${b}%</strong>`}</span><span class="reach-cost" role="img" aria-label="Average launches: ${x} with the standard rule, ${y} with the new rule"><span class="narrow">Average launches: </span><span class="n">${x}</span><span class="n">${y}</span></span></li>`;
+  return `<li${same ? ' class="same"' : ""}><b><span class="narrow">Loss and limit are </span>${points} points apart</b><span class="reach-track" style="--a:${standard};--b:${history}" role="img" aria-label="Right answer: ${a}% with the default rule, ${b}% with the case-history rule"><i></i><s></s><u></u><em>${same ? "both " : ""}${a}%</em>${same ? "" : `<strong>${b}%</strong>`}</span><span class="reach-cost" role="img" aria-label="Average launches: ${x} with the default rule, ${y} with the case-history rule"><span class="narrow">Average launches: </span><span class="n">${x}</span><span class="n">${y}</span></span></li>`;
 }).join("\n")}
 </ul>
 <p>Replays of recorded launches, with at most 40 rounds. We asked a small AI model to pick the right tool for 106 tasks. It saw the tool descriptions from eight versions of another project’s server, and only its first pick counts. A launch is one run of all tasks on one version.</p>
