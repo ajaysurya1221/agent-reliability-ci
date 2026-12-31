@@ -9,6 +9,7 @@ import {fileURLToPath} from "node:url";
 import {runInNewContext} from "node:vm";
 import {build} from "../build.mjs";
 import {promptfooFixture} from "../onboarding.mjs";
+import {read as sheet} from "../public-site/shell.mjs";
 
 const root = new URL("../../", import.meta.url);
 const read = path => readFileSync(new URL(path, root), "utf8").replaceAll("\r\n", "\n");
@@ -89,9 +90,11 @@ test("the site and the offline page carry these files as they are", () => {
     execFileSync(process.execPath, [fileURLToPath(new URL("compare/public-site/build.mjs", root)), site], {windowsHide: true});
     const app = read("compare/app.js"), part = (start, end) => app.slice(app.indexOf(start), app.indexOf(end));
     for (const page of ["compare", "switch", "plan"].map(name => readFileSync(join(site, name, "index.html"), "utf8").replaceAll("\r\n", "\n")).concat(build())) {
-      for (const name of [".js", "-view.js", ".html", "-files.html", "-kinds.html", ".css"]) {
+      for (const name of [".js", "-view.js", ".html", "-files.html", "-kinds.html"]) {
         assert(page.includes(read("compare/second-opinion" + name).trimEnd()), name);
       }
+      // The site turns the text sizes of a style sheet into rem. Nothing else may differ.
+      assert([read("compare/second-opinion.css"), sheet("../second-opinion.css")].some(css => page.includes(css.trimEnd())), "The style sheet");
       assert(page.includes(part("  let single = false, ticket = 0;", "  ArciOnboarding.init();")));
       assert(page.includes(part("  function demo(focus = true)", "  const go = key =>")));
       assert(!/no statistical verdict|do not establish a regression|do not show whether a drop is real/.test(page));

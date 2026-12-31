@@ -1,8 +1,8 @@
 {
  "/": {"changed": "2026-12-31", "text": "b82c3fe6f10a"},
- "/compare/": {"changed": "2026-12-25", "text": "96d28bad1fe9"},
- "/switch/": {"changed": "2026-12-31", "text": "8459d9d1a6bf"},
- "/plan/": {"changed": "2026-12-31", "text": "39c8e6646f3f"},
+ "/compare/": {"changed": "2026-12-31", "text": "e32b31883e54"},
+ "/switch/": {"changed": "2026-12-31", "text": "1032e3ea4e38"},
+ "/plan/": {"changed": "2026-12-31", "text": "9b6bd7065290"},
  "/guides/ai-agent-regression-testing/": {"first": "2026-12-18", "changed": "2026-12-31", "text": "68a11d2e1201"},
  "/guides/llm-switching-costs/": {"first": "2026-12-18", "changed": "2026-12-31", "text": "898eecbf5bad"},
  "/guides/compare-deepeval-results/": {"first": "2026-12-22", "changed": "2026-12-31", "text": "742dd91180d2"},

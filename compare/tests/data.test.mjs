@@ -38,7 +38,7 @@ test("all Terminal-Bench pairs differ from the prefix evaluated by the CLI", () 
     [[1, 89, 6, 5, 78, "INCONCLUSIVE"], [2, 178, 11, 10, 157, "PASS"]]);
   assert.equal(d.history[1].passWealth, "1.62201e+02");
   assert.equal(d.history[1].blockWealth, "5.91786e-03");
-  assert.match(d.limitations.join(" "), /no error bound/);
+  assert.match(d.limitations.join(" "), /no error guarantee/);
   assert.match(d.limitations.join(" "), /does not verify/);
   assert.equal(d.seal, JSON.parse(recorded).record_sha256);
   for (const task of d.tasks) {
@@ -101,7 +101,7 @@ test("malformed input and escaped duplicate keys produce safe, contextual messag
     '{"x":' + "[".repeat(20) + "]".repeat(20) + "}",
   ]) {
     assert.throws(() => compare(plain, bad), error => {
-      assert.match(error.message, /Candidate/);
+      assert.match(error.message, /New version/);
       assert.doesNotMatch(error.message, /private-id/);
       return true;
     });

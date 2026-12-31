@@ -38,22 +38,13 @@
   border: 1px solid var(--line);
   border-radius: 14px;
 }
-#plan .pl-fields {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 16px;
-  margin-top: 16px;
-  align-items: end;
-}
+#plan .pl-fields { grid-template-columns: repeat(4, minmax(0, 1fr)); margin-top: 16px; }
 #plan .pl-three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 #plan .pl-two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 #plan label { font-size: 14px; font-weight: 600; color: var(--soft); }
 #plan input, #plan select {
-  display: block;
-  width: 100%;
   min-width: 0;
   min-height: 44px;
-  margin-top: 6px;
   padding: 8px 12px;
   border-radius: 8px;
   border: 1px solid var(--line);
@@ -66,8 +57,7 @@
 #plan #sw-unavailable {
   padding: 14px 16px;
   border-radius: 8px;
-  background: var(--tint-block);
-  color: var(--block-text);
+  background: var(--bg);
 }
 #sw-suggest { margin-top: 8px; text-align: left; }
 #sw-plan { margin: 20px 0; font-size: 14px; }
@@ -84,14 +74,20 @@
 }
 #plan .pl-note strong { color: var(--ink); }
 #plan summary { cursor: pointer; }
-#plan #plan-limits { margin: 16px 0; font-size: 14px; }
-#plan #plan-limits summary { font-weight: 600; color: var(--link); }
-#plan .pl-action, #plan #plan-cli, #plan .pl-example {
+#plan .pl-lead { margin-top: 10px; font-size: 16px; }
+#plan .pl-card > details { margin: 0; font-size: 14px; border-top: 1px solid var(--border); }
+#plan .pl-card > details > summary { padding-block: 10px; }
+#plan .pl-card > details > :last-child:not(summary) { margin-bottom: 14px; }
+#plan .pl-card > details > p + p { margin-top: 10px; }
+#plan .pl-card > #plan-limits { margin: 4px 0 10px; border: 0; }
+#plan .pl-answer { margin-bottom: 22px; }
+#plan #plan-calculator { margin-top: 14px; }
+#plan-forecast { margin: 20px 0 24px; overflow-wrap: normal; }
+#plan #plan-cli, #plan .pl-example {
   display: flex;
   align-items: center;
   gap: 16px;
 }
-#plan .pl-action { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--line); }
 #plan .btn { flex: none; }
 #plan #plan-status { margin: 0; color: var(--soft); }
 #plan #plan-cli {
@@ -128,20 +124,17 @@
 #plan #plan-caution:not(:empty) { color: var(--block-text); margin-top: 6px; font-weight: 600; }
 #plan #plan-economics h3 { margin-top: 24px; }
 #plan .pl-example { margin: 26px 0 0; gap: 24px; justify-content: space-between; }
-#plan .pl-example p { max-width: 84ch; }
-#plan-try { margin-top: 10px; text-align: left; }
 #plan-forecast table { width: 100%; border-collapse: collapse; margin: 14px 0; font-size: clamp(11px, 2.25vw, 14px); text-align: right; }
-#plan-forecast th, #plan-forecast td { padding: 7px 2px; border-bottom: 1px solid var(--line); }
+#plan-forecast th, #plan-forecast td { padding: 7px 3px; border-bottom: 1px solid var(--line); }
 #plan-forecast th:first-child { text-align: left; }
 @media (max-width: 850px) {
   #plan .pl-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 660px) {
-  #plan .pl-action, #plan #plan-cli, #plan .pl-example { flex-direction: column; align-items: stretch; gap: 12px; }
+  #plan #plan-cli, #plan .pl-example { flex-direction: column; align-items: stretch; gap: 12px; }
   #plan #plan-economics summary span { display: block; margin: 5px 0 0; }
 }
 @media (max-width: 480px) {
-  #plan .pl-fields { grid-template-columns: minmax(0, 1fr); gap: 12px; }
   .pl-scopes { display: grid; }
   .pl-scopes button { padding-inline: 5px; font-size: 13px; }
 }

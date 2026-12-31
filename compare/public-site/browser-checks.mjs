@@ -323,6 +323,71 @@ async function checkLeaving(page, protect = false) {
   }, protect), protect ? "Protect results in the current tab" : "Links should use the current tab");
 }
 
+// The program's own words stand only where the page shows what the program prints, in code font.
+async function plainWords(page, name) {
+  assert.deepEqual(await page.evaluate(() => {
+    const found = [], walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    while (walk.nextNode()) {
+      const {data, parentElement} = walk.currentNode;
+      if (/\b(PASS|BLOCK|INCONCLUSIVE|ERROR|OLD|NEW)\b|[Cc]annot tell(?! us)/.test(data) && !parentElement.closest("script, style, code, pre")) found.push(data.trim());
+    }
+    return found;
+  }), [], "Program words in the text of " + name);
+}
+
+// A wrong value is marked at its own field: the state, a visible note that describes it, and a drawn sign.
+// An empty field only waits, and nothing is marked before anyone typed.
+async function checkFields(page, origin) {
+  const enter = values => page.evaluate(async values => {
+    for (const [selector, value] of Object.entries(values)) {
+      const field = document.querySelector(selector);
+      field.value = value;
+      field.dispatchEvent(new Event(field.tagName === "SELECT" ? "change" : "input", {bubbles:true}));
+    }
+    await new Promise(done => setTimeout(done, 800)); // the quick forecast lets people finish typing
+  }, values);
+  const marked = () => page.evaluate(() => [...document.querySelectorAll("#main [aria-invalid=true]")].filter(field => field.checkVisibility()).map(field => {
+    const note = document.getElementById((field.getAttribute("aria-describedby") || "").split(" ")[0]);
+    const box = field.getBoundingClientRect(), under = note.getBoundingClientRect(), sign = getComputedStyle(note, "::before");
+    return [field.id || field.dataset.field, note.checkVisibility() && under.top >= box.bottom && under.top - box.bottom < 16 && under.left < box.right &&
+      /^url/.test(sign.maskImage) && parseFloat(sign.width) > 10 && !field.closest("label").textContent.includes(field.value + note.textContent), note.textContent];
+  }));
+  const text = id => page.evaluate(id => document.getElementById(id).innerText, id);
+
+  await page.goto(origin + "/plan/");
+  assert.deepEqual(await marked(), []);
+  await enter({"#quick-tasks":"0", "#quick-loss":"5"});
+  assert.deepEqual(await marked(), [["quick-tasks", true, "Use 1 to 5,000."], ["quick-loss", true, "Use more than 10, the loss you accept."]]);
+  assert.equal(await text("quick-says"), "No forecast yet");
+  await enter({"#quick-tasks":"", "#quick-loss":"20"});
+  assert.deepEqual([await marked(), await text("quick-rows")], [[], "Still needed: the number of tasks."]);
+  await enter({"#quick-tasks":"20", "#quick-rounds":"1"});
+  assert.deepEqual([await marked(), await text("quick-says")], [[["quick-rounds", true, "Use at least 4, or more tasks."]], "This test is too small"]);
+  await enter({"#quick-rounds":"20"});
+  assert.deepEqual([await marked(), /^A loss of 20 points is stopped in \d+ of 100 tests$/.test(await text("quick-says"))], [[], true]);
+  // The older planner: an example with its answer at once. Typing never moves the field.
+  const place = () => page.evaluate(() => document.getElementById("plan-differ").getBoundingClientRect().top);
+  assert(await page.evaluate(() => document.getElementById("plan-forecast").checkVisibility() && document.getElementById("plan-command").textContent.startsWith("arci plan change")));
+  await page.evaluate(() => document.getElementById("plan-differ").focus());
+  const before = await place();
+  await enter({"#plan-differ":"200"});
+  assert.deepEqual((await marked()).map(([id, shown]) => [id, shown]), [["plan-differ", true]]);
+  assert(Math.abs(await place() - before) < 1 && !(await page.evaluate(() => document.getElementById("plan-command").checkVisibility())));
+  await enter({"#plan-differ":""});
+  assert.deepEqual([await marked(), await text("plan-status")], [[], "Still needed: the same-version disagreement. Then the command for this plan appears here."]);
+
+  await page.goto(origin + "/switch/");
+  assert.match(await text("sw-answer"), /^Hold the switch\s+Account recovery fails with the new model\.[\s\S]+On cost alone, it would save \$6,000 a month\.$/);
+  await enter({"#sw-source":"blank"});
+  assert.deepEqual([await marked(), await text("sw-title"), /^Still needed: the current price, /.test(await text("sw-advice"))], [[], "No answer yet", true]);
+  await enter({"#sw-current":"-1", "#sw-rows [data-field=oldRate]":"101"});
+  assert.deepEqual((await marked()).map(([id, shown]) => [id, shown]), [["sw-current", true], ["oldRate", true]]);
+  assert.deepEqual(await page.evaluate(() => {
+    const name = document.querySelector("#sw-rows [data-field=name]");
+    return [name.getAttribute("aria-label"), name.closest("label").firstElementChild.innerText];
+  }), ["Group 1 · Name", "Group 1 · Name"]);
+}
+
 async function checkManualResults(page, origin) {
   await page.goto(origin + "/switch/");
   const source = value => page.evaluate(value => {
@@ -361,7 +426,7 @@ async function checkManualResults(page, origin) {
   await checkLeaving(page);
 }
 
-async function compare(page, visited) {
+async function compare(page, visited, innerWidth) {
   assert(await page.evaluate(() => {
     const [open] = document.querySelectorAll("main button:not(#local button)");
     const primary = document.querySelector("#overview .comparison .actions button");
@@ -376,7 +441,27 @@ async function compare(page, visited) {
   assert(await page.evaluate(() => document.activeElement === document.querySelectorAll("#map .tile")[1]));
   await page.key("Enter");
   assert(await page.evaluate(() => document.querySelector("#inspectTask").open && document.querySelectorAll("#trialDetail tbody tr").length === 5));
+  // The heading of the rounds stays readable while they scroll under it.
+  assert(await page.evaluate(() => [...document.querySelectorAll("#trialDetail thead th")].every(cell => {
+    const style = getComputedStyle(cell);
+    return style.position === "sticky" && style.backgroundColor === "rgb(255, 255, 255)";
+  })));
   await page.key("Escape");
+  // What changed comes first. On a phone its tiles are large, and the unchanged tasks wait behind a button.
+  const tiles = () => page.evaluate(() => {
+    const all = [...document.querySelectorAll("#map .tile")], seen = all.filter(tile => tile.offsetParent), rest = document.getElementById("mapRest");
+    return [all.map(tile => tile.classList[1][0]).join("").replace(/(.)\1*/g, "$1"), seen.length, Math.min(...seen.map(tile => tile.offsetWidth)) >= 44,
+      rest.checkVisibility() && rest.textContent + ", " + rest.getAttribute("aria-expanded")];
+  });
+  if (innerWidth < 700) {
+    assert.deepEqual(await tiles(), ["wbs", 20, true, "Show the 69 unchanged tasks, false"]);
+    await page.evaluate(() => document.querySelector("#map .tile").focus());
+    await page.key("End");
+    assert(await page.evaluate(() => document.activeElement === document.querySelectorAll("#map .tile")[19]), "End should stop at the last tile in sight");
+    await page.click("#mapRest");
+    assert.deepEqual(await tiles(), ["wbs", 89, true, "Hide the 69 unchanged tasks, true"]);
+    await page.click("#mapRest");
+  } else assert.deepEqual((await tiles()).filter((_, i) => i !== 2), ["wbs", 89, false]);
   await page.click("#explore");
   assert.equal(await page.evaluate(() => document.activeElement.id), "investigation");
   assert.equal(await page.evaluate(() => document.querySelectorAll("#invRows tr").length), 3);
@@ -408,7 +493,7 @@ async function compare(page, visited) {
   });
   const [types, summary] = await files();
   assert.deepEqual(types, ["text/markdown", "image/png"]);
-  assert(summary.includes("OLD 1/1") && summary.includes("1 test is too few") && !summary.includes("qa-private-01"), "The export should hold totals only");
+  assert(summary.includes("Old 1/1") && summary.includes("1 test is too few") && !summary.includes("qa-private-01"), "The export should hold totals only");
   // Walk the in-app links with a private session open. Public metadata must
   // match direct visits, and loading a new document would lose the session.
   for (const [view, route] of [["switch","/switch/"], ["plan","/plan/"], ["overview",tool]]) {
@@ -532,12 +617,12 @@ async function checkKeptWork(page, origin) {
   await page.evaluate(() => { File.prototype.arrayBuffer = () => Promise.reject(new DOMException("changed", "NotReadableError")); });
   await load("opTests", "plan.txt", "a");
   await press("opAgain");
-  assert.match(await words("opError"), /^Cannot read the file\. If it changed after you chose it, choose it again\.$/);
+  assert.match(await words("opError"), /^Cannot read “plan\.txt”\. If it changed after you chose it, choose it again\.$/);
   await page.evaluate(() => { delete File.prototype.arrayBuffer; });
   // A plan that leaves out a test: the export counts only what was planned.
   await load("opTests", "plan.txt", "a");
   await press("opAgain");
-  assert.match(await words("printout"), /OLD 100\.0% {3}→ {3}NEW 0\.0%[\s\S]*1 test, each run once/);
+  assert.match(await words("printout"), /Old 100\.0% {3}→ {3}New 0\.0%[\s\S]*1 test, each run once/);
   // More planned tests than the view of single tasks can hold.
   await load("opTests", "plan.txt", ["a", ...Array.from({length:10000}, (_, i) => "extra-" + i)].join("\n"));
   await press("opAgain");
@@ -823,7 +908,15 @@ try {
       assert.deepEqual(await page.evaluate(() => [[...document.querySelectorAll("header nav ul")].map(menu => [...menu.querySelectorAll("a")].map(a => [a.textContent, a.getAttribute("href")])),
         document.querySelector("header .brand").getAttribute("href"), getComputedStyle(document.querySelector("h1")).fontFamily.split(",")[0]]),
       [[[["Set up a test",route === "/" ? "#setup" : "/#setup"], ["Compare",tool], ["Switch","/switch/"], ["Plan","/plan/"], ["Research",lab], ["GitHub",github]]], "/", '"Red Hat Display"']);
-      if ([tool,"/switch/","/plan/"].includes(route)) await checkLeaving(page);
+      if ([tool,"/switch/","/plan/"].includes(route)) {
+        await checkLeaving(page);
+        // Each tool describes itself to a search engine, as a part of the site.
+        assert.deepEqual(await page.evaluate(() => {
+          const data = JSON.parse(document.querySelector('script[type="application/ld+json"]').textContent);
+          return [data["@type"], data.name, data.url, data.description === document.querySelector("meta[name=description]").content, data.isPartOf["@type"], data.isPartOf.name, data.isPartOf.url];
+        }), ["WebApplication", {[tool]:"ARCI Compare", "/switch/":"ARCI Switch", "/plan/":"ARCI Plan"}[route], site + route, true, "WebSite", "ARCI", site + "/"]);
+        await plainWords(page, route);
+      }
       if (route === "/") {
         await checkHome(page, origin, width);
         await check(route, width);
@@ -894,18 +987,20 @@ try {
       }
       direct.set(route, await metadata(page));
       if (route === tool || route === evidence) {
-        if (route === tool) await compare(page,visited);
+        if (route === tool) await compare(page,visited,width);
         else await explore(page);
         await check(route, width);
       }
     }
     for (const [route, state] of visited) assert.deepEqual(state, direct.get(route), "Metadata changed for " + route);
     await checkManualResults(page,origin);
+    await checkFields(page,origin);
     await page.goto(origin + tool + "#replay");
     await checkLeaving(page);
     await check("replay",width);
     assert(await page.evaluate(() => document.getElementById("replay").offsetHeight > 0 &&
-      document.getElementById("recordTitle").innerText.includes("PASS")), "Missing saved decision at #replay");
+      document.getElementById("recordTitle").innerText === "Ship at round 2" &&
+      document.querySelector("#recordNote code").innerText === "PASS"), "Missing saved decision at #replay");
     for (const [fragment, panel] of [["written","#paper"], ["review","#paper"], ["memo","#paper"], ["quick","#q-result"], ["experiment","#mix"]]) {
       await page.goto(origin + tool + "#" + fragment);
       await check(fragment, width);
@@ -913,6 +1008,14 @@ try {
         document.getElementById("sample").offsetWidth > 0 && !document.querySelector("dialog[open]"), panel),
         "Expected the public worked example for #" + fragment);
     }
+    // The quick estimate answers while people type. A second element with its name once took its place.
+    await page.goto(origin + tool + "#quick");
+    assert.deepEqual(await page.evaluate(() => {
+      const ids = [...document.querySelectorAll("[id]")].map(node => node.id), field = document.getElementById("q-volume");
+      field.value = "5000";
+      field.dispatchEvent(new Event("input", {bubbles:true}));
+      return [ids.filter((id, i) => ids.indexOf(id) !== i), document.querySelector("#q-result strong, #q-result b, #q-result :first-child").innerText];
+    }), [[], "101 extra failures"]);
     console.log("Verified " + routes.length + " public routes, Compare and evidence controls at " + width + "px");
   }
   await checkOldAddresses(page,origin,on => { oldRedirect = on; });

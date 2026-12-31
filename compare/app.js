@@ -16,26 +16,28 @@
   };
   // At most 100,000 pairs, so one success always changes the display.
   const percent = fraction => +(fraction * 100).toFixed(3) + "%";
-  const plural = (n, unit) => n + " " + unit + (n === 1 ? "" : "s");
+  const plural = (n, unit, many = unit + "s") => n + " " + (n === 1 ? unit : many);
   const frac = raw => {
     const [n, d] = raw.split("/");
     return Number(n) / Number(d);
   };
-  const group = t => t.errors ? "errors" : t.newPass === t.oldPass ? "same" :
-    t.newPass < t.oldPass ? "worse" : "better";
+  const {group} = ArciInvestigation;
   const marks = {worse: "↓", better: "↑", same: "–", errors: "!"};
   const titles = {worse: "Lower", better: "Higher", same: "Unchanged", errors: "Incomplete"};
+  // The words a visitor reads, and those that ARCI prints and writes into the file.
+  const verdicts = {PASS: "Ship", BLOCK: "Stop", INCONCLUSIVE: "Can’t tell yet", ERROR: "Error"};
+  const code = text => make("code", text);
   const note = t => t.errors ? plural(t.errors, "incomplete pair") :
     `${t.oldPass}/${comparison.roundCount} → ${t.newPass}/${comparison.roundCount}`;
-  const pairLine = c => `${c.pairs} pairs · ${c.losses} losses · ${c.wins} gains · ${c.ties} ties` +
+  const pairLine = c => [plural(c.pairs, "pair"), plural(c.losses, "loss", "losses"), plural(c.wins, "gain"), plural(c.ties, "tie")].join(" · ") +
     (c.errors ? ` · ${c.errors} incomplete` : "");
   const coverage = c => {
-    if (!c.errors) return `All ${c.pairs} pairs are complete.`;
+    if (!c.errors) return c.pairs === 1 ? "The one pair is complete." : `All ${c.pairs} pairs are complete.`;
     const gaps = [["old", c.oldMissing, c.oldErrors], ["new", c.newMissing, c.newErrors]].map(([side, missing, errored]) => {
       const kinds = [missing && plural(missing, "missing run"), errored && plural(errored, "errored run")].filter(Boolean);
       return `The ${side} version has ${kinds.join(" and ") || "every grade"}.`;
     });
-    return `${gaps.join(" ")} ${c.pairs - c.errors} of ${c.pairs} pairs are complete.`;
+    return `${gaps.join(" ")} ${c.pairs - c.errors} of ${plural(c.pairs, "pair")} ${c.pairs - c.errors === 1 ? "is" : "are"} complete.`;
   };
   let comparison, record, opinion, local, names, counts, filter, page;
   let selection, recommendations, shown, expanded, suggestionPage, requirements;
@@ -101,7 +103,7 @@
     $("invSelect").hidden = !shown.length;
     $("invSelect").disabled = shown.every(item => selection.has(item.task.id));
     $("invReview").hidden = !n;
-    set("invReview", "Plan a recheck for " + plural(n, "task") + " →");
+    set("invReview", "Plan a recheck for " + plural(n, "task"));
     ArciRecheck.update(comparison, selection.snapshot());
   }
 
@@ -157,15 +159,14 @@
     suggestions();
     const failed = recommendations.filter(item => item.priority === 2).length;
     const text = c.errors ? "Resolve incomplete pairs before planning a recheck. Inspect the missing or errored attempts first." :
-      zero ? plural(zero, "previously successful task") + (zero === 1 ? " now has" : " now have") + " zero passes." :
-      failed ? plural(failed, "required task") + " had a candidate failure." :
+      zero ? plural(zero, "task") + " passed at least once before and " + (zero === 1 ? "never passes" : "never pass") + " now." :
+      failed ? plural(failed, "required task") + " failed with the new version." :
       !c.oldPass && !c.newPass ? "Neither version passed any task. Check the grader and the failed attempts before rerunning." :
       counts.worse ? plural(counts.worse, "task") + " scored lower. Start with the largest drops." :
       sensitive ? "Check the grading behind small differences." :
       "No observed declines or required failures. Check any task in the breakdown.";
-    set("invLead", text + (failed ? " Required tasks come from the current Switch worksheet." : ""));
-    set("invNote", (sensitive ? sensitive + " of " + counts.changed +
-      " changed task scores could become ties after a single grade correction on each affected task. " : "") +
+    set("invLead", text + (failed ? " “Required” marks a task set to “Must succeed” on the Switch page." : ""));
+    set("invNote", (sensitive ? sensitive + " of " + counts.changed + (sensitive === 1 ? " changes comes" : " changes come") + " down to one pass. One lucky run or one wrong grade could explain each. " : "") +
       "This list says where to look first. The answer is about the average.");
     $("invActions").hidden = $("invHint").hidden = !!c.errors;
   }
@@ -230,11 +231,12 @@
       const row = btn(null, "taskRow", () => openTask(t));
       const difference = +((t.newPass - t.oldPass) * 100 / comparison.roundCount).toFixed(2);
       const delta = t.errors ? "Incomplete" : difference === 0 && t.newPass !== t.oldPass ?
-        (t.newPass > t.oldPass ? "+<0.01" : "−<0.01") + " pp" : (difference > 0 ? "+" : "") + difference + " pp";
+        (t.newPass > t.oldPass ? "+<0.01" : "−<0.01") + " pp" : (difference > 0 ? "+" : "") + String(difference).replace("-", "−") + " pp";
       const tag = make("span", null, "change");
       tag.append(make("span", delta, "tag " + group(t)));
       row.append(make("bdi", t.id, "id"), resultCell(t, "old", names[0]), resultCell(t, "new", names[1]), tag);
-      row.setAttribute("aria-label", t.id + ", " + note(t) + ". Inspect trials");
+      // The visible text stays the name of the row. The extra detail comes after it.
+      row.setAttribute("aria-description", note(t) + ". Opens all runs");
       $("rows").append(row);
     }
     if (!matching.length) $("rows").append(make("p", "No matching tasks.", "panel"));
@@ -263,10 +265,10 @@
     $("map").replaceChildren();
     $("legend").replaceChildren();
     $("filters").replaceChildren();
-    const hint = c.taskCount > 180 ? "Use the breakdown to see every task" : "Select a tile to inspect a task";
+    const hint = c.taskCount > 180 ? "The task breakdown below lists every task" : "Select a tile to see all runs of a task";
     const reset = () => set("mapHint", hint);
     reset();
-    for (const t of c.tasks.slice(0, 180)) {
+    for (const t of ArciInvestigation.changedFirst(c.tasks).slice(0, 180)) {
       const key = group(t);
       const tile = btn(marks[key], "tile " + key, () => openTask(t));
       tile.style.setProperty("--delay", ($("map").childElementCount * 4) + "ms");
@@ -282,6 +284,11 @@
       tile.onmouseleave = tile.onblur = reset;
       $("map").append(tile);
     }
+    // Large tiles for fingers leave little room, so the unchanged tasks wait behind a button there (style sheet).
+    const same = $("map").querySelectorAll(".same").length, mixed = same > 0 && same < $("map").childElementCount;
+    $("mapRest").hidden = !mixed;
+    $("mapRest").onclick = () => foldMap(!$("map").classList.contains("folded"), same);
+    foldMap(mixed, same);
     const labels = {all: "All", changed: "Changed", ...titles};
     for (const [key, title] of Object.entries(labels)) {
       const f = btn(title + " " + counts[key], "", () => choose(key));
@@ -304,27 +311,33 @@
     };
     choose(counts.changed ? "changed" : "all");
   }
+  function foldMap(folded, same) {
+    $("map").classList.toggle("folded", folded);
+    $("mapRest").setAttribute("aria-expanded", String(!folded));
+    set("mapRest", (folded ? "Show the " : "Hide the ") + plural(same, "unchanged task"));
+  }
   $("map").onkeydown = event => {
-    const grid = $("map");
+    const grid = $("map"), tiles = [...grid.children].filter(tile => tile.offsetParent);
     const cols = getComputedStyle(grid).gridTemplateColumns.split(" ").length;
-    const i = Array.prototype.indexOf.call(grid.children, event.target);
+    const i = tiles.indexOf(event.target);
     const steps = {ArrowUp: -cols, ArrowDown: cols, ArrowLeft: -1, ArrowRight: 1,
-      Home: -i, End: grid.childElementCount - 1 - i};
+      Home: -i, End: tiles.length - 1 - i};
     if (!Object.hasOwn(steps, event.key)) return;
     event.preventDefault();
-    grid.children[i + steps[event.key]]?.focus();
+    tiles[i + steps[event.key]]?.focus();
   };
 
+  const demoHeading = $("headline").cloneNode(true);
   function renderComparison(c) {
     counts = {worse: 0, better: 0, same: 0, errors: 0, all: c.taskCount};
     for (const t of c.tasks) counts[group(t)]++;
     counts.changed = counts.worse + counts.better;
     set("source", local ? "Local files · Descriptive comparison" : "Synthetic example · Support");
-    const title = !local ? "Both passed 388 of 445." : c.errors ? "Some grades are missing." :
-      percent(c.oldRate) + " → " + percent(c.newRate);
-    const message = !local ? "20 task scores changed." : counts.errors === c.taskCount ?
-      "No task has every grade." : plural(counts.changed, "task score") + " changed.";
-    $("headline").replaceChildren(title, make("br"), make("span", message));
+    if (local) {
+      const title = c.errors ? "Some grades are missing." : percent(c.oldRate) + " → " + percent(c.newRate);
+      const message = counts.errors === c.taskCount ? "No task has every grade." : plural(counts.changed, "task score") + " changed.";
+      $("headline").replaceChildren(title, make("br"), make("span", message));
+    } else $("headline").replaceChildren(...demoHeading.cloneNode(true).childNodes);
     $("intro").hidden = local;
     $("coverage").hidden = !local;
     set("coverage", local ? coverage(c) + (c.errors ? " Only tasks with every grade count as higher, lower or unchanged." :
@@ -347,18 +360,18 @@
     $("later").disabled = index === record.history.length - 1;
     $("round").selectedIndex = index;
     const panel = $("readout");
-    panel.replaceChildren(make("h3", `Round ${step.round} · ${step.verdict}`), make("p", pairLine(step)));
+    panel.replaceChildren(make("h3", `Round ${step.round} · ${verdicts[step.verdict]}`), make("p", pairLine(step)));
     const scores = make("div", null, "evidence");
-    for (const [key, label, score] of [["better", "PASS", step.passWealth], ["worse", "BLOCK", step.blockWealth]]) {
-      const cell = make("div", label + " evidence", key);
+    for (const [key, label, score] of [["better", "ship", step.passWealth], ["worse", "stop", step.blockWealth]]) {
+      const cell = make("div", "Evidence for " + label, key);
       const value = Number(score);
       const display = value >= .001 && value < 1e5 ? String(+value.toPrecision(6)) : score;
       cell.append(make("b", display));
       scores.append(cell);
     }
     const threshold = +(2 / frac(record.alpha)).toPrecision(8);
-    panel.append(scores, make("p", "Threshold for each score ≈ " + threshold +
-      ". Cumulative counts stop at this round. Scores come from the saved file."));
+    panel.append(scores, make("p", "ARCI says ship or stop when a score reaches " + (Number.isInteger(threshold) ? "" : "about ") + threshold +
+      ". Both scores count all runs up to this round. They come from the saved file."));
   }
   $("round").onchange = () => showRound($("round").selectedIndex);
   $("earlier").onclick = () => showRound($("round").selectedIndex - 1);
@@ -368,19 +381,21 @@
     $(id).addEventListener("click", () => { if ($(id).disabled) $(next).focus({preventScroll: true}); });
 
   function renderRecord(r) {
-    set("recordType", r.descriptive ? "Descriptive · Rule chosen after the runs · No error bound" : "Imported verdict · Unverified");
-    set("recordTitle", `${r.verdict} at round ${r.roundCount}`);
-    set("recordNote", `ARCI evaluated ${r.pairs} of ${r.suppliedRounds * r.taskCount} supplied pairs. ` +
-      `${r.taskCount} tasks · ${r.suppliedRounds} rounds supplied · ${r.maxRounds} registered. ` +
-      (r.roundCount < r.suppliedRounds ? "Later rounds are excluded." : ""));
+    set("recordType", r.descriptive ? "Rule chosen after the runs · No error guarantee" : "Imported answer · Not checked");
+    set("recordTitle", `${verdicts[r.verdict]} at round ${r.roundCount}`);
+    $("recordNote").replaceChildren("ARCI wrote ", code(r.verdict), " into this file" +
+      (r.verdict === "ERROR" ? ". " : r.verdict === "INCONCLUSIVE" ? ", which means can’t tell yet. " : `, which means ${verdicts[r.verdict].toLowerCase()}. `) +
+      `It used ${r.pairs} of the ${r.suppliedRounds * r.taskCount} pairs of runs: ${plural(r.taskCount, "task")}, ` +
+      `${plural(r.suppliedRounds, "round")} in the files, at most ${r.maxRounds} in the rule. ` +
+      (r.roundCount < r.suppliedRounds ? "Later rounds do not count." : ""));
     $("round").replaceChildren();
     for (const step of r.history) $("round").append(new Option("Round " + step.round));
     showRound(r.history.length - 1);
     const paragraphs = local ? r.limitations : [
-      "The PASS score rose from 8.61 to 162.201, crossing 40 at round two. The BLOCK score stayed below 40. The last three rounds affect the full task comparison, never this verdict.",
-      "The rule permits a loss below 10 percentage points averaged across tasks. Even a task that fails every time can coexist with PASS. For example, account-restore fell from 2/2 to 0/2 in these two rounds.",
-      "Even all five supplied rounds fall short of the eight needed for any per-task statistical warning. The 20 observed changes are descriptive.",
-      "The rule was written after the runs. This example has no prospective error guarantee. For a release decision, freeze the rule and task list first, then run fresh paired trials."
+      "The score for ship rose from 8.61 to 162.201 and crossed 40 in round two. The score for stop stayed below 40. The last three rounds count in the comparison of all tasks, but not in this answer.",
+      "The rule accepts an average loss of less than 10 percentage points. So ARCI can say ship although one task fails every time. Here, account-restore fell from 2/2 to 0/2 in these two rounds.",
+      "ARCI needs at least eight rounds before it can warn about a single task. These files have five, so the 20 changed tasks only show where to look.",
+      "The rule was written after the runs, so this example has no error guarantee. For a real release, fix the rule and the list of tasks first. Then run both versions again."
     ];
     $("explanation").replaceChildren(...paragraphs.map(line => make("p", line)));
     $("recordInfo").replaceChildren(

@@ -28,7 +28,7 @@ const ArciInvestigation = (() => {
         if (required.has(id) && newPass < comparison.roundCount) {
           reasons.push("Required workflow failed");
         }
-        if (drop > 0 && !newPass) reasons.push("No candidate passes");
+        if (drop > 0 && !newPass) reasons.push("New version never passed");
         if (drop > 0) reasons.push(drop + " fewer " + (drop === 1 ? "pass" : "passes"));
         if (Math.abs(drop) === 1) reasons.push("One grade could tie it");
       }
@@ -41,6 +41,11 @@ const ArciInvestigation = (() => {
     return list.sort((a,b) => a.priority - b.priority || b.drop - a.drop ||
       (a.task.id < b.task.id ? -1 : a.task.id > b.task.id ? 1 : 0));
   }
+
+  // The map shows what changed first. The files keep their own order.
+  const group = t => t.errors ? "errors" : t.newPass === t.oldPass ? "same" : t.newPass < t.oldPass ? "worse" : "better";
+  const order = ["worse", "better", "errors", "same"];
+  const changedFirst = tasks => order.flatMap(kind => tasks.filter(t => group(t) === kind));
 
   function selection(comparison, demo) {
     const allowed = new Set(), ids = new Set();
@@ -62,5 +67,5 @@ const ArciInvestigation = (() => {
       },
     };
   }
-  return {counts, rank, selection};
+  return {counts, rank, selection, group, changedFirst};
 })();

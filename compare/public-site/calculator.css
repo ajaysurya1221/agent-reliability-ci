@@ -86,7 +86,7 @@ details[open] > summary::before { transform: translateY(-3px) rotate(135deg) sca
 .disclosure summary { font-size: 20px; } .disclosure > :not(summary) { margin-left: 28px; } .disclosure ul { margin-top: 20px; }
 
 dialog { margin: auto; width: min(620px, 94vw); max-height: 91dvh; padding: 34px; border: 0; border-radius: var(--round); background: #fff; color: var(--ink); font-size: 17px; } dialog::backdrop { background: #071c28b8; }
-dialog h2 { font-size: clamp(24px, 2.4vw, 32px); } dialog p { margin-top: 12px; } dialog textarea { display: block; box-sizing: border-box; width: 100%; margin: 18px 0; padding: 12px 14px; border: 1.5px solid var(--rim); border-radius: 13px; background: #fff; color: inherit; font: 500 16px/1.5 var(--mono); resize: vertical; } dialog .btn { min-height: 48px; padding: 12px 24px; font-size: 17px; }
+dialog h2 { font-size: var(--mid); } dialog p { margin-top: 12px; } dialog textarea { display: block; box-sizing: border-box; width: 100%; margin: 18px 0; padding: 12px 14px; border: 1.5px solid var(--rim); border-radius: 13px; background: #fff; color: inherit; font: 500 16px/1.5 var(--mono); resize: vertical; } dialog .btn { min-height: 48px; padding: 12px 24px; font-size: 17px; }
 
 /* the answer stays in view on a phone while its panel is off the screen */
 #echo { display: none; }

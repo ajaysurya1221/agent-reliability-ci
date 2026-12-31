@@ -36,6 +36,7 @@ const SwitchSite = (() => {
   function estimate() {
     const input = read();
     const s = SwitchMath.quick(input);
+    ArciFields.markAll(Object.fromEntries(["volume", "failure", "current", "candidate"].map(key => [key, $("q-" + key)])), s.faults || []);
     $("worksheet").disabled = !!s.error;
     const box = $("q-result");
     if (s.error) { box.textContent = s.error; return; }

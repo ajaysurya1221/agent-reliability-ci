@@ -165,7 +165,7 @@ test("zero successes hold even if model prices are lower and no group is require
     assert.equal(brief.decision(s)[0],"Hold the switch");
     assert.equal(s.zeroGroups[0],0);
     assert.match(brief.quality(s.rows[0]),/No replacement successes/);
-    if (s.oldRate === 0) assert.match(brief.decision(s)[1],/Neither system/);
+    if (s.oldRate === 0) assert.match(brief.decision(s)[1],/Neither model succeeds/);
   }
 });
 
@@ -185,7 +185,7 @@ test("memo opens with decision, plausible reversal, check, deadline and fallback
   assert.match(page,/Check Group 2 first/);
   assert.match(page,/validated alternative/);
   assert.match(page,/current system misses a requirement/);
-  assert.match(page,/No statistical verdict/);
+  assert.match(page,/This is no statistical answer/);
   assert.doesNotMatch(page,/canary/);
   for (const invalid of ["canary", "2027-02-29", "2027-01-12\n![image](http://canary)"]) {
     const report = brief.markdown(brief.report(s,"USD","Private runs",null,invalid));

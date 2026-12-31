@@ -16,7 +16,7 @@
   --pale-stop: #ffe6e2;
   --edge: max(clamp(20px, 4.4vw, 96px), 50vw - 860px);   /* on a very wide screen the page stays in the middle */
   --gap: clamp(64px, 7.6vw, 132px);   /* between sections */
-  --h1: clamp(42px, 5vw, 90px);   /* one scale of text for every page: 72, 44, 34, 24, 21.6, 18 and 16 px at 1440 */
+  --h1: clamp(min(42px, 12.6vw), 5vw, 90px);   /* one scale of text for every page: 72, 44, 34, 24, 21.6, 18 and 16 px at 1440 */
   --h2: clamp(32px, 3.05vw, 56px);
   --mid: clamp(25px, 2.35vw, 40px);
   --h3: clamp(21px, 1.67vw, 30px);

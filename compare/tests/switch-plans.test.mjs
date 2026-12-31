@@ -9,11 +9,11 @@ const {plan, suggest, guidance, policy} = runInNewContext([read("../planner.js")
 const example = {tasks: "96", differ: "10", loss: "3", block: "1", pass: "2", target: "80", caps: "5,10,11"};
 
 test("target search is distinguished from the loss being simulated", () => {
-  assert.match(guidance(plan({...example, loss: "0"})), /unchanged PASS against 80%/);
-  assert.match(guidance(plan({...example, loss: "1"})), /BLOCK would be a wrong call/);
-  assert.match(guidance(plan({...example, loss: "1.5"})), /Either PASS or BLOCK/);
-  assert.match(guidance(plan({...example, loss: "2"})), /PASS would be a wrong call/);
-  assert.match(guidance(plan(example)), /searches for losses/);
+  assert.match(guidance(plan({...example, loss: "0"})), /how often it says ship with your 80%/);
+  assert.match(guidance(plan({...example, loss: "1"})), /stop would be a wrong answer/);
+  assert.match(guidance(plan({...example, loss: "1.5"})), /ship and stop are both allowed/);
+  assert.match(guidance(plan({...example, loss: "2"})), /ship would be a wrong answer/);
+  assert.match(guidance(plan(example)), /looks for the drops that reach your target for stop/);
 });
 
 test("CI requires an explicit listed cap, suppresses unaffordable choices and only includes validated settings", () => {
@@ -24,7 +24,7 @@ test("CI requires an explicit listed cap, suppresses unaffordable choices and on
   }
   assert.equal(policy(plan({...example, block: "bad"}), caps, 10), "");
   const step = policy(priced, caps, 10);
-  assert.match(step, /agent-reliability-ci@[0-9a-f]{40}/);
+  assert.match(step, /agent-reliability-ci@[0-9a-f]{40} # v3\.16\.0\n/);
   for (const term of ["max-rounds: '10'", "block-above: '1\/100'", "pass-below: '1\/50'",
     "allow-inconclusive: 'false'", "redact-task-ids: 'true'", "upload-evidence: 'false'"]) {
     assert.ok(step.includes(term));
@@ -49,7 +49,7 @@ test("suggested limits fit the interval grid and never round break-even upward",
   for (const n of [null, NaN, Infinity, -1, 0, .1, .499999, 100, 101]) {
     assert.ok(suggest(n).error, String(n));
   }
-  for (const n of [-1, 0]) assert.match(suggest(n).error, /^No PASS limit fits/);
+  for (const n of [-1, 0]) assert.match(suggest(n).error, /^No limit for ship fits/);
   assert.deepEqual({...suggest(.5)}, {block: "0", pass: "0.5"});
   for (let step = 1; step < 200; step++) {
     const points = step / 2 + .499999;
@@ -63,9 +63,10 @@ test("suggested limits fit the interval grid and never round break-even upward",
 test("a rounded display cannot authorize a PASS limit above the exact affordability ceiling", () => {
   // The exact break-even lies just below the nominal 2-point grid mark.
   assert.deepEqual({...suggest(2, 1.5)}, {block:"0.5", pass:"1.5"});
-  assert.match(suggest(.5, 0).error, /single-margin planner/);
+  assert.match(suggest(.5, 0).error, /default rule with one limit/);
   const refused = plan(example, 1.5);
   assert.match(refused.error, /more loss/);
+  assert.deepEqual(Array.from(refused.faults, fault => [fault.field, fault.note]), [["pass", "This group can afford at most 1.5."]]);
   assert.equal(refused.command, undefined);
   assert.equal(policy(refused, [5,10,11], 11), "");
   assert.ok(plan({...example, pass:"1.5"}, 1.5).command);
@@ -99,6 +100,11 @@ test("affordability counts discovery separately for each group and does not impl
   const tooPrecise = plan({...priced, price: "0.0000001"});
   assert.match(tooPrecise.error, /six decimal places/);
   assert.doesNotMatch(tooPrecise.error, /[₹$]/);
+});
+
+test("a wrong budget is named even while other settings are missing", () => {
+  const faults = Array.from(plan({...example, differ: "", budget: "-3", price: "-1"}).faults, ({field}) => field);
+  assert.deepEqual(faults, ["differ", "budget", "price"]);
 });
 
 test("missing noise, invalid settings or incomplete pricing do not yield a command", () => {

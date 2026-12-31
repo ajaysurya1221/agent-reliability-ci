@@ -1,0 +1,49 @@
+/* For the offline page and the site: drawn signs and the layout of the fields.
+   One arrow, one fold-out angle, one mark at a wrong field. build.mjs turns text arrows into data-arrow. */
+:root {
+  --sign-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14m-6-6 6 6-6 6'/%3E%3C/svg%3E");
+  --sign-angle: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m9 5 7 7-7 7'/%3E%3C/svg%3E");
+  --sign-copy: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='8' y='8' width='13' height='13' rx='2'/%3E%3Cpath d='M15 5V3H3v12h2'/%3E%3C/svg%3E");
+  --sign-check: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12.5 4.5 4.5L19 7.5'/%3E%3C/svg%3E");
+  --sign-wrong: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9.5'/%3E%3Cpath d='M12 7v6M12 17v.01'/%3E%3C/svg%3E");
+}
+[data-arrow]:not([data-arrow=left])::after, [data-arrow=left]::before, [data-sign]::before, summary::before, .wrong::before { content: ""; display: inline-block; flex: none; width: 1.15em; height: 1.15em; background: currentColor; mask: var(--sign, var(--sign-arrow)) center / contain no-repeat; }
+[data-arrow] { display: inline-flex; align-items: center; gap: .45em; }
+[data-arrow=down]::after { rotate: 90deg; }
+[data-arrow=up]::after { rotate: -90deg; }
+[data-arrow=out]::after { rotate: -45deg; }
+[data-arrow=left]::before { rotate: 180deg; }
+[data-sign] { display: grid; place-items: center; }
+[data-sign=copy]::before { --sign: var(--sign-copy); }
+[data-sign=check]::before { --sign: var(--sign-check); }
+summary { list-style: none; padding-left: 1.55em; }
+summary::-webkit-details-marker { display: none; }
+summary::before { --sign: var(--sign-angle); width: 1.1em; height: 1.1em; margin: 0 .45em 0 -1.55em; vertical-align: -.17em; }
+details[open] > summary::before { rotate: 90deg; }
+.wrong { display: block; position: relative; padding-left: 1.5em; font-size: 16px; font-weight: 600; line-height: 1.35; color: var(--stop, #b23e0b); }
+.wrong::before { --sign: var(--sign-wrong); position: absolute; left: 0; top: .1em; }
+:is(input, select)[aria-invalid=true] { border-color: var(--stop, #b23e0b) !important; box-shadow: inset 0 0 0 .5px var(--stop, #b23e0b); }
+select { text-overflow: ellipsis; }
+/* A field has three lines: its name, the input, and what is wrong with it. The lines of neighbours stay level,
+   and a message never moves the field above it. */
+:where(.pl-fields, .sw-prices, .sw-fields, .sw-row, .s-fields, .quick-ask) { display: grid; gap: 7px 18px; }
+:where(.pl-fields, .sw-prices, .sw-fields, .sw-row, .s-fields, .quick-ask, .sw-overrides .sw-line) > label { display: grid; grid-row: span 3; grid-template-rows: subgrid; padding-bottom: 6px; }
+:where(.pl-fields, .sw-prices, .sw-fields, .sw-row, .s-fields, .quick-ask) > label > span:first-child { align-self: end; line-height: 1.35; }
+:where(.pl-fields, .sw-prices, .sw-fields, .sw-row, .s-fields, .quick-ask) :is(input:not([type=checkbox]), select) { width: 100%; }
+@media (max-width: 480px) { .pl-fields > label:has(#rk-rule, #rk-caps, #sw-group, #sw-caps, #plan-caps) { grid-column: 1 / -1; } }
+.sw-row > .sw-check { grid-template-columns: auto auto; justify-content: start; column-gap: 8px; }
+.sw-row > .sw-check > :is(input, span) { grid-row: 2; align-self: center; }
+#plan-forecast thead th { vertical-align: bottom; }
+#plan-forecast thead th[scope=colgroup] { position: relative; padding-bottom: 6px; border: 0; }
+#plan-forecast thead th[scope=colgroup]::after { content: ""; position: absolute; inset: auto 2px 0 24px; border-top: 1px solid var(--line); }
+#plan-forecast thead tr + tr th:first-child { text-align: right; }
+/* Fingers need tiles of 44 pixels and more. The tasks that changed come first. The rest waits behind a button. */
+#mapRest { display: none; }
+@media (pointer: coarse), (max-width: 699px) {
+  #map { grid-template-columns: repeat(auto-fill, minmax(46px, 1fr)); }
+  #map.folded .same { display: none; }
+  #mapRest { display: block; min-height: 44px; margin-top: 6px; }
+}
+@media (forced-colors: active) {
+  [data-arrow]::after, [data-arrow]::before, [data-sign]::before, summary::before, .wrong::before { forced-color-adjust: none; background: CanvasText; }
+}

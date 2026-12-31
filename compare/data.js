@@ -39,7 +39,7 @@ const ArciData = (() => {
     try {
       data = JSON.parse(source);
     } catch {
-      throw new Error(where + " contains invalid JSON.");
+      throw new Error(where + " contains invalid JSON." + (decision ? "" : " If the file came from pytest, promptfoo or another tool, open the help below."));
     }
     check(isRecord(data), where + " needs a JSON object.");
     const stack = [];
@@ -108,8 +108,8 @@ const ArciData = (() => {
   }
 
   function compare(oldText, newText) {
-    const baseline = readRows(oldText, "Baseline");
-    const candidate = readRows(newText, "Candidate");
+    const baseline = readRows(oldText, "Old version");
+    const candidate = readRows(newText, "New version");
     const {roundCount} = baseline;
     check(roundCount === candidate.roundCount, "The two files cover different rounds. Supply the same rounds on both sides.");
     const ids = new Set([...baseline.tasks.keys(), ...candidate.tasks.keys()]);
@@ -311,10 +311,10 @@ const ArciData = (() => {
     const limitations = [
       "This viewer reads the recorded decision. It does not verify the seal, replay the data or recompute the test.",
       descriptive
-        ? "The rule was written after results existed. This verdict is descriptive only and carries no error bound."
+        ? "The rule was written after results existed. This answer describes the runs and has no error guarantee."
         : "The file declares a rule fixed before the runs. The viewer cannot verify timing, independence or grading.",
     ];
-    if (suppliedRounds > roundCount) limitations.push("Only rounds through the recorded stopping point count toward this verdict.");
+    if (suppliedRounds > roundCount) limitations.push("Only the rounds up to the recorded stop count in this answer.");
     return {
       kind: "decision", schema, verdict, exitCode, descriptive, roundCount, maxRounds, suppliedRounds,
       taskCount, pairs: taskCount * roundCount, ...totals, tasks, history,

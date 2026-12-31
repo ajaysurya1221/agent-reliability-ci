@@ -15,14 +15,12 @@
   <button class="txt" id="sw-reset">Reset inputs</button>
   <span id="sw-origin"></span>
 </div>
-<div id="sw-error" role="status" hidden></div>
 <div id="sw-result">
   <div class="sw-total">
-    <div role="status"><h2 id="sw-title"></h2><strong id="sw-net"></strong></div>
-    <p id="sw-advice"></p>
+    <div id="sw-answer" role="status"><h2 id="sw-title"></h2><p id="sw-why"></p><p id="sw-net"></p><p id="sw-advice"></p></div>
     <p id="sw-driver"></p>
-    <button class="txt" id="sw-inspect" hidden>Inspect the required task →</button>
-    <button class="btn compact" id="sw-export">Preview decision brief →</button>
+    <div class="sw-actions"><button class="btn compact" id="sw-export">Preview decision brief →</button>
+    <button class="txt" id="sw-inspect" hidden>Inspect the required task →</button></div>
   </div>
   <div class="sw-ledger">
     <div><span>Request savings</span><b id="sw-gross"></b></div>
@@ -37,18 +35,18 @@
 <div id="sw-editor">
   <div class="sw-prices">
     <h2>Price per request</h2>
-    <label>Currency<select id="sw-unit"><option>USD</option><option>EUR</option><option>GBP</option><option>INR</option></select></label>
-    <label>Current<input id="sw-current" inputmode="decimal" maxlength="22" autocomplete="off"></label>
-    <label>Replacement<input id="sw-candidate" inputmode="decimal" maxlength="22" autocomplete="off"></label>
+    <label><span>Currency</span><select id="sw-unit"><option>USD</option><option>EUR</option><option>GBP</option><option>INR</option></select></label>
+    <label><span>Current</span><input id="sw-current" inputmode="decimal" maxlength="22" autocomplete="off"></label>
+    <label><span>Replacement</span><input id="sw-candidate" inputmode="decimal" maxlength="22" autocomplete="off"></label>
   </div>
   <p>Use the average per attempted workflow, including retries, tools and fallback. Changing currency only changes the label.</p>
   <details id="sw-costs">
     <summary>Migration costs and decision date</summary>
     <div class="sw-fields">
-      <label>Added monthly overhead<input id="sw-overhead" inputmode="decimal" maxlength="22" autocomplete="off"></label>
-      <label>One-time setup<input id="sw-setup" inputmode="decimal" maxlength="22" autocomplete="off"></label>
-      <label>Spread setup over (months)<input id="sw-months" inputmode="numeric" maxlength="4" autocomplete="off"></label>
-      <label>Decision date (optional)<input id="sw-deadline" type="date" max="9999-12-31" autocomplete="off"></label>
+      <label><span>Added monthly overhead</span><input id="sw-overhead" inputmode="decimal" maxlength="22" autocomplete="off"></label>
+      <label><span>One-time setup</span><input id="sw-setup" inputmode="decimal" maxlength="22" autocomplete="off"></label>
+      <label><span>Spread setup over (months)</span><input id="sw-months" inputmode="numeric" maxlength="4" autocomplete="off"></label>
+      <label><span>Decision date (optional)</span><input id="sw-deadline" type="date" max="9999-12-31" autocomplete="off"></label>
     </div>
     <p>Only include costs absent from request prices. Shared costs are spread evenly per request. The date appears in your local brief.</p>
   </details>
@@ -63,7 +61,7 @@
     <div id="sw-mapping"></div>
     <div class="pager"><button class="btn compact" id="sw-prev">Previous</button><span id="sw-page" role="status"></span><button class="btn compact" id="sw-next">Next</button></div>
   </details>
-  <p class="sw-warning">Comparing routers? Overall accuracy and model averages alone are insufficient. Use results for each complete system and queue. Test any new routing rule on fresh requests using only information available before the call.</p>
+  <p class="sw-warning">Comparing routers? An overall score and an average for each model are not enough. Use the results of each complete system and queue. Test a new routing rule on fresh requests, with only the information that is there before the call.</p>
 </div>
 <div id="sw-analysis">
   <div class="sw-section sw-line"><h2>What could change this decision?</h2>

@@ -44,7 +44,7 @@ const ArciOnboarding = (() => {
       $("commands").replaceChildren(ArciShare.command(commands(recipe)));
       $("on-caution").hidden = !recipe.args?.[0].startsWith("promptfoo ");
       $("on-next").textContent = recipe === recipes.junit
-        ? "Choose Decision JSON above and open decision.json. This retrospective verdict has no error bound. A decision alone cannot populate the cost worksheet or a recheck list."
+        ? "Choose Decision JSON above and open decision.json. An answer about older runs has no error guarantee. It cannot fill the cost sheet or the list of tasks to check again."
         : "Read any notices. Above, choose old.jsonl as Old version and new.jsonl as New version. Select Compare locally.";
     }
     select.onchange = showRecipe;

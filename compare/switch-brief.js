@@ -47,16 +47,21 @@ const SwitchBrief = (() => {
     return totals;
   }
 
-  function decision(s) {
-    if (s.zero) return ['Hold the switch', s.oldRate === 0
-      ? 'Neither system succeeds on any case. Check the grader and the task set before comparing savings.'
-      : 'The replacement has no successes. Investigate the failures before comparing savings.'];
-    if (s.critical) return ['Hold the switch', 'A must-succeed group has candidate failures. Resolve those first, even if the total looks profitable.'];
-    if (s.zeroGroups.length) return ['Hold the switch', 'The replacement has no successes in at least one group. Recheck those cases before relying on any savings.'];
-    if (s.net <= 0) return ['Hold the switch', s.net === 0 ? 'The two options break even at these inputs.' :
+  // The answer, its reason in a short sentence, and what to do about it. If the total decides, the amount is the reason.
+  function decision(s, name = i => 'Group ' + (i + 1)) {
+    const hold = 'Hold the switch';
+    if (s.zero) return s.oldRate === 0
+      ? [hold, 'Neither model succeeds on any case.', 'Check the grader and the task set before comparing savings.']
+      : [hold, 'The new model never succeeds.', 'Investigate the failures before comparing savings.'];
+    const required = s.rows.findIndex(row => row.critical && !row.newPerfect);
+    if (required >= 0) return [hold, name(required) + (s.rows[required].zero ? ' fails' : ' sometimes fails') + ' with the new model.',
+      'This group must succeed every time. Fix that first, even if the total looks profitable.'];
+    if (s.zeroGroups.length) return [hold, name(s.zeroGroups[0]) + ' fails with the new model.',
+      'It has no successes in this group. Recheck those cases before relying on any savings.'];
+    if (s.net <= 0) return [hold, '', s.net === 0 ? 'The two options break even at these inputs.' :
       s.gross > 0 && !s.setup && !s.overhead ? 'Extra failure costs outweigh request savings.' : 'The replacement costs more overall at these inputs.'];
-    if (s.lowNet <= 0) return ['Test the assumptions', 'The projected gain disappears in the cost stress test. Verify failure costs first.'];
-    return ['Test the switch', s.gross > 0 ? 'Projected savings survive the cost stress test. Check quality on fresh trials before release.' :
+    if (s.lowNet <= 0) return ['Test the assumptions', '', 'The projected gain disappears in the cost stress test. Verify failure costs first.'];
+    return ['Test the switch', '', s.gross > 0 ? 'Projected savings survive the cost stress test. Check quality on fresh trials before release.' :
       'Only quality gains pay for this switch. Confirm them on fresh trials before release.'];
   }
 
@@ -137,9 +142,9 @@ const SwitchBrief = (() => {
 
   function testCost(plan, unit) {
     if (plan.error) return plan.error;
-    const prefix = `Up to ${number(plan.runs)} task runs at ${plan.largest} rounds including discovery.`;
-    if (plan.cost === null) return prefix + ' Add a price and budget to check affordability.';
-    const fit = plan.affordable ? `Largest affordable listed cap: ${plan.affordable} rounds.` : 'No listed cap fits this budget.';
+    const prefix = `Up to ${number(plan.runs)} task runs with ${plan.largest} ${plan.largest === 1 ? 'round' : 'rounds'}, including one run to find the tasks.`;
+    if (plan.cost === null) return prefix + ' Add a price and a budget to see what you can afford.';
+    const fit = plan.affordable ? `The budget covers up to ${plan.affordable} ${plan.affordable === 1 ? 'round' : 'rounds'}.` : 'The budget covers none of the numbers of rounds you listed.';
     return `${prefix} Estimated cost ${money(unit, plan.cost)}. ${fit}`;
   }
 
@@ -147,7 +152,7 @@ const SwitchBrief = (() => {
   // a user row or copy the DOM, which can contain confidential names.
   function report(s, unit, origin, planning, deadline = '') {
     const cash = value => money(unit, value);
-    const [title, reason] = decision(s);
+    const [title, reason, detail] = decision(s);
     const pivot = tippingPoint(s, unit);
     const required = s.rows.findIndex(r => r.critical && !r.newPerfect);
     const priority = required >= 0 ? required : (s.zeroGroups[0] ?? pivot?.index ?? s.edits[0]?.index ?? 0);
@@ -163,7 +168,7 @@ const SwitchBrief = (() => {
       ? ` Deduct ${cash(s.overhead)} monthly overhead and ${cash(s.monthlySetup)} monthly setup (${cash(s.setup)} over ${s.months} months). Shared costs are spread evenly per request.`
       : ' No setup or overhead included.';
     const sections = [
-      ['ARCI Switch · ' + title, reason, origin,
+      ['ARCI Switch · ' + title, (reason + ' ' + detail).trim(), origin,
         `Monthly net savings ${cash(s.net)} on ${number(s.volume)} requests (${unit}). Total cost ${cash(s.oldTotal)} → ${cash(s.newTotal)}. Weighted success ${rates(s)}.`,
         `Request savings ${cash(s.gross)} minus change in failure costs ${cash(s.impact)}.` + shared],
       ['What could change the decision?', costCheck, ...sensitivity(s, unit),
@@ -173,7 +178,7 @@ const SwitchBrief = (() => {
         s.rows.some(r => r.critical && !r.oldPerfect)
           ? 'The current system misses a requirement. Use a validated alternative or pause the affected work.'
           : 'Retain the current system only if it meets requirements. Otherwise use a validated alternative or manual review.',
-        'No statistical verdict. Keep this report private. Counts, volumes and prices may be sensitive.'],
+        'This is no statistical answer. Keep this report private. Counts, volumes and prices may be sensitive.'],
       ['Monthly impact by group',
         'Groups follow input order. Prices are per attempted request. Figures are rounded for display.',
         ...s.rows.map((r, i) =>
@@ -187,15 +192,15 @@ const SwitchBrief = (() => {
       else {
         if (plan.cost !== null) lines.push(`Budget ${cash(budget)}, ${money(unit, price, true)} per task run.`);
         lines.push(testCost(plan, unit), plan.command, SwitchPlans.guidance(plan),
-          'Use a separately measured same-version disagreement rate. The funding estimate cannot establish power. The interval rule is opt-in.');
+          'Use a separately measured same-version disagreement rate. The cost says nothing about the chance of an answer. This test uses the optional rule with two limits.');
         if (planning.step) lines.push(SwitchPlans.instructions, planning.step);
       }
       sections.push(lines);
     } else sections.push(['Fresh test', 'No test budget selected. Measure same-version disagreement before planning.']);
     sections.push(['Release policy',
-      'Freeze the task list, grader, group, interval limits and one feasible cap before fresh paired trials. Run mandatory checks separately. Clear caches and state between attempts.',
-      'PASS (0) allows review only if mandatory checks succeed and the cost assumptions still hold. BLOCK (1) keeps the baseline. INCONCLUSIVE (2) holds for review. ERROR (3) requires diagnosis. Never retry until a pass.',
-      'This is a business scenario. It gives no statistical release verdict or joint guarantee across groups.']);
+      'Fix the task list, the grader, the group, both limits and one number of rounds that ARCI accepts before fresh paired trials. Run mandatory checks separately. Clear caches and state between attempts.',
+      '`PASS` (exit code 0) means ship: go on to review if the mandatory checks succeed and the cost assumptions still hold. `BLOCK` (1) means stop: keep the current version. `INCONCLUSIVE` (2) means can’t tell yet: hold for review. `ERROR` (3) means that something went wrong: find out what. Never retry until it says ship.',
+      'This is a business scenario. It gives no statistical answer for a release and no joint guarantee across groups.']);
     return sections;
   }
   const markdown = sections => sections.map(([heading, ...lines], i) =>

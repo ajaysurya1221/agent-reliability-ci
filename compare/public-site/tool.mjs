@@ -1,7 +1,8 @@
-// Compare, Switch and Plan are one application with three addresses. It comes from a pinned
-// template. The changes below are exact: each one must match once, or the build stops.
+// Compare, Switch and Plan are one application with three addresses. The frame comes from a pinned
+// template. The tools inside it come from the files next to this folder, which the offline page uses too.
+// The changes below are exact: each one must match once, or the build stops.
 import assert from "node:assert/strict";
-import {sample, version} from "../build.mjs";
+import {exampleRows, sample, signs, version} from "../build.mjs";
 import {footer, github, hash, header, read, theme} from "./shell.mjs";
 import {identity} from "./home/home.mjs";
 
@@ -14,6 +15,7 @@ const swap = (text, pairs) => pairs.reduce((out, [from, to]) => change(out, from
 const study = "/case-studies/evaluation-coverage/";
 const paths = {overview:"/compare/", switch:"/switch/", plan:"/plan/"};
 const title = "Compare two AI agent test runs in your browser | ARCI";
+const titles = {"/compare/":"ARCI Compare", "/switch/":"ARCI Switch", "/plan/":"ARCI Plan"};
 // One ending for every page title.
 const endings = [["LLM Switching Cost Calculator — ARCI Switch", "LLM Switching Cost Calculator | ARCI"],
   ["Plan an AI Agent Regression Test — ARCI Plan", "Plan an AI Agent Regression Test | ARCI"]];
@@ -23,7 +25,7 @@ const description = "Open the results of your old and new version. See if the av
 const opening = `<div class="band">
    <h1>Is the new version really better?</h1>
    <div class="deck">
-    <p>Open the results you already have. ARCI tries each missing grade as the best and as the worst result, then answers “better”, “worse” or “cannot tell”. If your results are pass or fail and both sides have the same runs, it also shows every task that changed.</p>
+    <p>Open the results you already have. ARCI tries each missing grade as the best and as the worst result, then answers “better”, “worse” or “can’t tell yet”. If your results are pass or fail and both sides have the same runs, it also shows every task that changed.</p>
     <div class="go"><button class="btn primary" data-action="import">Open your results</button>
     <a class="txt" href="/guides/compare-llm-evals/#excerpt" data-leaves>What the files look like</a></div>
     <small>JSONL, CSV, SWE-bench, skill-creator or claude plugin eval. The files stay on your computer. No account.</small>
@@ -35,41 +37,13 @@ const after = `<section class="after" aria-label="After the comparison">
     <p>We compared 2,016 pairs of public Terminal-Bench submissions. Just 2.3% of the runs we counted had no grade. Leave those out, and 1,330 pairs have a clear winner. In 146 of them, 1&nbsp;in&nbsp;9, the missing grades could undo the win. Without the three submissions with the most gaps, it is 1&nbsp;in&nbsp;15.</p>
     <p><a href="/research/missing-grades/" data-leaves>See how we counted</a></p></div>
    <div><h2>Then test the change itself</h2>
-    <p>Saved results can show that the average moved. They cannot approve a release. For that, ARCI runs both versions again on the same tasks, checks whether the pass rate fell by more than you accept, and answers PASS, BLOCK or INCONCLUSIVE.</p>
+    <p>Saved results can show that the average moved. They cannot approve a release. For that, ARCI runs both versions again on the same tasks, checks whether the pass rate fell by more than you accept, and says ship, stop or can’t tell yet.</p>
     <p><a href="/guides/ai-agent-regression-testing/" data-leaves>Test a change in GitHub Actions</a> · <a href="/#try" data-leaves>Try the command in one minute</a></p></div>
    <div id="cov-detail"><h2>Check that both runs have the same tasks</h2>
     <p>A score can rise because tasks were missing before. An AI coding agent went from 371 to 408 of 500 solved. On the tasks both runs handed in, each solved 371. The other 37 came from tasks the earlier run never handed in.</p>
     <p><a href="${study}" data-leaves>Read the case study</a></p></div>
   </section>`;
 
-// The result screens use plain names for the two sides.
-const words = [
-  ['readRows(oldText, "Baseline")', 'readRows(oldText, "Old version")'],
-  ['readRows(newText, "Candidate")', 'readRows(newText, "New version")'],
-  ['local ? ["Baseline", "Candidate"]', 'local ? ["Old version", "New version"]'],
-  ["`Baseline missing ${c.oldMissing}, errored ${c.oldErrors}. Candidate missing", "`Old version missing ${c.oldMissing}, errored ${c.oldErrors}. New version missing"],
-  ["A loss pairs a baseline success with a candidate failure.", "A loss is a pair where the old version passed and the new one failed."],
-  ['local ? "Baseline " :', 'local ? "Old version " :'],
-  ['"   →   Candidate "', '"   →   New version "'],
-  ['const title = c.errors ? "Coverage is incomplete." :', 'const title = c.errors ? "Some grades are missing." :'],
-  ["' Neither system clears this requirement.'", "' Neither model passed every attempt.'"],
-  ['"No fully observed tasks."', '"No task has every grade."'],
-  ['" Rates are withheld. Changes count fully observed tasks."', '" Only tasks with every grade count as higher, lower or unchanged."'],
-  ['"No candidate passes"', '"New version never passed"'],
-  ['throw new Error(where + " contains invalid JSON.");',
-    'throw new Error(where + " contains invalid JSON." + (decision ? "" : " If the file came from pytest, promptfoo or another tool, open the help above."));'],
-  ['plural(zero, "previously successful task") + (zero === 1 ? " now has" : " now have") + " zero passes."',
-    'plural(zero, "task") + " passed at least once before and " + (zero === 1 ? "never passes" : "never pass") + " now."'],
-  [' Required tasks come from the current Switch worksheet.', ' “Required” marks a task set to “Must succeed” on the Switch page.'],
-  ['" changed task scores could become ties after a single grade correction on each affected task. " : "") +\n      "These observations do not establish regressions.");',
-    '(sensitive === 1 ? " changes comes" : " changes come") + " down to one pass. One lucky run or one wrong grade could explain each. " : "") +\n      "This list says where to look first. The answer is about the average.");'],
-  ["`${trials / comparison.roundCount} tasks · ", '`${trials === comparison.roundCount ? "1 task" : trials / comparison.roundCount + " tasks"} · '],
-  ['" had a candidate failure."', '" failed with the new version."'],
-  ["' more / month' : ' saved / month'", "' more a month' : ' a month in projected savings'"],
-  // The hint about the command waits until there is one.
-  ["const offGrid = !privateMode && tasks &&", "const offGrid = !privateMode && !result.error && tasks &&"],
-  ["choose old.jsonl as Baseline and new.jsonl as Candidate", "choose old.jsonl as Old version and new.jsonl as New version"]
-];
 const excerpt = (file, start, end) => {
   const text = read(file), at = text.indexOf(start);
   assert(at > 0 && text.indexOf(end, at) > at, "Expected this part in " + file + ": " + start.trim());
@@ -78,8 +52,7 @@ const excerpt = (file, start, end) => {
 // The answer for saved results: the same hooks that ../app.js and ../share.js carry.
 const opinion = [
   ["// User-supplied strings go through text nodes.", read("../second-opinion.js") + read("../second-opinion-view.js") + "// User-supplied strings go through text nodes."],
-  [' This comparison has no statistical verdict.', ""],
-  ["  let comparison, record, local,", "  let comparison, record, opinion, local,"],
+  ['local ? ["Baseline", "Candidate"]', 'local ? ["Old version", "New version"]'],
   ['if (!comparison && (key === "overview" || key === "switch")) key = "replay";',
     'if (!comparison && (key === "overview" || key === "switch")) key = opinion ? "overview" : "replay";'],
   ['    $("shareLabel").closest("button").hidden = story || key === "plan";\n',
@@ -89,9 +62,6 @@ const opinion = [
     "    ArciOpinion.show(answer, local, c);\n    ArciPlan.setTasks(c || r ? (c || r).taskCount : answer.plan.tests, local, !!c?.errors);\n    ArciQuick.tasks(local ? (c || r)?.taskCount ?? answer.plan.tests : 20);\n"],
   ["counts: c ? counts : null});", "counts: c ? counts : null, answer});"],
   ['view(stayInSwitch ? "switch" : c ? "overview" : "replay", focus, focus);', 'view(stayInSwitch ? "switch" : c || answer ? "overview" : "replay", focus, focus);'],
-  ["  function summary({comparison: c, record: r, local, counts}) {\n",
-    "  function summary({comparison: c, record: r, local, counts, answer}) {\n    if (local && answer) return ArciOpinion.summary(answer);\n"],
-  ['"Observed differences alone do not establish a regression."', '"A single task can change by luck."'],
   ["  ArciOnboarding.init();\n", "  ArciOnboarding.init();\n" + excerpt("../app.js", "  // The same tasks again", "  function demo(")],
   ["  function shortcut() {\n    const fragment = location.hash.slice(1);\n    if (fragment === \"main\") return;\n",
     excerpt("../app.js", "  // The skip link only", "    for (const dialog of document.querySelectorAll(\"dialog[open]\")) dialog.close();\n    if (fragment")],
@@ -99,30 +69,27 @@ const opinion = [
   ["        history.pushState(null, \"\", target);\n      }\n", "        history.pushState(null, \"\", target);\n      } else if (!push && hosted && key !== asked) {\n        history.replaceState(null, \"\", target);\n      }\n"],
   ["\"Open two complete runs to estimate costs\"", "\"Needs pass or fail results with the same runs on both sides\""]
 ];
-// These parts of the page's program come from the files next to this folder as they are.
-const own = ["app", "switch-brief", "switch", "switch-plans", "planner", "recheck", "site"].map(name => read("../" + name + ".js")).join("");
+// Each of these modules is the file next to this folder, as it is.
+const modules = {ArciData:"data", ArciPlan:"planner", ArciShare:"share", SwitchMath:"switch-math", SwitchPlans:"switch-plans", SwitchBrief:"switch-brief",
+  ArciSwitch:"switch", ArciInvestigation:"investigation", ArciRecheck:"recheck", ArciOnboarding:"onboarding", SwitchSite:"site"};
+function module(source, name) {
+  const start = source.indexOf(`const ${name} = (() => {\n`), end = source.indexOf("\n})();\n", start);
+  assert(start >= 0 && end > start, "Expected the module " + name);
+  return source.slice(start, end + 7);
+}
+// Of the application around them, these parts.
+const app = read("../app.js");
 const borrowed = [
-  ['  const coverage = c =>', '  let comparison, record,'],
+  ['  // At most 100,000 pairs, so one', '  const start = document.body.dataset.start;'],
   ['  let single = false, ticket = 0;\n', '  ArciOnboarding.init();\n'],
-  ['  function demo(focus = true) {\n', '  const go = key =>'],
-  ['const SwitchBrief = (() => {\n', 'const ArciSwitch = (() => {\n'],
-  ['  function resetPlan() {\n', '  function update() {\n'],
-  ['  // Economic starting points only.', '  function plan(input, gridLimit) {\n'],
-  // The worked examples and the first currency of each form are in dollars.
-  ["  const gridCaps = '3,5,10,20,30';\n", '  const unit = 1_000_000;\n\n  function integer('],
-  ['    if (!failure) return { error:', '    const saving = old - next;\n'],
-  ['    return { runs: runsAt(largest), cost:', "  const get = id => document.getElementById('plan-' + id);\n"],
-  ['    const { runs, cost, largest, affordable } = check;\n', '  // A view change never recomputes either plan'],
-  ['  function amount(micro, unit) {\n', '  function costMessage(prices, unit) {\n'],
-  ["      for (const key of ['cost', 'budget', 'overhead']) get(key).value", "      get('rule').value = 'standard';\n"],
-  ['const SwitchSite = (() => {\n', '  function estimate() {\n']
+  ['  function demo(focus = true) {\n', '  const go = key =>']
 ];
 function borrow(source, [start, end]) {
   const part = text => {
     assert.deepEqual([start, end].map(key => text.split(key).length), [2, 2], "Expected one part: " + start.trim());
     return text.slice(text.indexOf(start), text.indexOf(end));
   };
-  return change(source, part(source), part(own));
+  return change(source, part(source), part(app));
 }
 // The picture people download from the share dialog follows the site's colours.
 const picture = [
@@ -141,9 +108,9 @@ const picture = [
 ];
 
 function program(template, routes) {
-  const source = borrowed.reduce(borrow, template);
+  const parts = Object.entries(modules).reduce((text, [name, file]) => change(text, module(text, name), module(read(`../${file}.js`), name)), template);
+  const source = borrowed.reduce(borrow, parts);
   const logo = source.match(/ {4}\/\/ Use the geometry from docs\/assets\/mark\.svg[\s\S]*?g\.stroke\(\);\n/)[0];
-  const later = '  $("later").onclick = () => showRound($("round").selectedIndex + 1);\n';
   return swap(source, [
     // The tool moved from the front page to its own address.
     ['"overview":{"path":"/"', '"overview":{"path":"/compare/"'],
@@ -151,15 +118,13 @@ function program(template, routes) {
     ['const paths = {overview:"/", switch:"/switch/", plan:"/plan/", replay:"/#replay"};',
       'const paths = {overview:"/compare/", switch:"/switch/", plan:"/plan/", replay:"/compare/#replay"};'],
     ['const path = story ? "/#" + key : paths[key];', 'const path = story ? "/compare/#" + key : paths[key];'],
-    ["  const url = siteRoot;\n", '  const url = siteRoot + "compare/";\n'],
+    ['  const url = "https://arci-switch.pages.dev/";\n', '  const url = siteRoot + "compare/";\n'],
+    ["  const calculator = 'https://arci-switch.pages.dev/plan/calculator/';\n", "  const calculator = siteRoot + 'plan/calculator/';\n"],
+    // The site has no form to ask for a review.
+    [excerpt("../switch.js", "    id('enquiry').open = true;", "    load();\n  }\n\n  function enableBrief"), ""],
+    [excerpt("../switch.js", "  function draft() {", "  el('source').onchange ="), ""],
+    ["  id('enquiry').onchange = draft;\n", ""],
     ['  $("home").onclick = event => navigate(event, "overview");\n', ""],
-    // A button that switches itself off hands the keyboard focus to its partner, as in ../app.js.
-    [later, later + own.match(/  \/\/ A button that switches itself off[\s\S]*?\}\);\n/)[0]],
-    // Keep the visible text of each task as its accessible name, with extra detail separate.
-    ['row.setAttribute("aria-label", t.id + ", " + note(t) + ". Inspect trials");',
-      'row.setAttribute("aria-description", note(t) + ". Inspect trials");'],
-    // The saved DeepEval example supplies a single round.
-    ["${r.taskCount} tasks · ${r.suppliedRounds} rounds supplied", '${plural(r.taskCount, "task")} · ${plural(r.suppliedRounds, "round")} supplied'],
     // Leaving the tools clears tab-local results on pagehide. The Switch model tracks both imports
     // (including decision-only replays) and manual values, even when another view hides them.
     ["  function update() {", `  function update() {
@@ -173,12 +138,12 @@ function program(template, routes) {
         link.title = "Opens in a new tab to keep your results here";
       } else for (const name of ["target", "rel", "title"]) link.removeAttribute(name);
     }`],
-    // Each option of a command stays in one piece when the line wraps.
+    // Each option of a command stays in one piece when the line wraps. A long path breaks after a slash.
     ["  function command(text) {", `  function pieces(text) {
     return text.split(/( (?=--)|\\n)/).map(part => {
       if (part === " " || part === "\\n") return part;
       const piece = document.createElement("span");
-      piece.textContent = part;
+      piece.append(...part.split(/(?<=\\w\\/)(?=\\w)/).flatMap((name, i) => i ? [document.createElement("wbr"), name] : [name]));
       return piece;
     });
   }
@@ -186,30 +151,36 @@ function program(template, routes) {
     ["    code.textContent = text;", "    code.replaceChildren(...pieces(text));"],
     ["  return {command, download, prepare};", "  return {command, download, pieces, prepare};"],
     ["    get('command').textContent = result.command || '';", "    get('command').replaceChildren(...ArciShare.pieces(result.command || ''));"],
-    // The forecast at the top of the Plan page.
-    ["const ArciPlan = (() => {\n", change(read("quick-plan.js"), "{{RULE}}", read("home/rule.js").trimEnd()) + "const ArciPlan = (() => {\n"],
-    [logo, ""], ...picture, ...words, ...opinion,
+    // The notes at wrong fields, which every form uses, and the forecast at the top of the Plan page.
+    ["const ArciPlan = (() => {\n", read("../fields.js") + change(read("quick-plan.js"), "{{RULE}}", read("home/rule.js").trimEnd()) + "const ArciPlan = (() => {\n"],
+    [logo, ""], ...picture, ...opinion,
     ["{{SAMPLE}}", sample()]
   ]);
 }
 
-const same = (file, part) => [part, () => read(file).match(part)[0]];
+// One part of the page as the source next to this folder has it.
+const source = (file, part = /[\s\S]*/) => read(file).match(part)[0].replaceAll("{{VERSION}}", version);
+const same = (file, part) => [part, () => source(file, part)];
 const markup = [
   // The commands on the page belong to the version in this checkout.
+  ["Download image · 1200 × 630", "Download image · 1200&nbsp;×&nbsp;630"],
   ["Use agent-reliability-ci 3.11.0 locally.", `Use agent-reliability-ci ${version} locally.`],
-  ["The public model comparison cannot tell us that rate.", "The support example cannot tell us that rate."],
-  ["Use the ARCI 3.11.0\n", `Use the ARCI ${version}\n`],
   ["These scripted workflows also worked with 0.128.0, which still triggers a version notice in ARCI 3.10.0.",
     "These scripted workflows also worked with 0.128.0. ARCI prints a notice for versions it was not tested with."],
-  // These parts have one wording, kept in the source of the offline page.
-  same("../planner.html", /<p class="pl-note">Plan for the whole suite[\s\S]*?<\/p>/),
-  same("../planner.html", /<p class="pl-note">Projections assume independent pairs[\s\S]*?<\/p>/),
-  same("../planner.html", /<p class="pl-note" id="plan-how">[\s\S]*?<\/p>/),
-  same("../planner.html", /<p class="pl-note">With BLOCK above 1 point[\s\S]*?<\/p>/),
-  same("../page.html", /<p class="caveat" id="invHint">.*?<\/p>/),
-  ['<h2 id="recordTitle"></h2>', '<h2 id="recordTitle" tabindex="-1"></h2>'],
-  same("../switch.html", /<p>Group requests by the extra cost of a failure\..*?<\/p>/),
-  ["Each tile represents one task. Select a row to inspect each trial.", "Each tile is one task. The answer above calls it a test. Select a row to see each run."],
+  // The tools have one wording and one set of fields, kept in the sources of the offline page.
+  same("../page.html", /<div class="mapPanel">[\s\S]*?id="explore">.*<\/button>/),
+  same("../page.html", /<section id="investigation"[\s\S]*?<\/section>/),
+  [/<details id="contrast">[\s\S]*?<\/details>/, () => source("../contrast.html").trimEnd()],
+  same("../page.html", /<section id="details"[\s\S]*?<\/section>/),
+  same("../page.html", /<section id="replay" hidden>[\s\S]*?<\/section>/),
+  same("../page.html", /<label>ARCI[^\n]*id="recordFile">[\s\S]*?<\/p>/),
+  same("../page.html", /<div id="publicTools">.*\n/),
+  same("../switch.html", /<div class="sw-line sw-source">[\s\S]*?<button class="btn compact" id="sw-export">[\s\S]*?(?=\{\{SCENARIOS|<div class="scenarios">)/),
+  [/<div id="sw-editor">[\s\S]*?(?=<\/section>\n <section id="plan")/, () => source("../switch.html", /<div id="sw-editor">[\s\S]*?(?=<div class="sw-foot">)/)],
+  [/<div class="pl-scopes"[\s\S]*?(?=\n <\/section>\n<div id="landing")/, () =>
+    source("../planner.html", /<div class="pl-scopes"[\s\S]*/).replace("{{FORECAST}}", exampleRows()) + source("../recheck.html")],
+  same("../site.html", /<div class="s-fields">[\s\S]*?<\/div>/),
+  same("../site.html", /<h2>Hold the switch\. Verify[\s\S]*?production reliability\.<\/p>/),
   ["Observed changes alone don’t establish a regression.", "A single task can change by luck."],
   ['  <div class="nextSteps">\n', "  " + read("../second-opinion.html") + '  <div class="nextSteps">\n'],
   // The button comes right after the files and the choices. Help follows it.
@@ -225,15 +196,9 @@ const markup = [
   ["<small>Baseline</small>", "<small>Old version</small>"], ["<small>Candidate</small>", "<small>New version</small>"],
   [/<button class="btn" data-action="import">(?:(?!<\/button>).)*Compare your eval results<\/button>/, '<button class="btn demo-only" data-action="share">Share this example</button>'],
   ['  <p class="privacy">Files are read locally in this tab.</p>\n', ""],
-  ["then open them in <strong>Compare your eval results</strong>", "then choose <strong>Open your results</strong>"],
-  ["Baseline · old.jsonl ↓", "Old version · old.jsonl ↓"], ["Candidate · new.jsonl ↓", "New version · new.jsonl ↓"],
-  [/<p id="alignment">.*?<\/p>/, '<p id="alignment">The runs of this invented example are paired by round number. Numbering them differently could change the pair counts, not the task scores.</p>'],
-  ["Change is candidate minus baseline in percentage points (pp).", "Change is the new version minus the old one, in percentage points (pp)."],
+  ["then open them in <strong>Compare my runs</strong>", "then choose <strong>Open your results</strong>"],
   ['<button class="btn" data-action="import">Open another file</button></div>', '<button class="btn" data-action="import">Open another file</button><button class="btn demo-only" data-action="share">Share this example</button></div>'],
   // The examples are in dollars. Whoever uses another currency picks it in the form.
-  same("../planner.html", /<details class="pl-card" id="plan-economics">[\s\S]*?<\/details>/),
-  same("../recheck.html", /<select id="rk-unit"[\s\S]*?<\/select>/),
-  same("../switch.html", /<select id="sw-unit"[\s\S]*?<\/select>/),
   same("../site.html", /<select id="q-unit"[\s\S]*?<\/select>/),
   [/<section class="s-intro"[\s\S]*<article id="paper">[\s\S]*?<\/article>/, text => text.replaceAll("₹", "$")],
   // Each view gets the same page heading: a claim on the left, what to do on the right.
@@ -242,7 +207,7 @@ const markup = [
     "A cheaper model saves money only if request savings outweigh extra failure costs. Compare costs by workflow. Your inputs stay in this browser.</p>"],
   ["Use my saved runs</button>\n</div>", "Use my saved runs</button></div>\n</div>"],
   [/<h1>Plan an AI agent <span>regression test<\/span><\/h1>\s*<p class="pl-intro">.*?<\/p>/, () => `<div class="band"><h1>Plan an AI agent regression test</h1><div class="deck"><p class="pl-intro">See what a test can find and what it costs, before you pay for a single run. Change the numbers to yours.</p></div></div>\n  ${read("quick-plan.html").trim()}`],
-  [/<a href="https:\/\/arcievals\.com\/#setup"[^>]*>the form on the home page<\/a>/, "the forecast at the top of this page"],
+  [/<a href="https:\/\/arcievals\.com\/plan\/"[^>]*>the forecast on the Plan page<\/a>/, "the forecast at the top of this page"],
   // Both alternative panels need their own level-two heading below the Plan title.
   ["<h3>What drop should the test catch?</h3>", "<h2>What drop should the test catch?</h2>"],
   ["<h3>Test one group from Switch</h3>", "<h2>Test one group from Switch</h2>"],
@@ -261,27 +226,41 @@ const offline = {
   plan:"Turn JavaScript on to use this tool. By hand: for N tasks and R rounds, budget N × (2R + 1) task attempts including discovery."
 };
 
+// What a search engine reads: this tool with its own address, as a part of the site.
+const {name, url, maintainer} = JSON.parse(identity);
+function entry(head, path) {
+  const meta = part => head.match(new RegExp(part + '"([^"]*)"'))[1].replaceAll("&amp;", "&");
+  return JSON.stringify({"@context":"https://schema.org", "@type":"WebApplication", name:titles[path], url:url.replace(/\/$/, path),
+    description:meta('<meta name="description" content='), applicationCategory:"DeveloperApplication", operatingSystem:"Any",
+    browserRequirements:"Needs JavaScript", isAccessibleForFree:true, offers:{"@type":"Offer", price:"0", priceCurrency:"USD"},
+    isPartOf:{"@type":"WebSite", name, url, maintainer}}).replaceAll("<", "\\u003c");
+}
+
 export function toolPage(template, key, routes) {
   const path = paths[key];
-  const source = template.match(/<script>([\s\S]*?)<\/script>/)[1];
-  const script = program(source, routes);
-  let html = change(template, "sha256-" + hash(source), "sha256-" + hash(script));
-  html = change(html, source, script);
+  const old = template.match(/<script>([\s\S]*?)<\/script>/)[1];
+  const script = program(old, routes);
+  // The program waits outside while the page around it changes.
+  let html = change(change(template, "sha256-" + hash(old), "sha256-" + hash(script)), old, "{{PROGRAM}}");
   for (const [from, to] of markup) {
     const found = typeof from === "string" ? html.split(from).length - 1 : [...html.matchAll(new RegExp(from, "g"))].length;
     assert.equal(found, 1, "Expected one match: " + from);
     html = html.replace(from, typeof to === "string" ? () => to : to);
   }
   const [head, body] = html.split("</head>");
-  return [[routes.overview.title, title], ...endings, [routes.overview.description, description]]
-    .reduce((text, [from, to]) => text.replaceAll(from, to), head)
+  const named = [[routes.overview.title, title], ...endings, [routes.overview.description, description]]
+    .reduce((text, [from, to]) => text.replaceAll(from, to), head);
+  const page = named
     .replace(/^<meta name="google-site-verification".*\n/m, "").replace(/^<script type="application\/ld\+json">.*\n/m, "")
     .replaceAll('"https://arcievals.com/"', '"https://arcievals.com' + path + '"')
-    .replace(/<link rel="icon"[^>]*>/, '<link rel="icon" href="/favicon.png">\n<script type="application/ld+json">' + identity + "</script>")
-    .replace(/<style>[\s\S]*?<\/style>/, () => "<style>\n" + theme + read("tool.css") + read("quick-plan.css") + read("../second-opinion.css") + "</style>") + "</head>" + body
+    .replace(/<link rel="icon"[^>]*>/, '<link rel="icon" href="/favicon.png">\n<script type="application/ld+json">' + entry(named, path) + "</script>")
+    .replace(/<style>[\s\S]*?<\/style>/, () => "<style>\n" + theme + read("tool.css") + read("quick-plan.css") + read("../second-opinion.css") + read("../signs.css") + "</style>") + "</head>" + body
     .replace(/<header>[\s\S]*?<\/header>/, () => header(path))
     .replace(/<section class="reading"[\s\S]*?<\/section>\n(?=<\/main>)/, () => after + "\n")
     .replace(/<footer class="wrap">[\s\S]*?<\/footer>/, () => footer(path))
     .replace(/<noscript>Enable JavaScript[\s\S]*?<\/noscript>/, () => "<noscript><p>" + offline[key] + "</p></noscript>")
     .replace('<main class="wrap"', "<main");
+  const drawn = signs(page);
+  assert.doesNotMatch(drawn, /[→↓↑↗←]\s*(<\/span>)?\s*<\/(a|button)>/, "A text arrow is left in a link or button");
+  return change(drawn, "{{PROGRAM}}", script);
 }

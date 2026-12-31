@@ -98,7 +98,11 @@ function page() {
     };
   }
   const document = {getElementById: id => elements[id.slice("plan-".length)]};
-  const api = runInNewContext(source + "\nArciPlan", {URLSearchParams, document, clearTimeout, setTimeout() {}});
+  // The notes at the fields need a real page. Here it is enough to see which filled field gets one.
+  const ArciFields = {markAll(inputs, faults) {
+    for (const [field, input] of Object.entries(inputs)) input.note = input.value.trim() && faults.find(fault => fault.field === field)?.note || "";
+  }};
+  const api = runInNewContext(source + "\nArciPlan", {URLSearchParams, document, ArciFields, clearTimeout, setTimeout() {}});
   api.init();
   return {api, elements};
 }
@@ -133,8 +137,9 @@ test("moving between scopes preserves a private whole-suite plan until a new dat
   assert.ok(!el.all.hidden && el.workflow.hidden);
   assert.equal(el["all-button"]["aria-pressed"], "true");
   assert.equal(el.budget.value, "");
-  assert.equal(el.differ.value, "");
-  assert.equal(el.command.textContent, "");
+  // The public example comes with every number, so its command is there at once.
+  assert.equal(el.differ.value, "10");
+  assert.match(el.command.textContent, /--tasks 89 .*--differ 1\/10 /);
 });
 
 test("switching to private data removes stale links, previously entered costs and commands", () => {
@@ -142,15 +147,18 @@ test("switching to private data removes stale links, previously entered costs an
   api.setTasks(96, false);
   assert.equal(el.grid.hidden, false);
   assert.equal(el.tasks.value, "96");
-  assert.equal(el.differ.value, "");
-  assert.equal(el.command.textContent, "");
+  assert.equal(el.differ.value, "10");
   assert.match(el.savings.textContent, /2 points.*\$100,000.*lose \$50,000/);
   assert.match(el.caution.textContent, /erase the savings/);
-  el.differ.value = "10";
-  el.differ.input();
+  el.loss.value = "5";
+  el.loss.input();
   assert.ok(el.calculator.href);
   el.budget.value = "111";
   api.setTasks(50, true);
+  // Nothing of the example fills a gap in private data, and the page only says what it waits for.
+  assert.equal(el.differ.value, "");
+  assert.equal(el.status.textContent, "Still needed: the same-version disagreement. Then the command for this plan appears here.");
+  assert.equal(el.differ.note, "");
   assert.equal(el.grid.hidden, true);
   assert.equal(el.tasks.value, "50");
   assert.equal(el.budget.value, "");
@@ -163,24 +171,25 @@ test("switching to private data removes stale links, previously entered costs an
   assert.equal(el.calculator.href, undefined);
   api.setTasks(89, false);
   assert.equal(el.tasks.value, "89");
-  assert.equal(el.differ.value, "");
+  assert.equal(el.differ.value, "10");
 });
 
-test("the precomputed 89-task table requires an explicit exact scenario", () => {
+test("the precomputed 89-task table shows only for its exact scenario", () => {
   const {api,elements:el} = page();
   api.setTasks(89, false);
-  assert.equal(el.try.hidden, false);
-  assert.equal(el.forecast.hidden, true);
-  el.try.click();
   assert.equal(el.forecast.hidden, false);
+  assert.match(el.status.textContent, /^An example with 89 tasks and 10% disagreement/);
   assert.match(el.command.textContent, /--tasks 89 --max-rounds 3,5,10,20,30 --differ 1\/10 --loss 3\/100/);
   el.loss.value = "4";
   el.loss.input();
   assert.equal(el.forecast.hidden, true);
+  assert.doesNotMatch(el.status.textContent, /example/);
+  // The same numbers in private data are not the example.
   api.setTasks(89, true);
   el.differ.value = "10";
+  el.loss.value = "3";
   el.differ.input();
-  assert.equal(el.try.hidden, true);
+  assert.match(el.command.textContent, /--tasks 89 .*--loss 3\/100/);
   assert.equal(el.forecast.hidden, true);
 });
 
@@ -197,5 +206,25 @@ test("the 96-task example reproduces the interval feasibility check exactly", as
   el.differ.value = "";
   el.differ.input();
   assert.equal(el.command.textContent, "");
-  assert.ok(el.cli.hidden);
+  assert.ok(el.run.hidden);
+  assert.equal(el.differ.note, "");
+});
+
+test("a wrong number gets its note at its own field, and an empty one gets none", () => {
+  const {api, elements: el} = page();
+  api.setTasks(89, false);
+  el.differ.value = "-1";
+  el.loss.value = "";
+  el.pass.value = "1";
+  el.differ.input();
+  assert.match(el.differ.note, /^Use /);
+  assert.equal(el.loss.note, "");
+  assert.match(el.pass.note, /^Use /);
+  assert.equal(el.tasks.note, "");
+  assert.ok(el.run.hidden && el.forecast.hidden);
+  assert.ok(el.status.textContent && !el.status.textContent.startsWith("Still needed"));
+  el.price.value = "0";
+  el.price.input();
+  assert.match(el.price.note, /^Use /);
+  assert.equal(el.budget.note, "");
 });

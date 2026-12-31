@@ -17,18 +17,23 @@ const ArciOpinion = (() => {
   async function decode(file) {
     let bytes;
     try { bytes = await file.arrayBuffer(); } catch {
-      throw new Error("Cannot read the file. If it changed after you chose it, choose it again.");
+      throw new Error(`Cannot read “${file.name}”. If it changed after you chose it, choose it again.`);
     }
     try {
       return new TextDecoder("utf-8", {fatal: true, ignoreBOM: true}).decode(bytes);
     } catch {
-      throw new Error("Cannot read the file as UTF-8. Check its encoding.");
+      throw new Error(`“${file.name}” is not text in UTF-8. Choose another file, or save it as UTF-8.`);
     }
   }
 
+  // The command writes "cannot tell", OLD and NEW. The page says "can’t tell yet", as everywhere else, and needs no
+  // capitals. Names in quotes stay as they are.
+  const plain = text => text.replace(/'[^']*'|"[^"]*"|\bOLD\b|\bNEW\b|(?<![^ (])-(?=\d)|cannot tell( yet| either|(?=,))?/gi, (words, end = " yet") =>
+    ({OLD: "Old", NEW: "New", "-": "−"})[words] ?? (/^cannot/i.test(words) ? (words[0] === "C" ? "Can’t tell" : "can’t tell") + end : words));
+  const refused = error => capital(plain(error.message).replace(/^(Old|New): /, "$1 version: ")) + ".";
   // The first sentence is the answer. The rest explains it.
   function split(answer) {
-    const text = answer.replace(/^Answer: /, ""), at = text.indexOf(". ");
+    const text = plain(answer.replace(/^Answer: /, "")), at = text.indexOf(". ");
     return at < 0 ? [capital(text), ""] : [capital(text.slice(0, at)), text.slice(at + 2)];
   }
 
@@ -101,7 +106,7 @@ const ArciOpinion = (() => {
     } catch (error) {
       if (error instanceof ArciCompare.Refusal) {
         ask(error);
-        throw new Error(capital(error.message) + ".");
+        throw new Error(refused(error));
       }
       throw error;
     }
@@ -120,7 +125,7 @@ const ArciOpinion = (() => {
     const place = value => 50 + 50 * value / reach;
     const scale = make("div", null, "opScale");
     scale.setAttribute("aria-hidden", "true");
-    scale.append(make("span", "NEW behind"), make("span", "No change"), make("span", "NEW ahead"));
+    scale.append(make("span", "New is behind"), make("span", "No change"), make("span", "New is ahead"));
     $("opChart").replaceChildren(scale, ...drawn.map(([part, name]) => {
       const row = make("div", null, "opRow " + part.answer.replace(" ", "-")), track = make("div", null, "opTrack");
       const [low, high] = part.range.map(place), [from, to] = part.change.map(place);
@@ -129,7 +134,7 @@ const ArciOpinion = (() => {
       line.style.width = high - low + "%";
       span.style.left = (from + to) / 2 + "%";
       span.style.width = to - from + "%";
-      const text = make("b", ArciCompare.rangeText(part.range.map(value => value / 100), part.answer));
+      const text = make("b", plain(ArciCompare.rangeText(part.range.map(value => value / 100), part.answer)));
       // Under its range, and moved only as far as it must be to stay inside.
       const half = text.textContent.length * .25 + "em";
       text.style.left = `clamp(${half}, ${(low + high) / 2}%, 100% - ${half})`;
@@ -147,7 +152,7 @@ const ArciOpinion = (() => {
   function missing(answer) {
     const groups = new Map();
     for (const {test, side, why, runs} of answer.missing) {
-      const name = why === "different check" ? "Different task or check" : causes[why] + " in " + side.toUpperCase();
+      const name = why === "different check" ? "Different task or check" : causes[why] + " in the " + side + " version";
       if (!groups.has(name)) groups.set(name, new Map());
       const tests = groups.get(name);
       tests.set(test, Math.max(runs, tests.get(test) || 0));
@@ -183,11 +188,11 @@ const ArciOpinion = (() => {
     $("opWord").textContent = word;
     panel.classList.toggle("short", word.length < 18);
     $("opText").textContent = rest;
-    $("opSecond").textContent = sentences.second || "";
+    $("opSecond").textContent = plain(sentences.second || "");
     $("opSecond").hidden = !sentences.second;
-    $("opGrade").textContent = sentences.headline;
-    // One file can hold both sides. Then the reader did not choose which is OLD, so say it.
-    const sides = [["OLD", answer.old.name], ["NEW", answer.new.name]].filter(([, name]) => name !== null);
+    $("opGrade").textContent = plain(sentences.headline);
+    // One file can hold both sides. Then the reader did not choose which is old, so say it.
+    const sides = [["Old", answer.old.name], ["New", answer.new.name]].filter(([, name]) => name !== null);
     sides.forEach(([label, name], i) => $("opSides").append(i ? ", " : "", label + " is ", make("bdi", name)));
     if (sides.length) $("opSides").append(".");
     $("opSides").hidden = !sides.length;
@@ -197,7 +202,7 @@ const ArciOpinion = (() => {
     $("opLines").tBodies[0].replaceChildren(...answer.lines.map(line => {
       const row = make("tr"), name = make("th", line.label);
       name.scope = "row";
-      row.append(name, ...line.shown.map(text => {
+      row.append(name, ...line.shown.map(plain).map(text => {
         const cell = make("td"), parts = text.split("  ");
         cell.append(...parts.map(part => make("span", part)));
         return cell;
@@ -212,9 +217,9 @@ const ArciOpinion = (() => {
       !answer.plan.runs ? ["The view of single tasks needs the planned number of runs."] :
       !tasks ? ["The view of single tasks is not available for these files. The answer is complete."] :
         changed ? [`${plural(changed, "changed test")} ${changed === 1 ? "is" : "are"} not in the view of single tasks below.`] : [];
-    fill("opNotes", [...sentences.notes, ...sentences.remarks, ...view]);
-    fill("opNext", sentences.next);
-    fill("opLimits", sentences.limits);
+    fill("opNotes", [...sentences.notes.map(plain), ...sentences.remarks.map(plain), ...view]);
+    fill("opNext", sentences.next.map(plain));
+    fill("opLimits", sentences.limits.map(plain));
     missing(answer);
     $("opPlan").hidden = !local || !opened;
     $("opPlan").open = local && main.reason === "planned runs unknown";
@@ -230,7 +235,7 @@ const ArciOpinion = (() => {
     try {
       const typed = $("opRuns").value.trim(), runs = /^(\d{1,9})(?:\s*,\s*(\d{1,9}))?$/.exec(typed);
       if (typed && !(runs && Number(runs[1]) && Number(runs[2] ?? 1))) {
-        throw new Error("Runs per test must be a whole number from 1, or two numbers for OLD,NEW.");
+        throw new Error("Runs per test must be a whole number from 1, or two numbers for old,new.");
       }
       const file = $("opTests").files[0], files = opened;
       if (file && file.size > ArciData.limits.maxBytes) throw new Error("The list must be 8 MiB or smaller.");
@@ -243,17 +248,17 @@ const ArciOpinion = (() => {
       $("opinion").focus({preventScroll: true});
       $("opinion").scrollIntoView();
     } catch (error) {
-      if (turn === asked) $("opError").textContent = error instanceof ArciCompare.Refusal ? capital(error.message) + "." : error.message;
+      if (turn === asked) $("opError").textContent = error instanceof ArciCompare.Refusal ? refused(error) : error.message;
     }
   }
 
   // The aggregate lines for exports. They hold counts only, never a name from a file.
   function summary(answer) {
     const {main, sentences} = answer, [word, rest] = split(sentences.answer);
-    const range = main.range ? `Range ${ArciCompare.rangeText(main.range.map(value => value / 100), main.answer)} points (95%)` : "No range yet";
+    const range = main.range ? `Range ${plain(ArciCompare.rangeText(main.range.map(value => value / 100), main.answer))} points (95%)` : "No range yet";
     const scope = "Tests must fail independently. Nothing may be chosen after seeing the results.";
     // The words of an imported file could be anything. Its export holds checked numbers and fixed text.
-    if (!opened) return {title: capital(main.answer), score: "Imported answer, not checked by the page that exported it",
+    if (!opened) return {title: plain(capital(main.answer)), score: "Imported answer, not checked by the page that exported it",
       counts: range, detail: plural(answer.plan.tests, "test"), scope, notes: []};
     // The tests and runs that the answer is about, not whatever else the files hold.
     // The first line counts whole files. When a plan leaves tests out, only its rates hold for the rest too.
@@ -264,9 +269,9 @@ const ArciOpinion = (() => {
       title: word.split(",")[0],
       // Two rates over different tests would look like progress. Then only the range speaks.
       score: lost ? `${plural(lost, "grade")} missing.` + (main.range ? " Each was tried both ways." : "") :
-        `OLD ${line.shown[0]}   →   NEW ${line.shown[1]}`.replace(/(\S) {2}(?=\S)/g, "$1 · "),
-      counts: range, detail: sentences.headline, scope,
-      notes: [rest, sentences.second, ...sentences.remarks, "Next: " + sentences.next.join(" "), ...sentences.limits].filter(Boolean),
+        `Old ${line.shown[0]}   →   New ${line.shown[1]}`.replace(/(\S) {2}(?=\S)/g, "$1 · "),
+      counts: range, detail: plain(sentences.headline), scope,
+      notes: [rest, ...[sentences.second || "", ...sentences.remarks, "Next: " + sentences.next.join(" "), ...sentences.limits].map(plain)].filter(Boolean),
     };
   }
 
