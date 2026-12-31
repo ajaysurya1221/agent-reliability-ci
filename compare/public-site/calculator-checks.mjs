@@ -186,21 +186,24 @@ export async function checkCalculator(page, origin, width) {
   assert.deepEqual([looks.long, looks.small], [[], []]);
   assert(looks.sizes.length <= 9 && looks.sizes[0] >= 16, "Text sizes: " + looks.sizes.join(", "));
 
-  // On a phone the answer stays in view at the bottom until the number in its panel is there.
+  // On a phone, once the first choices are in view, the answer stays at the bottom until the number in its panel is there.
   if (width < 600) {
     const bar = () => page.evaluate(() => new Promise(done => setTimeout(() => { const e = document.getElementById("echo"), {top, bottom} = e.getBoundingClientRect(); done([getComputedStyle(e).visibility === "visible" && top > 0 && bottom <= innerHeight, document.activeElement.id || document.activeElement.name]); }, 200)));
     assert.deepEqual(await page.evaluate(async () => {
       const wrong = [], bar = document.getElementById("echo"), form = document.getElementById("scenario"), answer = document.getElementById("display");
+      const end = bar.parentElement.getBoundingClientRect().bottom + scrollY; // the bar never leaves its part of the page
       document.activeElement.blur();
-      for (let y = 0; y < bar.offsetTop - innerHeight; y += 260) {
+      for (let y = 0; y < end - innerHeight; y += 260) {
         scrollTo({top:y, behavior:"instant"});
         await new Promise(done => setTimeout(done, 90));
         const {top, bottom} = answer.getBoundingClientRect(), edge = innerHeight - 90, box = bar.getBoundingClientRect();
-        const want = form.getBoundingClientRect().top < edge && (top >= innerHeight - 130 || bottom <= 0), seen = getComputedStyle(bar).visibility === "visible" && box.top > 0 && box.bottom <= innerHeight;
+        const want = form.querySelector(".ask").getBoundingClientRect().bottom < edge && (top >= innerHeight - 130 || bottom <= 0), seen = getComputedStyle(bar).visibility === "visible" && box.top > 0 && box.bottom <= innerHeight;
         if (want !== seen) wrong.push([y, want, seen]);
       }
       return wrong;
     }), []);
+    await page.evaluate(() => document.querySelector("#scenario .ask").scrollIntoView({behavior:"instant"}));
+    assert.equal((await bar())[0], true);
     await page.evaluate(() => document.querySelector("#echo [data-jump=result]").focus());
     await page.key("Enter");
     assert.deepEqual(await bar(), [false, "result"]);

@@ -60,9 +60,9 @@
 </div>
 
 <section class="proof" id="proof">
-  <div class="hd"><h2>39 decisions. <span>Not one was wrong.</span></h2><p class="lead">We tested ARCI in 51 comparisons of an AI agent from another project: new prompts and other models. It said ship or stop 39 times. We ran every task 30 more times on both versions, to see what had really changed.</p></div>
+  <div class="hd"><h2>39 decisions. <span>Not one was wrong.</span></h2><p class="lead">We checked ARCI in 51 comparisons of an AI agent from another project: new prompts and other models. It said ship or stop 39 times. We ran every task 30 more times on both versions, to see what had really changed.</p></div>
   {{picture}}
-  <div class="after"><p><i class="ring" aria-hidden="true"></i>The other 12 times, ARCI said “can’t tell yet”. In six of them, the new version lost more than 5 points, up to 11. None of the 39 was a close call, and we added the comparisons behind the 6 “stop” answers later. One project, four models: a good sign, not proof.</p><a href="/research/#real-changes">See the study</a></div>
+  <div class="after"><p><i class="ring" aria-hidden="true"></i>The other 12 times, ARCI said “can’t tell yet”. In six of them, the new version lost more than our limit of 5 points, up to 11. In all 39, the loss we measured was at least 2 points away from the limit. We added the comparisons behind the 6 “stop” answers later. One project, four models: a good sign, not proof.</p><a href="/research/#real-changes">See the study</a></div>
 </section>
 
 <section id="tested">
@@ -147,7 +147,7 @@ with open(sys.argv[1], "w", newline="") as file:
 </section>
 
 <section id="saved">
-  <div class="hd"><h2>Already have eval or benchmark results?</h2><p class="lead">ARCI can compare two files with test results. It also counts the runs that got no grade, for example because they crashed. Without them, a win may not be real. We compared 64 published results of Terminal-Bench, a public test for AI agents, each with every other. If you leave out the runs without a grade, one side clearly won in 1,330 of 2,016 comparisons. Each dot is one of these wins. In the red ones, 1&nbsp;in&nbsp;9, the missing grades could undo the win. Without the three results with the most gaps, it is 1&nbsp;in&nbsp;15. <a href="/research/missing-grades/">See how we counted</a></p></div>
+  <div class="hd"><h2>Already have eval or benchmark results?</h2><p class="lead">ARCI can compare two files with test results. It also counts the runs that got no grade, for example because they crashed. Without them, a win may not be real. We compared 64 published results of Terminal-Bench, a public test for AI agents, each with every other. If you leave out the runs without a grade, one side clearly won in 1,330 of 2,016 comparisons. Each dot is one of these wins. In the red rings, 1&nbsp;in&nbsp;9, the missing grades could undo the win. Without the three results with the most gaps, it is 1&nbsp;in&nbsp;15. <a href="/research/missing-grades/">See how we counted</a></p></div>
   {{dots}}
   <div class="next">{{dotsKey}}<p>ARCI tries every missing grade both ways, as a pass and as a fail. Then it answers “better”, “worse” or “can’t tell yet”.</p><a class="btn" href="/compare/">Compare two result files</a></div>
 </section>

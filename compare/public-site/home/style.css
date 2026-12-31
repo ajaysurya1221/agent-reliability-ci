@@ -1615,16 +1615,14 @@ code {
     break-after: avoid;
   }
 }
-@media (min-width: 700px) and (max-width: 1179px) {
-  .dock {
-    margin-top: -28px;
-  }
-}
 /* On a tablet the headline takes two lines, so the picture starts on the first screen. */
 @media screen and (min-width: 700px) and (max-width: 1179px) and (min-height: 501px) {
   h1 {
     font-size: clamp(56px, 7.6vw, 84px);
     max-width: none;
+  }
+  .key {
+    margin-top: -12px;
   }
 }
 /* A tablet held sideways has room for the text beside the picture, with the answer right below. */
