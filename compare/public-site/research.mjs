@@ -5,6 +5,7 @@ import {route as audit} from "./audit.mjs";
 import {chevron, code, copyScript} from "./copy.mjs";
 import {chart, outage} from "./release-315.mjs";
 import {picture} from "./home/proof.mjs";
+import {script as games, section as rules} from "./rules/section.mjs";
 import {footer, hash as digest, header, read, theme} from "./shell.mjs";
 
 const runs = pluginRuns();
@@ -39,9 +40,10 @@ const checked = (() => {
 const live = read("../../bench/random_order/live/result/REPORT.md");
 assert.match(live, /^\| Random order \| 0\.86% \([^)]*\) \| 0\.74% /m);
 const findings = [
-  ["/research/random-launch-order/", "A bad minute no longer has to decide the answer", "Random Launch Order promises at most 2.5% wrong answers of each kind. A live test with 14,880 fresh answers of one model measured 0.86% and 0.74%. We made the bad minutes in it ourselves. A computer has checked the proof. You have to choose this rule yourself.", "Live test and proof", "bad-minutes"],
+  ["/research/random-launch-order/", "A bad minute no longer has to decide the answer", "Random Launch Order promises a wrong ship at most 1 time in 40 (2.5%), and the same for a wrong stop. A live test with 14,880 fresh answers of one model measured 0.86% and 0.74%. We made the bad minutes in it ourselves. A computer has checked the proof. You have to choose this rule yourself.", "Live test and proof", "bad-minutes"],
+  ["/research/random-case-draw/", "Testing one task at a time can save runs", "Random Case Draw draws one task after the other and stops when it knows enough. In 100 draws from recorded answers of one project, it needed 339 runs on average, and the default rule 483. Near your limit, it is not the best rule. It is new: a computer has checked its proof, but there was no live test yet.", "New rule, recorded answers"],
   ["/research/missing-grades/", "Missing grades could undo 1 win in 9", "We compared 64 public Terminal-Bench 2.0 submissions with each other. In 146 of 1,330 clear wins, the runs without a grade could undo the lead. Without the three submissions with the most gaps, it is 1\u00a0in\u00a015.", "Count of public results", "coverage"],
-  [audit, "The same agent can get two different grades", "In the median of 72 Terminal-Bench submissions, one attempt passed and the other failed in 14.58% of the pairs.", "Working paper", "repeats"],
+  [audit, "The same agent can get two different grades", "We took 72 Terminal-Bench submissions and compared two attempts at the same task. In the typical submission (the median), one passed and the other failed in 14.58% of these pairs.", "Working paper", "repeats"],
   ["/case-studies/evaluation-coverage/", "A score rose by 37, but not on the tasks both runs did", "Two OpenHands runs on SWE-bench Verified each solved 371 of the issues that both of them handed in.", "Case study"],
   ["#small-losses", "A loss close to your limit is hard to see", "The default rule then often runs out of rounds. A newer rule finds more of these losses. We do not recommend it yet.", "Limit of ARCI"],
   ["#service-down", "A broken service can hide a real loss", "If most tasks fail at once, ARCI can say ship for a worse version. It warns you, but it misses most smaller outages.", "Limit of ARCI"]
@@ -68,7 +70,7 @@ const more = (line, ...html) => `<details><summary>${line}</summary>${html.join(
 export function researchPage() {
   const title = "AI agent regression testing research and recorded runs | ARCI";
   const description = "See how often ARCI was right on real changes to an AI agent, what our studies found, and replay two recorded tests round by round.";
-  const script = '"use strict";\nconst runs = ' + JSON.stringify(runs) + ';\n' + read("replay.js") + copyScript;
+  const script = '"use strict";\nconst runs = ' + JSON.stringify(runs) + ';\n' + read("replay.js") + games + copyScript;
   const hash = digest(script);
   const first = runs[0].rounds;
   return `<!doctype html>
@@ -92,26 +94,30 @@ export function researchPage() {
 <meta property="og:image:alt" content="A chart of one recorded test of a Claude Code plugin with six tasks. The stop score crosses 40 in round 11, so ARCI says stop.">
 <meta name="twitter:card" content="summary_large_image">
 <style>
-${theme}${read("home/field.css")}${read("prose.css")}${read("research.css")}</style>
+${theme}${read("home/field.css")}${read("prose.css")}${read("research.css")}${read("rules/style.css")}</style>
 </head><body class="research">
 <a class="skip" href="#main">Skip to content</a>
 ${header("/research/")}
 <main id="main">
 <div class="band">
 <h1>How often is ARCI right?</h1>
-<div class="deck"><p>ARCI tests whether a change made an AI agent worse. Here are the main studies behind it, with the numbers, the limits and what went wrong. <a href="https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/STUDIES.md">All studies</a></p></div>
+<div class="deck"><p>ARCI tests whether a change made an AI agent worse. Here are the main studies behind it, with the numbers, the limits and what went wrong. New here? Start with <a href="#rules">how ARCI decides</a>. Or go straight to <a href="#findings">what we found</a>.</p></div>
 </div>
 <section class="opening" aria-labelledby="opening-title">
 <h2 id="opening-title">39 decisions on a real agent. <span>Not one was wrong.</span></h2>
 ${picture}
 <p class="opening-note"><i class="ring" aria-hidden="true"></i>The other 12 times, ARCI said “can’t tell yet”. In six of them, the new version lost more than our limit. One project, four models: a good sign, not proof. <a href="#real-changes">See the study</a></p>
 </section>
-<section class="findings" aria-labelledby="findings-title">
+${rules({conditions: more("When does the 1 in 40 hold?", `<p>It holds under conditions that ARCI cannot check for you. Choose the rule, the tasks and the grading first. Use fresh runs that do not affect each other, keep every round in order, and record broken runs as errors. Do not start a test again until it gives the answer you like: each new test adds its own chance of a wrong one.</p>
+<p>The default rule needs more: each task must keep its chance to pass during the whole test, and it must not matter which version runs first. The two rules below allow good and bad minutes. But if nearly everything fails for a while, a real loss can stay hidden with them, too.</p>
+<p class="links"><a href="${tag}/docs/STATISTICS_SUITE.md">Statistical proof</a> <a href="${tag}/docs/recipes/check-change.md#when-the-error-bound-applies">Full conditions</a> <a href="/plan/">Plan a test</a></p>`)})}
+
+<section class="findings" id="findings" aria-labelledby="findings-title">
 <h2 id="findings-title">What we found</h2>
 <ol>
 ${findings.map(([href, finding, text, kind, id]) => `<li${id ? ` id="${id}"` : ""}><h3><a href="${href}">${finding}</a></h3><p>${text}</p><span>${kind}</span></li>`).join("\n")}
 </ol>
-<p class="more">Also on this page: <a href="#recording">replay a recorded test</a>, <a href="#method">why ARCI stops at 40</a>, <a href="#trials">what 96 tasks can catch</a>, <a href="#missing">what missing grades do to it</a>, <a href="#simulations">agents that rarely disagree</a> and <a href="#run-local">run it yourself</a>.</p>
+<p class="more">Also on this page: <a href="#recording">replay a recorded test</a>, <a href="#method">why ARCI stops at 40</a>, <a href="#trials">what 96 tasks can catch</a>, <a href="#missing">what missing grades do to it</a>, <a href="#simulations">agents that rarely disagree</a> and <a href="#run-local">run it yourself</a>. On GitHub: <a href="https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/STUDIES.md">all studies</a>, also the ones that went wrong.</p>
 </section>
 <section class="detail" id="real-changes">
 <div><h2>Is ARCI’s answer right?</h2><p class="kind">Check on real changes</p></div>
@@ -131,7 +137,7 @@ ${more("What it cost", `<p>In this study, one comparison with a small model and 
 <div><p>If the real loss is close to your limit, ARCI’s default rule often runs out of rounds. Since version 3.15.0, ARCI has another rule for this case, the case-history rule. It compares each task with its own earlier rounds. So if only the new version fails a task, and does so every time, that no longer looks like chance.</p>
 ${chart()}
 <p>Most of these versions do not follow each other. For the three real updates among them, the default rule was right in 51% of the replays at 2 points, and the case-history rule in 85%.</p>
-<p><strong>We do not recommend the case-history rule yet.</strong> In this test, hardly any launch was good or bad as a whole. Real services have such moments, and then it can be wrong far more often. In a made-up example, a service was down for both versions in 15% of the rounds. The case-history rule said ship, wrongly, in 29% of the tests, the default rule in 5%. If a bad moment can hit just one of the two versions, use <a href="/research/random-launch-order/">Random Launch Order</a> instead. It does not help if the service is down for both.</p>
+<p><strong>We do not recommend the case-history rule yet.</strong> In this test, hardly any launch was good or bad as a whole. Real services have such moments, and then it can be wrong far more often. In a made-up example, a service was down for both versions in 15% of the rounds. The case-history rule said ship, wrongly, in 29% of the tests, the default rule in 5%. If both versions use the same service, and a bad moment can come during just one of the two runs, use <a href="/research/random-launch-order/">Random Launch Order</a> instead. It does not help if the service is down for both.</p>
 ${more("Where the default rule is quicker", `<p>Far from the limit, the default rule needs fewer launches, also if nothing changed. The case-history rule needs at least 13 before it can say ship or stop.</p>`,
 `<p>In the three real updates, both rules were close at 3 points: the default rule was right in 92% of the replays, the case-history rule in 97%. <a href="${repo}/blob/v3.16.0/bench/case_history/miro/TABLES.md">Every table of this test</a></p>`)}
 ${more("How to turn the case-history rule on", `<p>You get the default rule unless you choose another one. <code>--rule case-history</code> turns the case-history rule on. Also set your limit to the loss that you still accept, for example <code>--margin 1/20</code> for 5 points. <a href="${repo}/blob/v3.16.0/docs/recipes/check-change.md#case-history-rule">How to use it</a></p>`,
@@ -214,15 +220,6 @@ ${more("How we ran the two tests", `<p>Each comparison ran once on 30 November 2
 ${runs.map(rows).join("")}
 </div>
 </section>
-
-<section class="detail" id="method">
-<div><h2>Why 40?</h2><p class="kind">Released method</p></div>
-<div><p>Because of the risk that it allows. At the default settings, a wrong “ship” has a chance of at most <strong>1 in 40</strong> across a whole test, and a wrong “stop” too. ARCI may look after every round. Starting the test again until it gives an answer is not allowed: each new test adds its own chance of a wrong one.</p>
-<p><strong>The 1 in 40 holds only under conditions that ARCI cannot check for you.</strong> Fix the rule, the tasks and the grading first. Use fresh runs that do not affect each other, keep every round in order, and record broken runs as errors. <a href="/plan/">Plan a test</a></p>
-${more("What the two scores measure", `<p>Before testing, we chose how far the average pass rate may fall. Here that limit was 10 percentage points. Both <strong>evidence scores</strong> start at 1 in the default paired test. The stop score tests for a drop beyond the limit. The ship score tests whether the drop stays below it. ARCI checks both after each completed round and stops when one reaches 40.</p>`)}
-${more("All conditions", `<p>Fix the rule, tasks, pairing and grading first. Keep every round in order and use fresh trials, independent across tasks and rounds, with stable task probabilities. Which version runs first must not matter. Record broken runs as errors. The software cannot verify those assumptions.</p>
-<p class="links"><a href="${tag}/docs/STATISTICS_SUITE.md">Statistical proof</a> <a href="${tag}/docs/recipes/check-change.md#when-the-error-bound-applies">Full conditions</a></p>`)}
-</div></section>
 
 <section class="detail" id="trials">
 <div><h2>Can 96 tasks catch a five-point drop?</h2><p class="kind">Registered study</p></div>

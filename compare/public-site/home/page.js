@@ -710,6 +710,9 @@ function some(S, few) {
   return kinds.flatMap((a, i) => S.paths.filter((t) => t.answer === a).slice(0, take[i]));
 }
 // The same drawing, flat and small: a dozen possible tries for each case.
+// The new version is as good as the old one, a little worse than the limit, or far worse.
+const falls = (m, p) => [0, Math.min(p, Math.max(m + 1, Math.round(1.5 * m))), Math.min(p, 3 * m)],
+  tries = (n, m, r, p) => (d) => Rule.simulate(n, m, r, p / 100, (p - d) / 100);
 function preview(n, m, r, p) {
   $("plan").removeAttribute("viewBox");
   const W = $("pl").clientWidth,
@@ -726,10 +729,9 @@ function preview(n, m, r, p) {
       return [X + d * Math.cos(a), Y - d * Math.sin(a)];
     },
     f = (q) => q.map((v) => v.toFixed(1)).join(" ");
-  const near = Math.min(p, Math.max(m + 1, Math.round(1.5 * m))),
-    fall = Math.min(p, 3 * m),
-    games = n * r > 40000 ? 150 : 600,
-    [A, M, Z] = [0, near, fall].map((d) => Rule.simulate(n, m, r, p / 100, (p - d) / 100, games));
+  const [, near, fall] = falls(m, p),
+    games = Rule.games(r),
+    [A, M, Z] = falls(m, p).map(tries(n, m, r, p));
   if (Scene) Scene.paint($("pl"), {x: X, y: Y, R, B: rad(b), K: 1, done: 1, lean: 0, glass: 0, rest: 0.34, hot: 0.5, edge: [-W * 0.1, W * 0.4]});
   let o = "";
   const every = Math.max(1, Math.round(r / 20));
@@ -768,7 +770,7 @@ function preview(n, m, r, p) {
   if (!refused)
     $("feas").innerHTML =
       (p > m ? "" : `<strong>This limit can never be broken.</strong> Your agent passes ${p} in 100, so it cannot lose more than ${m} points. Choose a smaller limit.<br>`) +
-      `<b>What to expect:</b> we simulated this test ${games} times for each case. Each line in the picture is one try, and the numbers are rounds.<br><b>If nothing changed:</b> ${chance(A, 0)}.<br><b>If the pass rate fell by ${near} ${near === 1 ? "point" : "points"}:</b> ${chance(M, near)}.${fall > near ? `<br><b>If it fell by ${fall}:</b> ${chance(Z, fall)}.` : ""}<br>The closer the drop is to your limit, the more tasks or rounds you need. Real agents vary.`;
+      `<b>What to expect:</b> we simulated this test ${games.toLocaleString("en")} times for each case. Each line in the picture is one try, and the numbers are rounds.<br><b>If nothing changed:</b> ${chance(A, 0)}.<br><b>If the pass rate fell by ${near} ${near === 1 ? "point" : "points"}:</b> ${chance(M, near)}.${fall > near ? `<br><b>If it fell by ${fall}:</b> ${chance(Z, fall)}.` : ""}<br>The closer the drop is to your limit, the more tasks or rounds you need. Real agents vary.`;
   $("plan").setAttribute("aria-label", "Simulated tries with these numbers. " + $("feas").textContent);
 }
 let later;
@@ -824,7 +826,7 @@ function build(now) {
     $("feas").innerHTML = "The command is switched off until the numbers fit.";
     if (n * r > 100000) return noForecast();
   } else if (now instanceof Event) tell(`At most ${(runs * n).toLocaleString("en")} task runs.`);
-  if (now === "first") return;
+  if (now === "first") return falls(m, p).map((d) => () => tries(n, m, r, p)(d));
   if (now === true) preview(n, m, r, p);
   else later = setTimeout(() => preview(n, m, r, p), 140);
 }
@@ -929,20 +931,17 @@ function stills() {
 }
 // The first screen comes first. The drawings further down wait until the browser has time.
 const idle = window.requestIdleCallback ? (f) => requestIdleCallback(f, {timeout: 1500}) : (f) => setTimeout(f, 120),
-  done = () => ($("stage").dataset.drawn = innerWidth + "x" + innerHeight); // for the tests
+  // for the tests
+  done = () => ($("stage").dataset.drawn = innerWidth + "x" + innerHeight);
 layout();
 refresh(true);
 show(1);
 reserve();
 if (kept?.size) SIZE.forEach((id, i) => ($(id).value = kept.size[i]));
-build("first");
-idle(() => {
-  stills();
-  idle(() => {
-    build(true);
-    done();
-  });
-});
+// The forecast is played in parts, so that a slow phone can answer a tap in between.
+const chores = [stills, ...(build("first") ?? []), () => (build(true), done())],
+  chore = () => (chores.shift()(), chores.length && idle(chore));
+idle(chore);
 // The Plan page hands its numbers over in the part of the address that never leaves the browser.
 const handed = /^#own=(\d{1,4}),(\d{1,3}),(\d{1,2}),(\d{1,3})$/.exec(location.hash);
 if (handed) {

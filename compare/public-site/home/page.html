@@ -66,18 +66,19 @@
 </section>
 
 <section id="tested">
-  <div class="hd"><h2>Tested hard, in the open</h2></div>
+  <div class="hd"><h2>Tested hard, in the open</h2><p class="lead">If the new version is worse than your limit, ARCI says ship at most 1 time in 40 (2.5%). A wrong stop is as rare. That is what ARCI is built for, <a href="#limits">under conditions you can read</a>.</p></div>
   <div class="tested">
     <div><h3>One run can fool you</h3><p>In 34 of our comparisons, just the prompt and tools changed. In 17 of these, the new version was as good as the old one, or better. We replayed each of the 17 many times, in two ways.</p>
       <div class="duel"><div>{{onceDots}}<p><b class="stop">{{once}} in 100</b><span>looked worse after one run of each version</span></p></div><div>{{noneDots}}<p><b>0 in 100</b><span>were stopped by ARCI</span></p></div></div>
       <p class="fine">Both ways used the same recordings of a real agent. ARCI ran the tests more often: about 12 times for both versions together. After one run of each, 4 in 100 even looked more than 5 points worse, which was our limit. <a href="/research/#real-changes">See the study</a></p></div>
     <div><h3>When the service has a bad minute</h3><p>It can hit just one of the two versions, and a good version looks bad. Random Launch Order is made for this. You can choose it with one option.</p>
       {{bars}}
-      <p class="fine">From a live test with 14,880 fresh answers of one AI model. We made the bad minutes ourselves. Without this option, ARCI makes no promise for them, and there it was wrong far more often. On a steady service, the default mostly needs fewer runs. <a href="/research/random-launch-order/">See both rules in one picture</a></p></div>
+      <p class="fine">From a live test with 14,880 fresh answers of one AI model. We made the bad minutes ourselves. Without this option, ARCI makes no promise for them, and there it was wrong far more often. On a steady service, ARCI’s default rule mostly needs fewer runs. <a href="/research/random-launch-order/">See both rules in one picture</a></p></div>
     <div class="facts">
-      <div><h3>A computer checked the proof</h3><p>For Random Launch Order, a program called Lean has checked the proof of the error limit, step by step. No outside expert has read it yet. <a href="https://github.com/ajaysurya1221/agent-reliability-ci/tree/main/bench/random_order/lean">Read the proof</a></p></div>
+      <div><h3>Checked by a computer</h3><p>The program Lean has checked why ARCI’s newest rules keep their error limit: <a href="https://github.com/ajaysurya1221/agent-reliability-ci/tree/main/bench/random_order/lean">Random Launch Order</a> and <a href="https://github.com/ajaysurya1221/agent-reliability-ci/tree/main/bench/random_cases/lean">Random Case Draw</a>. No outside expert has read the proofs yet.</p></div>
       <div><h3>Every release can be traced</h3><p>Each file on PyPI carries a signed note that says from which commit it was built. <a href="https://pypi.org/project/agent-reliability-ci/#files">Look at the files</a></p></div>
       <div><h3>Every study is public</h3><p>The plans, the results and the tests that went wrong are all on GitHub, also where ARCI missed its goal. <a href="https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/STUDIES.md">Open the list</a></p></div>
+      <div><h3>Known outside this project</h3><p>Inspect AI, a testing framework from the UK AI Security Institute and Meridian Labs, <a href="https://inspect.aisi.org.uk/extensions/">lists ARCI</a> as an extension. Microsoft’s Waza has merged <a href="https://github.com/microsoft/waza/pull/1577">tests that we wrote</a>. Neither is a recommendation.</p></div>
     </div>
   </div>
 </section>
@@ -101,7 +102,7 @@ arci check-change --example</pre><button class="btn" type="button" data-copy="ex
     <div class="seen"><p>Look for these lines in the output</p><pre>VERDICT: BLOCK (exit 1)
 ...
 Old version passed 18 of 20 task runs. New version passed 4 of 20.</pre></div>
-    <p>This is a made-up set of 20 tasks. It needs no agent and no API key. BLOCK is ARCI’s word for stop, and here it is the right answer.</p></div>
+    <p>This is a made-up set of 20 tasks. It needs no agent and no API key. BLOCK is ARCI’s word for stop, and here it is the right answer. If pip says “externally managed”, first run <code>python3 -m venv .venv &amp;&amp; . .venv/bin/activate</code>.</p></div>
   <h3 class="part" id="own">Then, test your own agent</h3>
   <noscript><p class="also">This form needs JavaScript. The command below is a working example. You can change it by hand.</p></noscript>
   <form class="fill" id="form">I changed the <select id="what" aria-label="What you changed"><option>prompt</option><option>model</option><option>code</option></select> of my agent. I test it with <select id="tool" aria-label="Test tool"></select> on <input id="tasks" type="number" min="1" max="5000" value="20" inputmode="numeric" aria-label="Number of tasks"> tasks, and it passes about <input id="rate" type="number" min="1" max="100" value="95" inputmode="numeric" aria-label="Pass rate today, in 100"> in 100. The pass rate may drop by at most <input id="drop" type="number" min="1" max="50" value="10" inputmode="numeric" aria-label="Largest drop you accept, in points"> points. If it is still unclear after <input id="rounds" type="number" min="1" max="500" value="20" inputmode="numeric" aria-label="Most rounds to run"> rounds, give up.</form>
@@ -132,6 +133,7 @@ with open(sys.argv[1], "w", newline="") as file:
     <details id="not-a-developer"><summary>Not a developer?</summary><p>Send this page to the person who builds your agent. You decide two things: how far the pass rate may drop, and which tasks must never fail. Then read <a href="#answers">what each answer means</a>. If you want to switch to a cheaper model, <a href="/switch/">estimate what it saves</a>.</p></details>
     <details><summary>Working on Windows?</summary><p>There you can compare two result files that you already have, with <code>arci compare</code> or <a href="/compare/">in the browser</a>.</p></details>
     <details><summary>Did you change a Claude Code plugin or skill?</summary><p>Then <a href="https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/claude-plugin-eval.md">use this recipe</a>. It works with the plugin’s own evals.</p></details>
+    <details><summary>Does each run cost you a lot?</summary><p>Then look at Random Case Draw. It tests one task at a time and stops when it knows enough. In 100 draws from recorded answers of one project, it needed 339 runs on average, and ARCI’s default rule 483. It is our newest rule and the least tested. <a href="/research/random-case-draw/">See when it saves runs</a></p></details>
     <details><summary>Looking at other tools too?</summary><p>We list what each one does, and when it fits better than ARCI. <a href="https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/NEIGHBOURS.md">See the list</a>.</p></details>
   </div>
 </section>
@@ -155,7 +157,7 @@ with open(sys.argv[1], "w", newline="") as file:
 <section id="limits">
   <div class="hd"><h2>How far to trust it</h2><p class="lead">The 39 right decisions above are a good sign, not proof. The 33 “ship” answers were easy: the new version lost less than 2.5 points each time. All 6 “stop” answers come from comparisons that we added later. “Can’t tell yet” does not mean “fine”: ARCI said it for six versions that lost more than our limit. <a href="/research/#real-changes">See the study</a></p></div>
   <div class="lim">
-    <div><h3>A wrong answer is unlikely, not impossible</h3><p>With the default settings, a whole test has at most a 1 in 40 chance of a wrong stop, and the same for a wrong ship. This holds only under conditions ARCI cannot check for you, such as rules fixed in advance, fresh runs that are independent across tasks and rounds, and versions that stay the same. <a href="https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/check-change.md#when-the-error-bound-applies">All the conditions</a></p></div>
+    <div><h3>A wrong answer is unlikely, not impossible</h3><p>With the default settings, a whole test has at most a 1 in 40 chance (2.5%) of a wrong stop, and the same for a wrong ship. This holds only under conditions ARCI cannot check for you, such as rules fixed in advance, fresh runs that are independent across tasks and rounds, and versions that stay the same. <a href="https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/check-change.md#when-the-error-bound-applies">All the conditions</a></p></div>
     <div><h3>It only knows your tasks</h3><p>If you never test a job, it can break without ARCI noticing.</p></div>
     <div><h3>An average can hide one broken task</h3><p>ARCI looks at the average over all tasks in one command. If a task must never fail, check it on its own, outside that command.</p></div>
     <div><h3>It trusts your grading</h3><p>If your tests or your AI judge mark an answer wrongly, ARCI can be wrong too. We asked one small AI model whether each answer was right, and it noticed only about half of the wrong ones. So check some grades by hand first. <a href="https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/bench/decafclaw_history/README.md#what-the-judge-did-to-the-verdicts">What we measured</a></p></div>

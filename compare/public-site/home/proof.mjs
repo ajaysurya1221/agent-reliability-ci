@@ -67,7 +67,7 @@ export const wrong = (() => {
   return {ship, stop};
 })();
 export const bars = `<div class="kept">` + [["ship", wrong.ship], ["stop", wrong.stop]].map(([answer, share]) =>
-  `<p><span>Wrong “${answer}”</span> <b>${share} in 100</b><i style="width:${(share / 2.5 * 100).toFixed(1)}%"></i></p>`).join("") + `<p class="most">The limit: 2.5 in 100</p></div>`;
+  `<p><span>Wrong “${answer}”</span> <b>${share} in 100</b><i style="width:${(share / 2.5 * 100).toFixed(1)}%"></i></p>`).join("") + `<p class="most">The limit: 2.5 in 100, or 1 in 40</p></div>`;
 export function hundred(red) {
   const rows = [0, 1, 2, 3, 4].map(row => 8 + 17 * row);
   const line = (y, dots) => dots > 0 ? `M8 ${y}h${17 * (dots - 1) + .1}` : "";

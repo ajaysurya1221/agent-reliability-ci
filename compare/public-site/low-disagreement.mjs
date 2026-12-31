@@ -24,6 +24,8 @@ const words = [
   ['<th colspan="2" scope="colgroup">False PASS</th>', '<th colspan="2" scope="colgroup">Wrong ship</th>'],
   ['<th colspan="2" scope="colgroup">False BLOCK</th>', '<th colspan="2" scope="colgroup">Wrong stop</th>'],
   ["the limits are 1/72 for PASS and 1/50 for BLOCK.", "the limits are 1/72 for a wrong “ship” and 1/50 for a wrong “stop”."],
+  // the names of the other rules in the table
+  ['<p class="sub" id="definition">', '<p class="sub">PR #95 and Ledger Apex are two other rules that we tried for ARCI. v2 + ledger is ARCI’s rule from that time, with a limit on the average number of launches.</p>\n<p class="sub" id="definition">'],
   // the two long tables keep their heading in view
   ['<div class="scroll" role="region" aria-label="Dedicated comparison"', '<div class="scroll tall" role="region" aria-label="Dedicated comparison"'],
   ['<div class="scroll" role="region" aria-label="Independent K10 development results"', '<div class="scroll tall" role="region" aria-label="Independent K10 development results"']

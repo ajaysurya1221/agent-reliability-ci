@@ -125,7 +125,7 @@ p + h3 { margin-top: 32px; }
 .outage-says > div { display: grid; gap: 14px; } .outage-says strong { font-size: var(--h1); font-weight: 550; line-height: 1.05; letter-spacing: -.04em; } .outage-says .pass { color: var(--mint); } .outage-says .block { color: var(--coral); }
 .outage-says p { margin: 0; color: #d6e4ea; } .outage-says .after { font-weight: 600; color: #c3d6de; } .outage-says .warned { padding-top: 18px; border-top: 1px solid #ffffff2b; font: 500 15px/1.6 var(--mono); color: #e8f1f4; } .warned b { color: var(--coral); } .outage-says .also code { background: #ffffff1f; }
 /* the switch: both states lie on each other, so the box keeps its size. The outage falls over round 3 from the top. */
-.toggle { display: flex; gap: 8px; margin: 0 0 14px; } @supports not selector(:has(*)) { .toggle { display: none; } }
+.toggle { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 14px; } @supports not selector(:has(*)) { .toggle { display: none; } }
 .toggle label { display: inline-flex; align-items: center; position: relative; min-height: 44px; padding: 8px 18px; border: 1.5px solid var(--rim); border-radius: 99px; font-weight: 600; line-height: 1.25; cursor: pointer; }
 .toggle label:hover { background: var(--wash); border-color: var(--ink); } .toggle label:has(:checked) { background: var(--ink); border-color: var(--ink); color: #fff; }
 .toggle input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; } .toggle label:has(:focus-visible) { outline: 2.5px solid var(--ink); outline-offset: 3px; }

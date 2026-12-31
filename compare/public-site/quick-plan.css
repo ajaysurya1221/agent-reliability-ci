@@ -14,7 +14,7 @@
 #quick-rows > p { margin-top: 22px; font-size: 18px; color: #d6e4ea; }
 .quick-end { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 18px 32px; margin-top: 30px; padding-top: 24px; border-top: 1px solid #ffffff2b; }
 .waiting .quick-end { visibility: hidden; }
-.quick-end p { flex: 1 1 18em; color: #d6e4ea; } .quick-end .btn { background: #fff; border-color: #fff; color: var(--deep); } .quick-end .btn:hover:not(:disabled) { background: var(--mint); border-color: var(--mint); color: var(--deep); }
+.quick-end p { flex: 1 1 18em; color: #d6e4ea; } .quick-end .btn { background: #fff; border-color: #fff; color: var(--deep); } .quick-end .btn:hover:not(:disabled) { background: var(--over); border-color: var(--over); color: var(--deep); }
  #quick-cost b { color: #fff; } #quick-cost code { white-space: nowrap; color: #fff; }
 .quick-note { grid-column: 1 / -1; padding: 18px clamp(24px, 2.6vw, 42px) 22px; font-size: 16px; color: var(--soft); }
 .more-plans { margin-top: var(--gap); } .more-plans p { margin-top: 14px; } .more-plans + .pl-scopes { margin-top: 28px; }

@@ -11,9 +11,10 @@ import {change, exampleFiles, toolPage} from "./tool.mjs";
 import {csv, researchPage} from "./research.mjs";
 import * as missing from "./missing.mjs";
 import * as launchOrder from "./launch-order/page.mjs";
+import * as caseDraw from "./case-draw/page.mjs";
 import {calculatorPage, route as calculator} from "./calculator-page.mjs";
 import * as security from "./security.mjs";
-import {code, withCopy} from "./copy.mjs";
+import {code, withCopy, wrapped} from "./copy.mjs";
 import {deepEvalGuide, guide, reports} from "./deepeval.mjs";
 import {pairedGuide, planningExample} from "./paired-guide.mjs";
 import {version} from "../build.mjs";
@@ -103,7 +104,8 @@ function article(html, path) {
     // a wide table scrolls in its box, with the keyboard too
     .replace(/<div class="scroll">(?=\s*<table[^>]*>\s*<caption>([^<]*)<)/g, '<div class="scroll" role="region" aria-label="$1" tabindex="0">')
     // An option never breaks after its dashes, where it would read as another command.
-    .replace(/(?<!<pre[^>]*>)<code>[^<]*<\/code>/g, code => code.replace(/--[a-z][\w-]*(=[^\s<]+)?/g, '<span class="nw">$&</span>'))
+    .replace(/(?<!<pre[^>]*>)<code>[^<]*<\/code>/g, code => code.replace(/--[a-z][\w-]*(=[^\s<]+)?/g, '<span class="nw">$&</span>')
+      .replace(/^<code>(?=(?:[^<]|<[^>]*>){34})/, '<code class="long">'))
     .replace(/<p class="label">.*?<\/p>\n?/, "")
     .replace(/<h1>[\s\S]*?<p class="lede">[\s\S]*?<\/p>(\s*<p>Already ran your tests\?[\s\S]*?<\/p>)?/, top => '<div class="band">' + top.replace("<p>Already", '<p class="aside">Already') + "</div>")
     .replace(/(<h1>.*?)(37 more issues)(.*?)(SWE-bench)/, '$1<span class="nw">$2</span>$3<span class="nw">$4</span>')
@@ -286,6 +288,10 @@ pages.set(launchOrder.route, launchOrder.launchOrderPage(day(launchOrder.route, 
 files.set(launchOrder.route + "draws.json", launchOrder.json);
 picture(launchOrder.route + "random-launch-order.png", "random-launch-order.png");
 
+pages.set(caseDraw.route, caseDraw.caseDrawPage(day(caseDraw.route, "first")));
+files.set(caseDraw.route + "draws.json", caseDraw.json);
+picture(caseDraw.route + "random-case-draw.png", "random-case-draw.png");
+
 pages.set(audit, auditPage(publication.data, day(audit, "first")));
 files.set(audit + "paper.pdf", publication.paper);
 files.set(audit + "methods.md", publication.methods);
@@ -341,6 +347,7 @@ const action = "uses: ajaysurya1221/agent-reliability-ci";
 pages.set(ciGuide, change(pages.get(ciGuide), action + "@v" + version, action + "<span>@</span>v" + version));
 for (const route of [lab, audit, guide, ciGuide]) assert(pages.get(route).includes(install), "Stale install pin on " + route);
 assert(calc.includes('id="installCmd">pip install <span class="nw">agent-reliability-ci</span>==' + version + '</code>'));
+for (const [route, html] of pages) pages.set(route, wrapped(html));
 assert(pages.get(lab).includes("https://pypi.org/project/agent-reliability-ci/" + version + "/"));
 assert(pages.get(audit).includes(github + "/tree/main/compare/fixture/support"));
 
@@ -421,9 +428,10 @@ for (const [path, source] of pages) {
     page.dateModified = changed;
     if (first) page.datePublished = first;
     if (path === study) page.author = maintainer;
-    if ([missing.route, launchOrder.route].includes(path) || path.startsWith("/guides/")) page.author = project;
+    if ([missing.route, launchOrder.route, caseDraw.route].includes(path) || path.startsWith("/guides/")) page.author = project;
     if (path === study) page.isBasedOn = studyPage.basedOn;
     if (path === launchOrder.route) page.isBasedOn = launchOrder.result;
+    if (path === caseDraw.route) page.isBasedOn = caseDraw.result;
     if (path === missing.route) page.mainEntity = {"@type":"Dataset", name:"Pairs of Terminal-Bench 2.0 submissions with and without their missing grades",
       description:"For each of 2,016 pairs of public Terminal-Bench 2.0 submissions: passed, failed and missing runs, and the clear winner when missing grades are left out, counted both ways or counted as fails.",
       url, creator:project, license:"https://www.apache.org/licenses/LICENSE-2.0", isBasedOn:missing.dataset,
@@ -452,7 +460,7 @@ for (const [path, source] of pages) {
   for (const tag of ["google-site-verification", "msvalidate.01"]) assert.equal(html.includes(`name="${tag}"`), path === "/", tag);
   files.set(path + "index.html", html);
 }
-assert.equal(pages.size, 16);
+assert.equal(pages.size, 17);
 const icon = '<link rel="icon" href="/favicon.png', touch = '<link rel="apple-touch-icon" href="/apple-touch-icon.png">';
 for (const [file, contents] of files) {
   if (!file.endsWith(".html")) continue;

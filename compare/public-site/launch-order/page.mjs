@@ -105,7 +105,7 @@ ${header(route)}
 <div class="band wide">
 <div><p class="kind"><a href="/research/">Research</a>, published ${day}</p>
 <h1>${headline}</h1></div>
-<p>When a model service has a bad minute, many tasks fail at once, and the version of your agent that was just running gets the blame. With <strong>Random Launch Order</strong>, the free testing tool ARCI lets chance decide which version runs first, and its answer takes that draw into account. <strong>It promises at most 2.5% wrong answers of each kind. A live test measured ${ship}% and ${stop}%.</strong></p>
+<p>When a model service has a bad minute, many tasks fail at once, and the version of your agent that was just running gets the blame. With <strong>Random Launch Order</strong>, the free testing tool ARCI lets chance decide which version runs first, and its answer takes that draw into account. <strong>If the new version is worse than the limit you set, ARCI says ship (use it) at most 1 time in 40, or 2.5%. A wrong stop (keep the old one) is as rare. A live test measured ${ship}% and ${stop}%.</strong></p>
 </div>
 <figure class="order" id="order">
 <div class="who"><p id="who">Which version runs first and gets the good minute?</p>
@@ -134,7 +134,7 @@ ${truth}
 <section class="detail" id="how">
 <div><h2>What does Random Launch Order do?</h2></div>
 <div><p>It lets chance decide, in each round, which version runs first. If both versions use the same service, a bad minute is then as likely to hit the old version as the new one. Only the order of the two runs is drawn. Your tasks are not shuffled.</p>
-<p><strong>But a draw is not always even.</strong> In the first draw above, the old version goes first in ${firsts} of 40 rounds, and the new one still looks ${sides.old - sides.fresh} points worse. So a simple average is not enough. Random Launch Order knows which version ran first in each round, and its maths uses that. ARCI’s other rules mix the order too, but the same settings always give the same order, and their maths does not use it.</p>
+<p><strong>But a draw is not always even.</strong> In the first draw above, the old version goes first in ${firsts} of 40 rounds, and the new one still looks ${sides.old - sides.fresh} points worse. So a simple average is not enough. Random Launch Order knows which version ran first in each round, and its maths uses that. ARCI’s older rules mix the order too, but the same settings always give the same order, and their maths does not use it. The newer <a href="/research/random-case-draw/">Random Case Draw</a> tosses a coin as well.</p>
 <div class="scroll"><table><caption>The same ${draws.length} draws for two recordings</caption>
 <thead><tr><th scope="col">Rule</th><th scope="col">Ship, right</th><th scope="col">Can’t tell yet</th><th scope="col">Stop, wrong</th></tr></thead>
 ${[["The recording in the picture", totals], ["The other recording of this kind", other.totals]].map(([name, {random_order, default_rule}]) =>
@@ -166,7 +166,7 @@ ${bar("ARCI’s default rule", plainStop)}
 
 <section class="detail" id="when">
 <div><h2>When should you use it?</h2></div>
-<div><p>Use it if one run can have a better or worse minute than the next. For example, both versions call the same busy model service, or share a rate limit with other people. If your runs are steady, ARCI’s other rules mostly need fewer of them. Random Launch Order is never the default, so you have to choose it yourself. With only a handful of tasks, it more often ends without an answer.</p>
+<div><p>Use it if one run can have a better or worse minute than the next. For example, both versions call the same busy model service, or share a rate limit with other people. If your runs are steady, ARCI’s default rule mostly needs fewer of them. Random Launch Order is never the default, so you have to choose it yourself. With only a handful of tasks, it more often ends without an answer.</p>
 <h3>What it cannot do</h3>
 <ul>
 <li><strong>Keep its promise if a bad minute hides the loss.</strong> The new version must lose more than your limit in good and in bad minutes, or in neither of them. If nearly everything fails in a bad minute, that is often not so.</li>

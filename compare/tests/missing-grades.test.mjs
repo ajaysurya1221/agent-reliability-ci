@@ -30,7 +30,7 @@ test("the downloaded pairs give every number on the page", () => {
   assert(undone.every(row => ["cannot tell", row[at("winner_gaps_left_out")]].includes(row[at("winner_gaps_counted_as_fails")])));
   for (const text of ["146 of them", "1 in 15", "80 (1 in 15)", "34 (1 in 23)", "122 of the 146", "311 of the 659", "2.3%",
     "183 fails and leaves out 476", "we count 1,336 pairs with a clear winner", "98 of them, 1 in 14, again each pair on its own", "37 of 1,208, 1 in 33", "have 43.2% and 57.3%", "435 of the 445 runs", "333 of all 496 runs", "give 42.5% and 41.5%", " 51 submissions fit a row exactly", "For 6 of them", "18 of these fit a row. With every gap as a fail, none does", "the 146 cases cannot all happen at once"]) assert(html.includes(text), text);
-  assert(html.includes(`<h1>${headline}</h1>`) && html.includes(`<title>${title}</title>`));
+  assert(html.match(/<h1>(.*?)<\/h1>/)[1].replace(/<[^>]*>/g, "") === headline && html.includes(`<title>${title}</title>`));
   assert(title.length <= 65 && description.length <= 160 && !/<script/.test(html));
   assert(!/\b(?:first|only) tool\b|guarantee|proves?\b/i.test(html.replace(/<style>[\s\S]*?<\/style>/, "")));
   assert(bib.includes("url = {https://arcievals.com/research/missing-grades/}"));

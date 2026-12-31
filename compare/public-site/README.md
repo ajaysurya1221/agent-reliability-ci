@@ -8,7 +8,7 @@ node compare/public-site/browser-checks.mjs "$OUTPUT"
 ```
 
 The first command emits the complete static site. Two builds are byte-identical. The second
-serves the sixteen pages on loopback, blocks outside requests and tests six viewport widths
+serves the seventeen pages on loopback, blocks outside requests and tests six viewport widths
 from 320 to 1440 px with a disposable Chrome profile. Then [layout-checks.mjs](layout-checks.mjs) looks
 at every page and every recorded failure at fourteen window sizes for text that overlaps, is covered or
 is cut off. It takes about two and a half minutes. The browser
@@ -23,7 +23,9 @@ driver comes from the same pinned Git history as the Compare tests. The Linux CI
 | Tool at `/compare/`, `/switch/`, `/plan/` | [tool.mjs](tool.mjs), [tool.css](tool.css), [quick-plan.js](quick-plan.js), `templates/compare.html` |
 | Guides, case study, 404 | [article.css](article.css), [prose.css](prose.css), `templates/` |
 | Research, the audit and the missing grades | [research.mjs](research.mjs), [audit.mjs](audit.mjs) and their styles, [missing.mjs](missing.mjs) |
+| “How does ARCI decide?” on the Research page | [rules/](rules/) |
 | Random Launch Order | [launch-order/](launch-order/) |
+| Random Case Draw | [case-draw/](case-draw/) |
 | Security and privacy, `/.well-known/security.txt` | [security.mjs](security.mjs) |
 | Simulation study | [low-disagreement.mjs](low-disagreement.mjs) and [evidence.css](evidence.css), rendered by [evidence.mjs](../preview-v4/evidence.mjs) |
 | Code boxes and their Copy button | [copy.mjs](copy.mjs), [copy.js](copy.js) |
@@ -147,6 +149,23 @@ beside the bars. The build and the page both use it, so the first view is comple
 [page module](launch-order/page.mjs) stops the build if the report of the live test or the guide no longer says what the page
 says. The [checks](launch-order/checks.mjs) go through all 400 draws with the keyboard, and look at the button in a forced dark
 palette.
+
+## Random Case Draw
+
+The page at `/research/random-case-draw/` shows 106 recorded tasks of
+[bench/case_history/miro](../../bench/case_history/miro/PLAN.md), two versions that passed about equally often.
+[draws.py](case-draw/draws.py) plays 100 comparisons from a fixed seed, asks ARCI's own code for the answers of three rules
+and writes them to [draws.json](case-draw/draws.json). The page shows them in that sequence, leaves none out and opens with
+one that is close to the average for every rule. Never pick a seed by its result. Write the file again after a change:
+
+```sh
+PYTHONPATH=.:src python compare/public-site/case-draw/draws.py --write
+```
+
+`pytest tests/unit/website` computes everything again and compares. The numbers in the table of the page come from
+[the replays](../../bench/random_cases/TABLES.md). The [page module](case-draw/page.mjs) stops the build if the tables, the
+draws or the guide no longer say what the page says. The [checks](case-draw/checks.mjs) go through all draws with the
+keyboard.
 
 ## DeepEval guide
 

@@ -13,6 +13,7 @@ import {drawnView, views} from "./first-view.mjs";
 import {checkHome, checkOldAddresses, checkPaper, checkStatic} from "./home-checks.mjs";
 import {checkLayout} from "./layout-checks.mjs";
 import {checkOrder, route as launchOrder} from "./launch-order/checks.mjs";
+import {checkDraws, route as caseDraw} from "./case-draw/checks.mjs";
 import {promptfooFixture} from "../onboarding.mjs";
 import {plannerCommand, planningRows} from "./paired-guide.mjs";
 import {checkAnswer, openFiles, vector} from "../tests/answer-checks.mjs";
@@ -31,7 +32,7 @@ const missing = lab + "missing-grades/";
 const security = "/security/";
 const routes = Object.keys(inventory).filter(name => name.endsWith("index.html"))
   .map(name => name.replace("case-studies/terminal-bench/", "case-studies/evaluation-coverage/"))
-  .map(name => "/" + name.replace(/index\.html$/, "")).concat(tool, evidence, lab, audit, deepEval, missing, launchOrder, security);
+  .map(name => "/" + name.replace(/index\.html$/, "")).concat(tool, evidence, lab, audit, deepEval, missing, launchOrder, caseDraw, security);
 const html = new Map(routes.map(route => [route, readFileSync(join(root, route, "index.html"))]));
 html.set(audit + "index.html", html.get(audit)); // the audit's offline download link
 html.set("/404.html", readFileSync(join(root, "404.html")));
@@ -56,13 +57,13 @@ for (const [type, paths] of [
   ["application/xml", ["/sitemap.xml",deepEval+"baseline.xml",deepEval+"candidate.xml"]],
   ["application/x-ndjson", [paired+"old.jsonl",paired+"new.jsonl",tool+"old.jsonl",tool+"new.jsonl"]],
   ["text/csv", ["/case-studies/evaluation-coverage/coverage.csv","/case-studies/terminal-bench/task-scores.csv",lab+"plugin-rounds.csv",audit+"pairs.csv",missing+"pairs.csv"]],
-  ["application/json", [study+"manifest.json",evidence+"selection-v1.json",audit+"results.json",audit+"upstream.json",launchOrder+"draws.json"]],
+  ["application/json", [study+"manifest.json",evidence+"selection-v1.json",audit+"results.json",audit+"upstream.json",launchOrder+"draws.json",caseDraw+"draws.json"]],
   ["application/pdf", [audit+"paper.pdf"]],
   ["text/markdown", [audit+"methods.md"]]
 ]) {
   for (const url of paths) assets.set(url,{type,bytes:readFileSync(join(root,url))});
 }
-assert.equal(routes.length, 16);
+assert.equal(routes.length, 17);
 assert(html.get("/").length < 220_000, "The home page is too heavy");
 assert.match(assets.get(license).bytes.toString(),/SIL OPEN FONT LICENSE/i);
 // Do this outside the browser: outbound connections (even fetch('/robots.txt'))
@@ -112,7 +113,7 @@ for (const [, url, day] of dated) {
   });
   assert.equal(seen.length, text.split("<time").length - 1, path);
   if (path.startsWith("/guides/")) assert.deepEqual(seen, [changed], path);
-  if ([evidence, audit, missing, launchOrder, study].includes(path)) assert.deepEqual(seen, [first], path);
+  if ([evidence, audit, missing, launchOrder, caseDraw, study].includes(path)) assert.deepEqual(seen, [first], path);
 }
 // Keep the two downloads byte-for-byte reproducible. The excerpt in the
 // guide deliberately shortens names and selects just two of the four tasks.
@@ -121,7 +122,7 @@ for (const [name, text] of [["old.jsonl",sample.old],["new.jsonl",sample.next]])
   assert.equal(assets.get(paired + name).bytes.toString(), text);
 }
 // The public example must be usable without running scripts, a judge or DeepEval.
-const example = html.get(deepEval).toString("utf8");
+const example = html.get(deepEval).toString("utf8").replace(/<\/?span[^>]*>/g, ""); // the marks that keep a line of a command together
 for (const arm of ["baseline","candidate"]) {
   const fixture = new URL("../../tests/unit/integrations/real/deepeval/e2e-r1-" + arm + ".xml",import.meta.url);
   assert.equal(assets.get(deepEval + arm + ".xml").bytes.toString(),readFileSync(fixture,"utf8").replaceAll("\r\n","\n"));
@@ -376,7 +377,7 @@ async function checkHandOvers(page, origin) {
     }
     await new Promise(done => setTimeout(done, 1500));
   });
-  assert.equal(await page.evaluate(() => document.getElementById("quick-games").textContent), "150"); // a large test is played less often
+  assert.equal(await page.evaluate(() => document.getElementById("quick-games").textContent), "3,300"); // a test with many rounds is played less often
   await page.click("#quick-go");
   await page.waitFor(() => location.pathname === "/" && document.getElementById("cost")?.textContent.includes("122,000 task runs"));
   assert.deepEqual(await page.evaluate(() => [location.hash, ...["tasks", "rate", "drop", "rounds"].map(id => document.getElementById(id).value)]), ["#own", "2000", "90", "8", "30"]);
@@ -443,7 +444,20 @@ async function checkOpening(page, origin) {
   for (const [route, parts] of Object.entries(views)) {
     await page.goto(origin + route);
     for (const {inside} of Object.values(parts)) assert(html.get(route).includes(inside), route + " opens without its finished example");
-    assert.deepEqual(await drawnView(page, route), Object.fromEntries(Object.entries(parts).map(([selector, {names, inside}]) => [selector, {names, inside}])), "Run first-view.mjs --write: " + route + " opens with an old answer");
+    const wanted = Object.fromEntries(Object.entries(parts).map(([selector, {names, inside}]) => [selector, {names, inside}]));
+    assert.deepEqual(await drawnView(page, route), wanted, "Run first-view.mjs --write: " + route + " opens with an old answer");
+    if (route !== "/plan/") continue;
+    // The forecast is not played again for the example. Another number and back must give the same answer.
+    for (const [tasks, same] of [["21", false], ["20", true]]) {
+      await page.evaluate(tasks => {
+        const field = document.getElementById("quick-tasks");
+        field.value = tasks;
+        field.dispatchEvent(new Event("input", {bubbles:true}));
+      }, tasks);
+      await page.waitFor(tasks => document.getElementById("quick-go").getAttribute("href").startsWith("/#own=" + tasks + ","), {args:[tasks]});
+      const now = await drawnView(page, route);
+      assert.equal(now[".quick-out"].inside === wanted[".quick-out"].inside, same, "Run first-view.mjs --write: the forecast has changed");
+    }
   }
   await page.goto(origin + tool);
   const put = (id, name, text) => page.evaluate((id, name, text) => {
@@ -869,6 +883,51 @@ async function checkBoxes(page, route) {
   assert.deepEqual(boxes, Array(2 * number).fill(true), route);
 }
 
+// The two small games: they start with a saved example, and the picture and its words always agree.
+async function rulesGames(page) {
+  const coins = () => page.evaluate(() => ({
+    oldFirst: [...document.querySelectorAll("#coins b")].map(round => {
+      const [first, second] = [...round.children].map(bar => bar.getBoundingClientRect());
+      return first.top < second.top;
+    }),
+    gap: document.getElementById("coin-gap").textContent, all: document.getElementById("coin-all").textContent
+  }));
+  const said = oldFirst => {
+    const mean = oldFirst.reduce((sum, yes) => sum + (yes ? -4 : 4), 0) / oldFirst.length;
+    return mean ? Math.abs(mean) + (Math.abs(mean) === 1 ? " task " : " tasks ") + (mean < 0 ? "worse" : "better") : "just as good";
+  };
+  const start = await coins();
+  assert.deepEqual([start.oldFirst.length, start.gap, start.all], [8, "1 task worse", "The new version went second 5 of 8 times. That is luck."]);
+  assert.equal(said(start.oldFirst), start.gap);
+  await page.evaluate(() => { // the checks run with one fixed row of chances, and the bars jump
+    document.documentElement.insertAdjacentHTML("beforeend", "<style id=still>.toy * {transition: none !important}</style>");
+    let state = 7;
+    Math.random = () => (state = state * 48271 % 2147483647) / 2147483647;
+  });
+  const seen = [];
+  for (let tries = 101; tries <= 501; tries += 100) {
+    await page.click("#toss");
+    const now = await coins();
+    assert.equal(now.gap, said(now.oldFirst));
+    // The last try can look unfair. The average of all tries is close to no difference.
+    const [, last, mean] = now.all.match(new RegExp(`^In the last try, the new version looks (.*)\\. Average of all ${tries} tries: (.*)$`));
+    assert.equal(last, now.gap);
+    assert(mean === "just as good" || parseFloat(mean) <= .5, now.all);
+    seen.push(now.oldFirst.join());
+  }
+  assert(new Set(seen).size > 1);
+  const bars = () => page.evaluate(() => ["often", "counts"].map(id =>
+    [...document.querySelectorAll("#" + id + " i")].map(bar => Number(bar.style.getPropertyValue("--share")))));
+  for (let i = 0; i < 2; i++) await page.click("#draw");
+  assert.equal(await page.evaluate(() => document.getElementById("draw-all").textContent), "3,000 draws so far");
+  const [often, counts] = await bars();
+  for (const row of [often, counts]) assert(Math.abs(row.reduce((sum, one) => sum + one, 0) - 100) < .1);
+  // Drawn four times as often, and still no task counts much more than its tenth.
+  assert(Math.min(...often.slice(6)) > 2 * Math.max(...often.slice(0, 6)), often.join());
+  assert(Math.max(...counts) < 13 && Math.min(...counts) > 7, counts.join());
+  await page.evaluate(() => document.getElementById("still").remove());
+}
+
 async function recorded(page, origin) {
   const state = () => page.evaluate(() => ["step","verdict","block","pass","pairs"].map(id =>
     document.getElementById(id).textContent));
@@ -1143,6 +1202,8 @@ try {
       }
       if (route === lab) {
         assert(await page.evaluate(() => !!document.querySelector('main a[href="/research/agent-evaluation-audit/"]')));
+        await rulesGames(page);
+        await check(route, width);
         await recorded(page, origin);
         await check(route, width);
       }
@@ -1152,6 +1213,10 @@ try {
       }
       if (route === launchOrder) {
         await checkOrder(page, width);
+        await check(route, width);
+      }
+      if (route === caseDraw) {
+        await checkDraws(page, width);
         await check(route, width);
       }
       if ([lab, audit, missing, study, evidence].includes(route) || route.startsWith("/guides/")) await checkBoxes(page, route);
@@ -1197,7 +1262,7 @@ try {
     console.log("Verified " + routes.length + " public routes, Compare and evidence controls at " + width + "px");
   }
   await checkOldAddresses(page,origin,on => { oldRedirect = on; });
-  await checkStatic(page,origin,audit,lab,launchOrder);
+  await checkStatic(page,origin,audit,lab,launchOrder,caseDraw);
   await checkPlainCalculator(page,origin);
   // A downloaded review bundle resolves paper and data links locally, with no server.
   const offline = pathToFileURL(join(root,audit,"index.html")).href;

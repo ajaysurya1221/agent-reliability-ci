@@ -1,0 +1,19 @@
+/* The page about Random Case Draw. It has the look of the page about Random Launch Order, whose styles come first.
+   A column is one task, and a dot is one pair of runs. Half of the tasks stand on the line, and the others hang below it. */
+.draws .plot { justify-content: center; }
+.draw-key { display: flex; flex-wrap: wrap; gap: 4px 26px; margin: 0 0 20px; font-size: 16px; font-weight: 600; }
+.draw-key .dot::before { content: ""; display: inline-block; width: 12px; height: 12px; margin-right: 9px; border-radius: 50%; background: var(--ink); vertical-align: -1px; }
+/* A few draws have a column that is taller than the picture. It hangs over, and nothing moves. */
+.field { margin-bottom: 3.5%; } .field div { display: flex; min-height: 0; aspect-ratio: 53 / 8; align-items: flex-end; border-bottom: 1px solid var(--ink); } .field div + div { align-items: flex-start; border-block: 1px solid var(--ink); border-bottom: 0; }
+.field i { flex: 1; height: calc(var(--n) * 100% / 8); background: radial-gradient(circle closest-side, var(--ink) 78%, #0a223000 88%) 0 100% / 100% calc(100% / var(--n)) no-repeat round; }
+.draws:has(#plain:checked) .field i { --n: var(--plain) !important; } .draws:has(#in-order:checked) .field i { --n: var(--order) !important; }
+.draws .says p { margin: 0; } .says .runs { font-size: var(--h1); font-weight: 550; line-height: 1.05; letter-spacing: -.045em; color: #fff; } .says .runs small { font-size: .5em; letter-spacing: -.02em; }
+.draws .says > div { display: flex; flex-direction: column; justify-content: center; gap: 4px; } .draws .says strong { font-size: var(--h2); } .draws .says .beside { margin-top: 14px; padding-top: 14px; } .draws .says .again { margin-top: 12px; } .draws .again p { min-width: 8.4em; font-variant-numeric: tabular-nums; }
+.three { display: grid; } .three span { grid-area: 1 / 1; } .runs b { font-weight: inherit; }
+.if-plain, .if-order, .draws:has(#plain:checked) .if-cases, .draws:has(#in-order:checked) .if-cases { visibility: hidden; } .draws:has(#plain:checked) .if-plain, .draws:has(#in-order:checked) .if-order { visibility: visible; }
+
+.steps { margin: 0; padding: 0; list-style: none; counter-reset: step; } .steps li { position: relative; margin: 0 0 26px; padding-left: 62px; counter-increment: step; } .steps li::before { content: counter(step); position: absolute; left: 0; top: -3px; font-size: 33px; font-weight: 550; line-height: 1.1; letter-spacing: -.03em; }
+.steps h3 { margin: 0 0 4px; } .steps p { margin: 0; }
+#saves tbody :is(th, td) { padding-block: 11px; font-weight: 500; } #saves tbody tr:nth-child(2) :is(th, td) { font-weight: 650; } #saves [scope=rowgroup] { padding-block: 18px 3px; border-bottom: 0; font-weight: 600; color: var(--soft); }
+@media (max-width: 699px) { .draw-key { margin-bottom: 14px; } .steps li { padding-left: 46px; } #saves :is(th, td) { padding-inline: 0 8px; } #saves :is(th, td):last-child { padding-right: 0; } }
+@media (forced-colors: active) { .field, .draw-key { forced-color-adjust: none; } }

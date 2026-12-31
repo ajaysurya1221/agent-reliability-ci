@@ -337,7 +337,7 @@ async function checkForecast(page) {
   assert.match((await enter([5000, 95, 10, 21]))[1], /more than 100,000 pairs/);
   const [chances, cost, blocked] = await enter([20, 95, 10, 20]);
   assert(!blocked);
-  assert.match(chances, /^What to expect: we simulated this test 600 times .*If nothing changed: ship in \d+ of 100 tries, after about \d+ rounds or [\d,]+ task runs.*If the pass rate fell by 15 points: stop in \d+ of 100 tries/);
+  assert.match(chances, /^What to expect: we simulated this test 5,000 times .*If nothing changed: ship in over 99 of 100 tries, after about \d+ rounds or [\d,]+ task runs.*If the pass rate fell by 15 points: stop in \d+ of 100 tries/);
   assert.match(cost, /at most 820 task runs: your 20 tasks, 41 times/);
   // An agent that passes 5 in 100 cannot lose more than 10 points.
   assert.match((await enter([20, 5, 10, 20]))[0], /^This limit can never be broken\. Your agent passes 5 in 100.*stop in 0 of 100 tries, ship in \d+/);
@@ -441,7 +441,7 @@ export async function checkOldAddresses(page, origin, redirectTool) {
   console.log("Verified " + (Object.keys(shows).length + 1) + " old addresses, a remembered redirect and the page's own links.");
 }
 
-export async function checkStatic(page, origin, audit, lab, order) {
+export async function checkStatic(page, origin, audit, lab, order, cases) {
   // Test the parser's <noscript> path with script execution off before navigation.
   await page.setJavaScriptEnabled(false);
   try {
@@ -455,6 +455,7 @@ export async function checkStatic(page, origin, audit, lab, order) {
       ["/", [/Stop\. It is worse by more than you accept/, /the new one 70/, /VERDICT: BLOCK/, /Can’t tell yet/], lab],
       ["/compare/", [/Is the new version really better\?/, /reads your files with JavaScript/], lab],
       [lab, [/57\.37/, /Round 11 of 20 Stop The edit showed evidence of a drop beyond 10 points/, /ARCI said “can’t tell yet”/], audit], [audit, [/2,556/], audit + "paper.pdf"],
+      [cases, [/Random Case Draw needed runs Average of all 100 draws: 339 runs/, /\b338\b/, /needed fewer runs than the default rule in 75 of the 100 draws/], cases + "draws.json"],
       [order, [/looks 11 points worse/, /after round 35\. That is right/, /both sides are the same version/], order + "draws.json"]
     ]) {
       await page.goto(origin + route);
@@ -471,6 +472,11 @@ export async function checkStatic(page, origin, audit, lab, order) {
       .filter(e => e.checkVisibility({visibilityProperty:true})).map(e => e.textContent).slice(0, 5)),
     ["The new version looks 37 points worse.", "It ran second in all 40 rounds.", "ARCI’s default rule says", "Stop", "after round 4. That is wrong."]);
     assert(await page.evaluate(() => !document.getElementById("again").checkVisibility()));
+    await page.goto(origin + cases);
+    await page.click("label:has(#plain)");
+    assert.deepEqual(await page.evaluate(() => [[...document.querySelectorAll(".says .three > span")].filter(e => e.checkVisibility({visibilityProperty:true})).map(e => e.textContent.trim()),
+      ["again", "copy"].filter(id => document.getElementById(id).checkVisibility())]),
+    [["ARCI’s default rule needed", "530 runs", "Average of all 100 draws: 483 runs"], []]);
   } finally {
     await page.setJavaScriptEnabled(true);
   }

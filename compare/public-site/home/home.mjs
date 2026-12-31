@@ -61,7 +61,7 @@ export function homePage(still) {
     policy:"default-src 'none'; script-src " + [start, script].map(s => "'sha256-" + hash(s) + "'").join(" ") +
       "; style-src 'unsafe-inline'; img-src 'self' data:; font-src data:; base-uri 'none'; form-action 'none'; connect-src 'none'; object-src 'none'"
   };
-  const html = finish(read("page.html"), still)
+  const html = finish(read("page.html").replace(/\n +(?=<)/g, "\n"), still) // without indents
     .replace(/\{\{(\w+)\}\}/g, (_, key) => { assert(Object.hasOwn(fill, key), "No such slot: " + key); return fill[key]; });
   const words = html.replace(/<(style|script)>[\s\S]*?<\/\1>/g, "").replace(/<[^>]+>/g, " ");
   assert.doesNotMatch(words, /margin of|non-inferior|anytime|wealth|paired round|trusted by|guaranteed/i, "A word the page must not use");

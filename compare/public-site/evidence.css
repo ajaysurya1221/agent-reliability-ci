@@ -49,4 +49,5 @@ main ul { list-style: none; padding: 0; }
   :is(#laws thead th:first-child, #laws tbody th, #diagnostic tbody th) { white-space: normal; min-width: 7rem; max-width: 7.4rem; }
 }
 @media (forced-colors: active) { .loss rect { fill: Canvas; } }
+@media (max-width: 17em) { .axis, .row { grid-template-columns: 2.9rem minmax(0, 1fr) minmax(0, 1fr) 2.9rem; } .axis { font-size: .6rem; } }
 @media print { #filters, #metric-choice { display: none; } .scroll { overflow: visible; max-height: none; border: 0; } .tall thead th { position: static; } .wide::before { display: none; } table { font-size: 8pt; } th, td { padding: 3pt; } }

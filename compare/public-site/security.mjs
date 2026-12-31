@@ -47,7 +47,7 @@ ${code(`pip install pypi-attestations
 pypi-attestations verify pypi \\
   --repository ${github} \\
   pypi:${wheel}`)}
-<p>It prints <code>OK</code> and the name of the file. The <a href="${github}/releases">release notes</a> also list the SHA-256 checksums. ARCI needs two packages, pydantic and PyYAML, and what they bring with them.</p>
+<p>It prints <code>OK</code> and the name of the file. The <a href="${github}/releases">release notes</a> also list the <span class="nw">SHA-256</span> checksums. ARCI needs two packages, pydantic and PyYAML, and what they bring with them.</p>
 <h2>Is ARCI a sandbox?</h2>
 <p>No. It runs your commands with your own rights, like any test runner. Do not use it to try out code that you do not trust.</p>
 <h2>I found a security problem</h2>

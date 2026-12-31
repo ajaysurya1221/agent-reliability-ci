@@ -44,13 +44,13 @@ const ArciOpinion = (() => {
     .replace(/for example --runs (\S+) if/, "for example $1 in the field “Runs per task”, if")
     .replace("with --plan", "with the list “Planned tasks”");
   const refused = error => capital(plain(error.message).replace(/^(Old|New): /, "$1 version: ")
-    .replace("; choose one with --grade", ". Choose one below")
-    .replace("; choose one grade that both files hold with --grade", ". Choose a grade below that both files hold")
-    .replace(/--grade (\w+): the file holds no such grade/, "the file holds no such grade. Choose the other one below")
+    .replace("; choose one with --grade", ". Choose one above")
+    .replace("; choose one grade that both files hold with --grade", ". Choose a grade above that both files hold")
+    .replace(/--grade (\w+): the file holds no such grade/, "the file holds no such grade. Choose the other one above")
     .replace(/so --grade \w+ finds no (.+)$/, "and no $1")
-    .replace("Say which is which with --old NAME --new NAME, or give a second file", "Choose below which is old and which is new, or add a second file")
-    .replace(/Say which with --(old|new) NAME/, "Choose the $1 version below")
-    .replace("--old and --new name the same side", "the old and the new version are the same. Choose two different ones below")
+    .replace("Say which is which with --old NAME --new NAME, or give a second file", "Choose above which is old and which is new, or add a second file")
+    .replace(/Say which with --(old|new) NAME/, "Choose the $1 version above")
+    .replace("--old and --new name the same side", "the old and the new version are the same. Choose two different ones above")
     .replace(/so --(old|new) does not apply/, "so there is nothing to choose")
     .replace(/--(old|new) (?='|")/, "")
     .replace(/so --runs cannot say (\d+)/, "so $1 does not fit")
@@ -95,6 +95,10 @@ const ArciOpinion = (() => {
 
   // --- the import dialog: ask what the command would ask
 
+  // Pass or fail on one side and scores on the other: is there a grade that both files hold?
+  const share = (files, options) => ["pass", "score"].some(grade => {
+    try { ArciCompare.prepare(files, {...options, grade}); return true; } catch (error) { return !error.message.includes("the file holds no such grade"); }
+  });
   function ask(refusal) {
     // A choice that was made stays in sight, so it can be changed when the next file refuses it.
     const grade = refusal.ask === "grade" || !!$("askGrade").value, sides = refusal.ask === "sides";
@@ -143,6 +147,8 @@ const ArciOpinion = (() => {
       return result;
     } catch (error) {
       if (error instanceof ArciCompare.Refusal) {
+        if (error.ask === "grade" && !options.grade && error.message.startsWith("one side has") && !share(files, options))
+          throw new Error("These two files cannot be compared: one has only pass or fail, the other has only scores. Save both with the same kind of grade.");
         ask(error);
         throw Object.assign(new Error(refused(error)), {choice: !!error.ask});
       }
