@@ -25,6 +25,7 @@ if (process.argv[1]?.endsWith("still.mjs")) {
     await page.emulate({reducedMotion:"reduce"});
     const html = homePage({}).replace(/<meta http-equiv="Content-Security-Policy"[^>]*>/, "").replace(/<script>\n\(function \(root\)[\s\S]*?<\/script>/, "<script>document.documentElement.className = 'js'</script>");
     await page.goto("data:text/html;charset=utf-8;base64," + Buffer.from(html).toString("base64"));
+    await page.waitFor(() => document.getElementById("stage").dataset.drawn);
     await page.evaluate(() => document.fonts.ready.then(() => new Promise(done => setTimeout(done, 300))));
     assert.deepEqual(page.consoleErrors(), []);
     const still = await drawn(page);

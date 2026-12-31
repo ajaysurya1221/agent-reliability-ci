@@ -33,7 +33,7 @@ const link = (href, text, tools, extra = "") => `<a href="${href}"` +
 export function header(path) {
   const tools = Object.hasOwn(views, path);
   const items = [[path === "/" ? "#setup" : "/#setup", "Set up a test"], ...Object.entries(views).map(([href, [text]]) => [href, text]), ["/research/", "Research"], [github, "GitHub"]];
-  const here = path.startsWith("/research/") || path.startsWith("/evidence/") ? "/research/" : path.startsWith("/plan/") ? "/plan/" : path;
+  const here = /^\/(research|evidence|case-studies)\//.test(path) ? "/research/" : path.startsWith("/plan/") ? "/plan/" : path;
   return `<header class="top inner">
   ${link("/", logo, tools, ' class="brand"')}
   <nav aria-label="Main"><ul>

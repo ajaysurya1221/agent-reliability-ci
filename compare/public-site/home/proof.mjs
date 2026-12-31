@@ -43,15 +43,31 @@ export const picture = `<div class="field" role="img" aria-label="51 dots, one f
     <div class="scale"><span ${at(-5)}>5 points better</span><span ${at(0)}>No change</span><span ${at(limit)}><b>5 points worse: our limit</b></span><span ${at(10)}>10 points worse</span></div>
   </div>`;
 
-// Out of 100 newly drawn orders in the live test, with the limit exactly at the real loss: how often each rule was wrong.
+// The 17 of 34 comparisons in which the new version was as good as the old one, or better. Both ways to test were
+// replayed on the same recordings: one run of each version, and ARCI.
+export const once = (() => {
+  const tables = read(bench + "decafclaw_history/results/TABLES.md");
+  const part = tables.slice(tables.indexOf("## Replays of each change as it was, and undone"));
+  const rows = part.slice(0, part.indexOf("\n## ", 5)).split("\n").filter(line => /^\| `/.test(line)).map(line => line.split("|").slice(1, -1).map(cell => cell.trim()))
+    .filter(([name]) => !/undone|-to-/.test(name)).map(([name, ...cells]) => cells.map(parseFloat));
+  const good = rows.filter(([loss]) => loss <= 0), mean = cell => good.reduce((sum, row) => sum + row[cell], 0) / good.length;
+  assert.deepEqual([rows.length, good.length, Math.round(mean(6)), Math.round(mean(7)), mean(2), Math.floor(mean(1)), Math.round(mean(5))], [34, 17, 24, 4, 0, 99, 12]);
+  assert(read(bench + "decafclaw_history/README.md").replace(/\s+/g, " ").includes("In 17 of the 34 comparisons the new version was as good as the old one, or better. The share still goes down in 24% of the tries there."));
+  return Math.round(mean(6));
+})();
+
+// Out of 100 newly drawn orders in the live test, with the limit exactly at the real loss: how often each answer was wrong.
 export const wrong = (() => {
   const told = read(bench + "random_order/live/README.md").replace(/\s+/g, " ");
   const found = name => { const row = told.split("| " + name + " |")[1]; assert(row, name); return parseFloat(row.split("|")[2]); };
-  const usual = found("control: the standard rule is wrong"), drawn = found("wrong PASS, margin at the loss") + found("wrong BLOCK, margin at the loss");
-  assert.deepEqual([usual, +drawn.toFixed(2)], [35.64, 1.6]);
+  const ship = found("wrong PASS, margin at the loss"), stop = found("wrong BLOCK, margin at the loss");
+  assert.deepEqual([ship, stop], [.86, .74]);
   assert(told.includes("we tested the rule with 14,880 fresh answers of a real model") && told.includes("all marks were a yes"));
-  return {usual:Math.round(usual), drawn:Math.ceil(drawn)};
+  assert(found("control: the standard rule is wrong") > 10 * (ship + stop), "The page says that the default rule was wrong far more often");
+  return {ship, stop};
 })();
+export const bars = `<div class="kept">` + [["ship", wrong.ship], ["stop", wrong.stop]].map(([answer, share]) =>
+  `<p><span>Wrong “${answer}”</span> <b>${share} in 100</b><i style="width:${(share / 2.5 * 100).toFixed(1)}%"></i></p>`).join("") + `<p class="most">The limit: 2.5 in 100</p></div>`;
 export function hundred(red) {
   const rows = [0, 1, 2, 3, 4].map(row => 8 + 17 * row);
   const line = (y, dots) => dots > 0 ? `M8 ${y}h${17 * (dots - 1) + .1}` : "";

@@ -23,7 +23,11 @@ const middle = (page, selector, index) => page.evaluate((selector, index) => {
   const box = document.querySelectorAll(selector)[index].getBoundingClientRect();
   return [box.x + box.width / 2, box.y + box.height / 2];
 }, selector, index);
-const settled = (page, word) => page.waitFor(word => document.getElementById("big").textContent.startsWith(word), {args:[word], timeoutMs:15000});
+const settled = async (page, word) => {
+  // The answer stands there at once. The drawing takes a moment longer.
+  assert((await text(page, "big")).startsWith(word), "The answer should not wait for the drawing");
+  await page.waitFor(() => !playing && document.querySelector("#fan .word.on"), {timeoutMs:15000});
+};
 
 // The 51 dots: every answer stands on its own side of the limit, and the two fields show their numbers.
 async function checkProof(page) {
@@ -36,7 +40,7 @@ async function checkProof(page) {
       inside:[...svg[0].querySelectorAll("circle")].every(e => { const box = e.getBoundingClientRect(); return box.left >= 0 && box.right <= innerWidth; }),
       red, told:[...document.querySelectorAll(".duel b")].map(e => +e.textContent.match(/\d+/)[0]), start:document.querySelector(".go a:last-child").getAttribute("href")};
   });
-  assert.deepEqual(seen, {drawings:1, dots:[33, 6, 12], wrong:0, inside:true, red:[36, 2], told:[36, 2], start:"#proof"});
+  assert.deepEqual(seen, {drawings:1, dots:[33, 6, 12], wrong:0, inside:true, red:[24, 0], told:[24, 0], start:"#proof"});
 }
 
 async function checkPicture(page, phone, moving) {
@@ -48,6 +52,8 @@ async function checkPicture(page, phone, moving) {
     const now = await drawn(page);
     for (const id of Object.keys(still)) if (!["fan", "plan"].includes(id)) assert.equal(now[id].inside, still[id].inside, "Run home/still.mjs --write: #" + id + " is out of date");
   }
+  const height = () => page.evaluate(() => [...document.querySelectorAll("#dock > div")].map(e => Math.round(e.getBoundingClientRect().height)).join());
+  const before = await height();
   await page.click("#p1");
   await settled(page, "Can’t tell yet.");
   assert.match(await text(page, "why"), /all 480 task runs, the new one 428 \(89\.2%\): a drop of 10\.8 points/);
@@ -76,6 +82,11 @@ async function checkPicture(page, phone, moving) {
     }
     return covered;
   }), [], "The dot covers an answer");
+  assert.deepEqual(await page.evaluate(() => {
+    const high = () => [...document.querySelectorAll("#dock > div")].map(e => Math.round(e.getBoundingClientRect().height)).join(), seen = new Set();
+    for (run of [0, 1]) for (limit = 2; limit <= 30; limit++) { refresh(false); seen.add(high()); }
+    return [...seen];
+  }), [before], "The panel should keep its height, so nothing moves under the pointer");
   await limit(10);
   await page.click("#p0");
   await settled(page, "Stop.");
@@ -229,10 +240,15 @@ async function checkForecast(page) {
     document.getElementById("tasks").dispatchEvent(new Event("input"));
     await new Promise(done => setTimeout(done, 200));
     build(true); // the page waits for a pause in typing. Do not depend on the speed of the machine.
-    return [document.getElementById("feas").textContent, document.getElementById("cost").textContent, document.getElementById("copy").disabled];
+    return [document.getElementById("feas").textContent, document.getElementById("wrong").textContent || document.getElementById("cost").textContent, document.getElementById("copy").disabled];
   }, values);
   const [, refusal, off] = await enter([20, 95, 10, 2]);
   assert(off && /ARCI refuses a test this small.*Use at least \d+ rounds, more tasks/.test(refusal), refusal);
+  // The reason stands beside the fields that it means, for the eye and for a screen reader.
+  assert.deepEqual(await page.evaluate(() => ["tasks", "rate", "drop", "rounds"].map(id => [document.getElementById(id).getAttribute("aria-invalid"), document.getElementById(id).getAttribute("aria-describedby")])),
+    [["true", "wrong"], ["false", null], ["true", "wrong"], ["true", "wrong"]]);
+  assert(await page.evaluate(() => document.getElementById("wrong").getBoundingClientRect().top - document.getElementById("form").getBoundingClientRect().bottom) < 40);
+  await page.waitFor(() => document.getElementById("news").textContent === document.getElementById("wrong").textContent);
   assert.match((await enter([1, 95, 1, 500]))[1], /could not say ship\. Use more tasks or a bigger drop\.$/, "The page takes at most 500 rounds, so it must not advise 848");
   assert.match((await enter([0, 95, 10, 20]))[1], /^Use whole numbers/);
   const [, half, stopped] = await enter([20, 95, 2.5, 20]);
@@ -244,6 +260,8 @@ async function checkForecast(page) {
   assert(!blocked);
   assert.match(chances, /^What to expect: we simulated this test 600 times .*If nothing changed: ship in \d+ of 100 tries, after about \d+ rounds or [\d,]+ agent runs.*If the pass rate fell by 15 points: stop in \d+ of 100 tries/);
   assert.match(cost, /at most 820 agent runs: your 20 tasks, 41 times/);
+  // An agent that passes 5 in 100 cannot lose more than 10 points.
+  assert.match((await enter([20, 5, 10, 20]))[0], /^This limit can never be broken\. Your agent passes 5 in 100.*stop in 0 of 100 tries, ship in \d+/);
   // The forecast never says more runs than the most that the test can take.
   const [few, most] = await enter([125, 95, 10, 1]);
   assert.match(few, /after about 1 round or 375 agent runs/);
@@ -255,6 +273,25 @@ async function checkForecast(page) {
     const frame = document.getElementById("pl").getBoundingClientRect(), numbers = [...document.querySelectorAll("#plan .num")], last = numbers.at(-1).getBoundingClientRect();
     return numbers.map(n => n.textContent).join() === "5,10,15,20" && last.right <= frame.right && last.bottom <= frame.bottom && last.left > frame.left + frame.width * .75;
   }), "The forecast should fill its frame");
+}
+
+// With the text spacing of WCAG 1.4.12 the first screen grows. Nothing is cut off and nothing covers the button.
+async function checkSpacing(page, origin) {
+  await page.goto(origin + "/");
+  await page.waitFor(() => document.getElementById("stage").dataset.drawn);
+  const seen = await page.evaluate(async () => {
+    const style = document.createElement("style");
+    style.textContent = "* { line-height: 1.5 !important; letter-spacing: .12em !important; word-spacing: .16em !important; } p { margin-bottom: 2em !important; }";
+    document.head.append(style);
+    await new Promise(done => setTimeout(done, 300));
+    const box = selector => document.querySelector(selector).getBoundingClientRect(), button = document.querySelector(".go .btn");
+    button.scrollIntoView({block:"center", behavior:"instant"});
+    const at = button.getBoundingClientRect(), out = [box("h1").top >= box(".brand").bottom, box(".go").bottom <= box("#dock").top,
+      document.elementFromPoint(at.left + at.width / 2, at.top + at.height / 2) === button, document.documentElement.scrollWidth <= innerWidth];
+    style.remove();
+    return out;
+  });
+  assert.deepEqual(seen, [true, true, true, true], "More space between letters breaks the first screen");
 }
 
 export async function checkHome(page, origin, width) {
@@ -282,6 +319,7 @@ export async function checkHome(page, origin, width) {
   assert.equal(lines.length, 3);
   for (const line of lines) if (line !== "...") assert(readme.includes(line), "The README does not show: " + line);
   await page.emulate({reducedMotion:"reduce"});
+  await checkSpacing(page, origin);
 }
 
 // The tool lived at "/" until December 2026. Shared links to it must keep working.
