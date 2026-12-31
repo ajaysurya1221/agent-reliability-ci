@@ -11,7 +11,8 @@ import {plannerCommand, planningRows} from "./public-site/paired-guide.mjs";
 
 const cli = args => execFileSync(".venv/bin/arci", args, {encoding:"utf8", timeout:120000});
 const plan = args => JSON.parse(cli(["plan", "change", ...args, "--format", "json"]));
-const {workload} = runInNewContext(readFileSync(new URL("recheck.js", import.meta.url), "utf8") + "\nArciRecheck");
+const {workload} = runInNewContext(["planner.js", "recheck.js"].map(name =>
+  readFileSync(new URL(name, import.meta.url), "utf8")).join("\n") + "\nArciRecheck");
 for (const n of [1, 3, 89, 200, 400, 800, 100000]) {
   const out = plan(["--tasks", String(n), "--baseline-rate", "1", "--candidate-rate", "1"]);
   const row = out.scenarios[0].rows[0];

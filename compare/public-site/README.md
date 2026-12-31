@@ -8,7 +8,7 @@ node compare/public-site/browser-checks.mjs "$OUTPUT"
 ```
 
 The first command emits the complete static site. Two builds are byte-identical. The second
-serves the fifteen pages on loopback, blocks outside requests and tests six viewport widths
+serves the sixteen pages on loopback, blocks outside requests and tests six viewport widths
 from 320 to 1440 px with a disposable Chrome profile. Then [layout-checks.mjs](layout-checks.mjs) looks
 at every page and every recorded failure at fourteen window sizes for text that overlaps, is covered or
 is cut off. It takes about two and a half minutes. The browser
@@ -20,12 +20,14 @@ driver comes from the same pinned Git history as the Compare tests. The Linux CI
 |---|---|
 | Every page: font, colours, header, footer | [shell.mjs](shell.mjs), [theme.css](theme.css) |
 | Home page `/` | [home/](home/) |
-| Tool at `/compare/`, `/switch/`, `/plan/` | [tool.mjs](tool.mjs), [tool.css](tool.css), `templates/compare.html` |
+| Tool at `/compare/`, `/switch/`, `/plan/` | [tool.mjs](tool.mjs), [tool.css](tool.css), [quick-plan.js](quick-plan.js), `templates/compare.html` |
 | Guides, case study, 404 | [article.css](article.css), [prose.css](prose.css), `templates/` |
-| Research and the audit | [research.mjs](research.mjs), [audit.mjs](audit.mjs) and their styles |
+| Research, the audit and the missing grades | [research.mjs](research.mjs), [audit.mjs](audit.mjs) and their styles, [missing.mjs](missing.mjs) |
 | Random Launch Order | [launch-order/](launch-order/) |
-| Simulation study | [evidence.css](evidence.css), rendered by [evidence.mjs](../preview-v4/evidence.mjs) |
-| Calculator | [calculator.css](calculator.css), `templates/calculator.html` |
+| Security and privacy, `/.well-known/security.txt` | [security.mjs](security.mjs) |
+| Simulation study | [low-disagreement.mjs](low-disagreement.mjs) and [evidence.css](evidence.css), rendered by [evidence.mjs](../preview-v4/evidence.mjs) |
+| Code boxes and their Copy button | [copy.mjs](copy.mjs), [copy.js](copy.js) |
+| Calculator | [calculator-page.mjs](calculator-page.mjs), [calculator.html](calculator.html), [calculator-words.js](calculator-words.js), [calculator.js](calculator.js), [calculator.css](calculator.css). The simulated results come from `templates/calculator.html` |
 
 ## The look
 
@@ -47,6 +49,13 @@ from [docs/results/order-desk-study](../../docs/results/order-desk-study/). It s
 in the copy and the recording disagree. [rule.js](home/rule.js) is ARCI's default rule in the browser: the
 page draws the line, answers for other limits and forecasts a test of your size with it.
 [scene.js](home/scene.js) paints the light with WebGL and the page falls back to CSS gradients.
+
+[proof.mjs](home/proof.mjs) draws the proof right after the first view: 51 dots, one for each comparison whose real
+loss was measured, 100 dots for a single run of each version beside 100 for ARCI, and the two bars of the live test.
+Their places and numbers come from [TABLES.md](../../bench/decafclaw_history/results/TABLES.md) and the
+[record of the live test](../../bench/random_order/live/README.md). The build stops when a sentence on the
+page no longer fits those files. The 51 answers came from ARCI's default rule and the live test from Random Launch
+Order, so never put a number of one beside a promise of the other.
 
 The finished first view is part of the page, so it reads the same without JavaScript. After a change to
 the page, its scripts or the recording, write it again:
@@ -73,6 +82,18 @@ change to the script and the markup. Every change must match once, and the build
 script hash before pinning the new one. Leaving the tools clears local results. While an imported
 comparison, an imported decision or a manual Switch result is in memory, each link marked
 `data-leaves` opens a new tab. Exporting a summary keeps the session.
+
+The home page and the three tools are on the screen before their script at the end of the page has arrived. A small script
+in the head (`early` in [shell.mjs](shell.mjs)) remembers the last button that was clicked until then, and `arciReady()`
+at the end of the page's script repeats that click.
+
+Switch and Plan open on a finished example. [first-view.json](first-view.json) holds that answer as the script draws it,
+so it is on the page from the first moment and nothing jumps. After a change to the example, to its markup or to the
+script behind it, write the file again:
+
+```sh
+node compare/public-site/first-view.mjs --write
+```
 
 The page opens on two result files. The worked example is invented and labelled so. Old review
 links open the sample memo. There is no enquiry form.
@@ -159,7 +180,7 @@ download paths from that local file.
 ## Link previews and the icon
 
 `node compare/public-site/card.mjs --write home` draws `compare/social-card.png`, which `/`,
-the tools and the guides use. It is the first screen of the built home page. The other names are `icon`, `selection`, `research`, `audit`, `coverage`,
+the tools and the guides use. It is the first screen of the built home page. The other names are `icon`, `touch`, `selection`, `research`, `audit`, `coverage`,
 `deepeval`, `calculator`, `missing` and `order`. The drawings read the same checked sources as the pages. Inspect each
 1200 × 630 result for legibility and overlap before committing it. Font rasterization varies by
 platform.
@@ -196,10 +217,11 @@ canonical URLs, headers, legacy redirects, a missing URL, the downloads and ever
 sitemap after deployment. `/compare/` used to redirect to `/`. Check that it now serves the tool,
 also in a browser that followed the old redirect. No page may present an older release than
 `pyproject.toml` as the current one. Recorded results keep the version that made them. Every file
-must arrive unchanged, and no answer of arcievals.com may send `nel` or `report-to`. If not, switch
-off Email Address Obfuscation and Network Error Logging for the zone in Cloudflare. HTML pages carry
-no `etag`, also on the address of the deployment itself, so our settings are not the cause. Verify
-`/` and `/compare/` in Search Console.
+must arrive unchanged; if not, switch off Email Address Obfuscation for the zone in Cloudflare. Every
+answer must send `nel` and `report-to` with `"max_age":0`. Cloudflare Pages adds its own
+values otherwise, also when Network Error Logging is off for the zone, and browsers then report failed
+visits to Cloudflare. HTML pages carry no `etag`, also on the address of the deployment itself, so our
+settings are not the cause. Verify `/` and `/compare/` in Search Console.
 Search impressions and clicks are separate from successful sitemap submission.
 
 The simulator is a selection record. Publishing this site neither changes the released CLI nor

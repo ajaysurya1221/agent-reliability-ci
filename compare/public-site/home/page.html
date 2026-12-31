@@ -35,16 +35,14 @@
 </head>
 <body>
 <a class="skip" href="#main">Skip to the page</a>
-<header class="top">
-  <a class="brand" href="/">{{logo}}</a>
-  <nav aria-label="Main"><ul><li><a href="#setup">Set up a test</a></li><li><a href="/compare/">Compare my results</a></li><li><a href="/research/">Research</a></li><li><a href="https://github.com/ajaysurya1221/agent-reliability-ci">GitHub</a></li></ul></nav>
-</header>
+{{header}}
 <main id="main">
+<p class="sr" id="news" role="status"></p>
 <div class="hero" id="run">
   <div class="say">
     <h1>Did that change make your AI agent worse?</h1>
-    <p>One good test run can be luck. ARCI runs the same tasks on the old and new version, more than once if needed, then says ship, stop or can’t tell yet. You choose how big a drop is too big. It is free and open source.</p>
-    <div class="go"><a class="btn" href="#setup">Set up a test</a><a href="/compare/">Compare two result files</a></div>
+    <p>One good test run can be luck. ARCI runs the same tasks on the old and new version, more than once if needed, then says ship, stop or can’t tell yet. It is free and open source.</p>
+    <div class="go"><a class="btn" href="#setup">Set up a test</a><a href="#proof">39 decisions, not one wrong</a></div>
     <ul class="key" id="key"><li><svg viewBox="0 0 26 18" aria-hidden="true"><circle cx="13" cy="9" r="4.6"/></svg><span>Old version passed, new one failed. Select a dot to see the task.</span></li><li><svg viewBox="0 0 26 18" aria-hidden="true"><path d="M3 2a12 12 0 0 1 0 14M11 2a14 14 0 0 1 0 14M19 2a16 16 0 0 1 0 14"/></svg><span>In our example, one round is 96 runs on each version.</span></li></ul>
   </div>
   <div class="stage" id="stage"><canvas id="light" aria-hidden="true"></canvas>
@@ -53,45 +51,68 @@
   <div class="dock" id="dock">
     <div><p class="lab">A real run on made-up orders</p>
       <div class="pick" role="group" aria-label="Which recording"><button type="button" id="p0" aria-pressed="true">First test</button><button type="button" id="p1" aria-pressed="false">Follow-up</button></div>
-      <p><span id="about"></span> <a href="https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/results/order-desk-study.md">Read the study</a></p></div>
-    <div><label class="lab" for="limit">Accept a drop of at most <output id="lv">10</output> points</label>
-      <input type="range" id="limit" min="2" max="30" value="10" aria-label="Largest drop in the pass rate you accept, in points">
-      <p id="lnote"></p></div>
-    <div class="ans" id="ans" aria-live="polite"><p class="lab eg">Our example</p><p class="big" id="big"></p><p id="why"></p></div>
+      <p class="keeps" data-most="An order desk agent moved from Gemma 12B to a smaller AI model, Qwen 4B. Each did 24 tasks four times: once as usual, three times with a fault we added. One wrong tool call ended a task. Read the study"><span><span id="about"></span> <a href="https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/results/order-desk-study.md">Read the study</a></span></p></div>
+    <div><label class="lab" for="limit">Accept a drop of at most <span id="lv">10</span> points</label>
+      <input type="range" id="limit" min="2" max="30" value="10">
+      <p class="keeps" data-most="Move it and watch the answer. In a real test you choose it before you start. We chose 10."><span id="lnote"></span></p></div>
+    <div class="ans" id="ans"><p class="lab eg">Our example</p><p class="big keeps" data-most="Ship. It is not worse by more than you accept."><span id="big"></span></p><p class="keeps" data-most="The old version passed all 480 task runs, the new one 428 (89.2%): a drop of 10.8 points. That is too close to 10 to settle in five rounds." data-or="With a limit of 23 points, ARCI would have said stop after round 5. The old version passed all 480 task runs, the new one 428 (89.2%)."><span id="why"></span></p></div>
   </div>
 </div>
 
+<section class="proof" id="proof">
+  <div class="hd"><h2>39 decisions. <span>Not one was wrong.</span></h2><p class="lead">We checked ARCI in 51 comparisons of an AI agent from another project: new prompts and other models. It said ship or stop 39 times. We ran every task 30 more times on both versions, to see what had really changed.</p></div>
+  {{picture}}
+  <div class="after"><p><i class="ring" aria-hidden="true"></i>The other 12 times, ARCI said “can’t tell yet”. In six of them, the new version lost more than our limit of 5 points, up to 11. In all 39, the loss we measured was at least 2 points away from the limit. We added the comparisons behind the 6 “stop” answers later. One project, four models: a good sign, not proof.</p><a href="/research/#real-changes">See the study</a></div>
+</section>
+
+<section id="tested">
+  <div class="hd"><h2>Tested hard, in the open</h2></div>
+  <div class="tested">
+    <div><h3>One run can fool you</h3><p>In 34 of our comparisons, just the prompt and tools changed. In 17 of these, the new version was as good as the old one, or better. We replayed each of the 17 many times, in two ways.</p>
+      <div class="duel"><div>{{onceDots}}<p><b class="stop">{{once}} in 100</b><span>looked worse after one run of each version</span></p></div><div>{{noneDots}}<p><b>0 in 100</b><span>were stopped by ARCI</span></p></div></div>
+      <p class="fine">Both ways used the same recordings of a real agent. ARCI ran the tests more often: about 12 times for both versions together. After one run of each, 4 in 100 even looked more than 5 points worse, which was our limit. <a href="/research/#real-changes">See the study</a></p></div>
+    <div><h3>When the service has a bad minute</h3><p>It can hit just one of the two versions, and a good version looks bad. Random Launch Order is made for this. You can choose it with one option.</p>
+      {{bars}}
+      <p class="fine">From a live test with 14,880 fresh answers of one AI model. We made the bad minutes ourselves. Without this option, ARCI makes no promise for them, and there it was wrong far more often. On a steady service, the default mostly needs fewer runs. <a href="/research/random-launch-order/">See both rules in one picture</a></p></div>
+    <div class="facts">
+      <div><h3>A computer checked the proof</h3><p>For Random Launch Order, a program called Lean has checked the proof of the error limit, step by step. No outside expert has read it yet. <a href="https://github.com/ajaysurya1221/agent-reliability-ci/tree/main/bench/random_order/lean">Read the proof</a></p></div>
+      <div><h3>Every release can be traced</h3><p>Each file on PyPI carries a signed note that says from which commit it was built. <a href="https://pypi.org/project/agent-reliability-ci/#files">Look at the files</a></p></div>
+      <div><h3>Every study is public</h3><p>The plans, the results and the tests that went wrong are all on GitHub, also where ARCI missed its goal. <a href="https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/STUDIES.md">Open the list</a></p></div>
+    </div>
+  </div>
+</section>
+
 <section class="night" id="broke">
   <div class="hd"><h2 id="real-test">What broke in the first test</h2><p class="lead">In 26 of 96 pairs of runs, the old version passed and the new one failed. Pick one to see the recorded steps. They come from the full recording of our study. For your own agent, <code>check-change</code> reports the losses task by task, not the steps inside them.</p></div>
-  <div class="dots" id="dots"></div>
+  <div class="dots" id="dots" role="group" aria-label="The 26 failures. The arrow keys move through them."></div>
+  <div class="step"><button type="button" id="prev" aria-label="Previous failure"><svg viewBox="0 0 16 16"><path d="M10 2 4 8l6 6"/></svg></button><button type="button" id="next" aria-label="Next failure"><svg viewBox="0 0 16 16"><path d="m6 2 6 6-6 6"/></svg></button><span id="count"></span></div>
   <p class="reason" id="reason"></p>
   <div class="fork"><div><p class="ask" id="ask"></p><p class="cond" id="cond"></p></div>
     <div class="split" aria-hidden="true"><svg viewBox="0 0 120 100" preserveAspectRatio="none"><defs><linearGradient id="gu"><stop stop-color="#fff"/><stop offset="1" stop-color="#5fe0c4"/></linearGradient></defs><path stroke="url(#gu)" vector-effect="non-scaling-stroke" d="M10 100C74 100 46 0 121 0"/></svg><svg viewBox="0 0 120 100" preserveAspectRatio="none"><defs><linearGradient id="gd"><stop stop-color="#fff"/><stop offset="1" stop-color="#ff857b"/></linearGradient></defs><path stroke="url(#gd)" vector-effect="non-scaling-stroke" d="M10 0C74 0 46 100 121 100"/></svg></div>
-    <div class="runs" aria-live="polite"><div><h3>Old version <span id="ot"></span></h3><ol id="ol"></ol></div><div><h3>New version <span id="nt"></span></h3><ol id="nl"></ol></div></div></div>
-  <div class="step"><button type="button" id="prev" aria-label="Previous failure"><svg viewBox="0 0 16 16"><path d="M10 2 4 8l6 6"/></svg></button><button type="button" id="next" aria-label="Next failure"><svg viewBox="0 0 16 16"><path d="m6 2 6 6-6 6"/></svg></button><span id="count"></span></div>
+    <div class="runs"><div><h3>Old version <span id="ot"></span></h3><ol id="ol"></ol></div><div><h3>New version <span id="nt"></span></h3><ol id="nl"></ol></div></div></div>
 </section>
 
 <section id="setup">
-  <div class="hd"><h2>Set up a test</h2><p class="lead">ARCI does AI agent regression testing with the tests that you already have: pytest, promptfoo, DeepEval, Inspect AI or your own script. It runs on your own macOS or Linux machine with Python 3.11 or newer, without an account. On Windows you can compare two result files that you already have, with <code>arci compare</code> or <a href="/compare/">in the browser</a>.</p></div>
-  <p class="also"><b>Not a developer?</b> Send this page to the person who builds your agent. You decide two things: how far the pass rate may drop, and which tasks must never fail. Then skip the commands and read <a href="#answers">what each answer means</a>. <b>Switching to a cheaper model?</b> <a href="/switch/">Estimate what it saves</a>.</p>
+  <div class="hd"><h2>Set up a test</h2><p class="lead">AI agent regression testing with the tests that you already have: pytest, promptfoo, DeepEval, Inspect AI or your own script. It runs on your own macOS or Linux machine with Python 3.11 or newer. You need no account. Not a developer? <a href="#not-a-developer">Two things are yours to decide</a>.</p></div>
   <button class="share" type="button" id="share" hidden>Send this page to your computer</button>
   <h3 class="part" id="try">First, try the example</h3>
   <div class="demo"><div><pre id="ex">pip install agent-reliability-ci
-arci check-change --example</pre><button class="btn" type="button" data-copy="ex" aria-live="polite">Copy</button></div>
+arci check-change --example</pre><button class="btn" type="button" data-copy="ex">Copy</button></div>
     <div class="seen"><p>Look for these lines in the output</p><pre>VERDICT: BLOCK (exit 1)
 ...
 Old version passed 18 of 20 task runs. New version passed 4 of 20.</pre></div>
     <p>This is a made-up set of 20 tasks. It needs no agent and no API key. BLOCK is ARCI’s word for stop, and here it is the right answer.</p></div>
-  <h3 class="part">Then, test your own agent</h3>
+  <h3 class="part" id="own">Then, test your own agent</h3>
   <noscript><p class="also">This form needs JavaScript. The command below is a working example. You can change it by hand.</p></noscript>
   <form class="fill" id="form">I changed the <select id="what" aria-label="What you changed"><option>prompt</option><option>model</option><option>code</option></select> of my agent. I test it with <select id="tool" aria-label="Test tool"></select> on <input id="tasks" type="number" min="1" max="5000" value="20" inputmode="numeric" aria-label="Number of tasks"> tasks, and it passes about <input id="rate" type="number" min="1" max="100" value="95" inputmode="numeric" aria-label="Pass rate today, in 100"> in 100. The pass rate may drop by at most <input id="drop" type="number" min="1" max="50" value="10" inputmode="numeric" aria-label="Largest drop you accept, in points"> points. If it is still unclear after <input id="rounds" type="number" min="1" max="500" value="20" inputmode="numeric" aria-label="Most rounds to run"> rounds, give up.</form>
-  <p class="also">Each of your tests counts as one task. Not sure how many pass today? Start with 95. If fewer pass, expect more runs and fewer clear answers. Both numbers are for the forecast and are not part of the command. With too few tasks, ARCI refuses the test.</p>
+  <p class="wrong" id="wrong" hidden></p>
+  <p class="also">Each of your tests counts as one task. Not sure how many pass today? Start with 95. The number of tasks and the pass rate are for the forecast. They are not part of the command.</p>
   <div class="make">
-    <div class="cmd"><div class="code" id="cmd"></div><p class="must" id="must"></p><p class="must judge" id="judge">Does an AI judge grade your tests? <a href="https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/verdict.md#if-the-judge-can-break">Skip a test when its judge breaks.</a> Otherwise ARCI reads the crash as a wrong answer, and it can say ship for a worse version.</p><div class="bar"><p>The green parts are yours to edit here. Run it in your project folder, the one that contains <span id="here"></span>. Leave {out} as it is: ARCI fills in the file name. <a href="https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/check-change.md">Full guide</a></p><button class="btn" type="button" id="copy" aria-live="polite">Copy</button></div></div>
-    <div class="look"><div class="pane"><canvas id="pl" aria-hidden="true"></canvas><svg id="plan" role="img"></svg></div><div><p class="cap" id="feas" aria-live="polite"></p><p class="cost" id="cost" role="status"></p></div></div>
+    <div class="cmd"><div class="code" id="cmd"></div><div class="notes"><p class="must" id="must"></p><p class="must judge" id="judge">Does an AI judge grade your tests? <a href="https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/verdict.md#if-the-judge-can-break">Skip a test when its judge breaks.</a> Otherwise ARCI reads the crash as a wrong answer, and it can say ship for a worse version.</p></div><div class="bar"><p>The green, underlined parts are yours to edit here. Run it in your project folder, the one that contains <span id="here"></span>. Leave {out} as it is: ARCI fills in the file name. <a href="https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/check-change.md">Full guide</a></p><button class="btn" type="button" id="copy">Copy</button></div></div>
+    <div class="look"><div class="pane"><canvas id="pl" aria-hidden="true"></canvas><svg id="plan" role="img"></svg></div><div><p class="cap" id="feas"></p><p class="cost" id="cost"></p></div></div>
   </div>
-  <p class="also"><b>No tests yet?</b> Choose “my own script” above. Write a script that tries each task on your agent and saves a CSV file. Its first line is <code>task_id,outcome</code>. Then comes one line per task, such as <code>refuse-refund,fail</code>. Did you change a prompt or code? The old version does not have this script yet, so run <code>git add run_tests.py</code> and add <code>--tests run_tests.py</code> to the command.</p>
-  <details class="also"><summary>See a small script</summary><pre id="small">import csv, sys
+  <div class="more">
+    <details><summary>No tests yet?</summary><p>Choose “my own script” above. Write a script that tries each task on your agent and saves a CSV file. Its first line is <code>task_id,outcome</code>. Then comes one line per task, such as <code>refuse-refund,fail</code>. Did you change a prompt or code? The old version does not have this script yet, so run <code>git add run_tests.py</code> and add <code>--tests run_tests.py</code> to the command. Here is a small one:</p><pre id="small" tabindex="0" role="region" aria-label="A small example script">import csv, sys
 from my_agent import answer  # your own agent
 
 tasks = {
@@ -107,8 +128,12 @@ with open(sys.argv[1], "w", newline="") as file:
             outcome = "pass" if good else "fail"
         except Exception:  # no answer
             outcome = "error"
-        rows.writerow([name, outcome])</pre></details>
-  <p class="also"><b>Did you change a Claude Code plugin or skill?</b> <a href="https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/claude-plugin-eval.md">Use this recipe</a>. <b>Looking at other tools too?</b> <a href="https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/NEIGHBOURS.md">See what each one does</a>.</p>
+        rows.writerow([name, outcome])</pre><button class="btn" type="button" data-copy="small">Copy</button></details>
+    <details id="not-a-developer"><summary>Not a developer?</summary><p>Send this page to the person who builds your agent. You decide two things: how far the pass rate may drop, and which tasks must never fail. Then read <a href="#answers">what each answer means</a>. If you want to switch to a cheaper model, <a href="/switch/">estimate what it saves</a>.</p></details>
+    <details><summary>Working on Windows?</summary><p>There you can compare two result files that you already have, with <code>arci compare</code> or <a href="/compare/">in the browser</a>.</p></details>
+    <details><summary>Did you change a Claude Code plugin or skill?</summary><p>Then <a href="https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/claude-plugin-eval.md">use this recipe</a>. It works with the plugin’s own evals.</p></details>
+    <details><summary>Looking at other tools too?</summary><p>We list what each one does, and when it fits better than ARCI. <a href="https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/NEIGHBOURS.md">See the list</a>.</p></details>
+  </div>
 </section>
 
 <section id="answers">
@@ -122,13 +147,13 @@ with open(sys.argv[1], "w", newline="") as file:
 </section>
 
 <section id="saved">
-  <div class="hd"><h2>Already have eval or benchmark results?</h2><p class="lead">ARCI can compare two files with test results. It also counts the runs that got no grade, for example because they crashed. Without them, a win may not be real. We compared 64 published results of Terminal-Bench, a public test for AI agents, each with every other. If you leave out the runs without a grade, one side clearly won in 1,330 of 2,016 comparisons. Each dot is one of these wins. In the red ones, 1&nbsp;in&nbsp;9, the missing grades could undo the win. Without the three results with the most gaps, it is 1&nbsp;in&nbsp;15. <a href="/research/missing-grades/">See how we counted</a></p></div>
+  <div class="hd"><h2>Already have eval or benchmark results?</h2><p class="lead">ARCI can compare two files with test results. It also counts the runs that got no grade, for example because they crashed. Without them, a win may not be real. We compared 64 published results of Terminal-Bench, a public test for AI agents, each with every other. If you leave out the runs without a grade, one side clearly won in 1,330 of 2,016 comparisons. Each dot is one of these wins. In the red rings, 1&nbsp;in&nbsp;9, the missing grades could undo the win. Without the three results with the most gaps, it is 1&nbsp;in&nbsp;15. <a href="/research/missing-grades/">See how we counted</a></p></div>
   {{dots}}
-  <div class="next">{{dotsKey}}<p>ARCI tries every missing grade both ways, as a pass and as a fail. Then it answers “better”, “worse” or “cannot tell”.</p><a class="btn" href="/compare/">Compare two result files</a></div>
+  <div class="next">{{dotsKey}}<p>ARCI tries every missing grade both ways, as a pass and as a fail. Then it answers “better”, “worse” or “can’t tell yet”.</p><a class="btn" href="/compare/">Compare two result files</a></div>
 </section>
 
 <section id="limits">
-  <div class="hd"><h2>How far to trust it</h2><p class="lead">We checked ARCI in 51 comparisons of an agent from another project: real changes of its prompt and switches of its model, with a limit of 5 points. In 39 of them ARCI gave an answer. To check it, both versions did every task 30 more times, and none of the 39 was wrong. That is a good sign, not proof. The 33 “ship” answers were easy: the new version lost less than 2.5 points each time. All 6 “stop” answers come from comparisons that we added later. In the other 12, ARCI could not tell. That does not mean “fine”: in two of them the new version lost 9 and 11 points. <a href="/research/#real-changes">See the study</a></p></div>
+  <div class="hd"><h2>How far to trust it</h2><p class="lead">The 39 right decisions above are a good sign, not proof. The 33 “ship” answers were easy: the new version lost less than 2.5 points each time. All 6 “stop” answers come from comparisons that we added later. “Can’t tell yet” does not mean “fine”: ARCI said it for six versions that lost more than our limit. <a href="/research/#real-changes">See the study</a></p></div>
   <div class="lim">
     <div><h3>A wrong answer is unlikely, not impossible</h3><p>With the default settings, a whole test has at most a 1 in 40 chance of a wrong stop, and the same for a wrong ship. This holds only under conditions ARCI cannot check for you, such as rules fixed in advance, fresh runs that are independent across tasks and rounds, and versions that stay the same. <a href="https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/check-change.md#when-the-error-bound-applies">All the conditions</a></p></div>
     <div><h3>It only knows your tasks</h3><p>If you never test a job, it can break without ARCI noticing.</p></div>

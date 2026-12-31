@@ -154,7 +154,8 @@ dialog input{opacity:0;position:absolute;inset:0;width:100%;height:100%;cursor:p
 dialog label:hover,dialog label:focus-within{outline:2px solid var(--link)}
 #files{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 details{margin:17px 0 0}
-summary{cursor:pointer;font-weight:590;color:var(--link);padding:6px 0}
+:where(main,dialog) :where(p,li,small){max-width:38em}
+summary{cursor:pointer;font-weight:590;color:var(--link);padding-block:6px}
 code{font:13px/1.5 var(--mono);overflow-wrap:anywhere;white-space:pre-wrap}
 .command{position:relative;background:#f4f7fa;border-radius:10px;margin-bottom:13px;padding:13px 44px 13px 14px}
 .command button{position:absolute;right:5px;top:5px;width:36px;height:36px;border-radius:6px;color:var(--link)}
@@ -162,12 +163,13 @@ code{font:13px/1.5 var(--mono);overflow-wrap:anywhere;white-space:pre-wrap}
 .command button:focus{outline:2px solid currentColor}
 #openFile{width:100%}
 #importError{color:#a23708;font-weight:550}
+#importError.choice{color:inherit}
 .stack{display:grid;gap:9px}
 #trialDetail table{width:100%;text-align:center;border-collapse:collapse;font-size:14px}
 #trialDetail th,#trialDetail td{padding:7px;border-bottom:1px solid var(--border)}
 #trialDetail td .trial{margin-right:5px}
 #trialDetail>div{max-height:45vh;overflow:auto}
-#trialDetail thead{position:sticky;top:0;background:white}
+#trialDetail thead th{overflow-wrap:normal;position:sticky;top:0;z-index:1;background:white;border-bottom:0;box-shadow:inset 0 -1px var(--border)}
 @media(max-width:1080px){
  #legend button{font-size:13px;gap:4px}
  #legend b{font-size:15px}
@@ -190,7 +192,7 @@ code{font:13px/1.5 var(--mono);overflow-wrap:anywhere;white-space:pre-wrap}
  nav{order:3;width:100%;justify-content:center;height:50px}
 }
 @media(max-width:720px){
- #map{grid-template-columns:repeat(15,minmax(0,1fr));gap:4px}
+ #map{gap:4px}
  .mapPanel{padding:11px 15px}
  #mapCaption{font-size:13px}
  #mapDirection{font-size:12px;margin-bottom:10px}
@@ -230,7 +232,6 @@ code{font:13px/1.5 var(--mono);overflow-wrap:anywhere;white-space:pre-wrap}
  #legend button{font-size:11.5px;gap:3px}
  #legend b{font-size:14px}
  #legend i{font-size:12px;width:16px;height:17px}
- #map{grid-template-columns:repeat(12,minmax(0,1fr));gap:4px}
  .mapPanel{padding:7px 10px 12px;border-radius:13px}
  #legend{margin-top:6px}
  .tile{font-size:15px;min-height:21px}
@@ -250,7 +251,6 @@ code{font:13px/1.5 var(--mono);overflow-wrap:anywhere;white-space:pre-wrap}
  #local span{width:100%}
 }
 @media(max-width:385px){
- #map{grid-template-columns:repeat(10,minmax(0,1fr))}
  #legend{gap:7px}
  #legend i{background:none;width:auto;font-size:13px}
  #legend button{font-size:11px}

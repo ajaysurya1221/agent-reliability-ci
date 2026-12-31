@@ -87,7 +87,9 @@ export function checkPublication(folder) {
   assert(html.includes('href="https://github.com/ajaysurya1221/agent-reliability-ci/issues"'));
   assert(html.includes("<h1>"+paperTitle+"</h1>") && html.includes('name="citation_title" content="'+paperTitle+'"'));
   assert(html.includes('property="og:title" content="'+paperTitle+'"'));
-  assert.doesNotMatch(html,/citation_author|github\.com\/ajaysurya1221"|How much can you trust an AI agent leaderboard/);
+  assert.doesNotMatch(html,/citation_author|How much can you trust an AI agent leaderboard/);
+  // The paper names its maintainer without a profile link. The footer of the site has one, on every page.
+  assert.doesNotMatch(html.split("<footer")[0],/github\.com\/ajaysurya1221"/);
   const info = JSON.parse(html.match(/<script type="application\/ld\+json">(.*?)<\/script>/)[1]);
   assert.deepEqual(info.maintainer,maintainer);
   assert.deepEqual(info.isPartOf.maintainer,maintainer);
@@ -96,7 +98,8 @@ export function checkPublication(folder) {
   assert.equal(info.alternativeHeadline,subtitle);
   const methods = read("methods.md");
   assert(methods.startsWith("# "+paperTitle+"\n"));
-  for (const doc of [methods,html]) {
+  // The page links the maintainer's name, so its words are read without the tags.
+  for (const doc of [methods,html.replace(/<[^>]+>/g,"")]) {
     assert(doc.includes(subtitle) && doc.includes("Maintained by "+maintainer.name));
     assert(doc.includes("AI agents") && doc.includes("Independent human review is pending"));
   }

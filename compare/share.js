@@ -5,34 +5,35 @@ const ArciShare = (() => {
   const $ = id => document.getElementById(id);
   const url = "https://arci-switch.pages.dev/";
   const reproduction = "cd compare/fixture/support\narci verdict rule.yaml --baseline baseline.jsonl --candidate candidate.jsonl --json replay.json";
-  const pairs = c => `${c.losses} losses · ${c.wins} gains · ${c.ties} ties · ${c.errors} incomplete`;
+  const plural = (n, unit, many = unit + "s") => n + " " + (n === 1 ? unit : many);
+  const pairs = c => `${plural(c.losses, "loss", "losses")} · ${plural(c.wins, "gain")} · ${plural(c.ties, "tie")} · ${c.errors} incomplete`;
   function summary({comparison: c, record: r, local, counts, answer}) {
     if (local && answer) return ArciOpinion.summary(answer);
     if (!c) return {
-      title: "Recorded verdict · " + r.verdict,
-      score: `${r.pairs} pairs evaluated · ${r.taskCount} tasks`,
+      title: "Recorded answer · " + {PASS:"Ship", BLOCK:"Stop", INCONCLUSIVE:"Can’t tell yet", ERROR:"Error"}[r.verdict],
+      score: `${plural(r.pairs, "pair")} evaluated · ${plural(r.taskCount, "task")}`,
       counts: pairs(r),
       detail: `Round ${r.roundCount} of ${r.suppliedRounds} supplied · ${r.maxRounds} registered · Exit ${r.exitCode}`,
       scope: r.descriptive ? "Descriptive record. No error bound." : "Imported record. Timing, seal and assumptions unverified.",
-      notes: ["The browser did not recompute the verdict or check its provenance."]
+      notes: ["The browser did not compute this answer again or check where it comes from."]
     };
     const notes = c.errors ? [
-      `Baseline missing ${c.oldMissing}, errored ${c.oldErrors}. Candidate missing ${c.newMissing}, errored ${c.newErrors}.`
-    ] : ["A loss pairs a baseline success with a candidate failure. A gain reverses those outcomes."];
+      `Old version missing ${c.oldMissing}, errored ${c.oldErrors}. New version missing ${c.newMissing}, errored ${c.newErrors}.`
+    ] : ["A loss is a pair where the old version passed and the new one failed. A gain is the reverse."];
     if (!local) notes.push(
-      "Synthetic support example · Support A → Support B. Trial indices determine pairing.",
-      "The separate descriptive PASS used the first 178 pairs at a 10-point margin. Round two had cumulative totals of 11 losses, 10 gains and 157 ties. The remaining 267 pairs are excluded from that decision.",
-      "The rule was written after the runs. No error bound applies."
+      "Made-up support example · Support A → Support B. Trial indices determine pairing.",
+      "The separate recorded answer, ship, used the first 178 pairs and a limit of 10 points. After round two there were 11 losses, 10 gains and 157 ties. The other 267 pairs do not count in it.",
+      "The rule was written after the runs. It has no error guarantee."
     );
     return {
-      title: !local ? "Both passed 388 of 445. 20 task scores changed." : c.errors ? "Coverage is incomplete." :
+      title: !local ? "Both passed 388 of 445. 20 task scores changed." : c.errors ? "Some grades are missing." :
         `${counts.changed} of ${c.taskCount} task scores changed`,
-      score: c.errors ? `${c.pairs - c.errors} of ${c.pairs} pairs complete · Rates withheld` :
-        (local ? "Baseline " : "Support A  ") + c.oldPass + "/" + c.pairs +
-        (local ? "   →   Candidate " : "   →   Support B  ") + c.newPass + "/" + c.pairs,
+      score: c.errors ? `${c.pairs - c.errors} of ${plural(c.pairs, "pair")} complete · Rates withheld` :
+        (local ? "Old version " : "Support A  ") + c.oldPass + "/" + c.pairs +
+        (local ? "   →   New version " : "   →   Support B  ") + c.newPass + "/" + c.pairs,
       counts: `${counts.worse} lower · ${counts.better} higher · ${counts.same} unchanged` +
         (counts.errors ? " · " + counts.errors + " incomplete" : ""),
-      detail: `${c.pairs} pairs · ${pairs(c)}`,
+      detail: `${plural(c.pairs, "pair")} · ${pairs(c)}`,
       scope: c.errors ? "Incomplete tasks excluded from changes. Descriptive comparison." :
         "A single task can change by luck.",
       notes
@@ -55,13 +56,13 @@ const ArciShare = (() => {
     const status = document.createElement("span");
     status.setAttribute("role", "status");
     button.setAttribute("aria-label", "Copy " + text.split("\n")[0]);
-    button.textContent = "⧉";
+    button.dataset.sign = "copy";
     button.onclick = async () => {
       try {
         await navigator.clipboard.writeText(text);
-        button.textContent = "✓";
+        button.dataset.sign = "check";
         status.textContent = "Copied.";
-        setTimeout(() => { button.textContent = "⧉"; }, 1800);
+        setTimeout(() => { button.dataset.sign = "copy"; }, 1800);
       } catch {
         const range = document.createRange();
         range.selectNodeContents(code);
@@ -124,7 +125,7 @@ const ArciShare = (() => {
     line(higher + " higher", 259, 446, 32, 710, blue);
     line((tasks.length - lower - higher) + " unchanged", 467, 446, 32, 710, quiet);
     g.textAlign = "center";
-    tasks.forEach((task, i) => {
+    ArciInvestigation.changedFirst(tasks).forEach((task, i) => {
       const x = 782 + i % 10 * 36, y = 156 + Math.floor(i / 10) * 36;
       const change = Math.sign(task.newPass - task.oldPass);
       rect(x, y, 31, 31, change < 0 ? orange : change > 0 ? blue : "#dde5f0", 6);

@@ -43,8 +43,16 @@ export function fixture() {
   return {comparison: c, decision};
 }
 
+// A text arrow at the edge of a button or link sits low and small beside the words, and can wrap onto
+// a line of its own. The pages draw it instead (signs.css).
+const arrows = {"→":"right", "↓":"down", "↑":"up", "↗":"out", "←":"left"};
+export const signs = html => html.replace(/<(button|a)\b([^>]*)>((?:(?!<\/\1>)[\s\S])*)<\/\1>/g, (whole, tag, attributes, inside) => {
+  const found = inside.match(/^()\s*(←)\s*([\s\S]*)$/) || inside.match(/^([\s\S]*?)\s*(?:<span>)?([→↓↑↗])(?:<\/span>)?\s*()$/);
+  return found ? `<${tag}${attributes} data-arrow="${arrows[found[2]]}">${found[1]}${found[3]}</${tag}>` : whole;
+});
+
 // Render stored estimates. The browser never simulates or searches caps.
-function exampleRows() {
+export function exampleRows() {
   const record = read("fixture/plan-89.json");
   assert.equal(hash(record), "a82e0aed97fef1dd8a4ec58ba80e24a8cd7f0396b3a9984172d0d292647c2dd4");
   const {schema, rule, scenarios, target, differ} = JSON.parse(record);
@@ -58,7 +66,7 @@ function exampleRows() {
   };
   return scenarios[1].rows.map((row,i) => {
     assert.equal(row.cap, scenarios[0].rows[i].cap);
-    return '<tr><th scope="row">' + row.cap + '</th><td>' + row.max_task_runs + '</td><td>' +
+    return '<tr><th scope="row">' + row.cap + '</th><td>' + row.max_task_runs.toLocaleString('en-US') + '</td><td>' +
       rate(scenarios[0].rows[i].PASS) + '</td><td>' + rate(row.BLOCK) + '</td><td>' +
       rate(row.INCONCLUSIVE) + '</td></tr>';
   }).join("\n");
@@ -83,7 +91,7 @@ export function build(start = "compare") {
     : ["ARCI Plan · How many agent evaluations do I need?", "Plan a fresh comparison for your suite, one workflow or selected tasks. Check the budget and generate a local planning command."];
   const mark = "data:image/svg+xml;base64," + Buffer.from(read("../docs/assets/mark.svg")).toString("base64");
   const demo = sample();
-  const modules = ["data.js", "planner.js", "share.js", "switch-math.js", "switch-plans.js",
+  const modules = ["fields.js", "data.js", "planner.js", "share.js", "switch-math.js", "switch-plans.js",
     "switch-brief.js", "switch.js", "investigation.js", "recheck.js", "onboarding.js",
     "second-opinion.js", "second-opinion-view.js",
     ...(site ? ["site.js"] : []), "app.js"];
@@ -93,14 +101,14 @@ export function build(start = "compare") {
   const values = {
     COVERAGE: coverage(),
     SCRIPT: script, STYLE: ["inter.css", "style.css", "coverage.css", "planner.css", "switch.css",
-      ...(site ? ["site.css"] : []), "investigation.css", "recheck.css", "onboarding.css", "second-opinion.css"].map(read).join("\n"),
+      ...(site ? ["site.css"] : []), "investigation.css", "recheck.css", "onboarding.css", "second-opinion.css", "signs.css"].map(read).join("\n"),
     ONBOARDING: read("onboarding.html").replace("{{VERSION}}", version),
     FILES: read("second-opinion-files.html").trimEnd(),
     KINDS: read("second-opinion-kinds.html").trimEnd(),
     OPINION: read("second-opinion.html").trimEnd(),
     CONTRAST: read("contrast.html"),
     SWITCH: read("switch.html").replace("{{SCENARIOS}}", site ?
-      '<div class="scenarios"><button class="txt" data-story="experiment">Explore the ₹98,000 example</button>' +
+      '<div class="scenarios"><button class="txt" data-story="experiment">Explore the $98,000 example</button>' +
       '<button class="txt" data-story="quick">Quick estimate</button><button class="txt" data-story="memo">Sample report</button></div>' : ""),
     LANDING: site ? read("site.html").replace("{{CONTACT}}", enquiry) : "",
     INTAKE: site ? '<p>Google Forms stores your reply address and selections for the maintainer until manually deleted. Your results stay here.</p>' +
@@ -115,11 +123,13 @@ export function build(start = "compare") {
     PLANNER: read("planner.html").replace("{{FORECAST}}", exampleRows()) + read("recheck.html").replace("{{VERSION}}", version),
     URL: canonical, REPO: repo, VERSION: version, HASH: hash(script, "base64"), START: start
   };
-  const page = read("page.html").replace(/\{\{([A-Z]+)\}\}/g, (_, token) => {
+  const fill = (_, token) => {
     assert(Object.hasOwn(values, token), "Unknown template key " + token);
     return values[token];
-  });
-  return page;
+  };
+  // The arrows belong to the page's own markup. The script and the style come in afterwards.
+  const late = /\{\{(SCRIPT|STYLE)\}\}/g;
+  return signs(read("page.html").replace(/\{\{(?!SCRIPT|STYLE)([A-Z]+)\}\}/g, fill)).replace(late, fill);
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

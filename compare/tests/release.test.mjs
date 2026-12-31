@@ -26,6 +26,15 @@ test("Compare shows the difference between one miss and none at the import limit
   const line = read("app.js").split("\n").find(line => line.includes("const percent ="));
   const format = runInNewContext(line + "\npercent");
   assert.deepEqual([0,1,99999,100000].map(n=>format(n/100000)),["0%","0.001%","99.999%","100%"]);
+  // Few runs do not carry three decimals.
+  assert.deepEqual([format(1/3,3),format(388/445,445),format(1/3,900),format(.5,2)],["33.3%","87.2%","33.33%","50%"]);
+});
+
+test("a field understands the common spellings of a number", () => {
+  const {tidy} = runInNewContext(read("fields.js") + "\nArciFields", {});
+  const told = {"1,000":"1000", "12,345,678.5":"12345678.5", "1,5":"1.5", "0,05":"0.05", "85%":"85", "85 %":"85", "$2":"2", "€ 1,000":"1000", " 7 ":"7", "3,":"3",
+    "1.5":"1.5", "":"", "-4":"-4", "1e3":"1e3", "1,00,000":"1,00,000", "ten":"ten"};
+  for (const [typed, meant] of Object.entries(told)) assert.equal(tidy(typed), meant, typed);
 });
 
 test("all 201 allocations preserve successes and inference spend, but change recovery costs", () => {
@@ -116,7 +125,7 @@ test("single-grade advice agrees with exhaustive rescoring, including ties and m
 test("all public builds and guides keep service pricing out of the free review", () => {
   // Model costs and the worked examples are still essential inputs and outputs.
   // Check the old service prices and sales instructions, not all currency values.
-  const price = /₹\s*(?:4,?500|18,?500|31,?500)\b|(?:US)?\$\s*(?:49|200|339|539)\b(?!,\d)|(?:review|implementation)(?: costs)?\s*[·:–-]?\s*₹50,?000\b/i;
+  const price = /[₹$]\s*(?:4,?500|18,?500|31,?500)\b|(?:US)?\$\s*(?:49|200|339|539)\b(?!,\d)|(?:review|implementation)(?: costs)?\s*[·:–-]?\s*[₹$]50,?000\b/i;
   const sales = /request(?:Money|Tier)|quote currency|private (?:quote|invoice)|after payment|how to pay|pay privately|review fees?|prior fees|comprehensive (?:release )?review|optional CI implementation/i;
   function check(text, name) {
     const stale = text.match(price) || text.match(sales);
@@ -129,7 +138,7 @@ test("all public builds and guides keep service pricing out of the free review",
     assert.match(dialog, /\bfree\b[^<]{0,50}\breview/i, mode);
     assert.match(dialog, /\b(?:ten|10)\b/i, mode);
     assert.match(dialog, /\b48 hours\b/i, mode);
-    assert.match(dialog, /₹6,000/, "Retain the sample scenario");
+    assert.match(dialog, /\$6,000/, "Retain the sample scenario");
   }
   for (const file of ["../README.md","README.md","space.md","../docs/compare/review.md","../docs/compare/sample.md"]) {
     check(read(file), file);

@@ -28,8 +28,8 @@ test("at three units per execution the two plans break even at exactly two units
   const cheaper = price("1.999999"), dearer = price("2.000001");
   assert.equal(cheaper.all - cheaper.sub, 258n);
   assert.equal(dearer.sub - dearer.all, 258n);
-  assert.match(costMessage(cheaper, "USD"), /US\$0\.000258 less/);
-  assert.match(costMessage(dearer, "USD"), /US\$0\.000258 more/);
+  assert.match(costMessage(cheaper, "USD"), / \$0\.000258 less/);
+  assert.match(costMessage(dearer, "USD"), / \$0\.000258 more/);
   assert.match(costMessage(dearer, "USD"), /over budget/);
   assert.equal(price("0").sub, 2421000000n);
 });
@@ -75,9 +75,9 @@ test("summary is rebuilt from live scope and comparison counts alone", () => {
   assert.match(text, /13 declined, 11 improved/);
   assert.match(text, /3 previously successful tasks/);
   assert.match(text, /10 observed differences/);
-  assert.match(text, /Selected tasks: 3\n- Maximum command launches: 269\n- Maximum task executions: 807/);
+  assert.match(text, /Selected tasks: 3\n- Maximum command launches: 269\n- Maximum task runs: 807/);
   assert.match(summary(c, 1), /Selected tasks: 1\n- Maximum command launches: 801/);
-  assert.doesNotMatch(text, /windows|dna-|raman|https|₹|US\$/);
+  assert.doesNotMatch(text, /windows|dna-|raman|https|₹|\$/);
   const row = outcome => JSON.stringify({task_id: "secret-task-file", outcome, note: "private-credential"});
   const privateCase = data.compare(row("pass"), row("fail"));
   const handoff = summary(privateCase, 1);

@@ -1,0 +1,17 @@
+<section class="quick" id="quick-plan" aria-labelledby="quick-says">
+   <form class="quick-ask">
+    <label><span>Tasks in your test</span><input id="quick-tasks" type="number" min="1" max="5000" value="20" inputmode="numeric" autocomplete="off"></label>
+    <label><span>Tasks that pass today, in 100</span><input id="quick-rate" type="number" min="1" max="100" value="95" inputmode="numeric" autocomplete="off"></label>
+    <label><span>Largest drop you accept, in points</span><input id="quick-limit" type="number" min="1" max="50" value="10" inputmode="numeric" autocomplete="off"></label>
+    <label><span>Drop that must not slip through, in points</span><input id="quick-loss" type="number" min="2" max="100" value="20" inputmode="numeric" autocomplete="off"></label>
+    <label><span>Rounds, at most</span><input id="quick-rounds" type="number" min="1" max="500" value="20" inputmode="numeric" autocomplete="off"></label>
+   </form>
+   <div class="quick-out">
+    <h2 id="quick-says" aria-live="polite">An example with 20 tasks</h2>
+    <div id="quick-rows"></div>
+    <div class="quick-end"><p id="quick-cost"></p><a class="btn" id="quick-go" href="/#own" data-leaves>Set up this test</a></div>
+   </div>
+   <p class="quick-note">This is a forecast for ARCI’s default rule. We play each case <span id="quick-games">600</span> times with made-up results: every task passes equally often, and all runs are independent. Real tests can do better or worse.</p>
+  </section>
+  <div class="more-plans"><h2>More ways to plan</h2>
+   <p>ARCI also has an optional rule with two limits, one for stop and one for ship. The planners below are for that rule, for one workflow, or for tasks you picked. In the command and in its output, ship is <code>PASS</code>, stop is <code>BLOCK</code> and can’t tell yet is <code>INCONCLUSIVE</code>.</p></div>

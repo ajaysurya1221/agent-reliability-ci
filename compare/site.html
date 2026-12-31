@@ -3,19 +3,19 @@
   <button class="txt back" data-view="switch">← Switch worksheet</button>
   <section class="s-intro" aria-label="Switching AI models">
    <div class="s-story">
-    <p class="s-kicker">Fictional support example</p>
-    <h1>Same success rate.<br>Same AI bill.<br><em>₹98,000 apart.</em></h1>
-    <p>See what the average hides. Both systems here resolve 95.4% of requests. System B misses 200 more billing questions and 200 fewer FAQs each month. Each billing mistake costs ₹490 more to fix.</p>
+    <p class="s-kicker">Made-up example</p>
+    <h1>Same success rate.<br>Same AI bill.<br><em>$98,000 apart.</em></h1>
+    <p>See what the average hides. Both systems here resolve 95.4% of requests. System B misses 200 more billing questions and 200 fewer FAQs each month. Each billing mistake costs $490 more to fix.</p>
     <div class="s-line"><a class="s-button" href="#quick">Try your numbers <span>↓</span></a><button class="txt" data-view="overview">Back to comparison →</button></div>
     <small>Free · Open source · Private by design</small>
     <small>Runs in your browser. No signup or file uploads.</small>
    </div>
    <div class="s-board" id="experiment" tabindex="-1">
-    <div class="s-caption"><b>Monthly cost</b><span>Fictional support example</span></div>
+    <div class="s-caption"><b>Monthly cost</b><span>FAQ and billing example</span></div>
     <div class="s-key"><span>AI bill</span><span>FAQ fixes</span><span>Billing fixes</span></div>
-    <div class="s-row"><b>System A</b><strong>₹656,000</strong></div>
+    <div class="s-row"><b>System A</b><strong>$656,000</strong></div>
     <div class="s-track" aria-hidden="true"><i></i><i></i><i></i></div>
-    <div class="s-row"><b id="systemB">System B</b><strong id="totalB">₹754,000</strong></div>
+    <div class="s-row"><b id="systemB">System B</b><strong id="totalB">$754,000</strong></div>
     <div class="s-track" aria-hidden="true"><i></i><i id="faqBar"></i><i id="billBar"></i></div>
     <div class="s-adjust">
      <label for="mix">Shift failures from FAQs to billing <output id="shift" for="mix">200</output></label>
@@ -23,20 +23,20 @@
      <div class="s-ends"><button data-shift="0">0 · Like A</button><button data-shift="172">First loss vs today</button><button data-shift="200">200 · Like B</button></div>
     </div>
     <div class="s-read" aria-live="polite" aria-atomic="true">
-     <div>Extra cost vs A<strong id="delta">₹98,000</strong></div>
-     <div>Savings vs today<strong id="saving">−₹14,000</strong></div>
+     <div>Extra cost vs A<strong id="delta">$98,000</strong></div>
+     <div>Savings vs today<strong id="saving">−$14,000</strong></div>
     </div>
    </div>
   </section>
   <details class="s-method">
    <summary>Check the arithmetic and assumptions</summary>
    <div class="s-half">
-    <div><h3>100,000 requests each month</h3><p>Today’s model solves 95% in each queue. The AI bill is ₹200,000. Add 4,000 FAQ fixes at ₹10 and 1,000 billing fixes at ₹500 for a ₹740,000 total.</p>
-    <p>Both alternatives spend ₹120,000 on AI and resolve 95,400 requests. System A leaves 3,600 FAQs and 1,000 billing cases unresolved. It saves ₹84,000 a month. System B leaves 3,400 FAQs and 1,200 billing cases unresolved. It costs ₹14,000 more than today.</p></div>
+    <div><h3>100,000 requests each month</h3><p>Today’s model solves 95% in each queue. The AI bill is $200,000. Add 4,000 FAQ fixes at $10 and 1,000 billing fixes at $500 for a $740,000 total.</p>
+    <p>Both alternatives spend $120,000 on AI and resolve 95,400 requests. System A leaves 3,600 FAQs and 1,000 billing cases unresolved. It saves $84,000 a month. System B leaves 3,400 FAQs and 1,200 billing cases unresolved. It costs $14,000 more than today.</p></div>
     <div><h3>At the selected position</h3><p id="mixMath"></p><p id="mixStress"></p>
     <p>Totals assume no transition costs. These are scenarios with assumed prices and fixed outcomes. They give no statistical clearance.</p></div>
    </div>
-   <p>The intended rule sends 80,000 FAQs to the ₹1 model and 20,000 billing cases to the ₹2 model. Each alternative sends 200 the other way in each queue. Both agree with the rule 99.6% of the time. Different requests get misrouted. This example varies the consequences of those mistakes, keeping the number fixed.</p>
+   <p>The intended rule sends 80,000 FAQs to the $1 model and 20,000 billing cases to the $2 model. Each alternative sends 200 the other way in each queue. Both agree with the rule 99.6% of the time. Different requests get misrouted. This example varies the consequences of those mistakes, keeping the number fixed.</p>
    <p>For a real change, compare the actual systems by workflow. Knowing only routing agreement and average scores is insufficient. Decide the routing rule before seeing outcomes, then evaluate it on fresh traffic.</p>
   </details>
   <section id="quick" class="s-section">
@@ -45,12 +45,12 @@
      <h2>How many extra failures would erase the savings?</h2>
      <p>Start with one type of work. Include retries and tools in each request price. Count the extra cost of fixing a failure once.</p>
      <div class="s-fields">
-      <label>Monthly requests<input id="q-volume" inputmode="numeric" maxlength="20" autocomplete="off" value="100000"></label>
-      <label>Cost per failure<input id="q-failure" inputmode="decimal" maxlength="26" autocomplete="off" value="50"></label>
-      <label>Current price / request<input id="q-current" inputmode="decimal" maxlength="26" autocomplete="off" value="2"></label>
-      <label>New price / request<input id="q-candidate" inputmode="decimal" maxlength="26" autocomplete="off" value="1"></label>
+      <label><span>Monthly requests</span><input id="q-volume" inputmode="numeric" maxlength="20" autocomplete="off" value="100000"></label>
+      <label><span>Cost per failure</span><input id="q-failure" inputmode="decimal" maxlength="26" autocomplete="off" value="50"></label>
+      <label><span>Current price / request</span><input id="q-current" inputmode="decimal" maxlength="26" autocomplete="off" value="2"></label>
+      <label><span>New price / request</span><input id="q-candidate" inputmode="decimal" maxlength="26" autocomplete="off" value="1"></label>
      </div>
-     <div class="s-line"><label>Currency <select id="q-unit" autocomplete="off"><option>INR</option><option>USD</option><option>EUR</option><option>GBP</option></select></label><small>Units only, no conversion</small><button id="q-reset">Reset</button></div>
+     <div class="s-line"><label>Currency <select id="q-unit" autocomplete="off"><option>USD</option><option>EUR</option><option>GBP</option><option>INR</option></select></label><small>Units only, no conversion</small><button id="q-reset">Reset</button></div>
     </div>
     <div class="s-quick-result">
      <h3>First monthly loss</h3><div id="q-result" role="status"></div>
@@ -64,17 +64,17 @@
   <section id="memo" class="s-section">
    <div class="s-caption"><p class="s-kicker">02 &nbsp; / &nbsp; Sample report</p><button id="printSample">Print or save PDF ↗</button></div>
    <article id="paper">
-    <div class="s-caption"><b>ARCI Switch &nbsp; / &nbsp; Decision memo</b><span>Synthetic support workflow</span></div>
+    <div class="s-caption"><b>ARCI Switch &nbsp; / &nbsp; Sample report</b><span>Account recovery example</span></div>
     <h2>Hold the switch. Verify account recovery first.</h2>
-    <p>Both models passed 388 of 445 trials. The replacement could save ₹6,000 a month, but it failed all five attempts at required account recovery. The current setup failed twice. Neither clears the requirement. Use a verified fallback or pause this workflow.</p>
+    <p>Both models passed 388 of 445 trials. The replacement could save $6,000 a month, but it failed all five attempts at required account recovery. The current setup failed twice. Neither clears the requirement. Use a verified fallback or pause this workflow.</p>
     <div class="s-note">Synthetic support grades · Fictional rollout, prices and requirements</div>
     <div class="s-half">
      <div><h3>What changed</h3><p>Compared with Support A, Support B scored lower on 11 tasks, higher on nine and the same on 69. On account recovery the count went from 3/5 to 0/5. All grades are invented for this example.</p>
-      <h3>What still favours a switch</h3><p>At 45,000 requests a month, a ₹1 price cut saves ₹45,000. Other workflows save ₹3,000 in recovery. The extra 600 recovery failures cost ₹42,000. Total monthly spend falls from ₹173,000 to ₹167,000 before setup.</p></div>
-     <div><h3>What could reverse the savings</h3><p>Check one baseline failure against the rubric. A hypothetical change from 3/5 to 4/5 reduces baseline costs by 1,000 × ₹70 ÷ 5 = ₹14,000. The switch would then cost ₹8,000 extra per month. The recorded grades stay unchanged. At the original grades, ₹80 per recovery failure erases the savings.</p>
+      <h3>What still favours a switch</h3><p>At 45,000 requests a month, a $1 price cut saves $45,000. Other workflows save $3,000 in recovery. The extra 600 recovery failures cost $42,000. Total monthly spend falls from $173,000 to $167,000 before setup.</p></div>
+     <div><h3>What could reverse the savings</h3><p>Check one failure of the current model against the rubric. A hypothetical change from 3/5 to 4/5 lowers its costs by 1,000 × $70 ÷ 5 = $14,000. The switch would then cost $8,000 extra per month. The recorded grades stay unchanged. At the original grades, $80 per recovery failure erases the savings.</p>
       <h3>Next check before release</h3><p>Test account recovery from the reset request through a successful sign-in. Keep a tested fallback until it works.</p></div>
     </div>
-    <p class="s-note">The average-score test stopped at 178 pairs with a tolerance of ten percentage points. We set the rule after seeing the results, so this PASS carries no error guarantee. It cannot clear a required task. Five trials do not establish production reliability.</p>
+    <p class="s-note">The average-score test stopped at 178 pairs with a tolerance of ten percentage points. We set the rule after seeing the results, so this answer, ship, carries no error guarantee. It cannot clear a required task. Five trials do not establish production reliability.</p>
     <div class="s-print-source"><a href="https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/compare/sample.md" rel="noopener noreferrer">Source data and calculations</a><a href="https://arci-switch.pages.dev/#memo" rel="noopener noreferrer">arci-switch.pages.dev/#memo</a></div>
    </article>
    <div class="s-line"><button id="reprice">Recreate the calculation →</button><a href="https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/compare/sample.md" target="_blank" rel="noopener noreferrer">Full method and data ↗</a></div>

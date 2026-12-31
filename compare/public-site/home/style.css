@@ -11,17 +11,25 @@ html:not(.js) :is(.pick, #limit, #copy, [data-copy], .step button) {
   display: none;
 }
 
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+/* The text and the panel give the first screen its height. The picture lies behind them. */
 .hero {
   position: relative;
-  height: clamp(770px, 100vh, 1080px);
+  display: grid;
+  grid-template-rows: 1fr auto;
+  min-height: clamp(770px, 100vh, 1080px);
   overflow: hidden;
 }
 .say {
-  position: absolute;
+  position: relative;
   z-index: 2;
-  left: var(--edge);
-  top: 76px;
-  bottom: calc(var(--dock, 240px) - 16px);
+  margin: 76px 0 36px var(--edge);
   width: min(47vw, 860px);
   display: flex;
   flex-direction: column;
@@ -36,7 +44,7 @@ h1 {
   max-width: 7.4em;
 }
 .say > p {
-  font-size: clamp(19px, 1.5vw, 25px);
+  font-size: var(--lead);
   line-height: 1.45;
   margin: 22px 0 26px;
   max-width: 28em;
@@ -103,7 +111,7 @@ h1 {
   stroke-opacity: 0.5;
 }
 .word {
-  font-size: clamp(28px, 3.3vw, 60px);
+  font-size: clamp(min(28px, 8.75vw), 3.3vw, 60px);
   font-weight: 600;
   letter-spacing: -0.045em;
   opacity: 0.65;
@@ -179,9 +187,6 @@ h1 {
   font-weight: 650;
   display: none;
 }
-.tip.tap {
-  pointer-events: auto !important;
-}
 .tip.tap button {
   display: block;
 }
@@ -194,9 +199,8 @@ h1 {
   color: #fff;
   border-radius: 16px;
   padding: 15px 18px;
-  font-size: 15.5px;
+  font-size: 16px;
   line-height: 1.42;
-  pointer-events: none;
   box-shadow: 0 24px 50px -18px #071c2899;
 }
 .tip b {
@@ -207,11 +211,9 @@ h1 {
   color: #a9c1cb;
 }
 .dock {
-  position: absolute;
+  position: relative;
   z-index: 3;
-  left: var(--edge);
-  right: var(--edge);
-  bottom: clamp(20px, 3.4vh, 40px);
+  margin: 0 var(--edge) clamp(20px, 3.4vh, 40px);
   display: grid;
   grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.98fr) minmax(0, 1.12fr);
   background: #ffffffec;
@@ -221,9 +223,6 @@ h1 {
   box-shadow:
     0 0 0 1px #ffffffb0 inset,
     0 30px 70px -34px #0a223066;
-}
-.dock {
-  min-height: 182px;
 }
 .dock > div {
   padding: 22px clamp(20px, 2.2vw, 36px) 22px;
@@ -244,17 +243,37 @@ h1 {
   font-size: 16px;
   line-height: 1.42;
 }
+/* The longest text that a place can hold stands there unseen, so the panel keeps its height. */
+.keeps {
+  display: grid;
+}
+.keeps > *,
+.keeps::before,
+.keeps::after {
+  grid-area: 1 / 1;
+}
+.keeps::before,
+.keeps::after {
+  content: attr(data-most);
+  visibility: hidden;
+}
+.keeps::before { /* a second long text, a little narrower, since others can break in worse places */
+  content: attr(data-or);
+  padding-right: 1.2em;
+}
 .dock .lab {
   display: block;
-  font-size: 17px;
+  font-size: 16px;
   font-weight: 650;
   line-height: 1.3;
 }
+#lv { /* one digit takes the room of two, so the panel keeps its height */
+  display: inline-block;
+  width: 1.25em;
+  text-align: center;
+}
 .dock .lab.eg {
   display: none;
-}
-.dock .lab output {
-  font-size: 1em;
 }
 .pick {
   display: inline-flex;
@@ -345,9 +364,152 @@ section:last-child {
   padding-bottom: clamp(84px, 10vw, 176px);
 }
 .lead {
-  font-size: clamp(19px, 1.5vw, 24px);
+  font-size: var(--lead);
   line-height: 1.46;
   max-width: 30em;
+}
+/* The proof. Sea green left of the limit and red right of it, as in the first picture. */
+.proof {
+  padding-block: clamp(76px, 8vw, 140px) clamp(48px, 5vw, 88px);
+  background: linear-gradient(90deg, #d3f3e9 0, #f0faf7 40%, #fff 56%, #fff1ed 66%, #ffcdbf);
+}
+/* The second sentence stays in one piece: "Not one was wrong." */
+.proof h2 {
+  font-size: clamp(62px, 6.88vw, 130px);
+  line-height: 0.98;
+  letter-spacing: -0.048em;
+}
+.proof h2 span {
+  display: inline-block;
+}
+.proof .hd {
+  grid-template-columns: minmax(0, 1.85fr) minmax(0, 1fr);
+  align-items: end;
+}
+.after {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 14px 40px;
+  margin-top: clamp(14px, 1.6vw, 28px);
+}
+.after p {
+  max-width: 45em;
+}
+.after a {
+  font-weight: 600;
+}
+.ring {
+  display: inline-block;
+  width: 15px;
+  height: 15px;
+  margin-right: 9px;
+  vertical-align: -2px;
+  border: 2.5px solid #5b7180;
+  border-radius: 50%;
+  background: #fff;
+}
+.tested {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+  gap: 56px clamp(40px, 6vw, 110px);
+  margin-top: clamp(32px, 4vw, 64px);
+}
+.tested h3 {
+  font-size: var(--h3);
+  font-weight: 600;
+  letter-spacing: -0.028em;
+  margin-bottom: 7px;
+}
+.tested p {
+  max-width: 38em;
+}
+.duel .stop {
+  color: var(--stop);
+}
+.duel {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 28px clamp(24px, 3.4vw, 60px);
+  margin: clamp(24px, 2.6vw, 42px) 0 clamp(18px, 1.8vw, 28px);
+}
+.duel b {
+  display: block;
+  margin-top: 12px;
+  font-size: clamp(30px, 3.1vw, 54px);
+  font-weight: 600;
+  letter-spacing: -0.04em;
+  line-height: 1.12;
+}
+.hundred {
+  display: block;
+  width: 100%;
+  fill: none;
+  stroke: #b9c8cf;
+  stroke-width: 11.4;
+  stroke-linecap: round;
+  stroke-dasharray: 0 17;
+}
+.hundred .red {
+  stroke: var(--red);
+}
+.tested .fine,
+.facts p {
+  color: var(--soft);
+}
+/* Two bars on a scale that ends at the limit. */
+.kept {
+  margin: clamp(24px, 2.6vw, 42px) 0 clamp(18px, 1.8vw, 28px);
+  border-right: 3px dotted var(--ink);
+}
+.kept p {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: baseline;
+  gap: 4px 16px;
+  max-width: none;
+  padding-bottom: 20px;
+}
+.kept b {
+  padding-right: 16px;
+  font-size: clamp(22px, 1.9vw, 32px);
+  font-weight: 600;
+  letter-spacing: -0.03em;
+}
+.kept i {
+  grid-column: 1 / -1;
+  height: 14px;
+  border-radius: 0 7px 7px 0;
+  background: var(--ink);
+}
+.kept .most {
+  display: block;
+  padding: 0 16px 0 0;
+  text-align: right;
+  font-weight: 650;
+}
+.facts {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(28px, 2.6vw, 44px) clamp(32px, 4.4vw, 84px);
+  margin-top: clamp(8px, 1.6vw, 28px);
+}
+@media (max-width: 899px) {
+  .proof h2 {
+    font-size: clamp(34px, calc(12.4vw - 5.6px), 62px);
+  }
+  .proof .hd,
+  .tested,
+  .facts {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 699px) {
+  .duel {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 /* The focus ring is dark, so it needs another colour on the dark panels. */
 .night,
@@ -356,6 +518,7 @@ section:last-child {
   --ring: #fff;
 }
 .night {
+  margin-top: clamp(84px, 9vw, 150px);
   background: var(--deep) radial-gradient(90% 120% at 22% 62%, #103b4c 0, #0a2836 38%, var(--deep) 78%);
   color: #fff;
   padding-bottom: clamp(72px, 8vw, 140px);
@@ -383,7 +546,7 @@ section:last-child {
   margin-top: clamp(40px, 5vw, 84px);
 }
 .dots p {
-  font-size: 17px;
+  font-size: inherit;
   color: #c3d6de;
   margin-bottom: 8px;
 }
@@ -454,7 +617,7 @@ section:last-child {
   height: var(--down);
 }
 .ask {
-  font-size: clamp(26px, 2.35vw, 40px);
+  font-size: var(--mid);
   font-weight: 500;
   letter-spacing: -0.035em;
   line-height: 1.14;
@@ -462,7 +625,7 @@ section:last-child {
 .cond {
   color: #a9c1cb;
   margin-top: 14px;
-  font-size: 17px;
+  font-size: 16px;
   line-height: 1.42;
   max-width: 22em;
 }
@@ -486,7 +649,7 @@ section:last-child {
 .runs h3 span {
   font-weight: 500;
   color: #a9c1cb;
-  font-size: 17px;
+  font-size: 16px;
   letter-spacing: 0;
 }
 .runs ol {
@@ -536,7 +699,7 @@ section:last-child {
 }
 .runs em {
   font-style: normal;
-  font-size: 17px;
+  font-size: 16px;
   line-height: 1.4;
   display: block;
   margin-top: 2px;
@@ -562,7 +725,7 @@ section:last-child {
 .runs .note {
   padding: 0;
   align-self: start;
-  font-size: clamp(20px, 1.65vw, 27px);
+  font-size: var(--lead);
   line-height: 1.3;
   font-weight: 500;
   letter-spacing: -0.022em;
@@ -578,8 +741,8 @@ section:last-child {
   display: flex;
   align-items: center;
   gap: 14px;
-  margin-top: 26px;
-  font-size: 17px;
+  margin-top: 30px;
+  font-size: inherit;
 }
 .step button {
   width: 52px;
@@ -612,7 +775,7 @@ section:last-child {
 }
 
 .part {
-  font-size: clamp(21px, 1.75vw, 28px);
+  font-size: var(--h3);
   font-weight: 600;
   letter-spacing: -0.022em;
   margin-top: clamp(40px, 4.6vw, 76px);
@@ -647,6 +810,10 @@ section:last-child {
 .demo pre {
   font: 500 15px/1.7 var(--mono);
   white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+[data-v] {
+  overflow-wrap: anywhere;
 }
 .demo .btn,
 .cmd .btn {
@@ -665,17 +832,23 @@ section:last-child {
   display: block;
 }
 .seen p {
-  font-size: 15.5px;
+  font-size: 16px;
   color: var(--soft);
   margin-bottom: 8px;
 }
 .demo > p {
   grid-column: 1/-1;
+  max-width: 44em;
   margin-top: 14px;
   color: var(--soft);
 }
+/* Links from other places lead here. */
+#own,
+#not-a-developer {
+  scroll-margin-top: 28px;
+}
 .fill {
-  font-size: clamp(23px, 2.35vw, 40px);
+  font-size: var(--mid);
   font-weight: 500;
   letter-spacing: -0.024em;
   line-height: 1.62;
@@ -693,7 +866,7 @@ section:last-child {
   font-weight: 600;
   letter-spacing: -0.024em;
   color: var(--ship);
-  background: linear-gradient(currentColor, currentColor) 0 94%/100% 2.5px no-repeat;
+  background: linear-gradient(currentColor, currentColor) 0 calc(50% + 0.56em) / 100% 2.5px no-repeat;
   cursor: pointer;
   line-height: 1.1;
 }
@@ -703,7 +876,7 @@ section:last-child {
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='m1 1 5 5 5-5' fill='none' stroke='%23007a66' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
   background-repeat: no-repeat;
   background-position:
-    0 94%,
+    0 calc(50% + 0.56em),
     right 0.06em center;
   background-size:
     100% 2.5px,
@@ -729,6 +902,26 @@ section:last-child {
 }
 .fill input[aria-invalid="true"] {
   color: var(--stop);
+}
+/* What is wrong stands right under the sentence, with a sign beside the colour. */
+.wrong {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin-top: 16px;
+  max-width: 44em;
+  color: var(--stop);
+  font-weight: 650;
+}
+.wrong::before {
+  content: "!";
+  flex: none;
+  width: 24px;
+  border-radius: 50%;
+  background: var(--stop);
+  color: #fff;
+  text-align: center;
+  line-height: 24px;
 }
 .make {
   display: grid;
@@ -827,8 +1020,13 @@ section:last-child {
   border-color: var(--coral);
   background: #ff857b33;
 }
-.must {
+.notes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 27em), 1fr));
+  gap: 12px;
   margin: 14px clamp(22px, 2.2vw, 36px) 0;
+}
+.must {
   padding: 14px 18px;
   border-radius: 14px;
   background: #ffffff10;
@@ -848,7 +1046,7 @@ section:last-child {
   margin: 18px clamp(22px, 2.2vw, 36px) 0;
 }
 .bar p {
-  font-size: 15.5px;
+  font-size: 16px;
   line-height: 1.42;
   color: #a9c1cb;
   max-width: 30em;
@@ -874,7 +1072,7 @@ section:last-child {
   box-shadow: 0 0 0 1px #0a223012;
 }
 .three h3 {
-  font-size: clamp(28px, 2.6vw, 44px);
+  font-size: var(--mid);
   font-weight: 500;
   letter-spacing: -0.04em;
   margin: 22px 0 8px;
@@ -897,23 +1095,68 @@ code {
 .also b {
   color: var(--ink);
 }
-.also + details.also {
-  margin-top: 14px;
+/* What just some readers need is one fold-out each. */
+.more {
+  margin-top: clamp(36px, 4vw, 64px);
+  border-top: 1.5px solid var(--ink);
 }
-.also summary {
-  width: fit-content;
-  color: var(--ink);
+.more details {
+  border-bottom: 1px solid var(--line);
+}
+.more summary {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  padding: 18px 0;
+  font-size: var(--lead);
   font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+  list-style: none;
   cursor: pointer;
 }
-.also pre {
-  margin-top: 14px;
+.more summary::-webkit-details-marker {
+  display: none;
+}
+.more summary::after {
+  content: "";
+  flex: none;
+  width: 11px;
+  height: 11px;
+  margin: 0 6px 6px 0;
+  border: solid currentColor;
+  border-width: 0 2.4px 2.4px 0;
+  transform: rotate(45deg);
+  transition: transform 0.2s;
+}
+.more [open] > summary::after {
+  margin-bottom: -6px;
+  transform: rotate(225deg);
+}
+.more summary:hover {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.25em;
+}
+.more p {
+  max-width: 44em;
+  padding-bottom: 24px;
+  color: var(--soft);
+}
+.more a {
+  color: var(--ink);
+}
+.more pre {
+  margin-bottom: 14px;
   padding: 18px 22px;
   border-radius: 18px;
   background: var(--wash);
-  color: var(--ink);
   font: 500 14px/1.65 var(--mono);
   overflow-x: auto;
+}
+.more pre + .btn {
+  margin-bottom: 26px;
 }
 /* one dot is one clear win between two submissions */
 .wins {
@@ -942,10 +1185,12 @@ code {
   width: 13px;
   height: 13px;
   margin-right: 10px;
+  box-sizing: border-box;
   border-radius: 50%;
-  background: var(--red);
+  border: 3.5px solid var(--red);
 }
 .wins-key span + span::before {
+  border-color: var(--rim);
   background: var(--rim);
 }
 @media (max-width: 1099px) {
@@ -972,7 +1217,7 @@ code {
   margin-top: clamp(36px, 4.4vw, 72px);
 }
 .lim h3 {
-  font-size: clamp(22px, 1.8vw, 29px);
+  font-size: var(--h3);
   font-weight: 600;
   letter-spacing: -0.028em;
   margin-bottom: 7px;
@@ -1008,22 +1253,27 @@ code {
     font-size: clamp(54px, calc(16vh - 69px), 62px);
   }
 }
-@media (max-width: 699px) {
-  .top li:nth-child(-n + 2) {
-    display: none;
-  }
-}
 @media (max-width: 1179px) {
+  /* One column. The key to the picture stands right under it, so the picture starts higher. */
+  .top {
+    position: relative;
+  }
   .hero {
-    height: auto;
-    padding: 106px 0 0;
+    grid-template: none;
+    min-height: 0;
+    padding-top: 20px;
     overflow: visible;
   }
   .say {
-    position: static;
-    display: block;
-    width: auto;
-    padding: 0 var(--edge);
+    display: contents;
+  }
+  .hero .say > * {
+    margin-inline: var(--edge);
+  }
+  .key {
+    order: 1;
+    position: relative;
+    margin-top: -30px;
   }
   .say > p {
     width: auto;
@@ -1035,6 +1285,9 @@ code {
     position: relative;
     height: min(138vw, 820px);
     margin-top: 20px;
+  }
+  #light {
+    mask-image: linear-gradient(#000 74%, #0000 96%);
   }
   #trail {
     stroke-width: 3px;
@@ -1054,17 +1307,14 @@ code {
     height: clamp(230px, 40vw, 380px);
   }
   .night {
+    margin-top: 72px;
+  }
+  .proof {
     margin-top: 56px;
   }
-  .three canvas {
-    max-width: 420px;
-  }
   .dock {
-    position: relative;
-    left: auto;
-    right: auto;
-    bottom: auto;
-    margin: -54px 14px 0;
+    order: 2;
+    margin: 24px 14px 0;
     grid-template-columns: 1fr;
     border-radius: 26px;
   }
@@ -1138,33 +1388,24 @@ code {
   #nl li:not(:last-child)::after {
     background: var(--coral);
   }
-  .three {
-    grid-template-columns: 1fr;
-  }
 }
 @media (max-width: 699px) {
   body {
     font-size: 17px;
   }
-  .lim {
+  .lim,
+  .three {
     grid-template-columns: 1fr;
   }
-  .top li a {
-    font-size: 15.5px;
+  .hero {
+    padding-top: 30px;
   }
   .cmd pre {
     font-size: 14px;
   }
-  .dots button {
-    width: 44px;
-    height: 44px;
-  }
   .dots button::before {
     width: 15px;
     height: 15px;
-  }
-  .dots div > span {
-    margin-left: -14px;
   }
   .reason {
     display: block;
@@ -1202,58 +1443,23 @@ code {
     line-height: 1.72;
   }
 }
-@media (max-width: 374px) {
-  .top {
-    padding-inline: 16px;
-  }
-  .top ul {
-    gap: 14px;
-  }
-  .top li a {
-    font-size: 14.5px;
-  }
-  .brand {
-    font-size: 24px;
-  }
-}
-@media (max-width: 345px) {
-  .top {
-    gap: 10px;
-  }
-  .top ul {
-    gap: 12px;
-  }
-  .top li a {
-    font-size: 14px;
-  }
-  .brand {
-    font-size: 21px;
-  }
-  .logo {
-    width: 28px;
-    height: 23px;
-    margin-right: 6px;
-  }
-}
-@media (max-width: 319px) {
-  .top li:last-child {
-    display: none;
-  }
-}
 @media print {
   .top {
     position: static;
   }
   .hero {
-    height: auto;
+    display: block;
+    min-height: 0;
     overflow: visible;
     padding: 0;
   }
   .say {
-    position: static;
     display: block;
     width: auto;
-    padding: 0;
+    margin: 0;
+  }
+  .hero .say > * {
+    margin-inline: 0;
   }
   h1 {
     max-width: none;
@@ -1302,7 +1508,9 @@ code {
     background: none;
     color: inherit;
   }
-  .dock > div::before {
+  .dock > div::before,
+  .keeps::before,
+  .keeps::after {
     display: none;
   }
   section {
@@ -1374,6 +1582,10 @@ code {
     background: none;
     color: inherit;
   }
+  .notes {
+    display: block;
+  }
+  .notes,
   .must,
   .bar {
     margin: 6pt 0 0;
@@ -1384,14 +1596,23 @@ code {
     margin-top: 10pt;
     break-inside: avoid;
   }
+  .proof {
+    background: none;
+    margin: 0;
+  }
+  .proof h2 {
+    font-size: 26pt;
+  }
+  .tested {
+    break-inside: avoid;
+    print-color-adjust: exact;
+  }
+  .duel b {
+    font-size: 17pt;
+  }
   h2,
   h3 {
     break-after: avoid;
-  }
-}
-@media (min-width: 700px) and (max-width: 1179px) {
-  .dock {
-    margin-top: -28px;
   }
 }
 /* On a tablet the headline takes two lines, so the picture starts on the first screen. */
@@ -1400,11 +1621,68 @@ code {
     font-size: clamp(56px, 7.6vw, 84px);
     max-width: none;
   }
+  .key {
+    margin-top: -12px;
+  }
+}
+/* A tablet held sideways has room for the text beside the picture, with the answer right below. */
+@media screen and (min-width: 900px) and (max-width: 1179px) and (min-height: 501px) {
+  .hero {
+    grid-template: auto auto / minmax(0, 1.12fr) minmax(0, 1fr);
+    padding-top: 0;
+  }
+  .say {
+    display: flex;
+    margin: 0 0 30px var(--edge);
+    width: auto;
+  }
+  .hero .say > * {
+    margin-inline: 0;
+  }
+  .hero .key {
+    margin-top: 22px;
+  }
+  h1 {
+    font-size: clamp(50px, 5.6vw, 66px);
+  }
+  .say > p {
+    font-size: 18px;
+    margin: 18px 0 22px;
+  }
+  .stage {
+    height: 520px;
+    margin: 0;
+  }
+  .dock {
+    grid-column: 1 / -1;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr) minmax(0, 1.1fr);
+    margin: -6px var(--edge) 0;
+  }
+  #light {
+    mask: linear-gradient(#000 74%, #0000 96%), linear-gradient(90deg, #0000, #000 22%);
+    mask-composite: intersect;
+  }
+  .dock .ans {
+    order: 0;
+  }
+  .dock > div + div::before,
+  .dock .ans::before {
+    display: block;
+    left: 0;
+    right: auto;
+    top: 24px;
+    bottom: 24px;
+    width: 1px;
+    height: auto;
+  }
+  .dock .lab.eg {
+    display: none;
+  }
 }
 /* A phone held sideways shows the headline, the explanation and the button together. */
 @media screen and (min-width: 560px) and (max-width: 1179px) and (max-height: 500px) {
   .hero {
-    padding-top: 84px;
+    padding-top: 0;
   }
   h1 {
     font-size: 40px;
@@ -1421,6 +1699,7 @@ code {
 }
 /* With a forced palette the drawings keep their own colours on white. The controls take the reader's. */
 @media (forced-colors: active) {
+  .key path { stroke: CanvasText; }
   .stage, .pane, .three canvas { forced-color-adjust: none; --ink: #0a2230; --ship: #007a66; --stop: #c62a3c; }
   .dots button::before, .runs li::before, .runs li::after, .wins-key span::before, input[type="range"] { forced-color-adjust: none; }
   .dots button[aria-pressed="true"]::before { box-shadow: none; outline: 2px solid CanvasText; outline-offset: 4px; }
@@ -1429,4 +1708,34 @@ code {
   input[type="range"]::-moz-range-thumb { background: Canvas; border-color: CanvasText; }
   .fill :is(input, select) { border-bottom: 2px solid; }
   .dock { background: Canvas; border: 1px solid; }
+  .hundred { forced-color-adjust: none; }
+  .hundred { stroke: #8fa3ad; }
+  .brand svg { background: Canvas; }
+}
+/* For a finger, everything to tap is 44px high. */
+@media (pointer: coarse) {
+  .dots button {
+    width: 44px;
+    height: 44px;
+  }
+  .dots div > span {
+    margin-left: -14px;
+  }
+  .fill {
+    line-height: 2.1;
+  }
+  .fill :is(input, select) {
+    min-width: 44px;
+    min-height: 44px;
+  }
+  .code {
+    font-size: 16px;
+    line-height: 48px;
+  }
+  .code input {
+    height: 44px;
+  }
+  .go a:not(.btn) {
+    padding-block: 10px;
+  }
 }

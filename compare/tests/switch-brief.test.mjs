@@ -55,7 +55,7 @@ test("incomplete data, missing assignments and invalid indices cannot enter the 
 
 test("the three editable examples cover hidden cost, mandatory failures and resilient savings", () => {
   for (const [source, unit, gross, net, critical, action] of [
-    ["support", "INR", 100000, -96000, false, "Hold the switch"],
+    ["support", "USD", 100000, -96000, false, "Hold the switch"],
     ["invoices", "USD", 2500, 2300, true, "Hold the switch"],
     ["coding", "USD", 10850, 10050, false, "Test the switch"],
   ]) {
@@ -100,7 +100,7 @@ function report(fields) {
     assert.doesNotMatch(text, /private-|Billing|https?:|undefined|NaN|Infinity/i);
     assert.match(text, /Group 1/);
     assert.match(text, /Group 2/);
-    assert.match(text, /−₹96,000/);
+    assert.match(text, /−\$96,000/);
   }
   return markdown;
 }
@@ -108,26 +108,32 @@ function report(fields) {
 test("the overall tipping point includes all groups, not just the price drop on one task", () => {
   const scenario = brief.scenario("support");
   const result = math.compute({...scenario, groups: scenario.rows});
-  const pivot = brief.tippingPoint(result, "INR");
+  const pivot = brief.tippingPoint(result, "USD");
   assert.equal(pivot.index, 1);
-  assert.match(pivot.detail, /₹260 per failure/);
-  assert.match(report(), /Group 2 .*₹260/);
+  assert.match(pivot.detail, /\$260 per failure/);
+  assert.match(report(), /Group 2 .*\$260/);
   for (const row of scenario.rows) row.newRate = row.oldRate;
-  assert.equal(brief.tippingPoint(math.compute({...scenario, groups: scenario.rows}), "INR"), null);
+  assert.equal(brief.tippingPoint(math.compute({...scenario, groups: scenario.rows}), "USD"), null);
+});
+
+test("amounts show their cents or stay whole, and small prices keep every digit", () => {
+  const shown = (amount, precise) => brief.money("USD", amount, precise);
+  assert.deepEqual([500.5, 1000, 0.1, 0.004, -12.345].map(amount => shown(amount)), ["$500.50", "$1,000", "$0.10", "$<0.01", "−$12.35"]);
+  assert.deepEqual([500.5, 1000, 0.1, 0.004, 0.00015].map(amount => shown(amount, true)), ["$500.50", "$1,000", "$0.10", "$0.004", "$0.00015"]);
 });
 
 test("private exports retain quantities and anonymize labels with or without a priced plan", () => {
   assert.doesNotMatch(report(), /arci plan change/);
   const priced = report({...settings, price: ".1", budget: "215"});
-  assert.match(priced, /₹215/);
-  assert.match(priced, /₹220\.8/);
+  assert.match(priced, /\$215/);
+  assert.match(priced, /\$220\.80/);
   assert.match(priced, /10 rounds/);
   assert.match(priced, /2,208/);
   assert.match(priced, /^    arci plan change --rule interval --tasks 96 /m);
   const unpriced = report({...settings, loss: "0", target: "90"});
   assert.match(unpriced, /90%/);
   assert.match(unpriced, /2,208/);
-  assert.doesNotMatch(unpriced, /--target-probability|₹215/);
+  assert.doesNotMatch(unpriced, /--target-probability|\$215/);
 });
 
 test("failed or incomplete planning never exports an actionable command or echoes invalid input", () => {
@@ -140,7 +146,7 @@ test("a displayed endpoint requires an exact endpoint in both worksheet and repo
   function readRate(value) {
     const groups = [brief.row("redacted", 1e9, 500, "100", value, true)];
     const s = math.compute({current:2, candidate:1, groups});
-    const text = brief.markdown(brief.report(s,"INR","Manual rates"));
+    const text = brief.markdown(brief.report(s,"USD","Manual rates"));
     assert.equal(brief.decision(s)[0],"Hold the switch");
     assert.equal(s.critical,true);
     assert.equal(s.newPerfect,false);
@@ -165,7 +171,7 @@ test("zero successes hold even if model prices are lower and no group is require
     assert.equal(brief.decision(s)[0],"Hold the switch");
     assert.equal(s.zeroGroups[0],0);
     assert.match(brief.quality(s.rows[0]),/No replacement successes/);
-    if (s.oldRate === 0) assert.match(brief.decision(s)[1],/Neither system/);
+    if (s.oldRate === 0) assert.match(brief.decision(s)[1],/Neither model succeeds/);
   }
 });
 
@@ -175,20 +181,20 @@ test("memo opens with decision, plausible reversal, check, deadline and fallback
     {volume:1000,failure:70,trials:5,oldPass:3,newPass:0,critical:true,name:"canary"},
   ];
   const s = math.compute({current:2,candidate:1,groups});
-  const sections = brief.report(s,"INR","Private runs",null,"2026-12-31");
+  const sections = brief.report(s,"USD","Private runs",null,"2026-12-31");
   const page = brief.markdown(sections.slice(0,3));
   assert.match(page,/^# ARCI Switch · Hold the switch/);
   assert.match(page,/3\/5.*4\/5.*reverses/);
-  assert.match(page,/₹14,000.*−₹8,000.*stays on hold/);
-  assert.match(page,/₹80 per failure/);
+  assert.match(page,/\$14,000.*−\$8,000.*stays on hold/);
+  assert.match(page,/\$80 per failure/);
   assert.match(page,/deadline 2026-12-31/);
   assert.match(page,/Check Group 2 first/);
   assert.match(page,/validated alternative/);
   assert.match(page,/current system misses a requirement/);
-  assert.match(page,/No statistical verdict/);
+  assert.match(page,/This is not a statistical answer/);
   assert.doesNotMatch(page,/canary/);
   for (const invalid of ["canary", "2027-02-29", "2027-01-12\n![image](http://canary)"]) {
-    const report = brief.markdown(brief.report(s,"INR","Private runs",null,invalid));
+    const report = brief.markdown(brief.report(s,"USD","Private runs",null,invalid));
     assert.match(report,/deadline unset/);
     assert.doesNotMatch(report,/canary/);
   }
@@ -217,7 +223,7 @@ test("summary distinguishes economic ties, quality changes and the limits of reg
 test("brief includes fees and never rounds a tighter-than-grid threshold onto the grid", () => {
   const groups = [brief.row("x",1e9,200,95,95)];
   const s = math.compute({current:2,candidate:1,overhead:"0.00000001",setup:"0.00000001",months:10,groups});
-  const memo = brief.markdown(brief.report(s,"INR","Manual rates"));
+  const memo = brief.markdown(brief.report(s,"USD","Manual rates"));
   assert.match(memo,/below 0\.5 percentage points/);
   assert.match(memo,/monthly overhead.*monthly setup.*10 months/);
   assert.match(memo,/Manual percentages alone/);

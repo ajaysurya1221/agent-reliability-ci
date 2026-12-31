@@ -19,7 +19,9 @@ const ArciRecheck = (() => {
     const h = ArciPlan.fixed(overhead, 6);
     const available = budget.trim() ? ArciPlan.fixed(budget, 6) : null;
     if (p === null || h === null || (budget.trim() && available === null)) {
-      return {error: 'Enter a nonnegative task price and launch overhead. All amounts, including the optional budget, accept up to six decimals.'};
+      const error = 'Enter a task price and a launch overhead of 0 or more. All amounts, including the optional budget, accept up to six decimals.';
+      const note = 'Use 0 or more, with up to six decimals.';
+      return {error, faults: [['cost', p], ['overhead', h], ['budget', available]].filter(([, value]) => value === null).map(([field]) => ({field, note, error}))};
     }
     const total = plan => BigInt(plan.runs) * BigInt(p) + BigInt(plan.launches) * BigInt(h);
     return {all: total(all), sub: total(sub), budget: available === null ? null : BigInt(available)};
@@ -28,7 +30,7 @@ const ArciRecheck = (() => {
   function amount(micro, unit) {
     const whole = (micro / 1_000_000n).toLocaleString(unit === 'USD' ? 'en-US' : 'en-IN');
     const fraction = String(micro % 1_000_000n).padStart(6, '0').replace(/0+$/, '');
-    return (unit === 'USD' ? 'US$' : '₹') + whole + (fraction ? '.' + fraction : '');
+    return (unit === 'USD' ? '$' : '₹') + whole + (fraction ? '.' + fraction : '');
   }
 
   function costMessage(prices, unit) {
@@ -40,31 +42,38 @@ const ArciRecheck = (() => {
     const change = sub > all ? amount(sub - all, unit) + ' more' :
       all > sub ? amount(all - sub, unit) + ' less' : 'the same amount';
     return 'Full suite ' + describe(all) + ' · Selected tasks ' + describe(sub) +
-      '\nAt the default caps, testing the selection costs ' + change + ' including launch overhead.';
+      '\nWith the default rule, testing the selection costs ' + change + ' including launch overhead.';
   }
 
   function standard(input) {
     const plan = ArciPlan.settings(input);
-    if (plan.error) return plan;
+    const faults = plan.faults || [];
+    const add = (field, note, error) => faults.push({field, note, error});
     const baseline = ArciPlan.fixed(input.baseline, 4);
     const candidate = ArciPlan.fixed(input.candidate, 4);
     const margin = ArciPlan.fixed(input.margin, 4);
     const unit = 1_000_000;
-    if (!margin || margin >= unit) return {error: 'Enter a loss margin above 0 and below 100 points, with up to four decimals.'};
-    // Lowest four-decimal margin the released CLI accepts within 100,000 pairs.
-    if (margin < 86) return {error: 'Below 0.0086 points the standard planner cannot establish PASS even with 100,000 ties.'};
-    if (baseline === null || candidate === null || Math.max(baseline, candidate) > unit) {
-      return {error: 'Enter both assumed pass rates from 0% to 100% with up to four decimals.'};
+    if (!margin || margin >= unit) {
+      add('margin', 'Use more than 0 and less than 100.', 'Enter a largest drop above 0 and below 100 points, with up to four decimals.');
+    } else if (margin < 86) {
+      // Lowest four-decimal margin the released CLI accepts within 100,000 pairs.
+      add('margin', 'Use at least 0.0086.', 'Below 0.0086 points ARCI can never say ship, even with 100,000 pairs that all agree.');
     }
+    for (const [field, value] of [['baseline', baseline], ['candidate', candidate]]) {
+      if (value === null || value > unit) add(field, 'Use 0 to 100, with up to four decimals.', 'Enter both assumed pass rates from 0% to 100% with up to four decimals.');
+    }
+    const same = input.agreement.trim() ? ArciPlan.fixed(input.agreement, 4) : 0;
+    const odd = 'Agreement must be a percentage compatible with both pass rates, with up to four decimals.';
+    if (same === null || same > unit) add('agreement', 'Use 0 to 100, with up to four decimals.', odd);
+    if (faults.length) return {error: faults[0].error, faults};
     const args = ['arci plan change --tasks', plan.tasks,
       '--baseline-rate', ArciPlan.fraction(baseline), '--candidate-rate', ArciPlan.fraction(candidate)];
     if (input.agreement.trim()) {
-      const same = ArciPlan.fixed(input.agreement, 4);
       // The implied joint proportions for both pass, both fail, gain and
       // loss must all be nonnegative, just as in homogeneous_suite_law.
-      if (same === null || same < Math.abs(baseline + candidate - unit) ||
-          same > unit - Math.abs(baseline - candidate)) {
-        return {error: 'Agreement must be a percentage compatible with both pass rates, with up to four decimals.'};
+      if (same < Math.abs(baseline + candidate - unit) || same > unit - Math.abs(baseline - candidate)) {
+        const range = [Math.abs(baseline + candidate - unit), unit - Math.abs(baseline - candidate)].map(value => value / 10000);
+        return {error: odd, faults: [{field: 'agreement', note: `With these pass rates, use ${range[0]} to ${range[1]}.`, error: odd}]};
       }
       args.push('--agreement', ArciPlan.fraction(same));
     }
@@ -82,13 +91,13 @@ const ArciRecheck = (() => {
       '## ARCI investigation summary', '',
       tasks(c.taskCount) + ' compared. ' + changed + ' task ' + (changed === 1 ? 'score' : 'scores') + ' changed.',
       lower + ' declined, ' + higher + ' improved.', '',
-      zero + ' previously successful ' + (zero === 1 ? 'task' : 'tasks') + ' recorded no candidate successes.',
+      zero + ' previously successful ' + (zero === 1 ? 'task' : 'tasks') + ' never passed with the new version.',
       sensitive + ' observed ' + (sensitive === 1 ? 'difference is' : 'differences are') + ' sensitive to one grade correction.', '',
       '### Proposed investigation', '',
       '- Selected tasks: ' + count,
       '- Maximum command launches: ' + sub.launches,
-      '- Maximum task executions: ' + sub.runs, '',
-      'These maxima include discovery and assume the default unclustered 10-point rule and its ' + sub.cap + '-round cap.',
+      '- Maximum task runs: ' + sub.runs, '',
+      'These maxima include discovery and assume the default unclustered 10-point rule and at most ' + sub.cap + (sub.cap === 1 ? ' round.' : ' rounds.'),
       'Early stopping can reduce the workload.', '',
       '### Interpretation', '',
       'The existing comparison is descriptive. A statistical decision requires a fresh campaign.',
@@ -99,12 +108,15 @@ const ArciRecheck = (() => {
   const get = key => document.getElementById('rk-' + key);
   const fields = keys => Object.fromEntries(keys.map(key => [key, get(key).value]));
   const settings = ['baseline', 'candidate', 'agreement', 'margin', 'differ', 'loss', 'target', 'block', 'pass', 'caps'];
+  const names = {...ArciPlan.names, baseline: 'how many tasks pass with the old version', candidate: 'how many tasks pass with the new version',
+    margin: 'the largest drop you accept'};
   let comparison = null;
   let selected = new Set();
 
   function renderMoney() {
     const prices = pricePlans(workload(comparison.taskCount), workload(selected.size),
       fields(['cost', 'overhead', 'budget']));
+    ArciFields.markAll(Object.fromEntries(['cost', 'overhead', 'budget'].map(key => [key, get(key)])), prices?.faults || []);
     get('money').textContent = costMessage(prices, get('unit').value);
     get('money').classList.toggle('rk-caution', !!prices &&
       (prices.error || prices.sub > prices.all || (prices.budget !== null && prices.sub > prices.budget)));
@@ -118,8 +130,11 @@ const ArciRecheck = (() => {
     const result = interval ? ArciPlan.handoff(input, true) : standard(input);
     get('command').replaceChildren();
     if (!result.error) get('command').append(ArciShare.command(result.command));
-    get('message').textContent = result.error || (interval ? ArciPlan.interpretation(result) :
-      'Check the probabilities of PASS, BLOCK and INCONCLUSIVE at each cap.');
+    ArciFields.markAll(Object.fromEntries(settings.map(key => [key, get(key)])), result.faults || []);
+    const wrong = result.faults?.find(({field}) => input[field].trim());
+    const missing = [...new Set(result.faults?.map(({field}) => names[field]))];
+    get('message').textContent = result.error ? wrong ? wrong.error : missing.length ? 'Still needed: ' + missing.join(', ') + '.' : result.error : (interval ? ArciPlan.interpretation(result) :
+      'The command shows how often each answer comes, for each number of rounds.');
   }
 
   function renderList() {
@@ -147,7 +162,7 @@ const ArciRecheck = (() => {
     if (c && c === comparison && selected.size === ids.size && [...ids].every(id => selected.has(id))) return;
     if (!c || c !== comparison) {
       for (const key of ['cost', 'budget', 'overhead']) get(key).value = get(key).defaultValue;
-      get('unit').value = 'INR';
+      get('unit').value = 'USD';
       get('rule').value = 'standard';
     }
     comparison = c;
@@ -178,7 +193,7 @@ const ArciRecheck = (() => {
     const pct = Math.abs(all.runs - sub.runs) * 100 / all.runs;
     const relative = pct === 0 ? 'the same number of' :
       (pct < 0.1 ? 'under 0.1' : pct.toFixed(1)) + '% ' + (all.runs > sub.runs ? 'fewer' : 'more');
-    get('delta').textContent = 'At the cap, the selection requires ' + relative + ' task executions' +
+    get('delta').textContent = 'If the test uses all its rounds, the selection needs ' + relative + ' task runs' +
       (sub.launches > all.launches ? ' but ' + (sub.launches - all.launches) + ' more command launches.' :
         ' with the same number of launches.');
     get('caps').value = String(sub.cap);

@@ -4,7 +4,7 @@ import test from "node:test";
 import {runInNewContext} from "node:vm";
 import {fixture} from "../build.mjs";
 
-const {counts, rank, selection} = runInNewContext(
+const {counts, rank, selection, changedFirst} = runInNewContext(
   readFileSync(new URL("../investigation.js", import.meta.url), "utf8") + "\nArciInvestigation"
 );
 const ids = rows => Array.from(rows, row => row.task.id);
@@ -24,6 +24,11 @@ test("the descriptive count uses all five rounds while a correction can erase ex
   assert.deepEqual([...selection(c, true).snapshot()].sort(), urgent.sort());
   assert.equal(selection(c, false).size, 0);
   assert.equal(JSON.stringify(c), original);
+});
+
+test("the map shows lower tasks first, then higher ones, and the unchanged tasks last", () => {
+  const tasks = [task("a", 3, 3), task("b", 1, 2), task("c", 2, 2), task("d", 4, 0), task("e", 2, 1)];
+  assert.deepEqual(Array.from(changedFirst(tasks), t => t.id), ["d", "e", "b", "a", "c"]);
 });
 
 test("errors cannot masquerade as declines, requirements survive gains and dual failures", () => {

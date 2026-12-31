@@ -20,7 +20,7 @@ tags:
 
 1. **Compare** the separate synthetic support runs. Both versions passed 388 of 445 trials. Support B scored lower on 11 tasks and higher on nine. The descriptive PASS used the first two rounds (178 pairs) under a retrospective rule with no error guarantee.
 2. **Switch** to the cost worksheet. Choose **Synthetic support example** to price the invented grades with fictional traffic, costs and requirements. See why a required account recovery failure can outweigh a projected saving.
-3. **Plan** a fresh test for all tasks, one workflow or a selection. Try **Plan a recheck** on the three tasks that lost all candidate passes. At the default cap the workload falls from 979 to 807 task executions, while command launches rise from 11 to 269. A subset result covers that subset alone. For the interval rule, measure disagreement between repetitions of the same version.
+3. **Plan** a fresh test for all tasks, one workflow or a selection. Try **Plan a recheck** on the three tasks that lost all candidate passes. At the default cap the workload falls from 979 to 807 task runs, while command launches rise from 11 to 269. A subset result covers that subset alone. For the interval rule, measure disagreement between repetitions of the same version.
 
 Try the captured Promptfoo example to see how random results can change two task scores even when the scripted provider ignores the prompts. No model calls are needed.
 

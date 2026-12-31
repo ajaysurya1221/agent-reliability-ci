@@ -2,27 +2,27 @@
 <p class="lede">Save a pytest JUnit XML report for each version. ARCI pairs tests by ID so you can see which answers stopped passing, even if the test order changed.</p>
 
 <h2>Try two saved reports</h2>
-<p>In this synthetic example the test asks for a word. For <code>task-w01</code>, the baseline says “the word is w01” and the candidate always says “nope”. All 20 tests go from pass to fail by design.</p>
+<p>In this synthetic example the test asks for a word. For <code>task-w01</code>, the old version says “the word is w01” and the new one always says “nope”. All 20 tests go from pass to fail by design.</p>
 <div class="scroll">
   <table>
     <caption>Download both files to one empty directory</caption>
-    <thead><tr><th scope="col">JUnit XML</th><th scope="col">Passed</th><th scope="col">Failed</th></tr></thead>
+    <thead><tr><th scope="col">Report</th><th scope="col">Passed</th><th scope="col">Failed</th></tr></thead>
     <tbody>
-      <tr><th scope="row"><a href="baseline.xml" download>baseline.xml</a></th><td>20</td><td>0</td></tr>
-      <tr><th scope="row"><a href="candidate.xml" download>candidate.xml</a></th><td>0</td><td>20</td></tr>
+      <tr><th scope="row"><a href="baseline.xml" download>baseline.xml</a>, old version</th><td>20</td><td>0</td></tr>
+      <tr><th scope="row"><a href="candidate.xml" download>candidate.xml</a>, new version</th><td>0</td><td>20</td></tr>
     </tbody>
   </table>
 </div>
 <p>The <a href="https://github.com/ajaysurya1221/agent-reliability-ci/blob/v3.16.0/tests/unit/integrations/real/deepeval/test_agent.py.txt">word checks</a> ran with DeepEval 4.3.6 and pytest 9.2.0. You only need Python 3.11 or newer and ARCI to read the reports. After installation, the comparison runs locally without a model or API key.</p>
 
 <h2>Compare the files locally</h2>
-<p>In that directory, install ARCI. Then write a rule file. It holds the task list from the baseline report and the largest average loss you accept, 10 points by default.</p>
-<pre tabindex="0"><code>python -m pip install agent-reliability-ci==3.16.0
+<p>In that directory, install ARCI. Then write a rule file. It holds the task list from the report of the old version and the largest average loss you accept, 10 points by default.</p>
+<pre><code>python -m pip install agent-reliability-ci==3.16.0
 arci verdict-rule --tasks baseline.xml --out rule.yaml</code></pre>
 <p>Run the comparison and save its full record.</p>
-<pre tabindex="0"><code>arci verdict rule.yaml --baseline baseline.xml \
+<pre><code>arci verdict rule.yaml --baseline baseline.xml \
   --candidate candidate.xml --json decision.json</code></pre>
-<aside><p><strong>Expect a descriptive BLOCK and exit code 1.</strong> The rule was written after these results existed, so the verdict only describes them and has no error guarantee. This example only shows that the comparison works.</p></aside>
+<aside><p><strong>The answer is “stop”.</strong> The program prints <code>BLOCK</code>, its own word for it, and ends with exit code 1. The rule was written after these results existed, so the verdict only describes them and has no error guarantee. This example only shows that the comparison works.</p></aside>
 <p>Check the first two lines of the result.</p>
 <pre class="wrap"><code>Descriptive verdict: the rule file declares it was written after outcomes existed. The error bound is not claimed.
 VERDICT: BLOCK (exit 1)</code></pre>
@@ -31,11 +31,11 @@ VERDICT: BLOCK (exit 1)</code></pre>
 <h2>What to check in your own reports</h2>
 <ul>
   <li>Give each input a stable pytest ID. ARCI matches <code>classname::name</code>, for example <code>test_agent::test_agent[task-w01]</code>. Keep inputs and grading criteria identical. Fix missing or duplicate IDs at the source.</li>
-  <li>Use <code>deepeval test run test_agent.py --junitxml=baseline.xml</code> to save a fresh XML file for each run, with a separate filename for the candidate. Supply <a href="https://github.com/ajaysurya1221/agent-reliability-ci/blob/v3.16.0/docs/recipes/verdict.md#pytest-junit-xml">repeated reports</a> in run order on each side.</li>
+  <li>Use <code>deepeval test run test_agent.py --junitxml=baseline.xml</code> to save a fresh XML file for each run, with a separate filename for the new version. Supply <a href="https://github.com/ajaysurya1221/agent-reliability-ci/blob/v3.16.0/docs/recipes/verdict.md#pytest-junit-xml">repeated reports</a> in run order on each side.</li>
   <li>Inspect failures before blaming the change. A test-body exception can look like a wrong answer. Setup errors and skips count as errored pairs. Keep them visible and <a href="https://github.com/ajaysurya1221/agent-reliability-ci/blob/v3.16.0/docs/recipes/deepeval.md">guard against judge outages</a>.</li>
 </ul>
 
 <h2>When do I need fresh runs?</h2>
-<p>If you chose the rule after either run, use the result to investigate. For a prospective decision, let <code>arci check-change</code> discover the tasks and register the rule before scoring either version. Choose the average loss you can tolerate across that suite. The default is ten percentage points, such as a fall from 90% to 80%.</p>
-<p>Run both versions afresh in complete paired rounds with stable conditions and independent task pairs across tasks and rounds. Stop at the first decision or the round limit. Reusing cached answers or restarting until PASS invalidates the error claim. A PASS can still hide a broken task.</p>
-<a class="cta" href="/guides/ai-agent-regression-testing/">Set up a fresh check in CI →</a>
+<p>If you chose the rule after either run, use the result to investigate. To decide about a release, use <code>arci check-change</code>. It fixes the task list and the limit before the first scored run. Choose the average loss you can tolerate across all your tests. The default is ten percentage points, such as a fall from 90% to 80%.</p>
+<p>Run both versions afresh in complete paired rounds with stable conditions and independent task pairs across tasks and rounds. Stop at the first decision or the round limit. If you reuse cached answers, or start again until ARCI says ship, its error limit no longer holds. And “ship” can still hide a broken task.</p>
+<a class="cta" href="/guides/ai-agent-regression-testing/">Set up a fresh check in CI</a>

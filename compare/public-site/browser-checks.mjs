@@ -7,7 +7,9 @@ import {createServer} from "node:http";
 import {extname, join, relative, sep} from "node:path";
 import {pathToFileURL} from "node:url";
 import {checkPublication} from "./audit-checks.mjs";
+import {checkCalculator, checkPlainCalculator, route as calculator} from "./calculator-checks.mjs";
 import {launchChrome} from "./driver.mjs";
+import {drawnView, views} from "./first-view.mjs";
 import {checkHome, checkOldAddresses, checkPaper, checkStatic} from "./home-checks.mjs";
 import {checkLayout} from "./layout-checks.mjs";
 import {checkOrder, route as launchOrder} from "./launch-order/checks.mjs";
@@ -26,9 +28,10 @@ const deepEval = "/guides/compare-deepeval-results/";
 const study = "/case-studies/evaluation-coverage/";
 const paired = "/guides/compare-llm-evals/";
 const missing = lab + "missing-grades/";
+const security = "/security/";
 const routes = Object.keys(inventory).filter(name => name.endsWith("index.html"))
   .map(name => name.replace("case-studies/terminal-bench/", "case-studies/evaluation-coverage/"))
-  .map(name => "/" + name.replace(/index\.html$/, "")).concat(tool, evidence, lab, audit, deepEval, missing, launchOrder);
+  .map(name => "/" + name.replace(/index\.html$/, "")).concat(tool, evidence, lab, audit, deepEval, missing, launchOrder, security);
 const html = new Map(routes.map(route => [route, readFileSync(join(root, route, "index.html"))]));
 html.set(audit + "index.html", html.get(audit)); // the audit's offline download link
 html.set("/404.html", readFileSync(join(root, "404.html")));
@@ -49,9 +52,9 @@ for (const file of readdirSync(root, {recursive:true, withFileTypes:true})) {
   assets.set(url, {type, bytes:readFileSync(path)});
 }
 for (const [type, paths] of [
-  ["text/plain; charset=utf-8", ["/LICENSE","/NOTICE",license,"/robots.txt",study+"recount.py",study+"citation.bib",missing+"citation.bib"]],
+  ["text/plain; charset=utf-8", ["/LICENSE","/NOTICE",license,"/robots.txt","/.well-known/security.txt",study+"recount.py",study+"citation.bib",missing+"citation.bib"]],
   ["application/xml", ["/sitemap.xml",deepEval+"baseline.xml",deepEval+"candidate.xml"]],
-  ["application/x-ndjson", [paired+"old.jsonl",paired+"new.jsonl"]],
+  ["application/x-ndjson", [paired+"old.jsonl",paired+"new.jsonl",tool+"old.jsonl",tool+"new.jsonl"]],
   ["text/csv", ["/case-studies/evaluation-coverage/coverage.csv","/case-studies/terminal-bench/task-scores.csv",lab+"plugin-rounds.csv",audit+"pairs.csv",missing+"pairs.csv"]],
   ["application/json", [study+"manifest.json",evidence+"selection-v1.json",audit+"results.json",audit+"upstream.json",launchOrder+"draws.json"]],
   ["application/pdf", [audit+"paper.pdf"]],
@@ -59,7 +62,7 @@ for (const [type, paths] of [
 ]) {
   for (const url of paths) assets.set(url,{type,bytes:readFileSync(join(root,url))});
 }
-assert.equal(routes.length, 15);
+assert.equal(routes.length, 16);
 assert(html.get("/").length < 220_000, "The home page is too heavy");
 assert.match(assets.get(license).bytes.toString(),/SIL OPEN FONT LICENSE/i);
 // Do this outside the browser: outbound connections (even fetch('/robots.txt'))
@@ -73,7 +76,20 @@ for (const [name,sha] of Object.entries(sources.files)) {
 }
 assert.equal(assets.get(study+"recount.py").bytes.toString(),
   readFileSync(new URL("../fixture/recount.py",import.meta.url),"utf8").replaceAll("\r\n","\n"));
-assert.doesNotMatch(html.get(study).toString(), /<script(?! type="application\/ld\+json")/);
+// These pages have one script, for their Copy buttons. The policy of the page names exactly this one.
+const copyScript = readFileSync(new URL("copy.js", import.meta.url), "utf8").replaceAll("\r\n", "\n");
+for (const path of [study, paired, deepEval, missing, "/guides/ai-agent-regression-testing/", "/security/"]) {
+  const page = html.get(path).toString("utf8");
+  const scripts = [...page.matchAll(/<script(?! type="application\/ld\+json">)[^>]*>([\s\S]*?)<\/script>/g)].map(([, text]) => text);
+  assert.deepEqual(scripts, [copyScript], path);
+  assert.deepEqual(page.match(/script-src [^;]*;/g), ["script-src 'sha256-" + createHash("sha256").update(copyScript).digest("base64") + "';"], path);
+}
+assert.doesNotMatch(html.get("/guides/llm-switching-costs/").toString(), /<script(?! type="application\/ld\+json")/);
+// The security page says that a visit sends nothing to other sites. Without these two, the host asks browsers for reports.
+const everywhere = readFileSync(join(root, "_headers"), "utf8").split(/\n(?=\/)/)[0];
+assert(everywhere.startsWith("/*\n"));
+for (const line of ['NEL: {"report_to":"cf-nel","max_age":0}', 'Report-To: {"group":"cf-nel","max_age":0,"endpoints":[]}'])
+  assert(everywhere.split("\n  ").includes(line), "Missing header: " + line);
 assert.deepEqual(readFileSync(join(root,"robots.txt"),"utf8").trim().split(/\r?\n/).filter(Boolean),
   ["User-agent: *", "Allow: /", "Sitemap: " + site + "/sitemap.xml"]);
 const listed = [...readFileSync(join(root, "sitemap.xml"), "utf8").matchAll(/<loc>([^<]+)<\/loc>/g)];
@@ -101,13 +117,11 @@ for (const [, url, day] of dated) {
 // Keep the two downloads byte-for-byte reproducible. The excerpt in the
 // guide deliberately shortens names and selects just two of the four tasks.
 const sample = promptfooFixture();
-assert.doesNotMatch(html.get(paired).toString(), /<script(?! type="application\/ld\+json")/);
 for (const [name, text] of [["old.jsonl",sample.old],["new.jsonl",sample.next]]) {
   assert.equal(assets.get(paired + name).bytes.toString(), text);
 }
 // The public example must be usable without running scripts, a judge or DeepEval.
 const example = html.get(deepEval).toString("utf8");
-assert.doesNotMatch(example, /<script(?! type="application\/ld\+json")/);
 for (const arm of ["baseline","candidate"]) {
   const fixture = new URL("../../tests/unit/integrations/real/deepeval/e2e-r1-" + arm + ".xml",import.meta.url);
   assert.equal(assets.get(deepEval + arm + ".xml").bytes.toString(),readFileSync(fixture,"utf8").replaceAll("\r\n","\n"));
@@ -165,7 +179,7 @@ async function checkPairedGuide(page) {
     }
     if (id === "excerpt") {
       assert.deepEqual(await page.evaluate(() => [...document.querySelectorAll("#excerpt pre")]
-        .map(pre => [pre.previousElementSibling.textContent,pre.innerText.trim().split("\n").length])),
+        .map(pre => [pre.closest(".code").previousElementSibling.textContent,pre.innerText.trim().split("\n").length])),
       [["Old version · excerpt-old.jsonl",6],["New version · excerpt-new.jsonl",6]]);
     }
     await page.key("Space");
@@ -227,6 +241,16 @@ async function checkAudit(page) {
   assert(await page.evaluate(() => document.activeElement===document.querySelectorAll("[data-task]")[1] &&
     document.activeElement.getAttribute("aria-pressed")==="true" &&
     document.activeElement.getAttribute("aria-label").replace(/^\S+ \S+ · /, "")===document.querySelector("#taskReadout").textContent));
+  // The reader sees the details without scrolling. The focus and the selection have different signs.
+  assert.deepEqual(await page.evaluate(() => {
+    const [other, tile] = document.querySelectorAll("[data-task]"), look = e => getComputedStyle(e);
+    const line = document.getElementById("taskReadout").getBoundingClientRect(), ring = look(tile).outlineStyle;
+    const shapes = [look(tile).borderRadius !== look(other).borderRadius, look(tile.firstElementChild).borderRadius !== look(other.firstElementChild).borderRadius];
+    tile.blur();
+    const after = look(tile).outlineStyle, kept = look(tile).borderRadius !== look(other).borderRadius;
+    tile.focus();
+    return [line.top >= tile.getBoundingClientRect().bottom, line.bottom <= innerHeight + 1, ring, after, ...shapes, kept];
+  }), [true, true, "solid", "none", true, true, true]);
   await set("taskFilter","errors");
   assert.equal(await count(),0);
   // Also exercise the historical paper pair without making it the opening view.
@@ -261,7 +285,7 @@ async function checkAudit(page) {
     [r.cells[1].textContent.trim(),r.cells[2].textContent])),results.structure.errors_by_round.map((n,j) =>
       [String(n),(100*results.structure.mean_graded_rates[j]).toFixed(1)+"%"]));
   await set("budget","1");
-  assert.match(await page.evaluate(() => document.getElementById("replay").textContent),/INCONCLUSIVE\s+through round 1/);
+  assert.match(await page.evaluate(() => document.getElementById("replay").textContent),/Can’t tell yet\s+through round 1/);
   await set("budget","5");
   await set("direction","reverse");
   await set("split","interleaved");
@@ -305,6 +329,220 @@ async function checkLeaving(page, protect = false) {
   }, protect), protect ? "Protect results in the current tab" : "Links should use the current tab");
 }
 
+// The program's own words stand only where the page shows what the program prints, in code font.
+async function plainWords(page, name) {
+  assert.deepEqual(await page.evaluate(() => {
+    const found = [], walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    while (walk.nextNode()) {
+      const {data, parentElement} = walk.currentNode;
+      if (/\b(PASS|BLOCK|INCONCLUSIVE|ERROR|OLD|NEW)\b|[Cc]annot tell(?! us)/.test(data) && !parentElement.closest("script, style, code, pre")) found.push(data.trim());
+    }
+    return found;
+  }), [], "Program words in the text of " + name);
+}
+
+// A button that leads to another form takes the numbers or the choice along and opens the right place.
+// On a slow line, buttons and fields are on the screen before the script. What someone does then is not lost.
+async function checkEarly(page, origin) {
+  const start = async (route, ready) => {
+    await page.goto("about:blank");
+    let more;
+    held = new Promise(done => { more = done; });
+    await page.evaluate(url => { location.href = url; }, origin + route);
+    await page.waitFor(ready);
+    return () => { held = null; more(); };
+  };
+  for (const [route, id, opened] of [["/", "p1", () => document.getElementById("p1").getAttribute("aria-pressed") === "true" && run === 1],
+    [tool, "importFiles", () => document.getElementById("importer").open]]) {
+    const finish = await start(route, () => typeof arciReady === "function" && document.readyState === "loading" && !!document.querySelector("footer"));
+    await page.evaluate((id, tool) => (tool ? document.querySelector('[data-action="import"]') : document.getElementById(id)).click(), id, route === tool);
+    finish();
+    await page.waitFor(opened);
+  }
+  const finish = await start("/plan/", () => document.readyState === "loading" && !!document.querySelector("footer"));
+  await page.evaluate(() => { document.getElementById("quick-tasks").value = "50"; });
+  finish();
+  await page.waitFor(() => document.readyState === "complete" && document.getElementById("quick-go").getAttribute("href").startsWith("/#own=50,"));
+  assert.equal(await page.evaluate(() => document.getElementById("quick-tasks").value), "50");
+}
+
+async function checkHandOvers(page, origin) {
+  await page.goto(origin + "/plan/");
+  await page.evaluate(async () => {
+    for (const [id, value] of Object.entries({tasks:2000, rate:90, limit:8, loss:18, rounds:30})) {
+      const field = document.getElementById("quick-" + id);
+      field.value = value;
+      field.dispatchEvent(new Event("input", {bubbles:true}));
+    }
+    await new Promise(done => setTimeout(done, 1500));
+  });
+  assert.equal(await page.evaluate(() => document.getElementById("quick-games").textContent), "150"); // a large test is played less often
+  await page.click("#quick-go");
+  await page.waitFor(() => location.pathname === "/" && document.getElementById("cost")?.textContent.includes("122,000 task runs"));
+  assert.deepEqual(await page.evaluate(() => [location.hash, ...["tasks", "rate", "drop", "rounds"].map(id => document.getElementById(id).value)]), ["#own", "2000", "90", "8", "30"]);
+  assert.match(await page.evaluate(() => document.getElementById("cmd").textContent), /--margin 2\/25 --max-rounds 30/);
+  // A reload of the home page keeps them.
+  await page.goto("about:blank");
+  await page.evaluate(() => history.back());
+  await page.waitFor(() => document.getElementById("cost")?.textContent.includes("122,000 task runs"));
+  await page.evaluate(() => { window.before = true; location.reload(); });
+  await page.waitFor(() => !window.before && document.getElementById("cost")?.textContent.includes("122,000 task runs"));
+  assert.deepEqual(await page.evaluate(() => ["tasks", "rate", "drop", "rounds"].map(id => document.getElementById(id).value)), ["2000", "90", "8", "30"]);
+  // Back on the Plan page, the numbers are still there.
+  await page.evaluate(() => history.back());
+  await page.waitFor(() => location.pathname === "/plan/" && document.getElementById("quick-tasks")?.value === "2000");
+  assert.deepEqual(await page.evaluate(() => [...["rate", "limit", "loss", "rounds"].map(id => document.getElementById("quick-" + id).value), document.getElementById("quick-go").getAttribute("href")]), ["90", "8", "18", "30", "/#own=2000,90,8,30"]);
+  await page.evaluate(() => document.getElementById("quick-go").click());
+  await page.waitFor(() => location.pathname === "/" && document.getElementById("cost")?.textContent.includes("122,000 task runs"));
+  const inPlace = id => page.waitFor(id => { // the page may still be on its way there
+    const {top} = document.getElementById(id).getBoundingClientRect();
+    return top >= 0 && top < innerHeight / 3;
+  }, {args:[id]});
+  await inPlace("own");
+  // The numbers typed last come back from any other page, not the ones from the last use of the button.
+  await page.evaluate(() => history.back());
+  await page.waitFor(() => location.pathname === "/plan/" && document.getElementById("quick-tasks")?.value === "2000");
+  await page.evaluate(() => {
+    for (const [id, value] of [["tasks", 50], ["rate", 80]]) {
+      const field = document.getElementById("quick-" + id);
+      field.value = value;
+      field.dispatchEvent(new Event("input", {bubbles:true}));
+    }
+    document.querySelector('.foot a[href="/research/"]').click();
+  });
+  await page.waitFor(() => location.pathname === "/research/" && document.readyState === "complete");
+  await page.evaluate(() => history.back());
+  await page.waitFor(() => location.pathname === "/plan/" && document.getElementById("quick-tasks")?.value === "50");
+  assert.deepEqual(await page.evaluate(() => ["rate", "limit", "loss", "rounds"].map(id => document.getElementById("quick-" + id).value)), ["80", "8", "18", "30"]);
+  // "Back to top" shows the menu again.
+  for (const path of ["/plan/", "/research/"]) {
+    await page.goto(origin + path);
+    await page.evaluate(() => { scrollTo({top:document.body.scrollHeight, behavior:"instant"}); document.querySelector(".foot .up").click(); });
+    await page.waitFor(() => scrollY === 0);
+  }
+  await page.goto(origin + "/");
+  await page.evaluate(() => document.querySelector('a[href="#not-a-developer"]').click()); // the link can stand on two lines
+  await page.waitFor(() => document.getElementById("not-a-developer").open);
+  await inPlace("not-a-developer");
+  for (const [path, button, title, words] of [["/compare/", "#invPlan", "#rk-title", /^Recheck 3 of 89 tasks$/], ["/switch/", "#planWorkflow", "#plan-workflow h2", /^Test one group from Switch$/]]) {
+    await page.goto(origin + path);
+    await page.click(button);
+    await page.waitFor(() => location.pathname === "/plan/");
+    const shown = await page.evaluate(title => {
+      const found = document.querySelector(title), {top} = found.getBoundingClientRect();
+      return {words:found.textContent, focus:document.activeElement === found, inside:top >= 0 && top < innerHeight / 2};
+    }, title);
+    assert.match(shown.words, words);
+    assert(shown.focus && shown.inside, path + " " + JSON.stringify(shown));
+  }
+}
+
+// Switch and Plan show their finished example before any script runs. A file in the wrong half of the dialog is sent to the
+// other one, and an empty search says whether another list has the task.
+async function checkOpening(page, origin) {
+  for (const [route, parts] of Object.entries(views)) {
+    await page.goto(origin + route);
+    for (const {inside} of Object.values(parts)) assert(html.get(route).includes(inside), route + " opens without its finished example");
+    assert.deepEqual(await drawnView(page, route), Object.fromEntries(Object.entries(parts).map(([selector, {names, inside}]) => [selector, {names, inside}])), "Run first-view.mjs --write: " + route + " opens with an old answer");
+  }
+  await page.goto(origin + tool);
+  const put = (id, name, text) => page.evaluate((id, name, text) => {
+    const files = new DataTransfer(), input = document.getElementById(id);
+    files.items.add(new File([text], name));
+    input.files = files.files;
+    input.dispatchEvent(new Event("change"));
+    document.getElementById("openFile").click();
+  }, id, name, text);
+  const said = words => page.waitFor(words => document.getElementById("importError").textContent === words, {args:[words]});
+  await page.evaluate(() => document.querySelector('[data-action="import"]').click());
+  await put("oldFile", "decision.json", readFileSync(new URL("../fixture/support/decision.json", import.meta.url), "utf8"));
+  await said("This is a decision. Choose Decision JSON above and open it there.");
+  await put("newFile", "decision.json", "{}");
+  await put("oldFile", "old.jsonl", assets.get(tool + "old.jsonl").bytes.toString("utf8"));
+  await put("newFile", "decision.json", readFileSync(new URL("../fixture/support/decision.json", import.meta.url), "utf8"));
+  await said("The new version is a decision. Choose Decision JSON above and open it there.");
+  await page.click("#one");
+  await put("recordFile", "old.jsonl", assets.get(tool + "old.jsonl").bytes.toString("utf8"));
+  await said("This does not look like a decision. For test results, choose Results above.");
+  await put("recordFile", "answer.json", await page.evaluate(() => JSON.stringify(ArciCompare.compare(["old.csv", "new.csv"].map(name => ({name, text:"task_id,outcome\na,pass"}))))));
+  await said("This is a comparison. Choose Results above and open it there.");
+  await page.key("Escape");
+  await page.evaluate(() => { const field = document.getElementById("find"); field.value = "delivery-01"; field.dispatchEvent(new Event("input", {bubbles:true})); });
+  await page.evaluate(() => [...document.querySelectorAll("#rows button")].find(button => button.textContent === "Search all 89 tasks").click());
+  assert.deepEqual(await page.evaluate(() => [document.querySelectorAll("#rows .taskRow:not(.head)").length, document.activeElement.id]), [1, "find"]);
+}
+
+// A wrong value is marked at its own field: the state, a visible note that describes it, and a drawn sign.
+// An empty field only waits, and nothing is marked before anyone typed.
+async function checkFields(page, origin) {
+  const enter = values => page.evaluate(async values => {
+    for (const [selector, value] of Object.entries(values)) {
+      const field = document.querySelector(selector);
+      field.value = value;
+      field.dispatchEvent(new Event(field.tagName === "SELECT" ? "change" : "input", {bubbles:true}));
+    }
+    await new Promise(done => setTimeout(done, 800)); // the quick forecast lets people finish typing
+  }, values);
+  const marked = () => page.evaluate(() => [...document.querySelectorAll("#main [aria-invalid=true]")].filter(field => field.checkVisibility()).map(field => {
+    const note = document.getElementById((field.getAttribute("aria-describedby") || "").split(" ")[0]);
+    const box = field.getBoundingClientRect(), under = note.getBoundingClientRect(), sign = getComputedStyle(note, "::before");
+    return [field.id || field.dataset.field, note.checkVisibility() && under.top >= box.bottom && under.top - box.bottom < 16 && under.left < box.right &&
+      /^url/.test(sign.maskImage) && parseFloat(sign.width) > 10 && !field.closest("label").textContent.includes(field.value + note.textContent), note.textContent];
+  }));
+  const text = id => page.evaluate(id => document.getElementById(id).innerText, id);
+
+  await page.goto(origin + "/plan/");
+  assert.deepEqual(await marked(), []);
+  await enter({"#quick-tasks":"0", "#quick-loss":"5"});
+  assert.deepEqual(await marked(), [["quick-tasks", true, "Use 1 to 5,000."], ["quick-loss", true, "Use more than 10, the drop you accept."]]);
+  assert.equal(await text("quick-says"), "No forecast yet");
+  await enter({"#quick-tasks":"", "#quick-loss":"20"});
+  assert.deepEqual([await marked(), await text("quick-rows")], [[], "Still needed: the number of tasks."]);
+  await enter({"#quick-tasks":"20", "#quick-rounds":"1"});
+  assert.deepEqual([await marked(), await text("quick-says")], [[["quick-rounds", true, "Use at least 4, or more tasks."]], "This test is too small"]);
+  // No number of rounds helps here, so the field to change is the number of tasks.
+  await enter({"#quick-tasks":"1", "#quick-limit":"1", "#quick-loss":"5", "#quick-rounds":"3"});
+  assert.deepEqual([await marked(), await text("quick-says")], [[["quick-tasks", true, "Use more, or accept a larger drop."]], "This test is too small"]);
+  await enter({"#quick-tasks":"-4"});
+  assert.deepEqual(await marked(), [["quick-tasks", true, "Use 1 to 5,000."]]);
+  // Beside the fields the panel keeps its height while it waits. Below them, on a phone, it shrinks with its words.
+  const tall = () => page.evaluate(() => document.getElementById("quick-rows").offsetHeight);
+  await enter({"#quick-tasks":"20", "#quick-limit":"10", "#quick-loss":"20", "#quick-rounds":"20"});
+  const {width, height} = await page.evaluate(() => ({width:innerWidth, height:innerHeight}));
+  for (const [size, kept] of [[1280, true], [390, false]]) {
+    await page.setViewport({width:size, height, mobile:size < 600});
+    const full = await tall();
+    await enter({"#quick-tasks":"0"});
+    const waiting = await tall();
+    assert(kept ? Math.abs(waiting - full) < 1 : waiting < full / 2, "The panel is " + waiting + " px high instead of " + full + " at " + size);
+    await enter({"#quick-tasks":"20"});
+    assert(Math.abs(await tall() - full) < 1);
+  }
+  await page.setViewport({width, height, mobile:width < 600});
+  assert.deepEqual([await marked(), /^A drop of 20 points is stopped in \d+ of 100 tests$/.test(await text("quick-says"))], [[], true]);
+  // The older planner: an example with its answer at once. Typing never moves the field.
+  const place = () => page.evaluate(() => document.getElementById("plan-differ").getBoundingClientRect().top);
+  assert(await page.evaluate(() => document.getElementById("plan-forecast").checkVisibility() && document.getElementById("plan-command").textContent.startsWith("arci plan change")));
+  await page.evaluate(() => document.getElementById("plan-differ").focus());
+  const before = await place();
+  await enter({"#plan-differ":"200"});
+  assert.deepEqual((await marked()).map(([id, shown]) => [id, shown]), [["plan-differ", true]]);
+  assert(Math.abs(await place() - before) < 1 && !(await page.evaluate(() => document.getElementById("plan-command").checkVisibility())));
+  await enter({"#plan-differ":""});
+  assert.deepEqual([await marked(), await text("plan-status")], [[], "Still needed: the same-version disagreement. Then the command for this plan appears here."]);
+
+  await page.goto(origin + "/switch/");
+  assert.match(await text("sw-answer"), /^Hold the switch\s+Account recovery fails with the new model\.[\s\S]+On cost alone, it would save \$6,000 a month\.$/);
+  await enter({"#sw-source":"blank"});
+  assert.deepEqual([await marked(), await text("sw-title"), /^Still needed: the current price, /.test(await text("sw-advice"))], [[], "No answer yet", true]);
+  await enter({"#sw-current":"-1", "#sw-rows [data-field=oldRate]":"101"});
+  assert.deepEqual((await marked()).map(([id, shown]) => [id, shown]), [["sw-current", true], ["oldRate", true]]);
+  assert.deepEqual(await page.evaluate(() => {
+    const name = document.querySelector("#sw-rows [data-field=name]");
+    return [name.getAttribute("aria-label"), name.closest("label").firstElementChild.innerText];
+  }), ["Group 1 · Name", "Group 1 · Name"]);
+}
+
 async function checkManualResults(page, origin) {
   await page.goto(origin + "/switch/");
   const source = value => page.evaluate(value => {
@@ -343,7 +581,7 @@ async function checkManualResults(page, origin) {
   await checkLeaving(page);
 }
 
-async function compare(page, visited) {
+async function compare(page, visited, innerWidth) {
   assert(await page.evaluate(() => {
     const [open] = document.querySelectorAll("main button:not(#local button)");
     const primary = document.querySelector("#overview .comparison .actions button");
@@ -358,7 +596,27 @@ async function compare(page, visited) {
   assert(await page.evaluate(() => document.activeElement === document.querySelectorAll("#map .tile")[1]));
   await page.key("Enter");
   assert(await page.evaluate(() => document.querySelector("#inspectTask").open && document.querySelectorAll("#trialDetail tbody tr").length === 5));
+  // The heading of the rounds stays readable while they scroll under it.
+  assert(await page.evaluate(() => [...document.querySelectorAll("#trialDetail thead th")].every(cell => {
+    const style = getComputedStyle(cell);
+    return style.position === "sticky" && style.backgroundColor === "rgb(255, 255, 255)";
+  })));
   await page.key("Escape");
+  // What changed comes first. On a phone its tiles are large, and the unchanged tasks wait behind a button.
+  const tiles = () => page.evaluate(() => {
+    const all = [...document.querySelectorAll("#map .tile")], seen = all.filter(tile => tile.offsetParent), rest = document.getElementById("mapRest");
+    return [all.map(tile => tile.classList[1][0]).join("").replace(/(.)\1*/g, "$1"), seen.length, Math.min(...seen.map(tile => tile.offsetWidth)) >= 44,
+      rest.checkVisibility() && rest.textContent + ", " + rest.getAttribute("aria-expanded")];
+  });
+  if (innerWidth < 700) {
+    assert.deepEqual(await tiles(), ["wbs", 20, true, "Show the 69 unchanged tasks, false"]);
+    await page.evaluate(() => document.querySelector("#map .tile").focus());
+    await page.key("End");
+    assert(await page.evaluate(() => document.activeElement === document.querySelectorAll("#map .tile")[19]), "End should stop at the last tile in sight");
+    await page.click("#mapRest");
+    assert.deepEqual(await tiles(), ["wbs", 89, true, "Hide the 69 unchanged tasks, true"]);
+    await page.click("#mapRest");
+  } else assert.deepEqual((await tiles()).filter((_, i) => i !== 2), ["wbs", 89, false]);
   await page.click("#explore");
   assert.equal(await page.evaluate(() => document.activeElement.id), "investigation");
   assert.equal(await page.evaluate(() => document.querySelectorAll("#invRows tr").length), 3);
@@ -390,7 +648,7 @@ async function compare(page, visited) {
   });
   const [types, summary] = await files();
   assert.deepEqual(types, ["text/markdown", "image/png"]);
-  assert(summary.includes("OLD 1/1") && summary.includes("1 test is too few") && !summary.includes("qa-private-01"), "The export should hold totals only");
+  assert(summary.includes("Old 1/1") && summary.includes("1 task is too few") && !summary.includes("qa-private-01"), "The export should hold totals only");
   // Walk the in-app links with a private session open. Public metadata must
   // match direct visits, and loading a new document would lose the session.
   for (const [view, route] of [["switch","/switch/"], ["plan","/plan/"], ["overview",tool]]) {
@@ -514,16 +772,16 @@ async function checkKeptWork(page, origin) {
   await page.evaluate(() => { File.prototype.arrayBuffer = () => Promise.reject(new DOMException("changed", "NotReadableError")); });
   await load("opTests", "plan.txt", "a");
   await press("opAgain");
-  assert.match(await words("opError"), /^Cannot read the file\. If it changed after you chose it, choose it again\.$/);
+  assert.match(await words("opError"), /^Cannot read “plan\.txt”\. If it changed after you chose it, choose it again\.$/);
   await page.evaluate(() => { delete File.prototype.arrayBuffer; });
   // A plan that leaves out a test: the export counts only what was planned.
   await load("opTests", "plan.txt", "a");
   await press("opAgain");
-  assert.match(await words("printout"), /OLD 100\.0% {3}→ {3}NEW 0\.0%[\s\S]*1 test, each run once/);
+  assert.match(await words("printout"), /Old 100\.0% {3}→ {3}New 0\.0%[\s\S]*1 task, each run once/);
   // More planned tests than the view of single tasks can hold.
   await load("opTests", "plan.txt", ["a", ...Array.from({length:10000}, (_, i) => "extra-" + i)].join("\n"));
   await press("opAgain");
-  assert.match(await words("opNotes"), /The view of single tasks is not available/);
+  assert.match(await words("opNotes"), /The view of single tasks and Switch hold at most 10,000 tasks/);
   // Scores have no view of single tasks. The same answer again keeps the plan too.
   await importer();
   const scores = score => "task_id,score\n" + [..."abcdef"].map(id => id + "," + score).join("\n");
@@ -581,10 +839,45 @@ async function checkKeptWork(page, origin) {
   console.log("Verified that choices, addresses and prints stay with their view.");
 }
 
+// Every box that scrolls can be reached with the keyboard and has a name. Every Copy button takes the whole text of its box.
+async function checkBoxes(page, route) {
+  const {lost, boxes} = await page.evaluate(async () => {
+    const closed = [...document.querySelectorAll("main details:not([open])")];
+    for (const d of closed) d.open = true;
+    const scrolls = e => /auto|scroll/.test(getComputedStyle(e).overflow) && (e.scrollWidth > e.clientWidth + 1 || e.scrollHeight > e.clientHeight + 1);
+    const lost = [...document.querySelectorAll("main *")].filter(e => scrolls(e) && !(e.tabIndex === 0 && (e.tagName === "PRE" || e.getAttribute("aria-label"))))
+      .map(e => e.outerHTML.slice(0, 90));
+    const boxes = [], taken = [];
+    for (const refuse of [false, true]) {
+      Object.defineProperty(navigator, "clipboard", {configurable:true,
+        value:{writeText:text => refuse ? Promise.reject(new Error("refused")) : Promise.resolve(void taken.push(text))}});
+      for (const button of document.querySelectorAll(".code button")) {
+        const text = button.parentNode.querySelector("pre").textContent, size = button.getBoundingClientRect();
+        button.click();
+        await new Promise(done => setTimeout(done));
+        boxes.push(size.height >= 44 && text.length > 0 && !/^\s|\s$/.test(text) &&
+          (refuse ? String(getSelection()).trim() === text && button.textContent === "Press Ctrl or ⌘ and C" : taken.at(-1) === text && button.textContent === "Copied"));
+      }
+    }
+    delete navigator.clipboard;
+    getSelection().removeAllRanges();
+    for (const d of closed) d.open = false;
+    return {lost, boxes};
+  });
+  assert.deepEqual(lost, [], route);
+  const number = {[lab]:1, [audit]:1, [missing]:3, [study]:2, [paired]:3, [deepEval]:2, "/guides/ai-agent-regression-testing/":4}[route] ?? 0;
+  assert.deepEqual(boxes, Array(2 * number).fill(true), route);
+}
+
 async function recorded(page, origin) {
   const state = () => page.evaluate(() => ["step","verdict","block","pass","pairs"].map(id =>
     document.getElementById(id).textContent));
-  assert.deepEqual(await state(), ["11","BLOCK","57.37","0.00351","66"]);
+  assert.deepEqual(await state(), ["11","Stop","57.37","0.00351","66"]);
+  // A finger can pick one round: on a phone the slider takes the whole line.
+  assert(await page.evaluate(() => {
+    const slider = document.getElementById("round");
+    return innerWidth >= 700 || slider.offsetWidth === slider.parentNode.clientWidth && slider.offsetHeight >= 44;
+  }));
   assert(await page.evaluate(() => {
     const gif = document.querySelector('a[download][href="plugin-run.gif"]');
     return !!gif && !performance.getEntriesByName(gif.href).length;
@@ -629,28 +922,43 @@ async function recorded(page, origin) {
     ["Play","11",false,"polite"], ["Play","20",false,"polite"]
   ]);
   await page.click("#prev");
-  assert.deepEqual(await state(), ["10","CONTINUE","35.98","0.00559","60"]);
+  assert.deepEqual(await state(), ["10","Keep testing","35.98","0.00559","60"]);
   await page.evaluate(() => document.getElementById("next").focus());
   await page.key("Enter");
   assert(await page.evaluate(() => document.activeElement.id === "round" &&
-    document.activeElement.getAttribute("aria-valuetext").includes("BLOCK score 57.37, PASS score 0.00351")));
+    document.activeElement.getAttribute("aria-valuetext").includes("Stop score 57.37, ship score 0.00351")));
   await page.click('[data-run="1"]');
-  assert.deepEqual(await state(), ["20","INCONCLUSIVE","0.0426","33.55","120"]);
+  assert.deepEqual(await state(), ["20","Can’t tell yet","0.0426","33.55","120"]);
   assert.equal(await page.evaluate(() => location.search), "?run=v1-v2&round=20");
   await page.evaluate(() => {
     const slider = document.getElementById("round");
     slider.value = "1";
     slider.dispatchEvent(new Event("input"));
   });
-  assert.deepEqual(await state(), ["1","CONTINUE","0.81","1.28","6"]);
+  assert.deepEqual(await state(), ["1","Keep testing","0.81","1.28","6"]);
   await page.goto(origin + lab + "?run=v1-v3&round=9");
-  assert.deepEqual(await state(), ["9","CONTINUE","22.72","0.00891","54"]);
+  assert.deepEqual(await state(), ["9","Keep testing","22.72","0.00891","54"]);
   await page.goto(origin + lab + "?run=v1-v3&round=10");
-  assert.deepEqual(await state(), ["10","CONTINUE","35.98","0.00559","60"]);
+  assert.deepEqual(await state(), ["10","Keep testing","35.98","0.00559","60"]);
   await page.goto(origin + lab + "?run=v1-v2&round=20");
-  assert.deepEqual(await state(), ["20","INCONCLUSIVE","0.0426","33.55","120"]);
+  assert.deepEqual(await state(), ["20","Can’t tell yet","0.0426","33.55","120"]);
+  // The label stands clear of both lines, in both tests.
+  for (const run of ["v1-v3", "v1-v2"]) {
+    await page.goto(origin + lab + "?run=" + run + "&round=20");
+    assert.deepEqual(await page.evaluate(() => {
+      const {left, right, top, bottom} = document.querySelector(".threshold").getBoundingClientRect(), hit = [];
+      for (const id of ["blockLine", "passLine"]) {
+        const line = document.getElementById(id), map = line.getScreenCTM(), length = line.getTotalLength();
+        for (let i = 0; i <= 400; i++) {
+          const {x, y} = line.getPointAtLength(length * i / 400).matrixTransform(map);
+          if (x > left - 3 && x < right + 3 && y > top - 1 && y < bottom + 1) { hit.push(id); break; }
+        }
+      }
+      return hit;
+    }), [], run);
+  }
   await page.goto(origin + lab + "?run=missing&round=22");
-  assert.deepEqual(await state(), ["11","BLOCK","57.37","0.00351","66"]);
+  assert.deepEqual(await state(), ["11","Stop","57.37","0.00351","66"]);
 }
 
 async function explore(page) {
@@ -668,8 +976,19 @@ async function explore(page) {
   assert.equal(await page.evaluate(() => document.querySelector("#laws tbody tr:not([hidden]) td").textContent), "22.340");
   await page.click("#reset");
   assert.deepEqual(await counts(), [24, 24]);
+  // Far down in a long table, the names of the columns are still there.
+  for (const id of ["laws", "diagnostic"]) assert(await page.evaluate(id => {
+    const table = document.getElementById(id), row = table.tBodies[0].rows[16];
+    row.scrollIntoView({block:"center", behavior:"instant"});
+    const {top} = row.getBoundingClientRect(), box = table.closest(".scroll"), edge = Math.max(0, box.scrollHeight > box.clientHeight + 1 ? box.getBoundingClientRect().top : 0);
+    return [...table.tHead.querySelectorAll("th")].every(th => {
+      const head = th.getBoundingClientRect();
+      return head.top >= edge - 1 && head.bottom <= Math.min(top, edge + 130);
+    });
+  }, id), id);
 }
 
+let held = null; // a promise: the script at the end of a page waits for it, as on a slow line
 let oldRedirect = false; // until December 2026 /compare/ answered with a permanent redirect to /
 const server = createServer(({url}, response) => {
   if (oldRedirect && url === tool) return response.writeHead(301, {Location:"/"}).end();
@@ -677,7 +996,11 @@ const server = createServer(({url}, response) => {
   const media = assets.get(url);
   if (media) return response.writeHead(200, {"Content-Type":media.type, "X-Content-Type-Options":"nosniff"}).end(media.bytes);
   if (!html.has(url)) return response.writeHead(404).end();
-  response.writeHead(200, {"Content-Type":"text/html; charset=utf-8"}).end(html.get(url));
+  response.writeHead(200, {"Content-Type":"text/html; charset=utf-8"});
+  const at = held && html.get(url).lastIndexOf("<script>");
+  if (!at) return response.end(html.get(url));
+  response.write(html.get(url).subarray(0, at));
+  held.then(() => response.end(html.get(url).subarray(at)));
 });
 server.listen(0, "127.0.0.1");
 await once(server, "listening");
@@ -736,7 +1059,7 @@ try {
           .map(url => [url.pathname,url.hash]), site);
         for (const [path,hash] of local) {
           assert(html.has(path) || assets.has(path), "Missing " + path + " linked on " + route);
-          if (hash && html.has(path)) assert(html.get(path).includes('id="' + decodeURIComponent(hash.slice(1)) + '"'),
+          if (hash && hash !== "#top" && html.has(path)) assert(html.get(path).includes('id="' + decodeURIComponent(hash.slice(1)).split("=")[0] + '"'), // #own=20,95,10,20 brings numbers along, and browsers know #top without an element
             "Missing " + path + hash + " linked on " + route);
         }
       }
@@ -755,13 +1078,20 @@ try {
       assert(await page.evaluate(() => !document.querySelector(
         'input[type="email"], input[type="password"], a[href*="docs.google.com/forms"], #enquiry, [data-action="review"]'
       )), "Unexpected registration or review request on " + route);
-      // One header and one typeface everywhere. The home page keeps its own menu.
+      // One header, one menu and one typeface everywhere.
       const github = "https://github.com/ajaysurya1221/agent-reliability-ci";
       assert.deepEqual(await page.evaluate(() => [[...document.querySelectorAll("header nav ul")].map(menu => [...menu.querySelectorAll("a")].map(a => [a.textContent, a.getAttribute("href")])),
         document.querySelector("header .brand").getAttribute("href"), getComputedStyle(document.querySelector("h1")).fontFamily.split(",")[0]]),
-      [route === "/" ? [[["Set up a test","#setup"], ["Compare my results",tool], ["Research",lab], ["GitHub",github]]] :
-        [[["Set up a test","/#setup"], ["Compare",tool], ["Switch","/switch/"], ["Plan","/plan/"], ["Research",lab], ["GitHub",github]]], "/", '"Red Hat Display"']);
-      if ([tool,"/switch/","/plan/"].includes(route)) await checkLeaving(page);
+      [[[["Set up a test",route === "/" ? "#setup" : "/#setup"], ["Compare",tool], ["Switch","/switch/"], ["Plan","/plan/"], ["Research",lab], ["GitHub",github]]], "/", '"Red Hat Display"']);
+      if ([tool,"/switch/","/plan/"].includes(route)) {
+        await checkLeaving(page);
+        // Each tool describes itself to a search engine, as a part of the site.
+        assert.deepEqual(await page.evaluate(() => {
+          const data = JSON.parse(document.querySelector('script[type="application/ld+json"]').textContent);
+          return [data["@type"], data.name, data.url, data.description === document.querySelector("meta[name=description]").content, data.isPartOf["@type"], data.isPartOf.name, data.isPartOf.url];
+        }), ["WebApplication", {[tool]:"ARCI Compare", "/switch/":"ARCI Switch", "/plan/":"ARCI Plan"}[route], site + route, true, "WebSite", "ARCI", site + "/"]);
+        await plainWords(page, route);
+      }
       if (route === "/") {
         await checkHome(page, origin, width);
         await check(route, width);
@@ -824,20 +1154,31 @@ try {
         await checkOrder(page, width);
         await check(route, width);
       }
+      if ([lab, audit, missing, study, evidence].includes(route) || route.startsWith("/guides/")) await checkBoxes(page, route);
+      if (route === missing) assert(await page.evaluate(() => [...document.querySelectorAll(".scroll")].every(box => box.scrollWidth <= box.clientWidth)), "The tables fit at " + width);
+      if (route === calculator) {
+        await checkCalculator(page, origin, width);
+        await check(route, width);
+      }
       direct.set(route, await metadata(page));
       if (route === tool || route === evidence) {
-        if (route === tool) await compare(page,visited);
+        if (route === tool) await compare(page,visited,width);
         else await explore(page);
         await check(route, width);
       }
     }
     for (const [route, state] of visited) assert.deepEqual(state, direct.get(route), "Metadata changed for " + route);
     await checkManualResults(page,origin);
+    await checkFields(page,origin);
+    await checkEarly(page,origin);
+    await checkHandOvers(page,origin);
+    await checkOpening(page,origin);
     await page.goto(origin + tool + "#replay");
     await checkLeaving(page);
     await check("replay",width);
     assert(await page.evaluate(() => document.getElementById("replay").offsetHeight > 0 &&
-      document.getElementById("recordTitle").innerText.includes("PASS")), "Missing saved decision at #replay");
+      document.getElementById("recordTitle").innerText === "Ship at round 2" &&
+      document.querySelector("#recordNote code").innerText === "PASS"), "Missing saved decision at #replay");
     for (const [fragment, panel] of [["written","#paper"], ["review","#paper"], ["memo","#paper"], ["quick","#q-result"], ["experiment","#mix"]]) {
       await page.goto(origin + tool + "#" + fragment);
       await check(fragment, width);
@@ -845,10 +1186,19 @@ try {
         document.getElementById("sample").offsetWidth > 0 && !document.querySelector("dialog[open]"), panel),
         "Expected the public worked example for #" + fragment);
     }
+    // The quick estimate answers while people type. A second element with its name once took its place.
+    await page.goto(origin + tool + "#quick");
+    assert.deepEqual(await page.evaluate(() => {
+      const ids = [...document.querySelectorAll("[id]")].map(node => node.id), field = document.getElementById("q-volume");
+      field.value = "5000";
+      field.dispatchEvent(new Event("input", {bubbles:true}));
+      return [ids.filter((id, i) => ids.indexOf(id) !== i), document.querySelector("#q-result strong, #q-result b, #q-result :first-child").innerText];
+    }), [[], "101 extra failures"]);
     console.log("Verified " + routes.length + " public routes, Compare and evidence controls at " + width + "px");
   }
   await checkOldAddresses(page,origin,on => { oldRedirect = on; });
   await checkStatic(page,origin,audit,lab,launchOrder);
+  await checkPlainCalculator(page,origin);
   // A downloaded review bundle resolves paper and data links locally, with no server.
   const offline = pathToFileURL(join(root,audit,"index.html")).href;
   await page.goto(offline);

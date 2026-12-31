@@ -4,7 +4,7 @@ import test from "node:test";
 import {runInNewContext} from "node:vm";
 
 const source = readFileSync(new URL("../switch-math.js", import.meta.url), "utf8");
-const {compute, quick} = runInNewContext(source + "\nSwitchMath");
+const {compute, check, quick} = runInNewContext(source + "\nSwitchMath");
 const faq = {volume: 80000, failure: 10, oldRate: 95, newRate: 95.5, critical: false};
 const billing = {volume: 20000, failure: 500, oldRate: 95, newRate: 93, critical: false};
 const example = {current: 2, candidate: 1, groups: [faq, billing]};
@@ -25,6 +25,14 @@ test("equal volume-weighted success can hide higher total cost", () => {
   assert.deepEqual({...rows[1]}, {...billing, ...shared, extra:400, impact:200000, net:-180000,
     breakEven:.2, direction:-1, gridLimit:0, portfolioLimit:1.04, pivot:260});
   assert.equal(compute({...example, groups: [faq, {...billing, failure: 260}]}).net, 0);
+});
+
+test("every wrong value is named with its own field and group, and a complete scenario has none", () => {
+  const where = input => Array.from(check(input), ({field, group, note}) => [field, group, note !== ""]);
+  assert.deepEqual(where(example), []);
+  assert.deepEqual(where({...example, current: "-1", setup: "x", months: "12", groups: [faq, {...billing, volume: "0", oldRate: "101"}]}),
+    [["current", null, true], ["setup", null, true], ["volume", 1, true], ["oldRate", 1, true]]);
+  assert.equal(compute({...example, current: "-1"}).error, check({...example, current: "-1"})[0].error);
 });
 
 test("independent penalty sensitivity covers opposite changes even when their costs cancel", () => {

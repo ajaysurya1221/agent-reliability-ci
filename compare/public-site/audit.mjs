@@ -1,7 +1,8 @@
 import {createHash} from "node:crypto";
 import {readFileSync} from "node:fs";
 import {auditViews} from "./audit-views.mjs";
-import {footer, header, theme} from "./shell.mjs";
+import {chevron, code, copyScript} from "./copy.mjs";
+import {footer, header, read as styles, theme} from "./shell.mjs";
 
 export const route = "/research/agent-evaluation-audit/";
 export const paperTitle = "What Five Attempts Can Tell Us About Terminal-Bench 2.0";
@@ -21,7 +22,7 @@ export function auditPage(data, day) {
   const start = pairs[views.initial];
   const interactive = {submissions,tasks,tests,aa,structure,pairs,verdicts};
   const raw = JSON.stringify(interactive).replaceAll("<","\\u003c").replaceAll(">","\\u003e").replaceAll("&","\\u0026");
-  const script = ('"use strict";\nconst data='+raw+';\n'+auditViews.toString()+'\n'+read("audit.js")).replaceAll("\r\n","\n");
+  const script = ('"use strict";\nconst data='+raw+';\n'+auditViews.toString()+'\n'+read("audit.js")+copyScript).replaceAll("\r\n","\n");
   const hash = createHash("sha256").update(script).digest("base64");
   const n = x => x.toLocaleString("en-US");
   const rate = x => (x*100).toFixed(1)+"%";
@@ -39,7 +40,7 @@ export function auditPage(data, day) {
 <title>${paperTitle} | ARCI</title>
 <meta name="description" content="${description}">
 <link rel="canonical" href="${origin}">
-<link rel="icon" href="data:image/png;base64,${icon}">
+<link rel="icon" href="data:image/png;base64,${icon}"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta name="citation_title" content="${paperTitle}">
 <meta name="citation_pdf_url" content="${origin}paper.pdf">
 <meta property="og:url" content="${origin}">
@@ -53,16 +54,16 @@ export function auditPage(data, day) {
 <meta property="og:image:alt" content="${imageAlt}">
 <meta name="twitter:card" content="summary_large_image">
 <style>
-${theme}${read("prose.css")}${read("research.css")}${read("audit.css")}</style>
+${theme}${styles("prose.css")}${styles("research.css")}${styles("audit.css")}</style>
 </head><body class="audit">
 <a class="skip" href="#main">Skip to content</a>
 ${header(route)}
 <main id="main">
 <div class="band">
-<div><p class="kind"><a href="/research/">Research</a> · Working paper · Published ${day}</p>
+<div><p class="kind"><a href="/research/">Research</a>, working paper published ${day}</p>
 <h1>${paperTitle}</h1>
 <p>What changes when an agent tries the same task again? Across 72 submissions, <strong>missing grades nearly tripled</strong> from the first attempt to the fourth. The mean pass rate on graded attempts varied by less than one percentage point.</p>
-<div class="actions"><a class="btn" href="#compare">Explore the data ↓</a><a href="paper.pdf">Read the paper (PDF)</a></div></div>
+<div class="actions"><a class="btn" href="#compare">Explore the data</a><a href="paper.pdf">Read the paper (PDF)</a></div></div>
 <figure class="distribution"><figcaption>Pass rates across 72 submissions</figcaption>
 <p>Each square represents one submission on 89 tasks.</p>
 ${views.histogram()}
@@ -77,11 +78,11 @@ ${views.histogram()}
 <div><strong>${(100*structure.median_graded_discordance).toFixed(2)}%</strong> median share of graded pairs that disagree</div>
 </div>
 <p class="fine sample">We kept the first five attempts per task in each complete submission, ${n(source.selected_trials)} attempts in total. Disagreement measures how often two graded attempts at the same task split between pass and fail. Counting missing grades as nonpasses raises the median across submissions to ${(100*structure.median_discordance).toFixed(2)}%.</p>
-<div class="contents" role="navigation" aria-label="Sections">
+<nav class="contents" aria-label="Sections">
 <a href="#compare">Compare scores</a><a href="#tasks">Inspect tasks</a>
 <a href="#rounds">Check timing</a><a href="#replays">Replay decisions</a>
-<a href="#methods">Data &amp; paper</a>
-</div>
+<a href="#methods">Data and paper</a>
+</nav>
 <noscript>The opening example and tables work offline. Enable JavaScript to switch submissions and explore the replays.</noscript>
 <section id="compare" class="section">
 <h2>Would a different run change the ranking?</h2><p class="kind">Submissions</p>
@@ -90,7 +91,7 @@ ${views.histogram()}
 <div data-controls hidden>
 <div class="browse"><label>Browse <select id="gapFilter">
 <option value="all">All pairs</option><option value="adjacent">Neighboring entries</option><option value="ties">Exact ties</option><option value="under">Under 2 points, including ties</option><option value="large">10 points or more</option><option value="errors">Pairs with missing grades</option>
-</select></label><div><button id="prevPair" aria-label="Previous pair">←</button><span role="status" id="pairStatus"></span><button id="nextPair" aria-label="Next pair">→</button></div>
+</select></label><div class="pair-nav"><button id="prevPair" aria-label="Previous pair">${chevron("back")}</button><span role="status" id="pairStatus"></span><button id="nextPair" aria-label="Next pair">${chevron("on")}</button></div>
 <button class="link" id="resetPair">Reset to opening pair</button></div>
 <div class="two choicesRow"><label>First submission<select id="first">${views.options(start[0])}</select></label>
 <label>Second submission<select id="second">${views.options(start[1])}</select></label></div></div>
@@ -101,7 +102,7 @@ ${views.histogram()}
 <p><strong>Missing grades.</strong> The possible gap if missing grades on either side could have gone either way. This range excludes sampling variation.</p>
 <p>The first two intervals use normal approximations and count missing grades as nonpasses. Looking at many pairs or choosing the higher-scoring side after seeing the results can distort coverage. These intervals carry no protection for that selection.</p></details>
 </div>
-<p class="pairLinks"><a href="#tasks">See the 89 tasks ↓</a> <a href="#replays">Replay this pair ↓</a></p>
+<p class="pairLinks"><a href="#tasks">See the 89 tasks</a> <a href="#replays">Replay this pair</a></p>
 <h3>How close were neighboring scores?</h3>
 <p>For the ${data.adjacent.n} neighboring entries in score order, the median gap was <strong>${data.medianGap.toFixed(2)} percentage points</strong>. The approximate fixed-task interval excluded zero for ${data.adjacent.fixed_z} of those pairs. When we accounted for variation across tasks, that count fell to ${data.adjacent.task_z}.</p>
 <p id="planning" class="note"><strong>How many repeats would tell two neighbors apart?</strong> We estimated it for one look at the end, a two-sided 5% test and an 80% chance of detecting the gap. The estimate uses a normal approximation, each observed gap and the variance seen in five attempts. For the ${planning.positive_adjacent} neighboring pairs with a gap, the median is ${Math.round(planning.median_positive)} attempts per task on each side. If the 15 tied pairs count as needing infinitely many attempts, it is ${Math.round(planning.median_with_ties)}. With the sample variance instead, the medians are ${Math.round(planning.median_positive_sample_variance)} and ${Math.round(planning.median_with_ties_sample_variance)}. These are planning estimates from noisy observations.</p>
@@ -139,19 +140,20 @@ ${views.histogram()}
 
 <section id="replays" class="section">
 <h2>What could a five-round budget decide?</h2><p class="kind">Retrospective replay</p>
-<p><span data-controls hidden>Choose how far the pass rate could fall before you would block the change. </span>The A → B replay uses the higher score as its baseline. An A/A check compares a submission with itself by splitting its first four attempts per task into two groups of two.</p>
+<p><span data-controls hidden>Choose how far the pass rate could fall before you would stop the change. </span>The replay takes A, the higher score, as the old version and B as the new one. An A/A check compares a submission with itself by splitting its first four attempts per task into two groups of two.</p>
 <p class="note"><strong>Exploratory only.</strong> We chose the direction from the scores and used archived attempts. Margins and budgets here are retrospective. These decisions have no prospective error guarantee and cannot validate a release.</p>
 <div class="sheet">
 <div class="two choicesRow" data-controls hidden>
 <label>Allowed drop<select id="margin"><option value="0">10 percentage points</option><option value="1">5 percentage points</option><option value="2">2 percentage points</option></select></label>
 <label>Missing outcomes<select id="tolerance"><option value="0">Default error cutoff</option><option value="1">Disable cutoff for sensitivity</option></select></label>
-<label>Pair budget · up to <span id="budgetNumber">5</span> rounds<input id="budget" type="range" min="1" max="5" value="5" step="1"></label>
+<label>Pair budget: up to <span id="budgetNumber">5</span> rounds<input id="budget" type="range" min="1" max="5" value="5" step="1"></label>
 <label>A/A split<select id="split"><option value="sequential">Attempts 1, 2 vs 3, 4</option><option value="interleaved">Attempts 1, 3 vs 2, 4</option></select></label>
-<label>Replay direction<select id="direction"><option value="forward">A → B · higher score first</option><option value="reverse">B → A · lower score first</option></select></label>
+<label>Replay direction<select id="direction"><option value="forward">From A, the higher score, to B</option><option value="reverse">From B, the lower score, to A</option></select></label>
 </div>
 <div id="replay" aria-live="polite">${views.replay(start,0,5,"sequential")}</div>
 <details><summary>Read the replay correctly</summary>
-<p>PASS means there was enough evidence that the drop is smaller than the margin. BLOCK means there was enough evidence that it is larger. INCONCLUSIVE means there was not enough evidence for either. ERROR means too many paired grades were missing. At the default cutoff, six missing pairs in the five-round plan or three in the A/A plan end the check.</p>
+<p>“Ship” means there was enough evidence that the drop is smaller than the margin. “Stop” means there was enough evidence that it is larger. “Can’t tell yet” means there was not enough evidence for either. The paper and the downloads use the words that the program prints: <code>PASS</code>, <code>BLOCK</code> and <code>INCONCLUSIVE</code>.</p>
+<p>“Error” means too many paired grades were missing. At the default cutoff, six missing pairs in the five-round plan or three in the A/A plan end the check.</p>
 <p>The slider truncates the original replay at a completed round. It keeps the original error cutoff and leaves the A/A split at two rounds. The trial counts exclude discovery. Actual costs depend on your agent.</p>
 <p>Without the cutoff, missing pairs still count against both answers. ARCI’s planner refuses an allowance that large, so this view is only for exploring.</p>
 </details></div>
@@ -160,20 +162,19 @@ ${views.histogram()}
 <section id="methods" class="section">
 <h2>${paperTitle}</h2><p class="kind">Reproduction</p>
 <p>${subtitle}.</p>
-<p class="note"><strong>Working paper · Maintained by Ajay Surya Senthilrajan.</strong> AI agents performed the analysis, wrote the code, drafted the paper and reviewed the work. The AI reviewer also wrote the earlier report this study corrects. Independent human review is pending. <a href="${issues}">Corrections are welcome</a>.</p>
+<p class="note"><strong>Working paper, maintained by Ajay Surya Senthilrajan.</strong> AI agents performed the analysis, wrote the code, drafted the paper and reviewed the work. The AI reviewer also wrote the earlier report this study corrects. Independent human review is pending. <a href="${issues}">Corrections are welcome</a>.</p>
 <p>This retrospective study cannot isolate model effects or estimate a failure rate for the industry.</p>
-<div class="actions"><a class="btn" href="paper.pdf" download>Download PDF ↓</a><a href="methods.md" download>Paper source (Markdown)</a><a href="results.json" download>Public results (JSON)</a><a href="pairs.csv" download>All pairs (CSV)</a></div>
+<div class="actions"><a class="btn" href="paper.pdf" download>Download PDF</a><a href="methods.md" download>Paper source (Markdown)</a><a href="results.json" download>Public results (JSON)</a><a href="pairs.csv" download>All pairs (CSV)</a></div>
 <p class="fine">This page and its downloads name submissions for score comparisons. They show timing checks and self-comparisons in aggregate. The GitHub research archive retains submission-level results for reproduction.</p>
 <p>For an offline demonstration, <a href="index.html" download="arci-audit.html">save this interactive page</a> and open it locally. The task summaries and replays work without a connection. Save any downloads in the same folder to open them offline. The page reads no private files and sends no results.</p>
 <details><summary>Try the local audit with two public files</summary>
 <p>Save the two <a href="${repo}/tree/main/compare/fixture/support">synthetic support files</a> in an empty folder. Download <a href="${examples}/baseline.jsonl">baseline.jsonl</a> and <a href="${examples}/candidate.jsonl">candidate.jsonl</a> with those names.</p>
 <p>From that folder, use a Python 3.11 or newer virtual environment. This example compares two invented support agents.</p>
-<pre tabindex="0">python -m pip install agent-reliability-ci==3.16.0
-arci audit --baseline baseline.jsonl --candidate candidate.jsonl --margin 1/20 --html audit.html</pre>
+${code("python -m pip install agent-reliability-ci==3.16.0\narci audit --baseline baseline.jsonl --candidate candidate.jsonl --margin 1/20 --html audit.html")}
 <p>Open <code>audit.html</code> locally. This separate exercise has 20 changed task scores. The audit makes no model calls and issues no release verdict. <a href="${repo}/blob/v3.16.0/docs/recipes/audit.md">Audit instructions</a></p></details>
 <p>The extracted <a href="${link}">Terminal-Bench 2.0 snapshot</a> contains ${source.raw_submissions} submissions at this revision. ${source.raw_submissions-source.completed_submissions} had too few attempts per task. We kept the first five attempts by start time per task, normalized the task IDs and preserved missing grades. ${source.multiple_jobs} included submissions span multiple jobs. Task checksums vary across submissions, so a shared name does not guarantee identical content.</p>
 <p>We reproduced the CSV from the pinned public records. The Harbor reader agreed on all 32,803 grades and timeout indicators. The export turned 197 zero costs into blanks, and the source lacks costs for ${n(receipt.cost_fields.selected.absent)} selected attempts. The data cannot support a total cost comparison. <a href="upstream.json" download>Download the source verification (JSON)</a>.</p>
-<p class="fine"><a href="${repo}/tree/v3.16.0/research/audit">Analysis code and reproduction instructions</a> · <a href="/research/">ARCI research</a> · <a href="/guides/ai-agent-regression-testing/">Plan a prospective check</a></p>
+<p class="fine links"><a href="${repo}/tree/v3.16.0/research/audit">Analysis code and reproduction instructions</a> <a href="/research/">ARCI research</a> <a href="/guides/ai-agent-regression-testing/">Plan a prospective check</a></p>
 </section></main>${footer(route)}
 <script>${script}</script></body></html>`;
 }

@@ -23,7 +23,27 @@ const middle = (page, selector, index) => page.evaluate((selector, index) => {
   const box = document.querySelectorAll(selector)[index].getBoundingClientRect();
   return [box.x + box.width / 2, box.y + box.height / 2];
 }, selector, index);
-const settled = (page, word) => page.waitFor(word => document.getElementById("big").textContent.startsWith(word), {args:[word], timeoutMs:15000});
+const settled = async (page, word) => {
+  // The answer stands there at once. The drawing takes a moment longer.
+  assert((await text(page, "big")).startsWith(word), "The answer should not wait for the drawing");
+  await page.waitFor(() => !playing && document.querySelector("#fan .word.on"), {timeoutMs:15000});
+};
+
+// The 51 dots: every answer stands on its own side of the limit, and the two fields show their numbers.
+async function checkProof(page) {
+  const seen = await page.evaluate(() => {
+    const field = document.querySelector("#proof .field"), limit = field.querySelector(".cloud i").getBoundingClientRect().left;
+    const svg = [...field.querySelectorAll("svg")].filter(e => e.checkVisibility());
+    const middles = kind => [...svg[0].querySelectorAll("." + kind + " circle")].map(e => { const box = e.getBoundingClientRect(); return box.left + box.width / 2; });
+    const red = [...document.querySelectorAll(".hundred .red")].map(e => (e.getAttribute("d").match(/M/g) || []).reduce((sum, _, i) => sum + Math.round((e.getAttribute("d").match(/h[\d.]+/g)[i].slice(1) - .1) / 17) + 1, 0));
+    return {drawings:svg.length, dots:["ship", "stop", "open"].map(kind => middles(kind).length), wrong:middles("ship").filter(x => x >= limit).length + middles("stop").filter(x => x <= limit).length,
+      inside:[...svg[0].querySelectorAll("circle")].every(e => { const box = e.getBoundingClientRect(); return box.left >= 0 && box.right <= innerWidth; }),
+      red, told:[...document.querySelectorAll(".duel b")].map(e => +e.textContent.match(/\d+/)[0]), start:document.querySelector(".go a:last-child").getAttribute("href")};
+  });
+  // "Not one was wrong." is never broken in two.
+  assert(await page.evaluate(() => { const part = document.querySelector("#proof h2 span"); return part.offsetHeight < 1.5 * parseFloat(getComputedStyle(part).fontSize) && part.getBoundingClientRect().right <= innerWidth; }), "The headline of the proof is broken in two");
+  assert.deepEqual(seen, {drawings:1, dots:[33, 6, 12], wrong:0, inside:true, red:[24, 0], told:[24, 0], start:"#proof"});
+}
 
 async function checkPicture(page, phone, moving) {
   await settled(page, "Stop.");
@@ -34,6 +54,8 @@ async function checkPicture(page, phone, moving) {
     const now = await drawn(page);
     for (const id of Object.keys(still)) if (!["fan", "plan"].includes(id)) assert.equal(now[id].inside, still[id].inside, "Run home/still.mjs --write: #" + id + " is out of date");
   }
+  const height = () => page.evaluate(() => [...document.querySelectorAll("#dock > div")].map(e => Math.round(e.getBoundingClientRect().height)).join());
+  const before = await height();
   await page.click("#p1");
   await settled(page, "Can’t tell yet.");
   assert.match(await text(page, "why"), /all 480 task runs, the new one 428 \(89\.2%\): a drop of 10\.8 points/);
@@ -62,6 +84,11 @@ async function checkPicture(page, phone, moving) {
     }
     return covered;
   }), [], "The dot covers an answer");
+  assert.deepEqual(await page.evaluate(() => {
+    const high = () => [...document.querySelectorAll("#dock > div")].map(e => Math.round(e.getBoundingClientRect().height)).join(), seen = new Set();
+    for (run of [0, 1]) for (limit = 2; limit <= 30; limit++) { refresh(false); seen.add(high()); }
+    return [...seen];
+  }), [before], "The panel should keep its height, so nothing moves under the pointer");
   await limit(10);
   await page.click("#p0");
   await settled(page, "Stop.");
@@ -97,6 +124,49 @@ async function checkPicture(page, phone, moving) {
   }), ["1", "40", "96"]);
   await page.mouseClick(...dot);
   await page.waitFor(() => Math.abs(document.getElementById("broke").getBoundingClientRect().top) < 2); // the scroll has ended
+  // On the way from a dot to its box, a click opens the dot under the mouse, or else the failure that the box shows.
+  assert.deepEqual(await page.evaluate(() => {
+    const fan = document.getElementById("fan"), tip = document.getElementById("tip"), wrong = [];
+    const send = (kind, x, y) => fan.dispatchEvent(new PointerEvent(kind, {clientX:x, clientY:y, pointerType:"mouse", bubbles:true}));
+    fan.querySelectorAll(".miss").forEach((dot, i) => {
+      const {left, top, width, height} = dot.getBoundingClientRect(), x = left + width / 2, y = top + height / 2;
+      hide();
+      send("pointermove", x, y);
+      const box = tip.getBoundingClientRect(), dx = box.left + box.width / 2 - x, dy = box.top + box.height / 2 - y, way = Math.hypot(dx, dy), at = [Math.round(x + dx / way * 14), Math.round(y + dy / way * 14)];
+      send("pointermove", ...at);
+      const told = nearest({clientX:at[0], clientY:at[1]}, 9) || spot;
+      send("click", ...at);
+      if (spot !== told || RUNS[0].flat()[told - 1] < 0 && DATA.fails[which][0] !== told - 1) wrong.push(i);
+    });
+    hide();
+    return wrong;
+  }), [], "A click near a dot opens another failure than the one in the box");
+  // The whole way into the box, over other dots, the box keeps its text. It moves on when the mouse rests on another dot.
+  assert.deepEqual(await page.evaluate(async () => {
+    const fan = document.getElementById("fan"), tip = document.getElementById("tip"), wrong = [];
+    const send = (x, y) => fan.dispatchEvent(new PointerEvent("pointermove", {clientX:x, clientY:y, pointerType:"mouse", bubbles:true}));
+    const middle = e => { const {left, top, width, height} = e.getBoundingClientRect(); return [left + width / 2, top + height / 2]; };
+    let rests = 0;
+    await new Promise(done => setTimeout(done, 320)); // the real mouse has left the picture, and its box is gone
+    for (const dot of fan.querySelectorAll(".miss")) {
+      hide();
+      const [x, y] = middle(dot);
+      send(x, y);
+      const told = spot, [to, down] = middle(tip);
+      for (let i = 1; i <= 16; i++) {
+        send(x + (to - x) * i / 16, y + (down - y) * i / 16);
+        if (spot !== told) wrong.push([told, spot]);
+        if (met && !rests) {
+          const other = met;
+          await new Promise(done => setTimeout(done, 200));
+          rests = spot === other ? 1 : -1;
+          break;
+        }
+      }
+    }
+    hide();
+    return [wrong, rests];
+  }), [[], 1], "The box changes on the way to it");
 }
 
 async function checkFailures(page) {
@@ -108,6 +178,40 @@ async function checkFailures(page) {
   })), "Every failure should open and fit");
   await page.click("#next");
   assert.equal(await text(page, "count"), "Failure 1 of 26");
+  // The 26 dots are one stop of the Tab key. The arrow keys move on from there.
+  const stops = () => page.evaluate(() => [[...document.querySelectorAll("#dots button")].filter(e => e.tabIndex === 0).length, document.getElementById("count").textContent, document.activeElement.getAttribute("aria-pressed")]);
+  await page.evaluate(() => document.querySelector('#dots [aria-pressed="true"]').focus());
+  for (const [key, failure] of [["ArrowRight", 2], ["ArrowLeft", 1], ["ArrowLeft", 26], ["Home", 1], ["End", 26]]) {
+    await page.key(key);
+    assert.deepEqual(await stops(), [1, "Failure " + failure + " of 26", "true"]);
+  }
+  // Alt or Cmd with an arrow is the browser's own Back. The page leaves it alone.
+  assert.deepEqual(await page.evaluate(() => ["dots", "fan"].flatMap(id => ["altKey", "metaKey", "ctrlKey"].map(name =>
+    document.getElementById(id).dispatchEvent(new KeyboardEvent("keydown", {key:"ArrowLeft", [name]:true, bubbles:true, cancelable:true}))))), Array(6).fill(true));
+  assert.deepEqual(await stops(), [1, "Failure 26 of 26", "true"]);
+}
+
+// The box of a tapped dot stands in the visible part of the screen, also on a phone held sideways.
+async function checkTap(page, origin) {
+  await page.emulate({reducedMotion:"reduce"});
+  for (const [width, height] of [[390, 844], [844, 390], [320, 640]]) {
+    await page.setViewport({width, height, mobile:true});
+    await page.goto(origin + "/");
+    const hidden = await page.evaluate(async () => {
+      const out = [], miss = document.querySelectorAll("#fan .miss");
+      for (const share of [.3, .5, .85]) for (const i of [0, 12, 25]) {
+        const at = () => miss[i].getBoundingClientRect();
+        scrollTo({top:scrollY + at().top - innerHeight * share, behavior:"instant"});
+        const {x, y, width:w, height:h} = at();
+        document.getElementById("fan").dispatchEvent(new PointerEvent("click", {pointerType:"touch", clientX:x + w / 2, clientY:y + h / 2, bubbles:true}));
+        const box = document.getElementById("tip").getBoundingClientRect();
+        if (!box.height || box.top < 0 || box.bottom > innerHeight || box.left < 0 || box.right > innerWidth) out.push([share, i, Math.round(box.top), Math.round(box.bottom)]);
+      }
+      return out;
+    });
+    assert.deepEqual(hidden, [], "The box of a tapped dot is cut off at " + width + " x " + height);
+  }
+  await page.setViewport({width:390, height:844, mobile:true});
 }
 
 async function checkCommands(page) {
@@ -215,10 +319,15 @@ async function checkForecast(page) {
     document.getElementById("tasks").dispatchEvent(new Event("input"));
     await new Promise(done => setTimeout(done, 200));
     build(true); // the page waits for a pause in typing. Do not depend on the speed of the machine.
-    return [document.getElementById("feas").textContent, document.getElementById("cost").textContent, document.getElementById("copy").disabled];
+    return [document.getElementById("feas").textContent, document.getElementById("wrong").textContent || document.getElementById("cost").textContent, document.getElementById("copy").disabled];
   }, values);
   const [, refusal, off] = await enter([20, 95, 10, 2]);
   assert(off && /ARCI refuses a test this small.*Use at least \d+ rounds, more tasks/.test(refusal), refusal);
+  // The reason stands beside the fields that it means, for the eye and for a screen reader.
+  assert.deepEqual(await page.evaluate(() => ["tasks", "rate", "drop", "rounds"].map(id => [document.getElementById(id).getAttribute("aria-invalid"), document.getElementById(id).getAttribute("aria-describedby")])),
+    [["true", "wrong"], ["false", null], ["true", "wrong"], ["true", "wrong"]]);
+  assert(await page.evaluate(() => document.getElementById("wrong").getBoundingClientRect().top - document.getElementById("form").getBoundingClientRect().bottom) < 40);
+  await page.waitFor(() => document.getElementById("news").textContent === document.getElementById("wrong").textContent);
   assert.match((await enter([1, 95, 1, 500]))[1], /could not say ship\. Use more tasks or a bigger drop\.$/, "The page takes at most 500 rounds, so it must not advise 848");
   assert.match((await enter([0, 95, 10, 20]))[1], /^Use whole numbers/);
   const [, half, stopped] = await enter([20, 95, 2.5, 20]);
@@ -228,12 +337,14 @@ async function checkForecast(page) {
   assert.match((await enter([5000, 95, 10, 21]))[1], /more than 100,000 pairs/);
   const [chances, cost, blocked] = await enter([20, 95, 10, 20]);
   assert(!blocked);
-  assert.match(chances, /^What to expect: we simulated this test 600 times .*If nothing changed: ship in \d+ of 100 tries, after about \d+ rounds or [\d,]+ agent runs.*If the pass rate fell by 15 points: stop in \d+ of 100 tries/);
-  assert.match(cost, /at most 820 agent runs: your 20 tasks, 41 times/);
+  assert.match(chances, /^What to expect: we simulated this test 600 times .*If nothing changed: ship in \d+ of 100 tries, after about \d+ rounds or [\d,]+ task runs.*If the pass rate fell by 15 points: stop in \d+ of 100 tries/);
+  assert.match(cost, /at most 820 task runs: your 20 tasks, 41 times/);
+  // An agent that passes 5 in 100 cannot lose more than 10 points.
+  assert.match((await enter([20, 5, 10, 20]))[0], /^This limit can never be broken\. Your agent passes 5 in 100.*stop in 0 of 100 tries, ship in \d+/);
   // The forecast never says more runs than the most that the test can take.
   const [few, most] = await enter([125, 95, 10, 1]);
-  assert.match(few, /after about 1 round or 375 agent runs/);
-  assert.match(most, /at most 375 agent runs/);
+  assert.match(few, /after about 1 round or 375 task runs/);
+  assert.match(most, /at most 375 task runs/);
   await enter([20, 95, 10, 20]);
   assert(await page.evaluate(table => table.every(([n, m, rounds]) => Rule.smallest(n, m) === (rounds ?? 0) &&
     (rounds === null || (refuse(n, m, rounds) === "" && (rounds === 1 || refuse(n, m, rounds - 1) !== "")))), smallest), "The page and ARCI should refuse the same sizes");
@@ -243,10 +354,30 @@ async function checkForecast(page) {
   }), "The forecast should fill its frame");
 }
 
+// With the text spacing of WCAG 1.4.12 the first screen grows. Nothing is cut off and nothing covers the button.
+async function checkSpacing(page, origin) {
+  await page.goto(origin + "/");
+  await page.waitFor(() => document.getElementById("stage").dataset.drawn);
+  const seen = await page.evaluate(async () => {
+    const style = document.createElement("style");
+    style.textContent = "* { line-height: 1.5 !important; letter-spacing: .12em !important; word-spacing: .16em !important; } p { margin-bottom: 2em !important; }";
+    document.head.append(style);
+    await new Promise(done => setTimeout(done, 300));
+    const box = selector => document.querySelector(selector).getBoundingClientRect(), button = document.querySelector(".go .btn");
+    button.scrollIntoView({block:"center", behavior:"instant"});
+    const at = button.getBoundingClientRect(), out = [box("h1").top >= box(".brand").bottom, box(".go").bottom <= box("#dock").top,
+      document.elementFromPoint(at.left + at.width / 2, at.top + at.height / 2) === button, document.documentElement.scrollWidth <= innerWidth];
+    style.remove();
+    return out;
+  });
+  assert.deepEqual(seen, [true, true, true, true], "More space between letters breaks the first screen");
+}
+
 export async function checkHome(page, origin, width) {
   const phone = width < 700, moving = [1440, 390].includes(width);
   await page.emulate({reducedMotion:moving ? "no-preference" : "reduce"});
   await page.goto(origin + "/");
+  await checkProof(page);
   await checkPicture(page, phone, moving);
   await checkFailures(page);
   await checkCommands(page);
@@ -267,6 +398,8 @@ export async function checkHome(page, origin, width) {
   assert.equal(lines.length, 3);
   for (const line of lines) if (line !== "...") assert(readme.includes(line), "The README does not show: " + line);
   await page.emulate({reducedMotion:"reduce"});
+  await checkSpacing(page, origin);
+  if (width === 390) await checkTap(page, origin);
 }
 
 // The tool lived at "/" until December 2026. Shared links to it must keep working.
@@ -321,8 +454,8 @@ export async function checkStatic(page, origin, audit, lab, order) {
     for (const [route, patterns, target] of [
       ["/", [/Stop\. It is worse by more than you accept/, /the new one 70/, /VERDICT: BLOCK/, /Can’t tell yet/], lab],
       ["/compare/", [/Is the new version really better\?/, /reads your files with JavaScript/], lab],
-      [lab, [/57\.37/, /INCONCLUSIVE/], audit], [audit, [/2,556/], audit + "paper.pdf"],
-      [order, [/looks 37 points worse/, /after round 4\. That is wrong/, /both sides are the same version/], order + "draws.json"]
+      [lab, [/57\.37/, /Round 11 of 20 Stop The edit showed evidence of a drop beyond 10 points/, /ARCI said “can’t tell yet”/], audit], [audit, [/2,556/], audit + "paper.pdf"],
+      [order, [/looks 11 points worse/, /after round 35\. That is right/, /both sides are the same version/], order + "draws.json"]
     ]) {
       await page.goto(origin + route);
       const {nodes} = await page.send("Accessibility.getFullAXTree");
@@ -333,10 +466,10 @@ export async function checkStatic(page, origin, audit, lab, order) {
       assert(links.includes(origin + target), "Missing static link to " + target + " on " + route);
     }
     // The choice under the bars is plain HTML and CSS. Only the later draws need a script.
-    await page.click("label:has(#chance)");
-    assert.deepEqual(await page.evaluate(() => [...document.querySelectorAll(".says .drawn p, #big, #again, .says .fixed")]
+    await page.click("label:has(#always)");
+    assert.deepEqual(await page.evaluate(() => [...document.querySelectorAll(".says .fixed > p, .says .fixed > strong, .says .drawn > p")]
       .filter(e => e.checkVisibility({visibilityProperty:true})).map(e => e.textContent).slice(0, 5)),
-    ["The new version looks 11 points worse.", "It ran second in 26 of 40 rounds.", "Random Launch Order knows this and says", "Ship", "after round 35. That is right."]);
+    ["The new version looks 37 points worse.", "It ran second in all 40 rounds.", "ARCI’s default rule says", "Stop", "after round 4. That is wrong."]);
     assert(await page.evaluate(() => !document.getElementById("again").checkVisibility()));
   } finally {
     await page.setJavaScriptEnabled(true);

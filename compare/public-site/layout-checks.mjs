@@ -53,17 +53,28 @@ export function wrong(covers, inside = document.body) {
   });
   if (covers) {
     const before = scrollY, checked = new Set(), area = inside.getBoundingClientRect();
+    const covered = ({e, text}, r, middle) => {
+      for (const x of [r.left + 2, (r.left + r.right) / 2, r.right - 2]) {
+        const top = document.elementFromPoint(Math.min(Math.max(x, 1), innerWidth - 1), middle);
+        let floats = false;
+        for (let a = top; a; a = a.parentElement) floats ||= /fixed|sticky/.test(getComputedStyle(a).position);
+        if (top && !floats && !e.contains(top) && !top.contains(e) && paints(top, e)) problems.add(`${at(top)} covers ${at(e)}: ${text}`);
+      }
+    };
     for (let y = Math.max(0, area.top + before - 20), end = area.bottom + before; y < end; y += innerHeight * .8) {
       scrollTo({top:y, behavior:"instant"});
       for (const box of boxes) {
         const middle = (box.top + box.bottom) / 2 - scrollY;
-        if (box.scroller || checked.has(box) || middle < 2 || middle > innerHeight - 2) continue;
+        if (box.scroller || box.floats || checked.has(box) || middle < 2 || middle > innerHeight - 2) continue;
         checked.add(box);
-        for (const x of [box.left + 2, (box.left + box.right) / 2, box.right - 2]) {
-          const top = document.elementFromPoint(Math.min(Math.max(x, 1), innerWidth - 1), middle);
-          let floats = false;
-          for (let e = top; e; e = e.parentElement) floats ||= /fixed|sticky/.test(getComputedStyle(e).position);
-          if (top && !floats && !box.e.contains(top) && !top.contains(box.e) && paints(top, box.e)) problems.add(`${at(top)} covers ${at(box.e)}: ${box.text}`);
+        covered(box, box, middle);
+      }
+      // What floats is somewhere else after each scroll, so it is measured again.
+      for (const {node, e, text} of new Map(boxes.filter(box => box.floats && !box.scroller).map(box => [box.node, box])).values()) {
+        range.selectNodeContents(node);
+        for (const r of range.getClientRects()) {
+          const middle = r.top + r.height / 2;
+          if (r.width >= 2 && middle >= 2 && middle <= innerHeight - 2) covered({e, text}, r, middle);
         }
       }
     }

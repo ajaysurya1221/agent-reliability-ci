@@ -44,10 +44,14 @@ const SwitchMath = (() => {
     const current = fixed(input?.current, pricePlaces, maxPrice);
     const candidate = fixed(input?.candidate, pricePlaces, maxPrice);
     const penalty = fixed(input?.failure, pricePlaces, maxPrice);
-    if (!volume) return { error: 'Enter 1 to 1,000,000,000 whole requests per month.' };
-    if (current === null || candidate === null || !penalty) {
-      return { error: 'Enter nonnegative prices and a positive failure cost, up to 1,000,000 each with up to eight decimal places.' };
-    }
+    const faults = [];
+    const add = (field, note, error) => faults.push({ field, note, error });
+    if (!volume) add('volume', 'Use a whole number from 1 to 1,000,000,000.', 'Enter 1 to 1,000,000,000 whole requests per month.');
+    const prices = 'Enter prices of 0 or more and a failure cost above 0, up to 1,000,000 each, with up to eight decimal places.';
+    if (!penalty) add('failure', 'Use more than 0 and at most 1,000,000.', prices);
+    if (current === null) add('current', 'Use 0 to 1,000,000.', prices);
+    if (candidate === null) add('candidate', 'Use 0 to 1,000,000.', prices);
+    if (faults.length) return { error: faults[0].error, faults };
     const discount = volume * (current - candidate);
     const first = discount < 0n ? 0n : discount / penalty + 1n;
     return {
@@ -101,63 +105,92 @@ const SwitchMath = (() => {
     return edits;
   }
 
-  function compute(input) {
-    const current = fixed(input?.current, pricePlaces, maxPrice);
-    const candidate = fixed(input?.candidate, pricePlaces, maxPrice);
-    if (current === null || candidate === null) {
-      return { error: 'Enter both request prices from 0 to 1,000,000 with up to eight decimal places.' };
+  // Everything that keeps a scenario from having a total, in the order of the form. `error` says it in one
+  // sentence, `note` says it at the field.
+  const blank = x => x === undefined || x === '';
+  const maxFee = priceUnit * 1_000_000_000n;
+  function check(input) {
+    const faults = [];
+    const add = (field, note, error, group = null) => faults.push({ field, group, note, error });
+    const price = 'Use 0 to 1,000,000, with up to eight decimal places.';
+    for (const key of ['current', 'candidate']) {
+      if (fixed(input?.[key], pricePlaces, maxPrice) === null) {
+        add(key, price, 'Enter both request prices from 0 to 1,000,000 with up to eight decimal places.');
+      }
     }
-    const groups = input.groups;
+    const groups = input?.groups;
     if (!Array.isArray(groups) || groups.length < 1 || groups.length > 20) {
-      return { error: 'Use between 1 and 20 groups.' };
+      add('groups', '', 'Use between 1 and 20 groups.');
+      return faults;
     }
-    const blank = x => x === undefined || x === '';
-    const fee = x => blank(x) ? 0n : fixed(x, pricePlaces, priceUnit * 1_000_000_000n);
+    for (const key of ['overhead', 'setup']) {
+      if (!blank(input[key]) && fixed(input[key], pricePlaces, maxFee) === null) {
+        add(key, 'Use 0 to 1,000,000,000, with up to eight decimal places.',
+          'Overhead and setup costs must be 0 to 1,000,000,000 with up to eight decimal places.');
+      }
+    }
+    const spread = !blank(input.setup) && fixed(input.setup, pricePlaces, maxFee) !== 0n;
+    if ((spread || !blank(input.months)) && !fixed(input.months, 0, 1200n)) {
+      add('months', 'Use a whole number from 1 to 1,200.', 'Choose a whole horizon from 1 to 1,200 months to spread setup costs.');
+    }
+    for (const [index, group] of groups.entries()) {
+      const fault = (field, note, error) => add(field, note, 'Group ' + (index + 1) + error, index);
+      if (!fixed(group?.volume, 0, 1_000_000_000n)) {
+        fault('volume', 'Use a whole number from 1 to 1,000,000,000.', ' needs a whole monthly volume from 1 to 1,000,000,000.');
+      }
+      if (!fixed(group?.failure, pricePlaces, maxPrice)) {
+        fault('failure', 'Use more than 0 and at most 1,000,000.', ' needs a cost per failure above 0 and up to 1,000,000 with up to eight decimal places.');
+      }
+      if (typeof group?.critical !== 'boolean') fault('critical', '', ' needs a true or false critical flag.');
+      const counted = ['oldPass', 'newPass', 'trials'].some(key => Object.hasOwn(group ?? {}, key));
+      if (counted && (Object.hasOwn(group, 'oldRate') || Object.hasOwn(group, 'newRate'))) {
+        fault('trials', '', ' needs either trial counts or success rates. Use only one format.');
+      }
+      const trials = counted ? fixed(group.trials, 0, 100_000n) : full;
+      if (!trials) fault('trials', 'Use a whole number from 1 to 100,000.', ' needs a whole trial count from 1 to 100,000.');
+      for (const arm of ['old', 'new']) {
+        const field = arm + (counted ? 'Pass' : 'Rate');
+        if (fixed(group?.[field], counted ? 0 : ratePlaces, trials || full) !== null) continue;
+        if (counted) {
+          fault(field, trials ? `Use a whole number from 0 to ${trials.toLocaleString('en-US')}.` : 'Use a whole number.',
+            ' needs two whole success counts from zero to the trial count.');
+        } else fault(field, 'Use 0 to 100.', ' needs two success rates from 0% to 100% with up to 20 decimal places.');
+      }
+      for (const key of ['current', 'candidate']) {
+        if (!blank(group?.[key]) && fixed(group[key], pricePlaces, maxPrice) === null) {
+          fault(key, price, ' needs valid request prices, or leave blank for the defaults.');
+        }
+      }
+    }
+    return faults;
+  }
+
+  function compute(input) {
+    const [fault] = check(input);
+    if (fault) return { error: fault.error };
+    const current = fixed(input.current, pricePlaces, maxPrice);
+    const candidate = fixed(input.candidate, pricePlaces, maxPrice);
+    const fee = x => blank(x) ? 0n : fixed(x, pricePlaces, maxFee);
     const overhead = fee(input.overhead);
     const setup = fee(input.setup);
-    if (overhead === null || setup === null) {
-      return { error: 'Overhead and setup costs must be 0 to 1,000,000,000 with up to eight decimal places.' };
-    }
-    const months = !setup && blank(input.months) ? 12n : fixed(input.months, 0, 1200n);
-    if (!months) return { error: 'Choose a whole horizon from 1 to 1,200 months to spread setup costs.' };
+    const months = blank(input.months) ? 12n : fixed(input.months, 0, 1200n);
 
     // One common denominator for all success fractions. Retain original
     // counts for imported results (1/3 and 2/3 must sum to exactly one).
     const inputs = [];
     let unit = full;
-    for (const [index, group] of groups.entries()) {
-      const label = 'Group ' + (index + 1);
-      const requests = fixed(group?.volume, 0, 1_000_000_000n);
-      const penalty = fixed(group?.failure, pricePlaces, maxPrice);
-      if (!requests) {
-        return { error: label + ' needs a whole monthly volume from 1 to 1,000,000,000.' };
-      }
-      if (!penalty) {
-        return { error: label + ' needs a cost per failure above 0 and up to 1,000,000 with up to eight decimal places.' };
-      }
-      if (typeof group.critical !== 'boolean') {
-        return { error: label + ' needs a true or false critical flag.' };
-      }
-      const counted = ['oldPass', 'newPass', 'trials'].some(key => Object.hasOwn(group, key));
-      if (counted && (Object.hasOwn(group, 'oldRate') || Object.hasOwn(group, 'newRate'))) {
-        return { error: label + ' needs either trial counts or success rates. Use only one format.' };
-      }
+    for (const group of input.groups) {
+      const counted = Object.hasOwn(group, 'trials');
       const trials = counted ? fixed(group.trials, 0, 100_000n) : full;
-      if (!trials) return { error: label + ' needs a whole trial count from 1 to 100,000.' };
       const before = counted ? fixed(group.oldPass, 0, trials) : fixed(group.oldRate, ratePlaces, full);
       const after = counted ? fixed(group.newPass, 0, trials) : fixed(group.newRate, ratePlaces, full);
-      if (before === null || after === null) {
-        return { error: label + (counted
-          ? ' needs two whole success counts from zero to the trial count.'
-          : ' needs two success rates from 0% to 100% with up to 20 decimal places.') };
-      }
-      const oldPrice = blank(group.current) ? current : fixed(group.current, pricePlaces, maxPrice);
-      const newPrice = blank(group.candidate) ? candidate : fixed(group.candidate, pricePlaces, maxPrice);
-      if (oldPrice === null || newPrice === null) {
-        return { error: label + ' needs valid request prices, or leave blank for the defaults.' };
-      }
       if (counted) unit *= trials;
-      inputs.push({ requests, penalty, before, after, counted, trials, oldPrice, newPrice, critical: group.critical });
+      inputs.push({
+        requests: fixed(group.volume, 0, 1_000_000_000n), penalty: fixed(group.failure, pricePlaces, maxPrice),
+        before, after, counted, trials, critical: group.critical,
+        oldPrice: blank(group.current) ? current : fixed(group.current, pricePlaces, maxPrice),
+        newPrice: blank(group.candidate) ? candidate : fixed(group.candidate, pricePlaces, maxPrice),
+      });
     }
 
     const volume = inputs.reduce((sum, g) => sum + g.requests, 0n);
@@ -231,5 +264,5 @@ const SwitchMath = (() => {
     };
   }
 
-  return { compute, quick };
+  return { compute, check, quick };
 })();

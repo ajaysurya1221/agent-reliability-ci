@@ -16,7 +16,8 @@
 #opText { margin-top: 18px; max-width: 34em; font-size: 19px; }
 #opSecond { margin-top: 14px; max-width: 34em; }
 #opGrade { font-weight: 650; margin: 0 0 14px; }
-#opSides { margin: -8px 0 14px; }
+#opSides { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 22px; margin-top: 18px; max-width: none; font-size: 16px; color: var(--soft); }
+#opSides span { overflow-wrap: anywhere; } #opSides bdi { font-weight: 600; color: var(--ink); } #opSides button { color: var(--ink); }
 
 #opChart { background: var(--panel-bg); border-radius: var(--corner); padding: 20px clamp(16px, 2vw, 28px); }
 #opChart > p { margin: 14px 0 0; font-size: 16px; color: var(--soft); }
@@ -48,19 +49,19 @@
 #opNext { margin-top: 8px; max-width: 34em; }
 .opDo h3 { margin: 0; }
 .opMore details + details { border-top: 1px solid var(--line); }
-.opMore summary { padding: 13px 0; font-weight: 650; cursor: pointer; }
-.opMore details > :not(summary) { max-width: 60em; }
+.opMore summary { padding-block: 13px; font-weight: 650; cursor: pointer; }
+.opMore .opFields { max-width: 60em; }
 #opMissing div { padding-bottom: 16px; max-height: 340px; overflow: auto; }
 #opMissing p + p { margin-top: 12px; }
 .opFields { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; align-items: end; gap: 16px 20px; margin: 16px 0 8px; }
 .opFields label { display: grid; gap: 6px; font-size: 16px; font-weight: 600; }
-.opFields label > :is(input:not([type=file]), span) { min-height: 48px; }
+.opFields label > input:not([type=file]), .opFile span { min-height: 48px; }
 .opFile { position: relative; }
 .opFile span { display: flex; align-items: center; padding: 8px 14px; border: 1.5px dashed var(--control); border-radius: 13px; font-weight: 500; }
 .opFile input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
 .opFile:is(:hover, :focus-within) span { outline: 3px solid var(--ink); outline-offset: 2px; }
 #opError { min-height: 1.5em; margin-bottom: 14px; color: var(--bad-text); font-weight: 600; }
-#opLimits { grid-area: limits; font-size: 16px; color: var(--soft); }
+#opLimits { grid-area: limits; max-width: 33em; font-size: 16px; color: var(--soft); }
 #opLimits li { display: inline; }
 #opLimits li + li::before { content: " "; }
 #overview.answerOnly > :not(#opinion, .band) { display: none; }
@@ -77,13 +78,23 @@
   .opFields { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 560px) {
-  #opLines td span { display: block; }
+  #opLines td span { display: block; white-space: normal; overflow-wrap: normal; }
   #opLines td span + span { margin-left: 0; }
   #opLines :is(th, td) { padding-left: 12px; }
   .opScale { font-size: 16px; gap: 6px; }
+}
+@media (max-width: 389px) {
+  #opLines :is(th, td) { padding-left: 8px; font-size: 16px; }
+  .opScale { font-size: 14.5px; letter-spacing: -.01em; }
 }
 @media (forced-colors: active) {
   .opTrack i, .opLine::before, .opLine::after { forced-color-adjust: none; background: CanvasText; }
   .opTrack::before { background: CanvasText; }
 }
 @media print { #opinion { display: none; } }
+@media (max-width: 340px) { #opLines :is(th, td):not(:first-child) { padding-left: 4px; } }
+/* A phone with much larger text than usual. */
+@media (max-width: 19.9em) {
+  #opLines { overflow-wrap: anywhere; } #opLines thead th { overflow-wrap: normal; }
+  #opLines :is(th, td) { padding-left: 8px; font-size: .86em; }
+}

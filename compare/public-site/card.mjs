@@ -11,6 +11,7 @@ import {launchChrome} from "./driver.mjs";
 import {reports} from "./deepeval.mjs";
 import {observed} from "../coverage.mjs";
 import {homePage} from "./home/home.mjs";
+import {planner} from "./calculator-page.mjs";
 import {change} from "./tool.mjs";
 import {dots, key} from "./missing.mjs";
 import * as launchOrder from "./launch-order/page.mjs";
@@ -18,7 +19,7 @@ import {logo, read, theme} from "./shell.mjs";
 
 const file = path => new URL(path, import.meta.url);
 const cards = {
-  home:["../social-card.png", homeCard], icon:["home/favicon.png", icon], selection:["selection.png", selectionCard],
+  home:["../social-card.png", homeCard], icon:["home/favicon.png", icon], touch:["home/apple-touch-icon.png", touchIcon], selection:["selection.png", selectionCard],
   research:["research.png", researchCard], audit:["audit.png", auditCard], deepeval:["deepeval.png", deepevalCard],
   calculator:["calculator.png", calculatorCard], coverage:["coverage.png", coverageCard], missing:["missing-grades.png", missingCard],
   order:["random-launch-order.png", orderCard]
@@ -61,40 +62,17 @@ function selectionCard() {
   const data = evidence();
   assert.deepEqual(data, selection(fileURLToPath(file("../../"))));
   render(data); // Enforce the same reviewed JSON digest and publication flags as the evidence page.
-  const {laws, panels:[dedicated]} = data;
+  const [dedicated] = data.panels;
   assert.equal(dedicated.name, "Dedicated");
-  const near = laws.filter(row => row.loss === 0.75);
-  assert.equal(near.length, 8);
-  function summary(rows) {
-    const n = rows.reduce((sum, row) => sum + row.scored, 0);
-    const mean = (policy, key) => rows.reduce((sum, row) => sum + row.decisions[policy][key], 0) / n;
-    const bellman = 100 * mean("hybrid", "correct"), raw = 100 * mean("K10", "correct");
-    assert.equal(mean("K10", "launches"), 20);
-    return {n, bellman, raw, delta:bellman - raw, launches:mean("hybrid", "launches").toFixed(2)};
-  }
-  const all = summary([dedicated]), subset = summary(near);
-  assert(all.delta > 0 && subset.delta < 0);
-  function row(label, {bellman, raw, delta}) {
-    // Both bars use a shared zero and the same ±2.5 percentage point scale.
-    const width = Math.abs(delta) * 20;
-    assert(width <= 50);
-    return `<div class="line ${delta < 0 ? "negative" : ""}"><span>${label}</span><b>${bellman.toFixed(2)}%</b><b>${raw.toFixed(2)}%</b>
-      <div class="axis"><div style="width:${width}%"></div></div><b>${delta < 0 ? "−" : "+"}${Math.abs(delta).toFixed(2)}</b></div>`;
-  }
-  return frame("Simulation study", `<h1>Bellman vs. raw agentstats K10</h1>
-<p>Correct decisions in ${all.n.toLocaleString("en-US")} simulated campaigns on the dedicated panel</p>
-<main><div class="line labels"><span>Simulated loss</span><span>Bellman</span><span>Raw K10</span><span>Bellman minus K10 (points)</span></div>
-${row("All 24 settings", all)}${row("0.75× the margin", subset)}</main>
-<footer><div><strong>Selection study</strong><br>Confirmation and qualification pending</div>
-<div><strong>Mean launches per campaign</strong><br>Bellman ${all.launches} overall · ${subset.launches} at 0.75× · K10 always 20</div></footer>`, `
-h1 {font-size:66px}
-main {background:#fffffff0; border-radius:28px; box-shadow:0 0 0 1px #0a223014, 0 26px 60px -34px #0a223066; padding:0 28px; margin-inline:-28px}
-.line {display:grid; grid-template-columns:300px 190px 190px 250px 142px; align-items:center; height:78px; text-align:right; border-top:1px solid var(--line)} .line b {font-weight:550; font-size:42px; letter-spacing:-.045em}
-.line > :first-child {text-align:left; font-weight:600}
-.labels {height:56px; border:0; font-size:22px; font-weight:600; color:var(--soft)} .labels span:last-child {grid-column:4 / 6}
-.axis {position:relative; height:100%; margin-left:35px} .axis::before {content:""; position:absolute; left:50%; height:100%; border-left:1.5px solid var(--rim)}
-.axis div {position:absolute; top:calc(50% - 14px); left:50%; height:28px; border-radius:4px; background:var(--ink)} .negative .axis div {left:auto; right:50%; background:#fff; border:3px solid}
-footer {font-size:22px} footer div + div {text-align:right}`);
+  const right = policy => 100 * dedicated.decisions[policy].correct / dedicated.scored;
+  const row = (name, share) => `<p><span>${name}</span><b>${Math.round(share)}%</b></p><div><i style="width:${share}%"></i></div>`;
+  assert(right("hybrid") > right("K10"));
+  return frame("Simulation study", `<h1>When AI agents rarely disagree</h1>
+<main>${row("An experimental rule was right in", right("hybrid"))}${row("A simpler check was right in", right("K10"))}</main>
+<footer><span>${dedicated.scored.toLocaleString("en-US")} simulated tests. The rest ended without a correct answer.</span></footer>`, `
+h1 {font-size:76px} main p {display:flex; justify-content:space-between; align-items:baseline; font-size:32px; font-weight:550} main b {font-size:64px; font-weight:500; letter-spacing:-.05em; line-height:1}
+main div {height:34px; margin:12px 0 30px; border-radius:17px; overflow:hidden; background:var(--wash); box-shadow:inset 0 0 0 1px var(--line)} main div:last-child {margin-bottom:0} main i {display:block; height:100%; background:var(--ink)} main div:last-child i {background:var(--rim)}
+footer {color:var(--soft)}`);
 }
 
 function researchCard() {
@@ -105,12 +83,12 @@ function researchCard() {
   // Plot the report's printed scores on a linear scale at completed rounds only.
   const x = round => 90 + (round - 1) * 82, y = score => 262 - score * 4;
   const line = rounds.map(row => x(row.round) + "," + y(row.block)).join(" ");
-  return frame("Research", `<h1>Why ARCI blocked a plugin change</h1>
+  return frame("Research", `<h1>Why ARCI stopped a plugin change</h1>
 <main><svg viewBox="0 0 1088 310">${[0,20,40,60].map(score => `<text x="66" y="${y(score) + 8}" text-anchor="end">${score}</text>
 <path d="M90 ${y(score)}H1000" ${score === threshold ? 'stroke-width="4" stroke-dasharray="1 9" stroke-linecap="round"' : ""}/>`).join("")}
 <polygon points="${x(1)},${y(0)} ${line} ${x(last.round)},${y(0)}"/><polyline points="${line}"/>
 ${rounds.map(row => `<circle cx="${x(row.round)}" cy="${y(row.block)}" r="${row === last ? 14 : 8}"/><text x="${x(row.round)}" y="300" text-anchor="middle">${row.round}</text>`).join("")}
-<text x="100" y="${y(threshold) - 14}" class="big">Stop at ${threshold}</text><text x="${x(last.round) - 26}" y="${y(last.block) + 12}" text-anchor="end" class="big">${last.block.toFixed(2)}</text>
+<text x="100" y="${y(threshold) - 14}" class="big">ARCI answers at ${threshold}</text><text x="${x(last.round) - 26}" y="${y(last.block) + 12}" text-anchor="end" class="big">${last.block.toFixed(2)}</text>
 </svg></main>
 <footer><strong>One recorded Claude Code comparison</strong><span>${last.pairs / last.round} tasks · ${last.round} rounds · ${last.pairs} pairs</span></footer>`, `
 h1 {font-size:62px} main svg {display:block; width:1072px} main svg text {fill:var(--soft); font:600 23px var(--sans)} main svg .big {fill:var(--ink); font-weight:600; font-size:36px; letter-spacing:-.03em; paint-order:stroke; stroke:#fff; stroke-width:12px}
@@ -141,13 +119,12 @@ main > div {flex:none; width:520px} h1 {font-size:78px} main > div p {margin-top
 }
 
 function calculatorCard() {
-  // The example the page opens with. Its text is checked against the pinned page.
-  const page = read("templates/calculator.html");
-  for (const text of ["with 96 tasks, 10% same-version disagreement and up to 30 rounds, a real 5-point drop is projected to be caught about 94 times in 100",
-    "if nothing changed, CI goes red in 0 of 20,000 simulated campaigns"]) assert(page.includes(text), text);
+  // The example the page opens with, counted as on the page.
+  const {pick} = planner(read("templates/calculator.html")).run("recommend(defaults)");
+  assert.deepEqual([pick.cap, (pick.score / 200).toFixed(1), pick.same.pass], [30, "94.3", 20000]);
   return frame("Test size calculator", `<main class="row"><h1>How many runs do I need to catch a drop?</h1>
-<div><p>Example: 96 tasks, a 5-point drop, 10% same-version disagreement</p><p class="n"><strong>30</strong> rounds at most</p><div class="bar"><i></i></div><p>Projected to catch the drop about 94 times in 100</p></div></main>
-<footer><span>If nothing changed: CI red in 0 of 20,000 simulated campaigns</span></footer>`, `
+<div><p>Example: 96 tasks, a 5-point drop, 10% same-version disagreement</p><p class="n"><strong>30</strong> rounds at most</p><div class="bar"><i></i></div><p>They stop the drop in about 94 of 100 simulated tests</p></div></main>
+<footer><span>If nothing changed: ship in all 20,000 simulated tests</span></footer>`, `
 h1 {width:590px; font-size:82px} main > div {width:440px; border-radius:28px; background:#fffffff2; box-shadow:0 0 0 1px #0a223014, 0 26px 60px -34px #0a223066; padding:32px 34px; font-size:24px} .n {margin-top:14px} strong {font-weight:500; font-size:118px; letter-spacing:-.06em; line-height:.95}
 .bar {height:26px; border-radius:9px; overflow:hidden; background:var(--wash); box-shadow:inset 0 0 0 1px var(--line); margin:18px 0} .bar i {display:block; height:100%; width:94.3%; background:var(--red)}`);
 }
@@ -175,7 +152,7 @@ function missingCard() {
   return frame("1,330 pairs with a clear winner", `<h1>Missing grades could undo <b>1 in 9</b> clear Terminal-Bench wins</h1>
 <main>${dots(saved, 70)}</main><footer>${key(saved)}<span>Without the three with the most gaps: 1 in ${without}</span></footer>`, `
 h1 {font-size:62px; max-width:1040px} h1 b {font-weight:inherit; white-space:nowrap} .wins {display:block; width:1050px} footer {font-size:25px}
-.wins-key {display:flex; gap:34px} .wins-key span::before {content:""; display:inline-block; width:18px; height:18px; margin-right:11px; border-radius:50%; vertical-align:-1px; background:var(--red)} .wins-key span + span::before {background:var(--rim)}`);
+.wins-key {display:flex; gap:34px} .wins-key span::before {content:""; display:inline-block; width:18px; height:18px; margin-right:11px; border-radius:50%; vertical-align:-1px; box-sizing:border-box; border:5px solid var(--red)} .wins-key span + span::before {border-color:var(--rim); background:var(--rim)}`);
 }
 
 // The same 40 rounds twice: with the old version always first, and in the first draw on the page.
@@ -195,7 +172,13 @@ footer {justify-content:flex-start; gap:36px; font-size:25px} footer :last-child
 }
 
 const [target, draw] = cards[name];
-const [width, height] = name === "icon" ? [96, 96] : [1200, 630];
+const small = {icon:[96, 96], touch:[180, 180]}[name];
+const [width, height] = small ?? [1200, 630];
+
+// A phone cuts the corners itself, so this one fills the whole square.
+function touchIcon() {
+  return icon().replaceAll("96px", "180px").replace(' rx="15"', "");
+}
 
 const browser = await launchChrome({args:["--host-resolver-rules=MAP * ~NOTFOUND"]});
 try {
@@ -213,7 +196,7 @@ try {
       if (!box.width || element.closest(".stage, .skip")) continue; // the light runs past the edge on purpose
       if (box.right > innerWidth || box.bottom > innerHeight) throw Error("Overflow in " + element.tagName + " " + Math.round(box.right) + "×" + Math.round(box.bottom) + " " + element.textContent.trim().slice(0, 40));
     }
-  }, name === "icon");
+  }, Boolean(small));
   await page.frames(2);
   assert.deepEqual(page.consoleErrors(), []);
   assert(page.network.every(r => r.url.startsWith("data:")));

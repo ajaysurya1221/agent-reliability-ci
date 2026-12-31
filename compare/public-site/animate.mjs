@@ -11,6 +11,7 @@ const [{id, rounds}] = pluginRuns();
 const threshold = 40;
 assert.equal(id, "v1-v3");
 assert.equal(rounds.find(row => row.block >= threshold), rounds.at(-1));
+assert.equal(rounds.at(-1).verdict, "BLOCK"); // the program's word for stop
 assert.deepEqual(rounds.slice(-2).map(r => [r.round, r.block.toFixed(2)]), [[10,"35.98"], [11,"57.37"]]);
 
 // Runs in the pinned browser. Use the same palette throughout so static type
@@ -20,7 +21,7 @@ async function render(rounds, threshold) {
   const {width, height} = canvas;
   const ctx = canvas.getContext("2d", {alpha:false, willReadFrequently:true});
   if (!(await document.fonts.load("600 48px 'Red Hat Display'")).length) throw Error("Missing Red Hat Display");
-  // The colours of theme.css. BLOCK is the red line here, as in the chart on the page.
+  // The colours of theme.css. The stop score is the red line here, as in the chart on the page.
   const paper = "#f1f6f7", ink = "#0a2230", hot = "#d8323c", warm = "#f8dcde", panel = "#ffffff", grid = "#d8e1e5";
   const palette = [];
   function ramp(start, end, steps) {
@@ -92,7 +93,7 @@ async function render(rounds, threshold) {
     text("ARCI", 34, 57, 38, ink, 800);
     text("Research", 134, 57, 23, ink, 500);
     text("arcievals.com/research/", 926, 57, 23, ink, 600, "right");
-    text("Why ARCI blocked a plugin change", 32, 124, 52, ink, 500);
+    text("Why ARCI stopped a plugin change", 32, 124, 52, ink, 500);
     ctx.fillStyle = panel;
     ctx.beginPath();
     ctx.roundRect(34, 154, 892, 314, 24);
@@ -116,10 +117,10 @@ async function render(rounds, threshold) {
     const crossed = row.block >= threshold;
     text("Round " + row.round, 62, 215, 34, ink, 600);
     text(row.pairs + " pairs", 63, 246, 21, ink, 500);
-    text("BLOCK score", 63, 304, 21, ink, 600);
+    text("Stop score", 63, 304, 21, ink, 600);
     text(row.block.toFixed(2), 60, 361, 62, ink, 500);
-    if (crossed) text(row.verdict, 60, 432, 50, hot, 600);
-    else text("CONTINUE", 63, 424, 25, ink, 600);
+    if (crossed) text("Stop", 60, 432, 50, hot, 600);
+    else text("Keep testing", 63, 424, 25, ink, 600);
     const line = new Path2D();
     for (let j = 0; j <= i; j++) line.lineTo(x(j), y(rounds[j].block));
     // Reveal a connecting line only. Scores, verdicts and marked observations
@@ -136,7 +137,7 @@ async function render(rounds, threshold) {
     ctx.fill(area);
     ctx.fillStyle = ink;
     for (let left = 343; left < 890; left += 12) ctx.fillRect(left,y(threshold)-2,4,4);
-    text("Stop at " + threshold, 351, y(threshold)-14, 23, ink, 600);
+    text("ARCI answers at " + threshold, 351, y(threshold)-14, 23, ink, 600);
     ctx.strokeStyle = hot;
     ctx.lineWidth = 6;
     ctx.lineJoin = "round";

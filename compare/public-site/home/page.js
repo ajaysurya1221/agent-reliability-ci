@@ -8,7 +8,13 @@ const COND = [
 const decode = (rounds) => rounds.map((r) => [...r].map((c) => "-0+".indexOf(c) - 1)),
   RUNS = [decode(DATA.first), decode(DATA.again)],
   calm = matchMedia("(prefers-reduced-motion:reduce)").matches;
-let run = 0,
+// Going back to this page brings back the recording and the edited parts of the command.
+const kept = history.state?.arci,
+  SIZE = ["tasks", "rate", "drop", "rounds"],
+  keep = () => history.replaceState({arci: {run, mine: MINE, size: SIZE.map((id) => $(id).value)}}, "");
+// A link inside the page makes a new entry in the history. It takes the choices along.
+addEventListener("hashchange", keep);
+let run = kept?.run ? 1 : 0,
   limit = 10,
   shown = Infinity,
   playing = 0,
@@ -21,6 +27,14 @@ let run = 0,
   ran = 1,
   spot = 0,
   touch = false;
+
+// ---------- one quiet line for a screen reader: the last news, a moment after the last change
+let telling,
+  asked = false;
+function tell(text, wait = 900) {
+  clearTimeout(telling);
+  telling = setTimeout(() => ($("news").textContent = text), wait);
+}
 
 // ---------- the evidence line
 const rad = (d) => (d * Math.PI) / 180,
@@ -56,7 +70,7 @@ const light = (moving) => {
 function layout() {
   const w = $("stage").clientWidth,
     h = $("stage").clientHeight,
-    down = innerWidth < 1180;
+    down = matchMedia("(max-width:73.6875em)").matches;
   B = down ? 20 : 17;
   if (down) {
     const R = Math.min((w / 2 - 10) / Math.sin(rad(B + 11)), h - 96);
@@ -66,8 +80,6 @@ function layout() {
       R = Math.min(w * 0.57, tall / 2 / 0.36);
     geo = {down, R, x: w - R - w * 0.02, y: 78 + tall / 2};
   }
-  const root = document.documentElement.style;
-  root.setProperty("--dock", $("dock").offsetHeight + 52 + "px");
   const word = (id, r, a, t, anchor) => {
     const [x, y] = at(r, rad(a));
     return `<text class="word" id="${id}" x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="${anchor}" dominant-baseline="middle">${t}</text>`;
@@ -89,7 +101,6 @@ function layout() {
     : word("w1", geo.R * 0.85, B + 4.6, "Ship", "middle") +
       word("w2", geo.R * 0.85, -B - 4.6, "Stop", "middle") +
       word("w3", geo.R - 22, 3.1, "Can’t tell yet", "end");
-  $("stage").dataset.drawn = innerWidth + "x" + innerHeight; // for the tests
   $("fan").removeAttribute("viewBox");
   $("fan").innerHTML =
     o +
@@ -191,6 +202,7 @@ function say() {
           ? `With a limit of ${limit} points, five rounds would not have settled it.`
           : `With a limit of ${limit} points, one round would not have settled it. This recording has only one.`
         : `With a limit of ${limit} points, ARCI would have said ${a} after ${k === 1 ? "one round" : `round ${k}`}. ${saw}.`;
+  if (asked) tell(`With a limit of ${limit} points: ${{ship: "ship", stop: "stop", unclear: "can’t tell yet"}[a]}.`);
   $("ans").dataset.a = a;
   if ($("big").innerHTML !== big) $("big").innerHTML = big;
   $("why").textContent = why;
@@ -205,7 +217,7 @@ function text() {
       : "Moved to show the effect. For the real test we chose 10 before it ran.";
   $("about").textContent = run
     ? "A separate test after a reader’s question: the same agent and tasks, new seeds, five rounds. Here both models can try again after a wrong call."
-    : "An order desk agent moved from Gemma 12B to a smaller AI model, Qwen 4B. Each did 24 tasks four times, three with a fault we added. One wrong tool call ended a task.";
+    : "An order desk agent moved from Gemma 12B to a smaller AI model, Qwen 4B. Each did 24 tasks four times: once as usual, three times with a fault we added. One wrong tool call ended a task.";
   $("p0").setAttribute("aria-pressed", !run);
   $("p1").setAttribute("aria-pressed", !!run);
 }
@@ -228,14 +240,13 @@ function refresh(animate) {
     draw();
     return;
   }
+  // The answer stands there at once. The drawing then shows how the evidence led to it.
+  say();
   const t0 = performance.now(),
     first = !$("trail").getAttribute("d"),
     total = line.length - 1,
-    ms = 1500 + 900 * result.round,
-    wait = first ? 520 : 0;
-  $("ans").dataset.a = "";
-  $("big").textContent = "Adding up the evidence";
-  $("why").textContent = "";
+    ms = 1000 + 160 * result.round,
+    wait = first ? 320 : 0;
   const tick = (t) => {
     if (first) beam = 1 - (1 - Math.max(0, Math.min(1, (t - t0) / 900))) ** 3;
     shown = Math.max(0, Math.min(total, Math.round(((t - t0 - wait) / ms) * total)));
@@ -277,22 +288,37 @@ function point(i) {
   const W = $("stage").clientWidth,
     tw = 276,
     th = $("tip").offsetHeight;
+  // Under a finger the box goes to the other end of the picture, where it covers no neighbour of the dot. If the screen
+  // does not show that end, it stands above or below the finger, or beside it on a phone held sideways.
+  if (touch) {
+    const from = 8 - $("stage").getBoundingClientRect().top,
+      to = from + innerHeight - 16 - th,
+      fits = ([left, top]) => top >= from && top <= to && left >= 8 && left + tw <= W - 8,
+      mid = (W - tw) / 2,
+      end = y < geo.y + geo.R * 0.55 ? $("dock").offsetTop - $("stage").offsetTop - th - 14 : 8,
+      beside = [x > W / 2 ? x - tw - 34 : x + 34, Math.max(from, Math.min(to, y - th / 2))],
+      [left, top] = [[mid, end], [mid, y - th - 34], [mid, y + 34], beside].find(fits) ?? [mid, Math.max(from, to)];
+    $("tip").style.left = left + "px";
+    $("tip").style.top = top + "px";
+  }
   let tx = x + 22,
     ty = y - th - 18;
   if (tx + tw > W - 12) tx = x - tw - 22;
   if (tx < 12) tx = Math.max(12, Math.min(W - tw - 12, x - tw / 2));
   if (ty < 8) ty = y + 24;
-  $("tip").style.left = tx + "px";
-  $("tip").style.top = ty + "px";
+  if (!touch) {
+    $("tip").style.left = tx + "px";
+    $("tip").style.top = ty + "px";
+  }
   $("fan").setAttribute("aria-valuenow", i);
   $("fan").setAttribute("aria-valuetext", $("tip").querySelector("b").textContent + " " + $("tip").querySelector("span").textContent);
 }
-function nearest(ev) {
+function nearest(ev, reach = 60) {
   const b = $("fan").getBoundingClientRect(),
     px = ev.clientX - b.left,
     py = ev.clientY - b.top;
   let best = 0,
-    d = 60 * 60;
+    d = reach * reach;
   const flat = RUNS[run].flat();
   for (let i = 1; i < line.length; i++) {
     const [x, y] = at(far(i), bend(line[i])),
@@ -310,20 +336,49 @@ const steps = () => {
     $("broke").scrollIntoView();
   }
 };
+// On the way from a dot to its box, the box keeps its text unless the pointer rests on another dot.
+let met = 0,
+  resting;
+const settle = () => {
+  clearTimeout(resting);
+  met = 0;
+};
 $("fan").addEventListener("pointermove", (e) => {
   if (shown !== Infinity || e.pointerType === "touch") return;
   touch = false;
-  const i = nearest(e);
+  const box = !$("tip").hidden && $("tip").getBoundingClientRect(),
+    dot = $("seek").getBoundingClientRect(),
+    within = box && e.clientX >= Math.min(box.left, dot.left) && e.clientX <= Math.max(box.right, dot.right) &&
+      e.clientY >= Math.min(box.top, dot.top) && e.clientY <= Math.max(box.bottom, dot.bottom),
+    i = nearest(e, within ? 9 : 60) || (within && spot);
   $("fan").style.cursor = i && !run && RUNS[0].flat()[i - 1] < 0 ? "pointer" : "";
+  if (within && i !== spot) {
+    if (i === met) return;
+    settle();
+    met = i;
+    resting = setTimeout(() => point(i), 150);
+    return;
+  }
+  settle();
   i ? point(i) : hide();
 });
-$("fan").addEventListener("pointerleave", (e) => {
-  if (e.pointerType !== "touch") hide();
+// The mouse may move on into the box, so the box waits a moment before it goes.
+let leaving;
+for (const e of [$("fan"), $("tip")]) {
+  e.addEventListener("pointerleave", (e) => {
+    settle();
+    if (e.pointerType !== "touch") leaving = setTimeout(hide, 260);
+  });
+  e.addEventListener("pointerenter", () => clearTimeout(leaving));
+}
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") hide();
 });
 $("fan").addEventListener("click", (e) => {
   if (shown !== Infinity) return;
   touch = e.pointerType === "touch";
-  const i = nearest(e);
+  const i = (!touch && (nearest(e, 9) || spot)) || nearest(e); // with a mouse, the dot under it or the one whose box is open
+  settle();
   if (!i) hide();
   else {
     point(i);
@@ -335,6 +390,7 @@ document.addEventListener("pointerdown", (e) => {
   if (!$("stage").contains(e.target)) hide();
 });
 $("fan").addEventListener("keydown", (e) => {
+  if (e.altKey || e.ctrlKey || e.metaKey) return;
   const k = {ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1, PageUp: 10, PageDown: -10}[e.key];
   if (k) {
     e.preventDefault();
@@ -346,18 +402,22 @@ $("fan").addEventListener("keydown", (e) => {
     steps();
     document.querySelector('#dots [aria-pressed="true"]').focus({preventScroll: true});
   }
-  else if (e.key === "Escape") hide();
 });
 $("limit").addEventListener("input", (e) => {
   limit = +e.target.value;
+  asked = true;
   refresh(false);
 });
 $("p0").onclick = () => {
   run = 0;
+  keep();
+  asked = true;
   refresh(true);
 };
 $("p1").onclick = () => {
   run = 1;
+  keep();
+  asked = true;
   refresh(true);
 };
 
@@ -397,10 +457,23 @@ $("dots").innerHTML = KIND.map(([t], g) => {
 }).join("");
 $("dots").onclick = (e) => {
   const b = e.target.closest("button");
-  if (b) show(+b.dataset.k);
+  if (b) turn(0, +b.dataset.k);
+};
+// The 26 dots are one stop of the Tab key.
+$("dots").onkeydown = (e) => {
+  if (e.altKey || e.ctrlKey || e.metaKey) return; // the browser's own shortcuts, such as Back
+  const at = ORDER.indexOf(which),
+    to = {ArrowRight: at + 1, ArrowDown: at + 1, ArrowLeft: at - 1, ArrowUp: at - 1, Home: 0, End: 25}[e.key];
+  if (to === undefined) return;
+  e.preventDefault();
+  turn(to - at);
+  document.querySelector('#dots [aria-pressed="true"]').focus();
 };
 let which = 1;
-const turn = (d) => show(ORDER[(ORDER.indexOf(which) + d + 26) % 26]);
+function turn(d, k = ORDER[(ORDER.indexOf(which) + d + 26) % 26]) {
+  show(k);
+  tell(`${$("count").textContent}: ${$("ask").textContent} ${$("reason").textContent}`, 500);
+}
 // The recorded steps of one failure, as list items for the old and the new version.
 function rows(k) {
   const [, o, n] = DATA.fails[k],
@@ -428,9 +501,8 @@ function reserve() {
   const runs = document.querySelector(".runs"),
     copy = runs.cloneNode(true);
   runs.style.removeProperty("--room");
-  if (innerWidth < 1180) return;
+  if (matchMedia("(max-width:73.6875em)").matches) return;
   for (const e of copy.querySelectorAll("[id]")) e.removeAttribute("id");
-  copy.removeAttribute("aria-live");
   copy.setAttribute("aria-hidden", "true");
   copy.style.cssText = `position:absolute;visibility:hidden;width:${runs.offsetWidth}px`;
   runs.parentNode.append(copy);
@@ -460,7 +532,10 @@ function show(k) {
   $("reason").textContent = KIND[kind(DATA.fails[which])][1];
   fill([$("ol"), $("nl")], which);
   join();
-  for (const b of $("dots").querySelectorAll("button")) b.setAttribute("aria-pressed", +b.dataset.k === which);
+  for (const b of $("dots").querySelectorAll("button")) {
+    b.setAttribute("aria-pressed", +b.dataset.k === which);
+    b.tabIndex = +b.dataset.k === which ? 0 : -1;
+  }
 }
 $("prev").onclick = () => turn(-1);
 $("next").onclick = () => turn(1);
@@ -480,6 +555,7 @@ const MINE = {
   imodel: "NAME",
   script: "run_tests.py",
 };
+if (kept) Object.assign(MINE, kept.mine);
 const LABEL = {
   base: "branch you started from",
   mvar: "variable your tests read",
@@ -502,7 +578,7 @@ const RECIPE = "https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/
   variable =
     "Your tests must use the model named in <b>[[mvar]]</b>. If they ignore it, both sides run the same agent and the answer means nothing.",
   // One command for both versions: ARCI copies the files as they are now and the version where the branch started.
-  files = `ARCI compares your files as they are now with the version where your branch left <b>[[base]]</b>. It sees only files that Git tracks, so use <code>git add</code> for a new one. If your tests need another file, such as <code>.env</code>, add <code>--copy .env</code> to the command. If you changed tests too, ARCI stops and tells you which option to add. This needs ARCI 3.14.0 or newer. <a href="${RECIPE}#check-your-branch-against-main">How it works</a>.`,
+  files = `ARCI compares your files as they are now with the version where your branch left <b>[[base]]</b>. Did you add a file? Use <code>git add</code> first. Do your tests need a file that Git ignores, such as <code>.env</code>? Add <code>--copy .env</code> to the command. <a href="${RECIPE}#check-your-branch-against-main">How it works</a>.`,
   side = ` Do you keep both prompts as two files? <a href="${RECIPE}#a-pytest-example">Compare those instead</a>.`,
   branch = (fmt, cmd, more = "") => ({prompt: [fmt, here(cmd), null, files + more + side], code: [fmt, here(cmd), null, files + more]});
 const env = (fmt, cmd) => ({
@@ -595,6 +671,7 @@ $("cmd").addEventListener("input", (e) => {
   const v = clean(e.target.value);
   if (v !== e.target.value) e.target.value = v;
   MINE[k] = v;
+  keep();
   for (const x of $("cmd").querySelectorAll(`[data-k="${k}"]`)) {
     if (x !== e.target) x.value = v;
     x.style.width = Math.max(2, v.length) + "ch";
@@ -620,6 +697,18 @@ const ready = () => {
   const filled = [...$("cmd").querySelectorAll("input")].every((x) => x.value.trim());
   $("copy").disabled = !good || !filled;
 };
+// A few tries that end the way all of them did: 3 of 8 with a stop if 34 of 100 had one.
+function some(S, few) {
+  const kinds = ["ship", "stop", "unclear"],
+    all = S.ship + S.stop + S.unclear,
+    parts = kinds.map((a) => (S[a] / all) * few),
+    take = parts.map(Math.floor);
+  for (let left = few - take[0] - take[1] - take[2]; left > 0; left--) {
+    const i = parts.reduce((best, v, j) => (v - take[j] > parts[best] - take[best] ? j : best), 0);
+    take[i]++;
+  }
+  return kinds.flatMap((a, i) => S.paths.filter((t) => t.answer === a).slice(0, take[i]));
+}
 // The same drawing, flat and small: a dozen possible tries for each case.
 function preview(n, m, r, p) {
   $("plan").removeAttribute("viewBox");
@@ -655,7 +744,7 @@ function preview(n, m, r, p) {
   }
   for (const s of [1, -1]) o += `<path class="rim" d="M${f(P(r * 0.002, s))}L${f(P(r, s))}"/>`;
   for (const S of [M, A, Z])
-    for (const t of S.paths.slice(0, S === M ? 8 : 12)) {
+    for (const t of some(S, S === M ? 8 : 12)) {
       const [x, y] = P(t.round, t.path.at(-1)),
         col = t.answer === "ship" ? "var(--ship)" : t.answer === "stop" ? "var(--red)" : "var(--ink)";
       o += `<path d="M${t.path.map((e, k) => f(P(k, e))).join("L")}" fill="none" stroke="var(--ink)" stroke-opacity=".34" stroke-width="1.6" stroke-linejoin="round"/><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4.5" fill="${col}"/>`;
@@ -669,11 +758,16 @@ function preview(n, m, r, p) {
   };
   const chance = (S, d) => {
     const say = d ? "stop" : "ship",
-      k = Math.max(1, Math.round(S.rounds));
-    return `${say} in ${pct(S[say])} of 100 tries${S.unclear / games >= 0.02 ? `, no answer in ${S[say] + S.unclear === games && /^\d+$/.test(pct(S[say])) ? 100 - pct(S[say]) : pct(S.unclear)}` : ""}${S[say] / games > 0.5 ? `, after about ${k === 1 ? "1 round" : k + " rounds"} or ${Math.min((2 * r + 1) * n, Number(((2 * S.rounds + 1) * n).toPrecision(2))).toLocaleString("en")} agent runs` : ""}`;
+      other = d ? "ship" : "stop",
+      rest = [other, "unclear"].filter((a) => S[a] / games >= 0.02),
+      // two shares always add up to 100
+      left = (a) => (S[say] + S[a] === games && /^\d+$/.test(pct(S[say])) ? 100 - pct(S[say]) : pct(S[a])),
+      k = S.rounds < 2.95 ? +Math.max(1, S.rounds).toFixed(1) : Math.round(S.rounds);
+    return `${say} in ${pct(S[say])} of 100 tries${rest.map((a) => `, ${a === other ? other : "no answer"} in ${left(a)}`).join("")}${S[say] / games > 0.5 ? `, after about ${k === 1 ? "1 round" : k + " rounds"} or ${Math.min((2 * r + 1) * n, Number(((2 * S.rounds + 1) * n).toPrecision(2))).toLocaleString("en")} task runs` : ""}`;
   };
   if (!refused)
     $("feas").innerHTML =
+      (p > m ? "" : `<strong>This limit can never be broken.</strong> Your agent passes ${p} in 100, so it cannot lose more than ${m} points. Choose a smaller limit.<br>`) +
       `<b>What to expect:</b> we simulated this test ${games} times for each case. Each line in the picture is one try, and the numbers are rounds.<br><b>If nothing changed:</b> ${chance(A, 0)}.<br><b>If the pass rate fell by ${near} ${near === 1 ? "point" : "points"}:</b> ${chance(M, near)}.${fall > near ? `<br><b>If it fell by ${fall}:</b> ${chance(Z, fall)}.` : ""}<br>The closer the drop is to your limit, the more tasks or rounds you need. Real agents vary.`;
   $("plan").setAttribute("aria-label", "Simulated tries with these numbers. " + $("feas").textContent);
 }
@@ -684,20 +778,23 @@ function noForecast() {
   $("plan").innerHTML = "";
   $("plan").setAttribute("aria-label", "No forecast. " + $("feas").textContent);
 }
+// What is wrong stands right under the sentence, and the numbers it means are marked.
+function fault(ids, text) {
+  $("wrong").hidden = !text;
+  $("wrong").textContent = text;
+  for (const id of ["tasks", "rate", "drop", "rounds"]) {
+    $(id).setAttribute("aria-invalid", ids.includes(id));
+    if (ids.includes(id)) $(id).setAttribute("aria-describedby", "wrong");
+    else $(id).removeAttribute("aria-describedby");
+  }
+  if (text) tell(text);
+}
 function build(now) {
   const n = whole("tasks", 1, 5000),
     m = whole("drop", 1, 50),
     r = whole("rounds", 1, 500),
     p = whole("rate", 1, 100);
-  for (const [id, v] of [
-    ["tasks", n],
-    ["drop", m],
-    ["rounds", r],
-    ["rate", p],
-  ]) {
-    $(id).style.setProperty("--n", Math.max(1, $(id).value.length));
-    $(id).setAttribute("aria-invalid", v === null);
-  }
+  for (const id of ["tasks", "drop", "rounds", "rate"]) $(id).style.setProperty("--n", Math.max(1, $(id).value.length));
   good = !!(n && m && r && p);
   $("cmd").classList.toggle("stale", !good);
   fit();
@@ -705,28 +802,33 @@ function build(now) {
   if (!good) {
     ready();
     noForecast();
-    $("cost").innerHTML =
-      "<strong>Use whole numbers: 1 to 5,000 tasks, a pass rate of 1 to 100, a drop of 1 to 50 points, and 1 to 500 rounds.</strong>";
+    $("cost").textContent = "";
+    fault(
+      Object.entries({tasks: n, rate: p, drop: m, rounds: r}).filter(([, v]) => v === null).map(([id]) => id),
+      "Use whole numbers: 1 to 5,000 tasks, a pass rate of 1 to 100, a drop of 1 to 50 points, and 1 to 500 rounds.",
+    );
     return;
   }
   command(m, r);
   ready();
   const runs = 2 * r + 1;
   $("cost").innerHTML =
-    `<b>What it costs:</b> at most ${(runs * n).toLocaleString("en")} agent runs: your ${n === 1 ? "one task" : n.toLocaleString("en") + " tasks"}, ${runs.toLocaleString("en")} times. ARCI runs them once to list them, then twice per round, and stops as soon as the answer is clear. ARCI is free, but your model provider may charge for each run.`;
+    `<b>What it costs:</b> at most ${(runs * n).toLocaleString("en")} task runs: your ${n === 1 ? "one task" : n.toLocaleString("en") + " tasks"}, ${runs.toLocaleString("en")} times. ARCI runs them once to list them, then twice per round, and stops as soon as the answer is clear. ARCI is free, but your model provider may charge for each run.`;
   refused = refuse(n, m, r);
+  fault(refused ? (n * r > 100000 ? ["tasks", "rounds"] : ["tasks", "drop", "rounds"]) : [], refused);
   if (refused) {
     good = false;
     ready();
     $("cmd").classList.add("stale");
-    $("cost").innerHTML = `<strong>${refused}</strong>`;
+    $("cost").textContent = "";
     $("feas").innerHTML = "The command is switched off until the numbers fit.";
     if (n * r > 100000) return noForecast();
-  }
+  } else if (now instanceof Event) tell(`At most ${(runs * n).toLocaleString("en")} task runs.`);
+  if (now === "first") return;
   if (now === true) preview(n, m, r, p);
   else later = setTimeout(() => preview(n, m, r, p), 140);
 }
-for (const id of ["tasks", "drop", "rounds", "rate"]) $(id).addEventListener("input", build);
+for (const id of SIZE) for (const f of [keep, build]) $(id).addEventListener("input", f);
 for (const id of ["tool", "what"]) $(id).addEventListener("change", build);
 async function copy(b, t) {
   let done = false;
@@ -749,6 +851,7 @@ async function copy(b, t) {
     } else area.onblur = () => area.remove();
   }
   b.textContent = done ? "Copied" : "Press Ctrl+C";
+  tell(b.textContent, 0);
   setTimeout(() => (b.textContent = "Copy"), 1800);
 }
 $("copy").onclick = () => copy($("copy"), plain());
@@ -824,12 +927,48 @@ function stills() {
     g.restore();
   }
 }
+// The first screen comes first. The drawings further down wait until the browser has time.
+const idle = window.requestIdleCallback ? (f) => requestIdleCallback(f, {timeout: 1500}) : (f) => setTimeout(f, 120),
+  done = () => ($("stage").dataset.drawn = innerWidth + "x" + innerHeight); // for the tests
 layout();
+refresh(true);
 show(1);
 reserve();
-build(true);
-stills();
-refresh(true);
+if (kept?.size) SIZE.forEach((id, i) => ($(id).value = kept.size[i]));
+build("first");
+idle(() => {
+  stills();
+  idle(() => {
+    build(true);
+    done();
+  });
+});
+// The Plan page hands its numbers over in the part of the address that never leaves the browser.
+const handed = /^#own=(\d{1,4}),(\d{1,3}),(\d{1,2}),(\d{1,3})$/.exec(location.hash);
+if (handed) {
+  SIZE.forEach((id, i) => ($(id).value = handed[i + 1]));
+  history.replaceState(null, "", "#own");
+  keep();
+  build(true);
+  $("own").scrollIntoView();
+}
+// A link can lead to a closed line of help. Then it opens.
+function unfold() {
+  const e = document.getElementById(location.hash.slice(1));
+  if (e && e.tagName === "DETAILS") {
+    e.open = true;
+    e.scrollIntoView();
+  }
+}
+addEventListener("hashchange", unfold);
+unfold();
+// More room between letters or a larger text makes the first screen higher. Then the picture is drawn again.
+let high = $("stage").clientHeight;
+new ResizeObserver(() => {
+  if (high === (high = $("stage").clientHeight)) return;
+  layout();
+  if (!playing) draw();
+}).observe($("stage"));
 // After Back, the browser can fill in earlier choices when all of this has already run, and it does not say so.
 const choices = () => ["limit", "tasks", "rate", "drop", "rounds", "tool", "what"].map((id) => $(id).value).join();
 const started = choices();
@@ -850,6 +989,7 @@ addEventListener("resize", () => {
     build(true);
     stills();
     refresh(false);
+    done();
   }, 80);
 });
 // Larger text changes the rows without a resize of the window.
@@ -866,3 +1006,4 @@ document.fonts &&
       draw();
     }
   });
+window.arciReady?.();

@@ -8,6 +8,8 @@ let timer = null;
 let selected = 0;
 const x = round => (round - 1) / 19;
 const y = score => 1 - score / 60;
+// The reports print the words of the program.
+const answers = {PASS:"Ship", BLOCK:"Stop", INCONCLUSIVE:"Can’t tell yet"};
 const scoreLabel = score => score < 0.1 ? score.toPrecision(3) : score.toFixed(2);
 
 function draw(number, update = false) {
@@ -19,8 +21,8 @@ function draw(number, update = false) {
   const final = round === count;
   slider.max = count;
   slider.value = round;
-  slider.setAttribute("aria-valuetext", "Round " + round + " of " + count + " recorded. BLOCK score " +
-    scoreLabel(row.block) + ", PASS score " + scoreLabel(row.pass));
+  slider.setAttribute("aria-valuetext", "Round " + round + " of " + count + " recorded. Stop score " +
+    scoreLabel(row.block) + ", ship score " + scoreLabel(row.pass));
   if ((round === 1 && document.activeElement === byId("prev")) ||
       (final && document.activeElement === byId("next"))) slider.focus({preventScroll:true});
   byId("prev").disabled = round === 1;
@@ -46,14 +48,14 @@ function draw(number, update = false) {
     dot.style.top = y(r[lead])*100 + "%";
     return dot;
   }));
-  byId("graph").setAttribute("aria-label", "Through round " + round + ", BLOCK score " +
-    row.block + ", PASS score " + row.pass + ". Decision threshold 40.");
+  byId("graph").setAttribute("aria-label", "Through round " + round + ", stop score " +
+    row.block + ", ship score " + row.pass + ". ARCI answers at 40.");
   byId("step").textContent = round;
   byId("counter").textContent = "Round " + round + " of 20";
-  byId("verdict").textContent = final ? row.verdict : "CONTINUE";
-  byId("verdict").dataset.state = byId("verdict").textContent;
+  byId("verdict").textContent = final ? answers[row.verdict] : "Keep testing";
+  byId("verdict").dataset.state = final ? row.verdict : "CONTINUE";
   byId("why").textContent = !final ? "Both scores are below 40. The next round is still needed." :
-    row.verdict === "BLOCK" ? "The edit showed evidence of a drop beyond 10 points. The BLOCK score rose from 35.98 to 57.37, crossing 40 with nine rounds left." :
+    row.verdict === "BLOCK" ? "The edit showed evidence of a drop beyond 10 points. The stop score rose from 35.98 to 57.37, crossing 40 with nine rounds left." :
     "Neither score reached 40 in 20 rounds. The test ran out of rounds before it could settle the question.";
   for (const key of ["pairs","minus","zero","plus"]) byId(key).textContent = row[key];
   if (update) {

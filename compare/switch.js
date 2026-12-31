@@ -2,14 +2,24 @@ const ArciSwitch = (() => {
   'use strict';
   const id = key => document.getElementById(key);
   const el = key => id('sw-' + key);
-  const text = (key, value) => { el(key).textContent = value; };
+  // An amount stays on one line with its sign, and `words` in backticks are what a program prints.
+  const pieces = value => String(value).split(/([−+]?[$€£₹]<?[\d.,]*\d|`[^`]+`)/).map((part, i) => {
+    if (!(i % 2)) return part;
+    const piece = document.createElement(part[0] === '`' ? 'code' : 'span');
+    piece.textContent = part.replaceAll('`', '');
+    if (part[0] !== '`') piece.className = 'sw-amount';
+    return piece;
+  });
+  const text = (key, value) => el(key).replaceChildren(...pieces(value));
   const node = (tag, content, cls) => {
     const item = document.createElement(tag);
-    if (content !== undefined) item.textContent = content;
+    if (tag === 'code') item.textContent = content;
+    else if (content !== undefined) item.append(...pieces(content));
     if (cls) item.className = cls;
     return item;
   };
   const { number, money, threshold } = SwitchBrief;
+  const plural = (n, noun) => number(n) + ' ' + noun + (n === 1 ? '' : 's');
   const pageSize = 12;
   let comparison, local, rows, assignment, totals, page, summary, planning, manual;
   const fromRuns = () => el('source').value === 'runs';
@@ -56,7 +66,8 @@ const ArciSwitch = (() => {
       for (const [key, passes] of [['oldRate', oldPass], ['newRate', newPass]]) {
         row.querySelector('[data-field=' + key + ']').value = trials ? passes + '/' + trials : '—';
       }
-      row.querySelector('small').textContent = `${trials / comparison.roundCount} tasks · ${trials} pairs`;
+      row.querySelector('small').textContent = [[trials / comparison.roundCount, ' task'], [trials, ' pair']].map(([n, noun]) =>
+        number(n) + noun + (n === 1 ? '' : 's')).join(' · ');
       const remove = row.querySelector('button');
       remove.disabled = trials > 0;
       remove.title = trials ? 'Move these tasks before removing the group.' : '';
@@ -77,11 +88,12 @@ const ArciSwitch = (() => {
     };
     showOverrides();
     function field(key, title, parent = box) {
-      const label = node('label', title);
+      const label = node('label');
       const input = node('input');
+      label.append(node('span', title));
       input.dataset.field = key;
       input.autocomplete = 'off';
-      input.setAttribute('aria-label', 'Group ' + (index + 1) + ' · ' + title);
+      input.setAttribute('aria-label', key === 'name' ? title : 'Group ' + (index + 1) + ' · ' + title);
       if (key === 'critical') {
         input.type = 'checkbox';
         input.checked = row.critical;
@@ -92,7 +104,7 @@ const ArciSwitch = (() => {
         if (key !== 'name') input.inputMode = ['volume','trials','oldPass','newPass'].includes(key) ? 'numeric' : 'decimal';
         input.readOnly = fromRuns() && key.endsWith('Rate');
         input.value = row[key] ?? '';
-        if (parent === extra) input.placeholder = 'Use default';
+        if (parent === extra) input.placeholder = 'Default';
         label.append(input);
       }
       input.oninput = () => {
@@ -107,7 +119,7 @@ const ArciSwitch = (() => {
       };
       parent.append(label);
     }
-    field('name', 'Group ' + (index + 1));
+    field('name', 'Group ' + (index + 1) + ' · Name');
     field('volume', 'Requests / month');
     field('failure', 'Cost per failure');
     if (counts()) {
@@ -173,7 +185,7 @@ const ArciSwitch = (() => {
     text('plan', '');
     text('threshold', '');
     el('ci').hidden = true;
-    el('cap').replaceChildren(new Option('Choose after planning', ''));
+    el('cap').replaceChildren(new Option('Choose after the command', ''));
     text('step', '');
     el('suggest').onclick = null;
     planning = null;
@@ -182,7 +194,7 @@ const ArciSwitch = (() => {
     const row = summary.rows[index];
     const suggestion = SwitchPlans.suggest(row.breakEven, row.gridLimit);
     const fields = Object.fromEntries(keys.map(key => [key, el(key).value]));
-    const advice = suggestion.error || `Suggested BLOCK ${suggestion.block} and PASS ${suggestion.pass} points. PASS rounds down to the half-point grid. BLOCK starts at half that limit, rounded down. Choose stricter limits if needed.`;
+    const advice = suggestion.error || `Suggested limits: stop above ${suggestion.block} and ship below ${suggestion.pass} points, in half-point steps, rounded down. Choose stricter limits if you need them.`;
     text('threshold', 'Group ' + (index + 1) + ' alone, including its share of fixed costs. ' + threshold(row) + ' ' + advice);
     el('suggest').hidden = !!suggestion.error;
     el('suggest').onclick = () => {
@@ -192,14 +204,17 @@ const ArciSwitch = (() => {
       planTest();
     };
     const plan = SwitchPlans.plan(fields, row.gridLimit);
+    ArciFields.markAll(Object.fromEntries(keys.map(key => [key, el(key)])), plan.faults || []);
     const caps = fields.caps.split(',').map(Number);
     if (!plan.error || fields.differ.trim() || fields.budget.trim() || fields.price.trim()) {
       planning = { index, plan, caps, price: Number(fields.price), budget: Number(fields.budget) };
     }
-    el('plan').append(node('p', SwitchBrief.testCost(plan, el('unit').value)));
+    const empty = plan.faults?.length && !plan.faults.some(({field}) => fields[field].trim());
+    el('plan').append(node('p', empty ? 'Still needed: ' + [...new Set(plan.faults.map(({field}) => ArciPlan.names[field]))].join(', ') + '.' :
+      SwitchBrief.testCost(plan, el('unit').value)));
     if (!plan.error) {
       el('plan').append(node('p', SwitchPlans.guidance(plan)),
-        node('p', 'Run this local simulation to check feasibility and power. A cap that fits your budget can still be refused. This command makes no model calls.'),
+        node('p', 'This command shows how often each answer comes. It runs on your computer and calls no model. ARCI can refuse a number of rounds that fits your budget.'),
         ArciShare.command(plan.command));
       el('ci').hidden = false;
       for (const cap of caps) {
@@ -208,7 +223,7 @@ const ArciSwitch = (() => {
         el('cap').append(option);
       }
     }
-    el('plan').classList.toggle('sw-warn', Boolean(planning && plan.error) || plan.affordable === 0);
+    el('plan').classList.toggle('sw-warn', !!plan.faults?.some(({field}) => fields[field].trim()) || plan.affordable === 0);
     // A decision date or a price does not change the test, so the cap that was checked for it stays.
     if (planning && verified?.test === test(plan) &&
         [...el('cap').options].some(option => option.value === verified.cap && !option.disabled)) {
@@ -217,34 +232,71 @@ const ArciSwitch = (() => {
     }
   }
 
+  const labels = {
+    current: 'the current price', candidate: 'the replacement price', months: 'the months to spread the setup over',
+    volume: 'the requests per month', failure: 'the cost per failure', trials: 'the trials', oldRate: 'the current pass rate',
+    newRate: 'the new pass rate', oldPass: 'the current passes', newPass: 'the new passes',
+  };
+  // Marks each wrong field and returns what the answer still waits for.
+  function markFields(faults) {
+    const missing = new Set();
+    let wrong = '';
+    const mark = (input, field, group) => {
+      const fault = faults.find(item => item.field === field && item.group === group);
+      const filled = !!input.value.trim() || input.validity.badInput;
+      ArciFields.mark(input, filled && fault?.note);
+      if (!fault) return;
+      if (filled) wrong ||= fault.error;
+      else missing.add(labels[field] || 'a value');
+    };
+    for (const key of ['current','candidate','overhead','setup','months','deadline']) mark(el(key), key, null);
+    rows.forEach((_, i) => {
+      for (const input of el('rows').children[i].querySelectorAll('[data-field]:not([type=checkbox], [readonly])')) mark(input, input.dataset.field, i);
+    });
+    const list = [...missing];
+    const last = list.pop();
+    return wrong || (last ? 'Still needed: ' + (list.length ? list.join(', ') + ' and ' : '') + last + '. Then the answer appears here.' : '');
+  }
+
   function update() {
     el('inspect').hidden = true;
     el('inspect').onclick = null;
     const incomplete = fromRuns() && comparison?.errors;
     let error = '';
-    if (!comparison) error = 'A verdict alone cannot price a workflow. Open two complete runs in Compare to plan a group test.';
-    else if (incomplete) error = `${incomplete} of ${comparison.pairs} pairs are incomplete. Resolve missing or errored observations before projecting costs.`;
+    if (!comparison) error = 'A recorded answer alone cannot price a switch. Open two complete runs in Compare first.';
+    else if (incomplete) error = `${incomplete} of ${plural(comparison.pairs, 'pair')} ${incomplete === 1 ? 'is' : 'are'} incomplete. Complete the missing grades before you estimate costs.`;
     else if (fromRuns() && !totals) error = 'The assignment is incomplete. Reset inputs before continuing.';
     else if (totals?.some(t => !t.trials)) error = 'Assign at least one task to every group or remove empty groups.';
-    else if (!el('deadline').validity.valid) error = 'Enter a complete decision date or leave it blank.';
-    summary = error ? { error } : SwitchMath.compute({
+    const input = {
       current: el('current').value, candidate: el('candidate').value,
       overhead: el('overhead').value, setup: el('setup').value, months: el('months').value,
       groups: rows.map(({volume, failure, critical, current, candidate, trials, oldPass, newPass, oldRate, newRate}, i) => {
         const scores = totals ? totals[i] : counts() ? { trials, oldPass, newPass } : { oldRate, newRate };
         return { volume, failure, critical, current, candidate, ...scores };
       }),
-    });
+    };
+    const faults = SwitchMath.check(input);
+    if (!el('deadline').validity.valid) {
+      faults.push({ field: 'deadline', group: null, note: 'Enter a whole date, or leave it empty.', error: 'Enter a complete decision date or leave it blank.' });
+    }
+    const waiting = markFields(faults);
+    error ||= faults.length ? waiting || faults[0].error : '';
+    summary = error ? { error } : SwitchMath.compute(input);
     const invalid = !!summary.error;
-    text('error', summary.error || '');
-    el('error').hidden = !invalid;
+    // The answer keeps its place and its height while it waits, so that nothing moves under the reader's fingers. On a
+    // phone, where the parts stand below each other, the styles let it shrink.
+    const card = el('result');
+    if (!invalid) card.style.removeProperty('--kept');
+    else if (!card.classList.contains('sw-wait')) card.style.setProperty('--kept', card.offsetHeight + 'px');
+    card.classList.toggle('sw-wait', invalid);
+    el('export').hidden = invalid;
     el('editor').hidden = !!incomplete;
-    el('result').hidden = el('analysis').hidden = invalid;
+    el('analysis').hidden = invalid;
     el('assign').hidden = !fromRuns() || !!incomplete;
     // A new data source or invalid edit must not leave a usable stale group plan.
     el('planning').hidden = invalid;
     el('unavailable').hidden = !invalid;
-    text('unavailable', summary.error || '');
+    text('unavailable', invalid ? 'This test uses the numbers of the Switch page. ' + summary.error : '');
     text('plan-source', invalid ? '' : el('origin').textContent);
     for (const key of ['budget-unit', 'price-unit']) text(key, '(' + el('unit').value + ')');
     id('switchPrint').replaceChildren();
@@ -256,13 +308,18 @@ const ArciSwitch = (() => {
     if (!id('switch').hidden) enableBrief();
     planTest();
     if (invalid) {
-      for (const key of ['net','title','advice','driver','pivot','weight','range','gross','impact','balance','fixed','transition','sensitivity']) text(key, '');
+      for (const key of ['net','why','driver','pivot','weight','range','sensitivity']) text(key, '');
+      for (const key of ['gross','impact','balance','fixed','transition']) text(key, '–');
+      text('title', 'No answer yet');
+      text('advice', summary.error);
+      el('result').classList.remove('sw-hold', 'sw-veto');
       return;
     }
     const s = summary;
     const cash = n => money(el('unit').value, n);
-    const [title, advice] = SwitchBrief.decision(s);
+    const [title, why, advice] = SwitchBrief.decision(s, groupName);
     text('title', title);
+    text('why', why);
     text('advice', advice);
     const veto = s.rows.findIndex(row => row.critical && !row.newPerfect);
     if (veto >= 0 && fromRuns()) {
@@ -270,9 +327,8 @@ const ArciSwitch = (() => {
         assignment[index] === veto && task.newPass < comparison.roundCount);
       if (task) {
         const rounds = comparison.roundCount;
-        text('advice', groupName(veto) + ' is required. The replacement passed ' + task.newPass +
-          '/' + rounds + ' attempts on ' + task.id + ', compared with ' + task.oldPass + '/' + rounds +
-          ' for the baseline.' + (s.rows[veto].oldPerfect ? '' : ' Neither model passed every attempt.'));
+        text('advice', 'This group must succeed. The new model passed ' + task.newPass + '/' + rounds + ' attempts on ' + task.id +
+          ', the current model ' + task.oldPass + '/' + rounds + '.' + (s.rows[veto].oldPerfect ? '' : ' Neither passed every attempt.'));
         el('inspect').hidden = false;
         el('inspect').onclick = () => id('sw-inspect').dispatchEvent(new CustomEvent('inspect-task', {detail:task}));
       }
@@ -280,40 +336,45 @@ const ArciSwitch = (() => {
     const pivot = SwitchBrief.tippingPoint(s, el('unit').value);
     const driver = s.rows.reduce((best, r, i) => Math.abs(r.impact) > Math.abs(s.rows[best].impact) ? i : best, 0);
     const change = s.rows[driver].impact;
-    text('driver', change ? groupName(driver) + (change > 0 ? ' adds ' : ' avoids ') +
-      cash(Math.abs(change)) + ' in failure costs per month.' : '');
+    text('driver', change ? (change > 0 ? 'Extra failure costs in “' : 'Saved failure costs in “') + groupName(driver) + '”: ' +
+      cash(Math.abs(change)) + ' per month.' : '');
     text('pivot', pivot ? groupName(pivot.index) + ' ' + pivot.detail :
       'Changing one failure cost alone cannot cross break-even at a positive price.');
     el('sensitivity').replaceChildren(...SwitchBrief.sensitivity(s, el('unit').value).map(line => node('p', line)));
-    text('net', s.zero ? 'No replacement successes' : !s.net ? 'Break-even' :
-      cash(Math.abs(s.net)) + (s.net < 0 ? ' more / month' : ' saved / month'));
+    const amount = cash(Math.abs(s.net));
+    text('net', s.zero ? '' : !s.net ? (why ? 'On cost alone, the two options break even.' : 'Both cost the same.') :
+      s.net < 0 ? (why ? 'It would also cost ' : 'It would cost ') + amount + ' more a month.' :
+      (why ? 'On cost alone, it would save ' : 'It would save ') + amount + ' a month.');
+    // The reason comes first. If a failure decides, that is the failure and not the amount.
+    el('advice')[why ? 'after' : 'before'](el('net'));
+    el('result').classList.toggle('sw-veto', !!why);
     el('result').classList.toggle('sw-hold', s.critical || !!s.zeroGroups.length || s.net <= 0);
     text('gross', cash(s.gross));
-    text('impact', cash(s.impact));
+    text('impact', (s.impact > 0 ? '+' : '') + cash(s.impact)); // a plus, so that it does not read as a second saving
     text('fixed', cash(s.overhead));
     text('transition', cash(s.monthlySetup));
     text('balance', cash(s.net));
     text('weight', `Weighted success ${SwitchBrief.rates(s)} across ${number(s.volume)} monthly requests. ` +
-      (fromRuns() ? 'This projection weights workflows by monthly traffic. Compare weights each task equally.' : 'Scenario only.'));
+      (fromRuns() ? 'This projection weights groups by monthly traffic. Compare weights each task equally.' : 'Scenario only.'));
     text('range', `Monthly savings could range from ${cash(s.lowNet)} to ${cash(s.highNet)}. Total monthly cost at your inputs goes from ${cash(s.oldTotal)} to ${cash(s.newTotal)}.`);
     s.rows.forEach((r, i) => {
       const detail = el('rows').children[i].querySelector('.sw-effect');
-      detail.querySelector('strong').textContent = cash(r.net) + ' net';
+      detail.querySelector('strong').replaceChildren(...pieces(cash(r.net) + ' net'));
       detail.querySelector('strong').classList.toggle('sw-warn', r.net < 0);
-      const info = detail.querySelector('span');
+      const info = detail.lastElementChild;
       const tight = r.breakEven > 0 && r.gridLimit < .5;
-      info.textContent = SwitchBrief.rates(r) + ' · ' + number(Math.abs(r.extra)) +
+      info.replaceChildren(...pieces(SwitchBrief.rates(r) + ' · ' + number(Math.abs(r.extra)) +
         (r.extra < 0 ? ' fewer' : ' extra') + ' failures per month. ' + threshold(r) +
-        (tight ? ' This is below the interval rule’s 0.5-point minimum.' : '') + ' ' + SwitchBrief.quality(r);
+        (tight ? ' That is less than the smallest limit of the optional rule, 0.5 points.' : '') + ' ' + SwitchBrief.quality(r)));
       info.classList.toggle('sw-warn', r.zero || (r.critical && !r.newPerfect));
     });
   }
 
   function describeSource() {
     manual = counts() || el('source').value === 'blank';
-    text('origin', fromRuns() ? `${local ? 'Private runs' : 'Support A → Support B · fictional costs and traffic'} · ${comparison.taskCount} tasks × ${comparison.roundCount} rounds` :
+    text('origin', fromRuns() ? `${local ? 'Private runs' : 'Support A → Support B · fictional costs and traffic'} · ${plural(comparison.taskCount, 'task')} × ${plural(comparison.roundCount, 'round')}` :
       counts() ? 'Manual counts · local only' : manual ? 'Manual rates · local only' : 'Illustrative assumptions · editable');
-    id('priceDemo').textContent = fromRuns() ? 'Estimate switch costs →' : 'Resume separate worksheet →';
+    id('priceDemo').textContent = fromRuns() ? 'Estimate switch costs' : 'Back to your worksheet';
     text('help', fromRuns() ? 'Success counts come from all supplied pairs. Enter the expected monthly volume for each group.' :
       counts() ? 'Use the same complete, graded cases for both systems. Enter trials per system and each success count. Include every failed case.' :
       'Enter success percentages for each group. Choose “Enter success counts” to test how much one grade matters.');
@@ -349,7 +410,7 @@ const ArciSwitch = (() => {
     comparison = data;
     local = privateMode;
     const runs = el('source').querySelector('[value=runs]');
-    runs.textContent = local ? 'My saved runs' : 'Synthetic support example';
+    runs.textContent = local ? 'My saved runs' : 'Example · Account recovery';
     runs.disabled = !data;
     const support = document.body.dataset.start === 'switch' && location.hash !== '#switch-example';
     el('source').value = !data ? 'blank' : support && !local ? 'support' : 'runs';

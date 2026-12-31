@@ -43,7 +43,7 @@ export function observed(text = csv) {
 export function picture() {
   const groups = observed();
   const labels = ["Resolved both times","Unresolved both times","Gained","Lost","Newly resolved","Unresolved in June"];
-  const list = i => `<details><summary>${groups[i].length} · ${labels[i]}</summary><ul>${groups[i].map(id =>
+  const list = i => `<details><summary>${groups[i].length} · ${labels[i]}</summary><ul tabindex="0" aria-label="${groups[i].length} issues, ${labels[i][0].toLowerCase() + labels[i].slice(1)}">${groups[i].map(id =>
     `<li>${id}</li>`).join("")}</ul></details>`;
   const dots = groups.map((ids,i) => `<span class="cov-type-${i}">${"<i></i>".repeat(ids.length)}</span>`).join("");
   return {

@@ -2,8 +2,9 @@
 // drawn by ARCI's own rule (rule.js). still.json holds the finished first view, so the page reads
 // the same without JavaScript.
 import assert from "node:assert/strict";
-import {footer, github, hash, logo, maintainer, read as shared, theme} from "../shell.mjs";
+import {early, footer, github, hash, header, maintainer, read as shared, theme} from "../shell.mjs";
 import {dots, key as dotsKey} from "../missing.mjs";
+import {bars, hundred, once, picture} from "./proof.mjs";
 import {data} from "./record.mjs";
 
 const read = file => shared("home/" + file);
@@ -32,9 +33,14 @@ const start = `
   addEventListener('hashchange', moved);
   if (!moved()) root.className = 'js';
 })(document.documentElement);
-`;
+` + early.trimStart();
 
-export const script = "\n" + ["rule.js", "scene.js"].map(read).join("\n") + "\nconst DATA = " + JSON.stringify(data) + ";\n\n" + read("page.js");
+// The script without the lines that hold just a note, and without indents.
+export const script = "\n" + ["rule.js", "scene.js"].map(read).join("\n").concat("\nconst DATA = " + JSON.stringify(data) + ";\n\n" + read("page.js"))
+  .replace(/^\s*\/\/.*\n/gm, "").replace(/\n\s+/g, "\n");
+
+// The styles without their notes and indents. The licence of the fonts stays.
+const light = css => css.replace(/\/\*(?! Red Hat Display)[\s\S]*?\*\//g, "").replace(/\n\s+/g, "\n");
 
 // Write the finished first view into the empty places of the template.
 export function finish(html, still = JSON.parse(read("still.json"))) {
@@ -50,7 +56,8 @@ export function homePage(still) {
   const counted = JSON.parse(shared("../../research/compare-check/terminal-bench.json"));
   const fill = {
     dots:dots(counted, 70), dotsKey:dotsKey(counted),
-    title, description, cardAlt, identity, start, js:script, logo, footer:footer("/"), css:theme + read("style.css"),
+    picture, once, onceDots:hundred(once), noneDots:hundred(0), bars,
+    title, description, cardAlt, identity, start, js:script, header:header("/"), footer:footer("/"), css:light(theme + read("field.css") + read("style.css")),
     policy:"default-src 'none'; script-src " + [start, script].map(s => "'sha256-" + hash(s) + "'").join(" ") +
       "; style-src 'unsafe-inline'; img-src 'self' data:; font-src data:; base-uri 'none'; form-action 'none'; connect-src 'none'; object-src 'none'"
   };

@@ -3,8 +3,27 @@ import {createHash} from "node:crypto";
 import {readFileSync} from "node:fs";
 
 const bytes = path => readFileSync(new URL(path, import.meta.url));
-export const read = path => bytes(path).toString("utf8").replaceAll("\r\n", "\n");
+// The style sheets give text sizes, and the widths where a layout changes, in px for the usual text size of 16 px. The pages
+// carry them in rem and em, so both follow a reader who chose larger text in the browser.
+const inUnits = (css, unit) => css.replace(/(\d*\.?\d+)px/g, (_, px) => +(px / 16).toFixed(5) + unit);
+const flexible = css => css.replace(/((?:font|font-size|--h1|--h2|--mid|--h3|--lead)\s*:)([^;}]+)/g, (_, name, size) => name + inUnits(size, "rem"))
+  .replace(/@media[^{]+/g, query => inUnits(query, "em"));
+const text = path => bytes(path).toString("utf8").replaceAll("\r\n", "\n");
+export const read = path => path.endsWith(".css") ? flexible(text(path)) : text(path);
 export const hash = value => createHash("sha256").update(value).digest("base64");
+// On a slow line, a button can be on the screen before the script of its page is there. This small script in the head
+// remembers the last button that was clicked. The page's own script ends with arciReady(), which repeats that click.
+export const early = `
+var arciReady = (function () {
+  var last;
+  function note(e) { last = e.target.closest('button'); }
+  addEventListener('click', note, true);
+  return function () {
+    removeEventListener('click', note, true);
+    if (last && last.isConnected) last.click();
+  };
+})();
+`;
 export const origin = "https://arcievals.com";
 export const github = "https://github.com/ajaysurya1221/agent-reliability-ci";
 export const maintainer = {"@type":"Person", name:"Ajay Surya Senthilrajan", url:"https://github.com/ajaysurya1221"};
@@ -32,8 +51,8 @@ const link = (href, text, tools, extra = "") => `<a href="${href}"` +
 
 export function header(path) {
   const tools = Object.hasOwn(views, path);
-  const items = [["/#setup", "Set up a test"], ...Object.entries(views).map(([href, [text]]) => [href, text]), ["/research/", "Research"], [github, "GitHub"]];
-  const here = path.startsWith("/research/") || path.startsWith("/evidence/") ? "/research/" : path.startsWith("/plan/") ? "/plan/" : path;
+  const items = [[path === "/" ? "#setup" : "/#setup", "Set up a test"], ...Object.entries(views).map(([href, [text]]) => [href, text]), ["/research/", "Research"], [github, "GitHub"]];
+  const here = /^\/(research|evidence|case-studies)\//.test(path) ? "/research/" : path.startsWith("/plan/") ? "/plan/" : path;
   return `<header class="top inner">
   ${link("/", logo, tools, ' class="brand"')}
   <nav aria-label="Main"><ul>
@@ -60,26 +79,23 @@ const columns = [
     ["/research/random-launch-order/", "When a bad minute hits one version"],
     ["/research/missing-grades/", "When missing grades undo a win"],
     ["/research/agent-evaluation-audit/", "Terminal-Bench 2.0 study"],
-    ["/case-studies/evaluation-coverage/", "OpenHands on SWE-bench"],
-    ["/evidence/low-disagreement/", "When two versions rarely differ"]
+    ["/case-studies/evaluation-coverage/", "OpenHands on SWE-bench"]
   ]],
   ["The project", [
-    ["/", "Home"], [github, "GitHub"], ["https://pypi.org/project/agent-reliability-ci/", "PyPI"],
+    ["/", "Home"], [github, "GitHub"], ["https://pypi.org/project/agent-reliability-ci/", "PyPI"], ["/security/", "Security and privacy"],
     [github + "/blob/main/LICENSE", "Apache-2.0 licence"]
   ]]
 ];
 const coffee = "https://buymeacoffee.com/ajaysuryasenthilrajan";
-// The paper names its maintainer without a profile link.
 export function footer(path) {
   const tools = Object.hasOwn(views, path);
-  const name = path === "/research/agent-evaluation-audit/" ? maintainer.name :
-    `<a href="${maintainer.url}" target="_blank" rel="noopener noreferrer">${maintainer.name}</a>`;
   return `<footer class="foot">
   <div>${link("/", logo, tools, ' class="brand"')}
     <p class="by">ARCI is a free, open source tool. It tests whether a change made your AI agent worse.</p>
-    <p class="by">Maintained by ${name}<br><!--email_off--><a href="mailto:ajaysuryasenthilrajan@gmail.com">Email</a><!--/email_off--> and <a href="https://www.linkedin.com/in/ajay-surya-senthilrajan/" target="_blank" rel="noopener noreferrer">LinkedIn</a><br><a href="${coffee}" target="_blank" rel="noopener noreferrer">Buy me a coffee</a></p></div>
+    <p class="by">Maintained by <a href="${maintainer.url}" target="_blank" rel="noopener noreferrer">${maintainer.name}</a><br><!--email_off--><a href="mailto:ajaysuryasenthilrajan@gmail.com">Email</a><!--/email_off--> and <a href="https://www.linkedin.com/in/ajay-surya-senthilrajan/" target="_blank" rel="noopener noreferrer">LinkedIn</a><br><a href="${coffee}" target="_blank" rel="noopener noreferrer">Buy me a coffee</a></p></div>
 ${columns.map(([title, links]) => `  <div${title === "Guides" ? ' id="guides"' : ""}><h2>${title}</h2><ul>
     ${links.map(([href, text]) => "<li>" + link(href, text, tools) + "</li>").join("\n    ")}
   </ul></div>`).join("\n")}
+  <a class="up" href="#top">Back to top</a>
 </footer>`;
 }

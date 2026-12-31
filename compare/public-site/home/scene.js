@@ -15,7 +15,7 @@ vec3 field(float a, float q){
   float hot=.46+.48*exp(-pow((q-uQ)/.23,2.)), x=smoothstep(.93,1.62,s)*(1.-.55*smoothstep(1.8,4.2,s))*hot*(.4+.6*near)*(.5+.5*strength);
   return mix(vec3(1),grade(x,a>0.),pow(near,.75)*strength); }
 float hash(vec2 p){ p=fract(p*vec2(123.34,456.21)); p+=dot(p,p+45.32); return fract(p.x*p.y); }
-vec3 shade(vec2 px, out float edge){ vec2 p=px-uO; float f=mix(p.x,p.y,uDown), sd=mix(-p.y,-p.x,uDown), r=length(p), a=atan(sd,f), q=r/uR;
+vec3 shade(vec2 px, out float edge){ vec2 p=px-uO; float f=mix(p.x,p.y,uDown), sd=mix(-p.y,-p.x,uDown), r=length(p), a=atan(sd+1e-4,f), q=r/uR;
   float u=uK*q*q, k=floor(u), q0=sqrt(k/uK), q1=sqrt((k+1.)/uK), t=(q-q0)/(q1-q0), in_=step(q,1.), ran=1.-step(uDone,k+.001), m=abs(a)/uB, side=smoothstep(.95,1.5,m);
   float bend=uG*in_*mix(.20,.12,ran)*smoothstep(.04,.3,q); vec3 c=field(a+sign(a)*bend*(t-.62)*(.5+.9*side), q+uG*in_*(t-.5)*.05);
   float w=(q1-q0)*uR, d0=t*w, d1=(1.-t)*w, wide=min(1.,w/90.); edge=min(d0,d1)*in_+abs(r-uR)*(1.-in_); side*=1.-smoothstep(1.5,2.2,abs(a));

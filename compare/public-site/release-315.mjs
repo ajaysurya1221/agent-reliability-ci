@@ -65,8 +65,9 @@ export const outage = () => `<figure class="outage">
 <div class="launches">${fresh.map((fails, n) => launch("new" + (n + 1), fails, n + 1)).join("")}</div>
 </div>
 <div class="outage-says swap" aria-live="polite">
-<div class="when-up"><p class="after">ARCI’s answer after round 3</p><strong class="block">BLOCK</strong><p>This is right. The new version is 10 points worse, and the limit is 5.</p></div>
-<div class="when-down"><p class="after">ARCI’s answer after round 3</p><strong class="pass">PASS</strong><p>This is wrong. The new version still fails 10 tasks in every round, but now the old one looks even worse.</p>
+<div class="when-up"><p class="after">ARCI’s answer after round 3</p><strong class="block">Stop</strong><p>This is right. The new version is 10 points worse, and the limit is 5.</p></div>
+<div class="when-down"><p class="after">ARCI’s answer after round 3</p><strong class="pass">Ship</strong><p>This is wrong. The new version still fails 10 tasks in every round, but now the old one looks even worse.</p>
+<p class="also">The program also prints a warning. <code>PASS</code> is its word for ship.</p>
 <p class="warned">Warning: ${warning[0]}<br>Baseline: <b>round 3 (0 of 100)</b>. Its best round had 100.<br>${warning[1]}</p></div>
 </div></div>
 <figcaption>A made-up example with a limit of 5 points. Each dot is one task: full if it passed, a red ring if it failed.</figcaption>

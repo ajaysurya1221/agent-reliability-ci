@@ -2,146 +2,123 @@
 <p class="pl-intro">Choose what to test, estimate the budget and get a command to check your chances of a decision.</p>
 <div class="pl-scopes" role="group" aria-label="What to test">
   <button type="button" id="plan-all-button" aria-controls="plan-all" aria-pressed="true">All tasks</button>
-  <button type="button" id="plan-workflow-button" aria-controls="plan-workflow" aria-pressed="false">One workflow</button>
+  <button type="button" id="plan-workflow-button" aria-controls="plan-workflow" aria-pressed="false">One group</button>
   <button type="button" id="plan-selected-button" aria-controls="plan-selected" aria-pressed="false">Selected tasks</button>
 </div>
 
 <section id="plan-all" aria-labelledby="plan-all-button">
 <div class="pl-card">
   <h3>What drop should the test catch?</h3>
-  <p class="pl-note">Plan for the whole suite. ARCI’s default rule has one limit, a 10-point drop.
-    This planner uses the optional interval rule, which has two. BLOCK means stop: there is enough evidence
-    that the average drop is above 2 points. PASS means ship: there is enough evidence that it is below 5.
-    Between the two, either answer is possible. Without enough evidence, the test ends INCONCLUSIVE.
-    You can change both limits below. For a test with the default rule, use
-    <a href="https://arcievals.com/#setup" target="_blank" rel="noopener noreferrer">the form on the home page</a>.</p>
-  <p id="plan-private" class="pl-note" hidden>Private comparison. Your task count stays in this tab. Only the local command is available.</p>
-  <p id="plan-offgrid" class="pl-note" hidden></p>
+  <p class="pl-lead">ARCI says stop when the average drop is clearly above <b id="plan-stop-at">2 points</b>. It says ship when the drop is clearly below <b id="plan-ship-at">5 points</b>.</p>
+  <p id="plan-private" class="pl-note" hidden>Your task count stays in this tab.</p>
   <div class="pl-fields">
-    <label>Tasks
-      <input id="plan-tasks" inputmode="numeric" autocomplete="off" placeholder="Task count">
-    </label>
-    <label>Same-version disagreement (%)
-      <input id="plan-differ" inputmode="decimal" autocomplete="off" placeholder="Enter a rate" aria-describedby="plan-how">
-    </label>
-    <label>Drop to test (points)
-      <input id="plan-loss" value="3" inputmode="decimal" autocomplete="off">
-    </label>
-    <label>Target probability (%)
-      <input id="plan-target" value="80" inputmode="decimal" autocomplete="off">
-    </label>
+    <label><span>Tasks in your test</span><input id="plan-tasks" inputmode="numeric" autocomplete="off" placeholder="Task count"></label>
+    <label><span>Same-version disagreement (%)</span><input id="plan-differ" inputmode="decimal" autocomplete="off" placeholder="Enter a rate"></label>
+    <label><span>Drop to test (points)</span><input id="plan-loss" value="3" inputmode="decimal" autocomplete="off"></label>
+    <label><span>Target probability (%)</span><input id="plan-target" value="80" inputmode="decimal" autocomplete="off"></label>
   </div>
-  <button id="plan-try" class="txt" type="button" hidden>Try 10% hypothetical disagreement for 89 tasks →</button>
-  <p class="pl-note" id="plan-how"><strong>Same-version disagreement:</strong> run the same version twice on the same tasks.
-    Count the tasks where one run passed and the other failed, then divide by the tasks that got a grade both times.
-    Comparing the old version with the new one does not give you this number.
-    <strong>Target probability:</strong> how often a drop of this size should end in BLOCK.
-    To plan for PASS instead, enter a drop of 0.</p>
-  <section id="plan-forecast" class="pl-result" hidden aria-label="Illustrative 89-task projection">
-    <h3>What could five fresh rounds tell you?</h3>
-    <p class="pl-note">At a 3-point loss, about 91% of these five-round simulations were inconclusive.
-      That loss is between the two limits. The simulation assumes 10% same-version disagreement.
-      The support example cannot tell us that rate.</p>
-    <table>
-      <thead><tr><th>Cap</th><th>Max task runs</th><th>PASS<br>no loss</th><th>BLOCK<br>3 pt loss</th><th>Unsure<br>3 pt loss</th></tr></thead>
-      <tbody>{{FORECAST}}</tbody>
-    </table>
-    <p class="pl-note">“Unsure” means INCONCLUSIVE. Each cap is a separate plan. Estimates from ARCI 3.10.0,
-      20,000 simulations per scenario and cap, seed 25. Even 100% in simulation is no guarantee.
-      Reproduce with the command below.</p>
-  </section>
-
   <details id="plan-limits">
-    <summary>Change interval limits or round caps</summary>
+    <summary>Change the two limits or the rounds</summary>
     <div class="pl-fields pl-three">
-      <label>BLOCK above (points)
-        <input id="plan-block" value="2" inputmode="decimal" autocomplete="off">
-      </label>
-      <label>PASS below (points)
-        <input id="plan-pass" value="5" inputmode="decimal" autocomplete="off">
-      </label>
-      <label>Round caps
-        <input id="plan-caps" value="3,5,10,20,30" autocomplete="off">
-      </label>
+      <label><span>Stop above (points)</span><input id="plan-block" value="2" inputmode="decimal" autocomplete="off"></label>
+      <label><span>Ship below (points)</span><input id="plan-pass" value="5" inputmode="decimal" autocomplete="off"></label>
+      <label><span>Rounds, at most (a list)</span><input id="plan-caps" value="3,5,10,20,30" autocomplete="off"></label>
     </div>
-    <p class="pl-note">Use half-point steps and keep BLOCK below PASS. Each cap sets a different rule.
-      The CLI checks feasibility and simulates each accepted cap.</p>
+    <p class="pl-note">Use half-point steps for the limits. Each number of rounds is a test of its own, with its own rule.</p>
   </details>
-
-  <p class="pl-note" id="plan-grid">The web calculator covers 50, 96, 200 or 500 tasks with 5%, 10% or 20% disagreement,
-    drops of 0, 3, 5 or 10 points and targets of 80%, 90% or 95% at the starting limits and caps.
-    <a href="https://arci-switch.pages.dev/plan/calculator/?tasks=96&amp;differ=10&amp;loss=5&amp;target=80"
-       target="_blank" rel="noopener noreferrer">Try the advanced calculator ↗</a>
-    (96 tasks, 10% disagreement, 5-point drop, 80% target).</p>
-  <div class="pl-action">
-    <a id="plan-calculator" class="btn primary" target="_blank" rel="noopener noreferrer" hidden>Open calculator ↗</a>
+  <div class="pl-answer">
     <p id="plan-status" role="status"></p>
+    <section id="plan-forecast" hidden aria-label="Forecast for the example with 89 tasks">
+      <h3>What could five rounds tell you?</h3>
+      <p class="pl-note">With a true drop of 3 points, about 91% of the simulated five-round tests ended with can’t tell yet.
+        The 10% disagreement is an assumption. To measure yours, run the same version twice.</p>
+      <table>
+        <colgroup><col><col></colgroup><colgroup><col></colgroup><colgroup span="2"></colgroup>
+        <thead>
+          <tr><th scope="col" rowspan="2">Rounds, at most</th><th scope="col" rowspan="2">Task runs, at most</th><th scope="colgroup">No drop</th><th scope="colgroup" colspan="2">Drop of 3 points</th></tr>
+          <tr><th scope="col">Ship</th><th scope="col">Stop</th><th scope="col">Can’t tell yet</th></tr>
+        </thead>
+        <tbody>{{FORECAST}}</tbody>
+      </table>
+      <p class="pl-note">Each row is a separate plan. The numbers come from the command below, with 20,000 simulated tests for each,
+        seed 25. Even 100% in a simulation is no guarantee.</p>
+    </section>
+    <div id="plan-run" hidden>
+      <p class="pl-note">This command shows how often each answer comes. It runs on your computer and calls no model.</p>
+      <div id="plan-cli">
+        <code id="plan-command" tabindex="0"></code>
+        <button type="button" class="btn compact" id="plan-copy" aria-live="polite">Copy command</button>
+      </div>
+      <a id="plan-calculator" class="btn" target="_blank" rel="noopener noreferrer" hidden>See this plan in the calculator ↗</a>
+    </div>
   </div>
-  <div id="plan-cli" hidden>
-    <code id="plan-command" tabindex="0"></code>
-    <button type="button" class="btn" id="plan-copy" aria-live="polite">Copy command</button>
-  </div>
-  <p class="pl-note">Projections assume independent pairs and rounds, equal rates across tasks, stable conditions and no errors.
-    Choose the rule and cap before collecting fresh outcomes. To run the test, take <code>--margin</code> out of your
-    <code>arci check-change</code> command. Then add <code>--rule interval</code>, both limits and one cap, such as
-    <code>--block-above 1/50</code> <code>--pass-below 1/20</code> <code>--max-rounds 20</code>.
-    <a href="https://github.com/ajaysurya1221/agent-reliability-ci/blob/v3.10.0/docs/recipes/plan-change.md#plan-for-the-interval-rule"
-       target="_blank" rel="noopener noreferrer">Planner assumptions</a></p>
+  <details id="plan-how">
+    <summary>What these numbers mean</summary>
+    <p><strong>Same-version disagreement.</strong> Run the same version twice on the same tasks. Count the tasks where one run
+      passed and the other failed, then divide by the tasks that got a grade both times. Comparing the old version with the new
+      one does not give you this number.</p>
+    <p><strong>Target probability.</strong> How often a drop of this size should end in stop. To plan for ship instead, enter a drop of 0.</p>
+  </details>
+  <details id="plan-rule">
+    <summary>How the two limits work</summary>
+    <p>This is ARCI’s optional interval rule. Between the two limits, ship and stop are both possible. Without enough evidence,
+      the answer is can’t tell yet. ARCI’s default rule has one limit, a drop of 10 points. For a test with the default rule, use
+      <a href="https://arcievals.com/plan/" target="_blank" rel="noopener noreferrer">the forecast on the Plan page</a>.</p>
+    <p>To run the test, take <code>--margin</code> out of your <code>arci check-change</code> command. Then add
+      <code>--rule interval</code>, both limits and one number of rounds, such as <code>--block-above 1/50</code>
+      <code>--pass-below 1/20</code> <code>--max-rounds 20</code>. The first is the limit for stop, the second the limit for ship.</p>
+  </details>
+  <details id="plan-basis">
+    <summary>What the forecast assumes</summary>
+    <p>Projections assume independent pairs and rounds, equal rates across tasks, stable conditions and no errors.
+      Choose the rule and the number of rounds before collecting fresh outcomes.
+      <a href="https://github.com/ajaysurya1221/agent-reliability-ci/blob/v3.16.0/docs/recipes/plan-change.md#plan-for-the-interval-rule"
+         target="_blank" rel="noopener noreferrer">Planner assumptions</a></p>
+    <p id="plan-grid">The web calculator covers 50, 96, 200 or 500 tasks with 5%, 10% or 20% disagreement,
+      drops of 0, 3, 5 or 10 points and targets of 80%, 90% or 95% at the starting limits and rounds.
+      <a href="https://arcievals.com/plan/calculator/?tasks=96&amp;differ=10&amp;loss=5&amp;target=80"
+         target="_blank" rel="noopener noreferrer">Try it with 96 tasks</a>, 10% disagreement, a 5-point drop and an 80% target.</p>
+  </details>
 </div>
 
 <details class="pl-card" id="plan-economics">
-  <summary>Budget and savings for all tasks <span>Optional example · ₹</span></summary>
-  <p class="pl-note">This separate example uses one price for all tasks. For your groups and prices from Switch, choose <strong>One workflow</strong>.
-    Replace the example prices with your own. Use the extra cost of a failed task,
-    including rework or refunds. If you cannot price failures credibly, leave the field blank.</p>
+  <summary>Budget and savings for all tasks <span>Optional example · $</span></summary>
+  <p class="pl-note">One price for all tasks. Replace the example prices with your own. The extra cost of a failed task includes rework
+    and refunds. If you cannot price a failure, leave that field blank. For your groups and prices from Switch, choose <strong>One group</strong>.</p>
   <div class="pl-fields">
-    <label>Current cost per task (₹)
-      <input id="plan-old" value="2" inputmode="decimal" autocomplete="off">
-    </label>
-    <label>New cost per task (₹)
-      <input id="plan-next" value="1" inputmode="decimal" autocomplete="off">
-    </label>
-    <label>Extra cost per failure (₹)
-      <input id="plan-failure" value="50" inputmode="decimal" autocomplete="off">
-    </label>
-    <label>Production tasks per month
-      <input id="plan-volume" value="100000" inputmode="numeric" autocomplete="off">
-    </label>
+    <label><span>Current cost per task ($)</span><input id="plan-old" value="2" inputmode="decimal" autocomplete="off"></label>
+    <label><span>New cost per task ($)</span><input id="plan-next" value="1" inputmode="decimal" autocomplete="off"></label>
+    <label><span>Extra cost per failure ($)</span><input id="plan-failure" value="50" inputmode="decimal" autocomplete="off"></label>
+    <label><span>Production tasks per month</span><input id="plan-volume" value="100000" inputmode="numeric" autocomplete="off"></label>
   </div>
   <div class="pl-result" role="status">
     <p id="plan-savings"></p>
     <p id="plan-caution"></p>
   </div>
-  <p class="pl-note">Break-even loss in points = 100 × unit savings ÷ extra cost per failure.
+  <p class="pl-note">Break-even drop in points = 100 × unit savings ÷ extra cost per failure.
     This assumes the drop above also applies to production. A fixed suite cannot establish that.
     Keep critical failures separate.</p>
   <h3>Evaluation budget</h3>
   <div class="pl-fields pl-two">
-    <label>Budget for one comparison (₹)
-      <input id="plan-budget" inputmode="decimal" autocomplete="off" placeholder="Enter budget">
-    </label>
-    <label>Price per evaluation task run (₹)
-      <input id="plan-price" inputmode="decimal" autocomplete="off" placeholder="Include grading">
-    </label>
+    <label><span>Budget for one comparison ($)</span><input id="plan-budget" inputmode="decimal" autocomplete="off"></label>
+    <label><span>Cost per task run ($)</span><input id="plan-price" inputmode="decimal" autocomplete="off"></label>
   </div>
   <p id="plan-spend" role="status"></p>
-  <p class="pl-note">Allow one full discovery run plus two runs of every task per round.
-    This cost ceiling assumes a flat price per run. Check feasibility separately with the CLI. US$1 ≈ ₹92.7024
-    (<a href="https://data.indiadispatch.com/capital-markets/daily-benchmarks/fbil-usd-inr-reference-rate"
-        target="_blank" rel="noopener noreferrer">FBIL, 11 Dec 2026</a>).</p>
+  <p class="pl-note">Include grading in the cost. Allow one full discovery run plus two runs of every task per round.
+    This cost ceiling assumes a flat price per run. ARCI itself checks whether a plan can work.</p>
 </details>
 
 <div class="pl-example">
   <div>
-    <h3>Can 96 tasks rule out a 2-point drop?</h3>
-    <p class="pl-note">With BLOCK above 1 point and PASS below 2, ARCI will not start a test with a maximum of 5 or 10 rounds.
-      Even if both versions got the same grade every time, it could not reach PASS. <strong>11 rounds</strong>
-      is the smallest maximum it accepts. With 11 rounds, an unchanged agent reached PASS in only about 22% of
+    <h3>Can 96 tasks rule out a drop of 2&nbsp;points?</h3>
+    <p class="pl-note">Set the limits to 1 point for stop and 2 for ship. Then ARCI will not start a test with a maximum of 5 or 10 rounds.
+      Even if both versions got the same grade every time, it could not say ship. <strong>11 rounds</strong>
+      is the smallest maximum it accepts. With 11 rounds, an unchanged agent got ship in only about 22% of
       20,000 simulations with 10% disagreement (seed 25). A plan that ARCI accepts can still be too small to give
       you an answer.
-      <a href="https://github.com/ajaysurya1221/agent-reliability-ci/blob/v3.10.0/src/arci/change_interval.py#L223-L304"
-         target="_blank" rel="noopener noreferrer">How ARCI 3.10.0 checks this</a></p>
-    <p class="pl-note">The example also tests a 3-point drop against an 80% BLOCK target.</p>
+      <a href="https://github.com/ajaysurya1221/agent-reliability-ci/blob/v3.16.0/src/arci/change_interval.py#L223-L304"
+         target="_blank" rel="noopener noreferrer">How ARCI checks this</a></p>
+    <p class="pl-note">The example also tests a 3-point drop against a target of 80% for stop.</p>
   </div>
   <button type="button" class="btn" id="plan-example">Load 96-task example</button>
 </div>
@@ -156,40 +133,40 @@
   <div id="sw-planning" hidden>
     <p class="pl-note" id="sw-plan-source"></p>
     <div class="pl-fields pl-three">
-      <label>Group<select id="sw-group"></select></label>
-      <label>Tasks in test<input id="sw-tasks" inputmode="numeric" maxlength="7" autocomplete="off"></label>
-      <label>Same-version disagreement (%)<input id="sw-differ" inputmode="decimal" placeholder="Measure separately" maxlength="10" autocomplete="off" aria-describedby="sw-noise"></label>
+      <label><span>Group</span><select id="sw-group"></select></label>
+      <label><span>Tasks in your test</span><input id="sw-tasks" inputmode="numeric" maxlength="7" autocomplete="off"></label>
+      <label><span>Same-version disagreement (%)</span><input id="sw-differ" inputmode="decimal" maxlength="10" autocomplete="off" aria-describedby="sw-noise"></label>
     </div>
-    <p class="pl-note" id="sw-noise">Run the same version twice on this group. Divide disagreements by pairs with two valid grades.
-      Count each task once, regardless of its monthly traffic. Changing group clears this test’s settings.</p>
+    <p class="pl-note" id="sw-noise">Run the same version twice on this group. Divide the tasks with two different grades by the tasks with two valid grades.
+      Count each task once, however much traffic it has. Choosing another group clears this test’s settings.</p>
     <div class="pl-result">
       <p id="sw-threshold"></p>
       <button class="txt" id="sw-suggest" type="button">Use break-even limits</button>
     </div>
     <div class="pl-fields pl-three">
-      <label>BLOCK above (points)<input id="sw-block" inputmode="decimal" maxlength="10" autocomplete="off"></label>
-      <label>PASS below (points)<input id="sw-pass" inputmode="decimal" maxlength="10" autocomplete="off"></label>
-      <label>Loss to simulate (points)<input id="sw-loss" inputmode="decimal" maxlength="10" autocomplete="off"></label>
-      <label>Target (%)<input id="sw-target" inputmode="decimal" maxlength="10" autocomplete="off"></label>
-      <label>Round caps<input id="sw-caps" maxlength="64" autocomplete="off"></label>
+      <label><span>Stop above (points)</span><input id="sw-block" inputmode="decimal" maxlength="10" autocomplete="off"></label>
+      <label><span>Ship below (points)</span><input id="sw-pass" inputmode="decimal" maxlength="10" autocomplete="off"></label>
+      <label><span>Drop to test (points)</span><input id="sw-loss" inputmode="decimal" maxlength="10" autocomplete="off"></label>
+      <label><span>Target probability (%)</span><input id="sw-target" inputmode="decimal" maxlength="10" autocomplete="off"></label>
+      <label><span>Rounds, at most (a list)</span><input id="sw-caps" maxlength="64" autocomplete="off"></label>
     </div>
-    <p class="pl-note">This test uses the optional interval rule. Either decision is possible between BLOCK and PASS.
-      ARCI’s default rule has a single 10-point margin. For zero simulated loss, check PASS against your target manually.</p>
+    <p class="pl-note">This test uses the optional rule with two limits. Between them, ship and stop are both possible.
+      ARCI’s default rule has one limit, a drop of 10 points.</p>
     <div class="pl-fields pl-two">
-      <label>Budget <span id="sw-budget-unit"></span> (optional)<input id="sw-budget" inputmode="decimal" maxlength="25" autocomplete="off"></label>
-      <label>Cost per task run <span id="sw-price-unit"></span> (optional)<input id="sw-price" inputmode="decimal" maxlength="25" autocomplete="off"></label>
+      <label><span>Budget <span id="sw-budget-unit"></span> (optional)</span><input id="sw-budget" inputmode="decimal" maxlength="25" autocomplete="off"></label>
+      <label><span>Cost per task run <span id="sw-price-unit"></span> (optional)</span><input id="sw-price" inputmode="decimal" maxlength="25" autocomplete="off"></label>
     </div>
     <p class="pl-note">Use a conservative price per attempt on either side, including grading.
       The budget covers one discovery run and both versions in each round.</p>
     <div id="sw-plan" role="status"></div>
     <div id="sw-ci" hidden>
       <h3>Prepare a CI step</h3>
-      <p class="pl-note">Select a cap only after checking feasibility, power and budget. Unaffordable caps are disabled.
-        Leave this blank to omit the CI step from the Switch brief.</p>
-      <label>Verified round cap<select id="sw-cap"></select></label>
+      <p class="pl-note">Run the command above first. Then choose the number of rounds that it accepts and your budget covers.
+        Numbers above your budget are switched off. Leave this open to keep the CI step out of the report.</p>
+      <label><span>Rounds, checked with the command</span><select id="sw-cap"></select></label>
       <div id="sw-step"></div>
     </div>
     <p class="pl-note">Use representative, equally weighted tasks. Testing several groups separately offers no combined error guarantee.
-      Keep must-succeed checks separate. This plan stays in your tab and is included in the Switch brief.</p>
+      Check must-succeed groups on their own. This plan stays in your tab and is included in the report.</p>
   </div>
 </section>

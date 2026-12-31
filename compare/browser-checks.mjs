@@ -58,7 +58,7 @@ async function investigationJourney(page) {
     await click("#rk-preview");
     assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth &&
       document.activeElement.id === "rk-report"), "Recheck layout and preview focus at " + width);
-    assert.match(await read("rk-report"), /Selected tasks: 3\n- Maximum command launches: 269\n- Maximum task executions: 807/);
+    assert.match(await read("rk-report"), /Selected tasks: 3\n- Maximum command launches: 269\n- Maximum task runs: 807/);
     await click("#rk-preview");
     await click("#rk-back");
   }
@@ -238,7 +238,7 @@ async function siteJourney(page) {
     return [document.querySelector("#switch").getBoundingClientRect().height > 0,
       document.querySelector("#landing").getBoundingClientRect().height,
       val("#sw-rows [data-field=volume]"), val("#sw-current"), val("#sw-candidate"),
-      val("#sw-rows [data-field=failure]"), val("#sw-unit"), document.querySelector("#sw-result").hidden];
+      val("#sw-rows [data-field=failure]"), val("#sw-unit"), document.querySelector("#sw-result").classList.contains("sw-wait")];
   }), [true,0,...Object.values(values),true]);
   const cleanLinks = () => page.evaluate(() => ![location.href,...Array.from(document.links, a => a.href)]
     .some(url => url.includes("543217")));
@@ -331,7 +331,7 @@ async function worksheetChecks(page) {
   await edit({"#sw-rows [data-field=critical]":false, "#sw-rows [data-field=oldRate]":"0",
     "#sw-rows [data-field=newRate]":"0"});
   assert.match(await result("title"), /Hold/i);
-  assert.match(await result("advice"), /neither system|zero|no success|every|0%/i);
+  assert.match(await result("answer"), /^Hold the switch\s+Neither model succeeds on any case\./);
   await edit({"#sw-source":"counts","#sw-current":"2","#sw-candidate":"1",
     "#sw-rows [data-field=current]":"1.50","#sw-rows [data-field=candidate]":"1.25",
     "#sw-rows [data-field=volume]":"1000","#sw-rows [data-field=failure]":"50",
@@ -340,8 +340,20 @@ async function worksheetChecks(page) {
   assert.match(await result("balance"), /150\b/);
   assert.match(await result("sensitivity"), /10,?000/);
   await edit({"#sw-rows [data-field=newPass]":"6"});
-  assert(await page.evaluate(() => document.querySelector("#sw-result").hidden &&
-    !document.querySelector("#sw-error").hidden && !document.querySelector("#briefPreview").textContent));
+  // Six passes in five trials: the answer goes, in place, and the field itself says what is wrong.
+  assert(await page.evaluate(() => {
+    const field = document.querySelector("#sw-rows [data-field=newPass]"), note = document.getElementById(field.getAttribute("aria-describedby"));
+    return document.querySelector("#sw-result").classList.contains("sw-wait") && document.querySelector("#sw-export").hidden &&
+      document.querySelector("#sw-title").textContent === "No answer yet" && document.querySelector("#sw-net").textContent === "" &&
+      field.getAttribute("aria-invalid") === "true" && note.checkVisibility() && /^Use .*5/.test(note.textContent) &&
+      document.querySelectorAll("#switch [aria-invalid=true]").length === 1 && !document.querySelector("#briefPreview").textContent;
+  }));
+  // An empty field only waits. Nothing is red before the reader has typed.
+  await edit({"#sw-source":"blank"});
+  await page.click("#sw-reset");
+  assert(await page.evaluate(() => !document.querySelector("#switch [aria-invalid=true]") &&
+    ![...document.querySelectorAll("#switch .wrong")].some(note => note.checkVisibility()) &&
+    /^Still needed: the current price, /.test(document.querySelector("#sw-advice").textContent)));
   console.log("PASS exact displayed rates, zero-success hold, overrides, migration costs and count validation");
 }
 
@@ -357,7 +369,7 @@ async function switchExamples(page) {
   assert.deepEqual(await page.evaluate(() => [
     document.querySelector("#switch").hidden, document.querySelector("#sw-source").value
   ]), [false,"runs"]);
-  assert.match(await page.evaluate(() => document.querySelector("#sw-net").innerText), /6,000 saved/);
+  assert.match(await page.evaluate(() => document.querySelector("#sw-net").innerText), /save \$6,000 a month/);
   await page.evaluate(() => {
     const source = document.querySelector("#sw-source");
     source.value = "support";
@@ -365,8 +377,8 @@ async function switchExamples(page) {
   });
   const title = () => page.evaluate(() => document.querySelector("#sw-title").innerText);
   assert.match(await title(), /Hold/i);
-  assert.match(await page.evaluate(() => document.querySelector("#sw-net").innerText), /96,000/);
-  assert.match(await page.evaluate(() => document.querySelector("#sw-pivot").innerText), /₹260 per failure/);
+  assert.match(await page.evaluate(() => document.querySelector("#sw-net").innerText), /cost \$96,000 more a month/);
+  assert.match(await page.evaluate(() => document.querySelector("#sw-pivot").innerText), /\$260 per failure/);
   for (const width of [320,390,768,1280,1440]) {
     await page.setViewport({width,height:844});
     assert(await page.evaluate(() => {
@@ -419,15 +431,15 @@ async function switchExamples(page) {
   },value);
   await source("invoices");
   assert.match(await title(), /Hold/i);
-  assert.match(await page.evaluate(() => document.querySelector("#sw-advice").innerText), /must.succeed/i);
+  assert.match(await page.evaluate(() => document.querySelector("#sw-answer").innerText), /^Hold the switch\s+Payment routing sometimes fails with the new model\.\s+This group must succeed/);
   assert(await page.evaluate(() => !!document.querySelector("#sw-rows [data-field=critical]:checked")));
   await source("coding");
   assert.match(await title(), /Test/i);
   assert.equal(await page.evaluate(() => document.querySelector("#sw-differ").value),"");
   await source("runs");
   assert.match(await title(), /Hold/i);
-  assert.match(await page.evaluate(() => document.querySelector("#sw-net").innerText), /6,000 saved/);
-  assert.match(await page.evaluate(() => document.querySelector("#sw-pivot").innerText), /₹80 per failure/);
+  assert.match(await page.evaluate(() => document.querySelector("#sw-net").innerText), /save \$6,000 a month/);
+  assert.match(await page.evaluate(() => document.querySelector("#sw-pivot").innerText), /\$80 per failure/);
   assert.match(await page.evaluate(() => document.querySelector("#sw-sensitivity").innerText), /14,000/);
   assert.match(await page.evaluate(() => document.querySelector("#sw-range").innerText), /16,500.+28,500.+173,000.+167,000/);
   await page.evaluate(() => document.querySelector("#sw-assign").open = true);
@@ -472,8 +484,9 @@ async function switchExamples(page) {
 async function switchImports(page) {
   // The preceding import had missing and errored pairs. Never price that subset.
   await page.click("nav [data-view=switch]");
-  assert(await page.evaluate(() => document.querySelector("#sw-result").hidden &&
-    document.querySelector("#sw-error").innerText.trim().length > 0 && !document.querySelector("#sw-error").hidden));
+  assert(await page.evaluate(() => document.querySelector("#sw-title").innerText === "No answer yet" &&
+    /pairs are incomplete/.test(document.querySelector("#sw-advice").innerText) && document.querySelector("#sw-export").hidden &&
+    document.querySelector("#sw-editor").hidden && document.querySelector("#sw-balance").textContent === "–"));
 
   await page.click("#switch [data-action=import]");
   await page.evaluate(async () => {
@@ -577,7 +590,7 @@ try {
   await page.click("#replayLink");
   assert.match(await page.evaluate(() => document.querySelector("#readout").textContent), /178 pairs.+11 losses.+10 gains.+157 ties/);
   await page.click("#earlier");
-  assert.match(await page.evaluate(() => document.querySelector("#readout").textContent), /INCONCLUSIVE/);
+  assert.match(await page.evaluate(() => document.querySelector("#readout").textContent), /Round 1 · Can’t tell yet/);
   console.log("PASS layouts, keyboard, 89 tasks, 20 changes and both recorded looks");
 
   const params = await page.evaluate(() => {
@@ -638,13 +651,13 @@ try {
       noVerdict: [...document.querySelectorAll("[data-view=replay]")].every(b => b.hidden)
     };
   });
-  assert.match(result.duplicate,/a test appears twice/);
+  assert.match(result.duplicate,/a task appears twice/);
   assert.match(result.incomplete,/1 of 3 pairs/);
   assert.equal(result.tasks,"3");
   assert(result.noPublicTools && result.noVerdict && !result.injected && result.link === null);
   assert.equal(result.url,index.href);
   assert.doesNotMatch(result.summary,/canary|https?:/);
-  assert.match(result.summary,/^ARCI · Comparison report\s*Cannot tell/);
+  assert.match(result.summary,/^ARCI · Comparison report\s*Can’t tell yet/);
   const pdf = await page.send("Page.printToPDF");
   assert.equal(Buffer.from(pdf.data,"base64").toString("latin1").match(/\/Type\s*\/Page\b/g)?.length,1);
   await switchImports(page);
