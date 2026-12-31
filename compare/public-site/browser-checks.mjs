@@ -988,7 +988,7 @@ try {
           .map(url => [url.pathname,url.hash]), site);
         for (const [path,hash] of local) {
           assert(html.has(path) || assets.has(path), "Missing " + path + " linked on " + route);
-          if (hash && html.has(path)) assert(html.get(path).includes('id="' + decodeURIComponent(hash.slice(1)) + '"'),
+          if (hash && html.has(path)) assert(html.get(path).includes('id="' + decodeURIComponent(hash.slice(1)).split("=")[0] + '"'), // #own=20,95,10,20 brings numbers along
             "Missing " + path + hash + " linked on " + route);
         }
       }

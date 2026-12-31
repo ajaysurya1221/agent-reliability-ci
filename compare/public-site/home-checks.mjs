@@ -164,6 +164,7 @@ async function checkTap(page, origin) {
     });
     assert.deepEqual(hidden, [], "The box of a tapped dot is cut off at " + width + " x " + height);
   }
+  await page.setViewport({width:390, height:844, mobile:true});
 }
 
 async function checkCommands(page) {
