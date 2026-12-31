@@ -2,8 +2,8 @@
 
 Record by the orchestrator, 2026-12-31. It extends 0019 (`arci check-change`) in the way 0030, 0049 and
 0052 did. The rule is **opt-in**. It is never the default under this record. The limit for wrong verdicts
-has a proof, but no outside specialist has checked it yet, and there was no live test with fresh answers of
-a model.
+has a proof, and [a computer has checked it](../../bench/random_cases/lean/README.md). No outside specialist
+has checked it yet, and there was no live test with fresh answers of a model.
 
 In texts about ARCI, the rule is called Random Case Draw. The option is `--rule random-cases`. A case is one
 task of the list. This record says "task", like the output of the program. A **pair** is one task, run once
@@ -346,7 +346,6 @@ If item 2, 3, 4 or 5 fails, the rule is not released.
 
 - **A live test with fresh answers of a model.** It needs a plan of its own, with fixed pass marks before the
   first call.
-- **A proof that a computer checks,** as for the rules of records 0049 and 0052.
 - Pausing and continuing a campaign (`--pause-after`, `--resume`), and `--against`.
 - The GitHub Action.
 - Projection in `arci plan change`.

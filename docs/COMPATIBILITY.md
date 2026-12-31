@@ -161,7 +161,8 @@ campaign and its files are as in 3.6.0. See [record 0029](design/0029-v3.7.0-rel
 
 `arci check-change` has a new rule, `--rule random-cases`. It is opt-in and never the default. Without it,
 every command writes the same files and the same bytes as before. The limit for wrong verdicts has a proof,
-but no outside specialist has checked it yet, and there was no live test with fresh answers. See [record
+and [a computer has checked it](../bench/random_cases/lean/README.md). No outside specialist has checked it
+yet, and there was no live test with fresh answers. See [record
 0054](design/0054-random-cases-rule.md).
 
 - The rule has its own formats: the rule file `arci-change/11`, the decision record

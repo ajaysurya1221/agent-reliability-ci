@@ -367,7 +367,7 @@ All other counts are totals through the round. In the Markdown report, the colum
 
 ## The check-change random-cases rule
 
-**Status: opt-in.** `arci check-change --rule random-cases` (Random Case Draw) selects this rule. It is never the default. It is not released yet: you need the version after 3.16.0. The limit for wrong verdicts has a proof, but no outside specialist has checked it yet, and there was no live test with fresh answers of a model. Choose the rule if your runs are expensive or slow, each task can run alone, and you want to know about the average over all tasks. [Recipe, with examples](recipes/check-change.md#random-cases-rule) · [Statistical contract](STATISTICS_RANDOM_CASES.md) · [Design record 0054](design/0054-random-cases-rule.md)
+**Status: opt-in.** `arci check-change --rule random-cases` (Random Case Draw) selects this rule. It is never the default. It is not released yet: you need the version after 3.16.0. The limit for wrong verdicts has a proof, and [a computer has checked it](../bench/random_cases/lean/README.md). No outside specialist has checked it yet, and there was no live test with fresh answers of a model. Choose the rule if your runs are expensive or slow, each task can run alone, and you want to know about the average over all tasks. [Recipe, with examples](recipes/check-change.md#random-cases-rule) · [Statistical contract](STATISTICS_RANDOM_CASES.md) · [Design record 0054](design/0054-random-cases-rule.md)
 
 ```text
 arci check-change ... --rule random-cases [--margin R] [--max-pairs K] [--pairs-at-once N] [--old-results FILE ...]

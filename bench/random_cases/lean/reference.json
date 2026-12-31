@@ -1,0 +1,161 @@
+{
+  "limits": {
+    "bets": 16,
+    "campaigns": 8,
+    "different margins": 1,
+    "different numbers of cases": 1,
+    "errors": {
+      "the first pair was lost": 2
+    },
+    "margins that are no multiple of 1/S": 0,
+    "pairs": 8,
+    "seen": {
+      "campaigns with a balance at its cap": 0,
+      "campaigns with a balance of 0": 0,
+      "campaigns with lost pairs": 2,
+      "group ends": 8,
+      "group ends at which PASS waits": 0,
+      "group ends with 40 on both sides": 4,
+      "group ends with 40 on both sides and BLOCK": 2,
+      "groups of several pairs": 0
+    },
+    "verdicts": {
+      "BLOCK": 3,
+      "ERROR": 2,
+      "INCONCLUSIVE": 2,
+      "PASS": 1
+    }
+  },
+  "lost": {
+    "bets": 80432,
+    "campaigns": 10240,
+    "different margins": 1,
+    "different numbers of cases": 1,
+    "errors": {
+      "the first pair was lost": 4096,
+      "the first pair was lost and too many lost": 1024,
+      "three lost in a row": 391,
+      "three lost in a row and too many lost": 1108,
+      "too many lost": 2221
+    },
+    "margins that are no multiple of 1/S": 1,
+    "pairs": 40216,
+    "seen": {
+      "campaigns with a balance at its cap": 0,
+      "campaigns with a balance of 0": 0,
+      "campaigns with lost pairs": 10200,
+      "group ends": 20280,
+      "group ends at which PASS waits": 0,
+      "group ends with 40 on both sides": 0,
+      "group ends with 40 on both sides and BLOCK": 0,
+      "groups of several pairs": 6376
+    },
+    "verdicts": {
+      "ERROR": 8840,
+      "INCONCLUSIVE": 1399,
+      "PASS": 1
+    }
+  },
+  "made": {
+    "bets": 386058,
+    "campaigns": 3200,
+    "different margins": 305,
+    "different numbers of cases": 40,
+    "errors": {
+      "outage": 177,
+      "the first pair was lost": 273,
+      "the first pair was lost and too many lost": 51,
+      "three lost in a row": 26,
+      "three lost in a row and too many lost": 29,
+      "too many lost": 91
+    },
+    "margins that are no multiple of 1/S": 221,
+    "pairs": 64676,
+    "seen": {
+      "campaigns with a balance at its cap": 42,
+      "campaigns with a balance of 0": 1322,
+      "campaigns with lost pairs": 548,
+      "group ends": 24315,
+      "group ends at which PASS waits": 100,
+      "group ends with 40 on both sides": 6,
+      "group ends with 40 on both sides and BLOCK": 5,
+      "groups of several pairs": 13453
+    },
+    "verdicts": {
+      "BLOCK": 159,
+      "ERROR": 647,
+      "INCONCLUSIVE": 1844,
+      "PASS": 550
+    }
+  },
+  "mistakes that were noticed": {
+    "40 itself is not enough": 2,
+    "D of BLOCK is rounded down": 181,
+    "D of PASS is rounded down": 119,
+    "PASS before BLOCK": 5,
+    "PASS does not wait": 41,
+    "a lost pair counts as a tie": 220,
+    "four lost in a row": 364,
+    "kept is rounded up": 968,
+    "no cap": 368,
+    "one lost pair less": 2909,
+    "the balance is rounded up": 978,
+    "the first pair may get lost": 4382,
+    "won is rounded up": 677
+  },
+  "own": {
+    "bets": 398106,
+    "campaigns": 1600,
+    "different margins": 198,
+    "different numbers of cases": 40,
+    "errors": {
+      "outage": 123,
+      "the first pair was lost": 152,
+      "three lost in a row": 3,
+      "three lost in a row and too many lost": 15,
+      "too many lost": 81
+    },
+    "margins that are no multiple of 1/S": 146,
+    "pairs": 66351,
+    "seen": {
+      "campaigns with a balance at its cap": 16,
+      "campaigns with a balance of 0": 29,
+      "campaigns with lost pairs": 298,
+      "group ends": 23069,
+      "group ends at which PASS waits": 137,
+      "group ends with 40 on both sides": 0,
+      "group ends with 40 on both sides and BLOCK": 0,
+      "groups of several pairs": 14520
+    },
+    "verdicts": {
+      "BLOCK": 159,
+      "ERROR": 374,
+      "INCONCLUSIVE": 602,
+      "PASS": 465
+    }
+  },
+  "payments": {
+    "bets": 71857,
+    "campaigns": 0,
+    "different margins": 5044,
+    "different numbers of cases": 40,
+    "errors": {},
+    "margins that are no multiple of 1/S": 1491,
+    "pairs": 12000,
+    "seen": {
+      "balances at the cap": 6404,
+      "balances of 0": 16881,
+      "pairs that were lost": 2404
+    },
+    "verdicts": {}
+  },
+  "sha256": {
+    "limits": "d8fc3e2abe012f069197624b32f936a4fc9551c2d6b883cdbbad979dc80a832c",
+    "lost": "83915cee25ec9419b9ff2630c6a51e984a71a3c6b5aec6b8111cac7354e3bbdf",
+    "made": "251640290f29010e687fcb92ec5142f3e349be60abd69d0d76f47721c93c1483",
+    "own": "bc7ebba801180df78739fc9bf8d843954d8ea5d8baff26261dd7daf54d0f42e5",
+    "page": "2a1c70ac7383a96d3a5e94e405bdffbca4fe4fac00793a8bb43e188d57c754d4",
+    "payments": "0ba508e9ed7ee64dec08dc246f5601a7e0fb9e5d8115722f4163a20b22598efe",
+    "refused": "ab65c0d8efe5d3b422e3747761c1b3817ec2ba8f88798d93e8c414e0491a181a"
+  }
+}
