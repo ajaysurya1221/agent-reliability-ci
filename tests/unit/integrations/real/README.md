@@ -17,7 +17,7 @@ input is renamed with `-` (for example `vars/more.csv` is `vars-more.csv.txt`).
 | `mlflow/` | MLflow 3.18.0, Python 3.13.12 | `python evaluate_agent.py pass|fail OUT`: `mlflow.genai.evaluate` on 20 items, local SQLite store, a code scorer; `result_df-*.json` is `EvaluationResult.result_df` without the `trace` column |
 | `langfuse/` | Langfuse Python SDK 5.2.0, Python 3.13.12 | `python run_experiment.py pass|fail OUT`: `Langfuse.run_experiment` on 20 items with tracing off and the client pointed at a local address where no server listens; `item_results-*.json` is what it returned |
 | `harbor/` | harbor (no version recorded in these job folders: no `lock.json`, no `schema_version`; result format of 2026-03 and 2026-05) | Not generated here: five trial `result.json` files copied from the public Terminal-Bench 2.0 leaderboard submissions. `2026-03-11__06-58-11/` holds four trials of one Forge job (Claude Opus 4.6; `dna-insert` and `query-optimize`, two each, one a graded `AgentTimeoutError`); `bn-fit-modify__h2LCexG/` is one registry-task trial of another job whose Docker start failed (no reward). Only `/home/ubuntu/` was replaced by `/home/user/` (in `trial_uri`, messages and tracebacks); nothing else was changed and the other files of each trial folder were not kept |
-| `waza/` | waza `main` at commit `dfcfc050`; `baseline-0.42.9.json` from waza 0.42.9 | Made on 2026-12-30 on Linux, not on the machine above: `sh generate.sh.txt WAZA_MAIN WAZA_0_42_9 EMPTY_FOLDER`, with waza's offline mock engine and a made-up town library as the eval. The script writes the eval, its tasks and its skill itself, and replaces the workspace path of every run by `/work`. A new run gives other times and session ids. `stopped.json` can also hold other runs, because the script stops waza after 5.3 seconds |
+| `waza/` | waza `main` at commit `dfcfc050`; `baseline-0.42.9.json` from waza 0.42.9; `behavior-0.43.0.json` from waza 0.43.0 (commit `3f8091a4`) | Made on 2026-12-30 (`behavior-0.43.0.json` on 2026-12-31) on Linux, not on the machine above: `sh generate.sh.txt WAZA_MAIN WAZA_0_42_9 WAZA_0_43_0 EMPTY_FOLDER`, with waza's offline mock engine and a made-up town library as the eval. The script writes the eval, its tasks and its skill itself, and replaces the workspace path of every run by `/work`. A new run gives other times and session ids. `stopped.json` can also hold other runs, because the script stops waza after 5.3 seconds |
 
 ## What the files showed
 
@@ -113,4 +113,8 @@ waza
   drops it from each task that it grades again, and leaves `baseline_outcome` as it was.
 - A stopped `waza run` leaves a file only with `--output-dir`, in `.partial/`. It has
   `metadata.incomplete: true` (`stopped.json`).
+- Waza 0.43.0 grades the rules under `expected.behavior` as one check named `_behavior`. In
+  `behavior-0.43.0.json`, the token limit of `river-maps` fails because no usage was recorded. Waza 0.42.9
+  ignores the rule: with it, `waza run` gave the same grades and checks as the side with the skill in
+  `baseline-0.42.9.json`.
 - No file names the waza version.
