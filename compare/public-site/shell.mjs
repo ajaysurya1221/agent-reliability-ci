@@ -3,7 +3,13 @@ import {createHash} from "node:crypto";
 import {readFileSync} from "node:fs";
 
 const bytes = path => readFileSync(new URL(path, import.meta.url));
-export const read = path => bytes(path).toString("utf8").replaceAll("\r\n", "\n");
+// The style sheets give text sizes, and the widths where a layout changes, in px for the usual text size of 16 px. The pages
+// carry them in rem and em, so both follow a reader who chose larger text in the browser.
+const inUnits = (css, unit) => css.replace(/(\d*\.?\d+)px/g, (_, px) => +(px / 16).toFixed(5) + unit);
+const flexible = css => css.replace(/((?:font|font-size|--h1|--h2|--mid|--h3|--lead)\s*:)([^;}]+)/g, (_, name, size) => name + inUnits(size, "rem"))
+  .replace(/@media[^{]+/g, query => inUnits(query, "em"));
+const text = path => bytes(path).toString("utf8").replaceAll("\r\n", "\n");
+export const read = path => path.endsWith(".css") ? flexible(text(path)) : text(path);
 export const hash = value => createHash("sha256").update(value).digest("base64");
 export const origin = "https://arcievals.com";
 export const github = "https://github.com/ajaysurya1221/agent-reliability-ci";

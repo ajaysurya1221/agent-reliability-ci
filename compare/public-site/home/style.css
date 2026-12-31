@@ -111,7 +111,7 @@ h1 {
   stroke-opacity: 0.5;
 }
 .word {
-  font-size: clamp(28px, 3.3vw, 60px);
+  font-size: clamp(min(28px, 8.75vw), 3.3vw, 60px);
   font-weight: 600;
   letter-spacing: -0.045em;
   opacity: 0.65;

@@ -67,7 +67,7 @@ const light = (moving) => {
 function layout() {
   const w = $("stage").clientWidth,
     h = $("stage").clientHeight,
-    down = innerWidth < 1180;
+    down = matchMedia("(max-width:73.6875em)").matches;
   B = down ? 20 : 17;
   if (down) {
     const R = Math.min((w / 2 - 10) / Math.sin(rad(B + 11)), h - 96);
@@ -458,7 +458,7 @@ function reserve() {
   const runs = document.querySelector(".runs"),
     copy = runs.cloneNode(true);
   runs.style.removeProperty("--room");
-  if (innerWidth < 1180) return;
+  if (matchMedia("(max-width:73.6875em)").matches) return;
   for (const e of copy.querySelectorAll("[id]")) e.removeAttribute("id");
   copy.setAttribute("aria-hidden", "true");
   copy.style.cssText = `position:absolute;visibility:hidden;width:${runs.offsetWidth}px`;

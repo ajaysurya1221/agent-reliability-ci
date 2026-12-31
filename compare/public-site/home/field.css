@@ -82,7 +82,7 @@
     height: 92px;
   }
   .scale span {
-    font-size: 15px;
+    font-size: min(15px, 4.7vw);
     white-space: normal;
     width: 4.6em;
     text-align: center;
@@ -100,7 +100,7 @@
     left: 0;
   }
   .sides b {
-    font-size: clamp(20px, 6.6vw, 30px);
+    font-size: min(6.6vw, 30px);
   }
   .cloud i {
     top: 0;
