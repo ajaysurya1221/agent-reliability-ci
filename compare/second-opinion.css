@@ -95,6 +95,6 @@
 @media (max-width: 340px) { #opLines :is(th, td):not(:first-child) { padding-left: 4px; } }
 /* A phone with much larger text than usual. */
 @media (max-width: 19.9em) {
-  #opLines { overflow-wrap: anywhere; }
+  #opLines { overflow-wrap: anywhere; } #opLines thead th { overflow-wrap: normal; }
   #opLines :is(th, td) { padding-left: 8px; font-size: .86em; }
 }

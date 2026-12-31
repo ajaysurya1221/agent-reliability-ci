@@ -10,7 +10,7 @@
 .graph span { white-space: nowrap; }
 .detail p + table { margin-top: 20px; }
 /* the page opens on the 51 comparisons, then lists what the studies found */
-.opening { padding-top: clamp(8px, 1vw, 20px); } .opening h2 { font-size: var(--h2); max-width: 16em; } .opening .field { margin-top: clamp(28px, 2.8vw, 48px); } .opening .field p { margin: 0; max-width: none; }
+.opening { padding-top: clamp(8px, 1vw, 20px); } .opening h2 { font-size: var(--h2); max-width: 16em; } .opening h2 span { display: inline-block; } .opening .field { margin-top: clamp(28px, 2.8vw, 48px); } .opening .field p { margin: 0; max-width: none; }
 .opening-note { margin-top: 14px; } .ring { display: inline-block; width: 15px; height: 15px; margin-right: 9px; vertical-align: -2px; border: 2.5px solid #5b7180; border-radius: 50%; background: #fff; }
 .findings { margin-top: var(--gap); } .findings > h2 { font-size: var(--h2); }
 .findings ol { max-width: none; margin-top: clamp(20px, 2vw, 34px); padding: 0; list-style: none; border-top: 1.5px solid var(--ink); }
@@ -46,7 +46,7 @@ main section[id] { scroll-margin-top: 12px; }
 .tick { right: calc(100% + 10px); transform: translateY(-50%); }
 .tick.top { display: block; top: 0; padding: 0; z-index: auto; } .tick.at { top: 33.333%; font-weight: 700; } .tick.mid { top: 66.667%; } .tick.bottom { top: 100%; }
 /* at the right end, above the dotted line, where neither score ever goes */
-.threshold { z-index: 1; right: 0; top: 33.333%; transform: translateY(-125%); font-weight: 650; } .threshold b { font-weight: inherit; } .threshold b + b { display: none; }
+.threshold { z-index: 1; padding-left: 6px; background: var(--wash); right: 0; top: 33.333%; transform: translateY(-125%); font-weight: 650; } .threshold b { font-weight: inherit; } .threshold b + b { display: none; }
 #unused { left: 52.632%; width: 47.368%; display: grid; place-items: center; text-align: center; color: var(--soft); background: linear-gradient(90deg, #ffffff90, #ffffffd8); }
 .round { top: calc(100% + 8px); transform: translateX(-50%); }
 #cursor { left: 52.632%; top: 0; bottom: 0; border-left: 1.5px solid var(--ink); }
@@ -140,8 +140,8 @@ p + h3 { margin-top: 32px; }
 /* one dot is one pair with a clear winner */
 .band svg.wins { margin-top: 20px; }
 .band .wins-key { display: flex; flex-wrap: wrap; gap: 4px 28px; margin-top: 16px; font-size: 18px; font-weight: 600; color: inherit; }
-.wins-key span::before { content: ""; display: inline-block; width: 13px; height: 13px; margin-right: 9px; border-radius: 50%; background: var(--red); }
-.wins-key span + span::before { background: var(--rim); }
+.wins-key span::before { content: ""; display: inline-block; width: 13px; height: 13px; margin-right: 9px; box-sizing: border-box; border-radius: 50%; border: 3.5px solid var(--red); }
+.wins-key span + span::before { border-color: var(--rim); background: var(--rim); }
 
 @media (max-width: 1023px) {
   .band:has(figure), .recording-head, .detail { grid-template-columns: minmax(0, 1fr); } .band:has(figure) { row-gap: 40px; }

@@ -1,0 +1,18 @@
+{
+ "/switch/": {
+  "#sw-origin": {
+   "names": "",
+   "inside": "Support A → Support B · fictional costs and traffic · 89 tasks × 5 rounds"
+  },
+  "#sw-result": {
+   "names": "sw-veto sw-hold",
+   "inside": "\n  <div class=\"sw-total\">\n    <div id=\"sw-answer\" role=\"status\"><h2 id=\"sw-title\">Hold the switch</h2><p id=\"sw-why\">Account recovery fails with the new model.</p><p id=\"sw-advice\">This group must succeed. The new model passed 0/5 attempts on account-restore, the current model 3/5. Neither passed every attempt.</p><p id=\"sw-net\">On cost alone, it would save <span class=\"sw-amount\">$6,000</span> a month.</p></div>\n    <p id=\"sw-driver\">Extra failure costs in “Account recovery”: <span class=\"sw-amount\">$42,000</span> per month.</p>\n    <div class=\"sw-actions\"><button class=\"btn compact\" id=\"sw-export\" data-arrow=\"right\">Preview the report</button>\n    <button class=\"txt\" id=\"sw-inspect\" data-arrow=\"right\">Inspect the required task</button></div>\n  </div>\n  <div class=\"sw-ledger\">\n    <div><span>Request savings</span><b id=\"sw-gross\"><span class=\"sw-amount\">$45,000</span></b></div>\n    <div><span>Change in failure costs</span><b id=\"sw-impact\"><span class=\"sw-amount\">+$39,000</span></b></div>\n    <div><span>Monthly overhead</span><b id=\"sw-fixed\"><span class=\"sw-amount\">$0</span></b></div>\n    <div><span>Setup per month</span><b id=\"sw-transition\"><span class=\"sw-amount\">$0</span></b></div>\n    <div><span>Net savings</span><b id=\"sw-balance\"><span class=\"sw-amount\">$6,000</span></b></div>\n    <p id=\"sw-weight\">Weighted success 86.89% → 86.22% across 45,000 monthly requests. This projection weights groups by monthly traffic. Compare weights each task equally.</p>\n  </div>\n"
+  }
+ },
+ "/plan/": {
+  ".quick-out": {
+   "names": "quick-out",
+   "inside": "\n    <h2 id=\"quick-says\">A drop of 20 points is stopped in 95 of 100 tests</h2>\n    <div id=\"quick-rows\"><div class=\"quick-row\"><h3>If nothing changed</h3><p class=\"quick-bar\" aria-hidden=\"true\"><i class=\"ship\" style=\"width:100.00%\"></i><i class=\"unclear\" style=\"width:0.00%\"></i><i class=\"stop\" style=\"width:0.00%\"></i></p><p class=\"quick-count\"><b class=\"ship\">Ship in 100 of 100 tests</b><span>About 6 rounds.</span></p></div><div class=\"quick-row\"><h3>If it drops 15 points, closer to your limit</h3><p class=\"quick-bar\" aria-hidden=\"true\"><i class=\"ship\" style=\"width:0.00%\"></i><i class=\"unclear\" style=\"width:66.50%\"></i><i class=\"stop\" style=\"width:33.50%\"></i></p><p class=\"quick-count\"><b class=\"stop\">Stop in 34 of 100 tests</b><span>66 in 100 can’t tell yet. About 17 rounds.</span></p></div><div class=\"quick-row\"><h3>If it drops 20 points</h3><p class=\"quick-bar\" aria-hidden=\"true\"><i class=\"ship\" style=\"width:0.00%\"></i><i class=\"unclear\" style=\"width:5.33%\"></i><i class=\"stop\" style=\"width:94.67%\"></i></p><p class=\"quick-count\"><b class=\"stop\">Stop in 95 of 100 tests</b><span>5 in 100 can’t tell yet. About 10 rounds.</span></p></div></div>\n    <div class=\"quick-end\"><p id=\"quick-cost\">This test takes at most <b>820 task runs</b>: 20 tasks, 41 times. In the command, that is <code>--margin 1/10</code> <code>--max-rounds 20</code>.</p><a class=\"btn\" id=\"quick-go\" href=\"/#own=20,95,10,20\" data-leaves=\"\">Set up this test</a></div>\n   "
+  }
+ }
+}

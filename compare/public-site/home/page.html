@@ -42,7 +42,7 @@
   <div class="say">
     <h1>Did that change make your AI agent worse?</h1>
     <p>One good test run can be luck. ARCI runs the same tasks on the old and new version, more than once if needed, then says ship, stop or can’t tell yet. It is free and open source.</p>
-    <div class="go"><a class="btn" href="#setup">Set up a test</a><a href="#proof">See the results</a></div>
+    <div class="go"><a class="btn" href="#setup">Set up a test</a><a href="#proof">39 decisions, not one wrong</a></div>
     <ul class="key" id="key"><li><svg viewBox="0 0 26 18" aria-hidden="true"><circle cx="13" cy="9" r="4.6"/></svg><span>Old version passed, new one failed. Select a dot to see the task.</span></li><li><svg viewBox="0 0 26 18" aria-hidden="true"><path d="M3 2a12 12 0 0 1 0 14M11 2a14 14 0 0 1 0 14M19 2a16 16 0 0 1 0 14"/></svg><span>In our example, one round is 96 runs on each version.</span></li></ul>
   </div>
   <div class="stage" id="stage"><canvas id="light" aria-hidden="true"></canvas>
@@ -60,7 +60,7 @@
 </div>
 
 <section class="proof" id="proof">
-  <div class="hd"><h2>39 decisions. Not one was wrong.</h2><p class="lead">We tested ARCI in 51 comparisons of an AI agent from another project: new prompts and other models. It said ship or stop 39 times. We ran every task 30 more times on both versions, to see what had really changed.</p></div>
+  <div class="hd"><h2>39 decisions. <span>Not one was wrong.</span></h2><p class="lead">We tested ARCI in 51 comparisons of an AI agent from another project: new prompts and other models. It said ship or stop 39 times. We ran every task 30 more times on both versions, to see what had really changed.</p></div>
   {{picture}}
   <div class="after"><p><i class="ring" aria-hidden="true"></i>The other 12 times, ARCI said “can’t tell yet”. In six of them, the new version lost more than 5 points, up to 11. None of the 39 was a close call, and we added the comparisons behind the 6 “stop” answers later. One project, four models: a good sign, not proof.</p><a href="/research/#real-changes">See the study</a></div>
 </section>
@@ -84,7 +84,7 @@
 
 <section class="night" id="broke">
   <div class="hd"><h2 id="real-test">What broke in the first test</h2><p class="lead">In 26 of 96 pairs of runs, the old version passed and the new one failed. Pick one to see the recorded steps. They come from the full recording of our study. For your own agent, <code>check-change</code> reports the losses task by task, not the steps inside them.</p></div>
-  <div class="dots" id="dots"></div>
+  <div class="dots" id="dots" role="group" aria-label="The 26 failures. The arrow keys move through them."></div>
   <div class="step"><button type="button" id="prev" aria-label="Previous failure"><svg viewBox="0 0 16 16"><path d="M10 2 4 8l6 6"/></svg></button><button type="button" id="next" aria-label="Next failure"><svg viewBox="0 0 16 16"><path d="m6 2 6 6-6 6"/></svg></button><span id="count"></span></div>
   <p class="reason" id="reason"></p>
   <div class="fork"><div><p class="ask" id="ask"></p><p class="cond" id="cond"></p></div>
@@ -112,7 +112,7 @@ Old version passed 18 of 20 task runs. New version passed 4 of 20.</pre></div>
     <div class="look"><div class="pane"><canvas id="pl" aria-hidden="true"></canvas><svg id="plan" role="img"></svg></div><div><p class="cap" id="feas"></p><p class="cost" id="cost"></p></div></div>
   </div>
   <div class="more">
-    <details><summary>No tests yet?</summary><p>Choose “my own script” above. Write a script that tries each task on your agent and saves a CSV file. Its first line is <code>task_id,outcome</code>. Then comes one line per task, such as <code>refuse-refund,fail</code>. Did you change a prompt or code? The old version does not have this script yet, so run <code>git add run_tests.py</code> and add <code>--tests run_tests.py</code> to the command. Here is a small one:</p><pre id="small">import csv, sys
+    <details><summary>No tests yet?</summary><p>Choose “my own script” above. Write a script that tries each task on your agent and saves a CSV file. Its first line is <code>task_id,outcome</code>. Then comes one line per task, such as <code>refuse-refund,fail</code>. Did you change a prompt or code? The old version does not have this script yet, so run <code>git add run_tests.py</code> and add <code>--tests run_tests.py</code> to the command. Here is a small one:</p><pre id="small" tabindex="0" role="region" aria-label="A small example script">import csv, sys
 from my_agent import answer  # your own agent
 
 tasks = {
@@ -128,7 +128,7 @@ with open(sys.argv[1], "w", newline="") as file:
             outcome = "pass" if good else "fail"
         except Exception:  # no answer
             outcome = "error"
-        rows.writerow([name, outcome])</pre></details>
+        rows.writerow([name, outcome])</pre><button class="btn" type="button" data-copy="small">Copy</button></details>
     <details id="not-a-developer"><summary>Not a developer?</summary><p>Send this page to the person who builds your agent. You decide two things: how far the pass rate may drop, and which tasks must never fail. Then read <a href="#answers">what each answer means</a>. If you want to switch to a cheaper model, <a href="/switch/">estimate what it saves</a>.</p></details>
     <details><summary>Working on Windows?</summary><p>There you can compare two result files that you already have, with <code>arci compare</code> or <a href="/compare/">in the browser</a>.</p></details>
     <details><summary>Did you change a Claude Code plugin or skill?</summary><p>Then <a href="https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/claude-plugin-eval.md">use this recipe</a>. It works with the plugin’s own evals.</p></details>

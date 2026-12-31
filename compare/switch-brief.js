@@ -71,7 +71,9 @@ const SwitchBrief = (() => {
     const symbol = { INR: '₹', USD: '$', EUR: '€', GBP: '£' }[unit];
     const magnitude = Math.abs(amount);
     const digits = precise ? 8 : 2;
-    const value = magnitude && magnitude < 10 ** -digits ? '<' + 10 ** -digits : number(magnitude, digits);
+    // Whole amounts stay whole. All others show their cents.
+    const value = magnitude && magnitude < 10 ** -digits ? '<' + 10 ** -digits :
+      precise || Number.isInteger(+magnitude.toFixed(2)) ? number(magnitude, digits) : magnitude.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     return (amount < 0 ? '−' : '') + symbol + value;
   }
 
@@ -115,7 +117,7 @@ const SwitchBrief = (() => {
     if (!s.pivot) return null;
     const {index, price} = s.pivot;
     const direction = s.rows[index].extra > 0 ? 'above' : 'below';
-    const detail = `puts the whole switch at break-even at about ${money(unit, price, true)} per failure, if nothing else changes. The switch costs more ${direction} that.`;
+    const detail = `puts the whole switch at break-even at about ${money(unit, price, price < 1)} per failure, if nothing else changes. The switch costs more ${direction} that.`;
     return { index, detail: detail + (s.critical ? ' It stays on hold while a required group fails.' : '') };
   }
 

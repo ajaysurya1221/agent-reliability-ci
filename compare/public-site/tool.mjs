@@ -230,6 +230,8 @@ const markup = [
   // The private session strip also holds the export button.
   ['Clear &amp; return to demo</button></div>', 'Clear &amp; return to demo</button><button class="txt" data-action="share"><span id="shareLabel">Share</span></button></div>'],
   ['href="https://arcievals.com/#memo"', 'href="https://arcievals.com/compare/#memo"'], [">arcievals.com/#memo<", ">arcievals.com/compare/#memo<"],
+  // The page opens on this example.
+  ['<option value="runs">Current comparison</option>', '<option value="runs" selected>Example · Account recovery</option>'],
   // One name for each example and one for the report.
   [">Support inbox example</button>", ">FAQ and billing example</button>"], ['<p class="s-kicker">Fictional support example</p>', '<p class="s-kicker">Made-up example</p>'],
   ["<b>Monthly cost</b><span>Fictional support example</span>", "<b>Monthly cost</b><span>FAQ and billing example</span>"],
@@ -282,5 +284,23 @@ export function toolPage(template, key, routes) {
     .replace('<main class="wrap"', "<main");
   const drawn = signs(page);
   assert.doesNotMatch(drawn, /[→↓↑↗←]\s*(<\/span>)?\s*<\/(a|button)>/, "A text arrow is left in a link or button");
-  return change(drawn, "{{PROGRAM}}", script);
+  return change(opened(drawn, path), "{{PROGRAM}}", script);
+}
+
+// The finished example, put into its places. first-view.mjs writes that file.
+function opened(html, path) {
+  for (const [selector, {names, inside}] of Object.entries(JSON.parse(read("first-view.json"))[path] ?? {})) {
+    const name = selector.slice(1), [whole, open, tag] = element(html, selector[0] === "#" ? `id="${name}"` : `class="${name}"`);
+    html = change(html, whole, open.replace(/ class="[^"]*"|(?=>$)/, names ? ` class="${names}"` : "") + inside + `</${tag}>`);
+  }
+  return html;
+}
+// One element with all it holds: its whole text, its opening tag and the name of that tag.
+function element(html, mark) {
+  const [open, tag] = html.match(new RegExp(`<(div|span)\\b[^>]*${mark}[^>]*>`)) ?? assert.fail("Expected a place for " + mark);
+  const start = html.indexOf(open);
+  let depth = 0;
+  for (const part of html.slice(start).matchAll(new RegExp(`<(/?)${tag}\\b[^>]*>`, "g")))
+    if (!(depth += part[1] ? -1 : 1)) return [html.slice(start, start + part.index + part[0].length), open, tag];
+  assert.fail("Expected the end of " + mark);
 }

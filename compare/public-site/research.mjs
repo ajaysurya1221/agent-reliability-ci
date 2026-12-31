@@ -102,7 +102,7 @@ ${header("/research/")}
 <div class="deck"><p>ARCI tests whether a change made an AI agent worse. Here are the main studies behind it, with the numbers, the limits and what went wrong. <a href="https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/STUDIES.md">All studies</a></p></div>
 </div>
 <section class="opening" aria-labelledby="opening-title">
-<h2 id="opening-title">39 decisions on a real agent. Not one was wrong.</h2>
+<h2 id="opening-title">39 decisions on a real agent. <span>Not one was wrong.</span></h2>
 ${picture}
 <p class="opening-note"><i class="ring" aria-hidden="true"></i>The other 12 times, ARCI said “can’t tell yet”. In six of them, the new version lost more than our limit. One project, four models: a good sign, not proof. <a href="#real-changes">See the study</a></p>
 </section>

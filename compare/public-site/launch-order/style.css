@@ -32,7 +32,7 @@
 .says .truth { margin-top: 4px; color: #fff; font-weight: 600; }
 .says .beside { margin-top: 15px; padding-top: 14px; border-top: 1px solid #ffffff2b; font-size: 16px; }
 .again { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-top: 16px; } .again p { font-size: 16px; }
-.again button { border-color: #fff; background: #fff; color: var(--deep); padding-inline: 24px; } main .again button:hover { background: #def4ed; border-color: #def4ed; color: var(--deep); }
+.again button { border-color: #fff; background: #fff; color: var(--deep); padding-inline: 24px; } main .again button:hover { background: var(--mint); border-color: var(--mint); color: var(--deep); }
 .says > * { grid-area: 1 / 1; }
 .order .drawn { display: none; } .order:has(#chance:checked) .fixed { display: none; } .order:has(#chance:checked) .drawn { display: revert; } .order:has(#chance:checked) .mark.drawn[data-said=c] { display: none; }
 .order figcaption { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px clamp(28px, 4vw, 64px); margin-top: 18px; font-size: 16px; font-weight: 500; letter-spacing: 0; line-height: 1.5; color: var(--soft); }

@@ -79,7 +79,7 @@ main #rareNote { margin: 10px 0 0; max-width: 34em; padding: 0; background: none
 .reruns ol { position: relative; max-width: none; height: 24px; margin: 6px 0 0; padding: 0; list-style: none; font-size: 16px; color: var(--soft); } .reruns ol li { position: absolute; margin: 0; padding: 0; border: 0; transform: translateX(-50%); } .reruns li:first-child { transform: none; } .reruns li:nth-child(2) { left: 10%; } .reruns li:nth-child(3) { left: 20%; } .reruns li:nth-child(4) { left: 40%; } .reruns ol li:last-child { right: 0; border: 0; transform: none; }
 /* the button has a column of its own, so it never covers the code */
 .code { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; margin-top: 16px; border-radius: 22px; background: var(--deep); --ring: #fff; } .code pre { margin: 0; } .code pre.wrap { background: none; }
-main .code button { min-height: 44px; min-width: 6em; margin: 14px 16px 14px 0; padding: 8px 20px; background: #fff; border-color: #fff; color: var(--deep); } main .code button:hover { background: #def4ed; border-color: #def4ed; color: var(--deep); }
+main .code button { min-height: 44px; min-width: 6em; margin: 14px 16px 14px 0; padding: 8px 20px; background: #fff; border-color: #fff; color: var(--deep); } main .code button:hover { background: var(--mint); border-color: var(--mint); color: var(--deep); }
 #cmd:focus { outline: 0; }
 /* one sign for everything that folds out */
 summary { position: relative; list-style: none; padding: 16px 0 16px 28px; } summary::-webkit-details-marker { display: none; }

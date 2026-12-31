@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-NXJK2/NguFU1xP/8sgdWI3HPeDc7ZOG6Kye4ZlJOdbE='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; base-uri 'none'; form-action 'none'; connect-src 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-dSQzS0uW4Lw3uU3Hfe/lV/EmXlzJVlaINqREteZ3Pdo='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; base-uri 'none'; form-action 'none'; connect-src 'none'; object-src 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
 <title>ARCI · Compare agent runs, estimate costs and plan tests</title>
@@ -947,7 +947,7 @@ input.invPick { opacity: 1; position: static; margin:0; width:19px; height:19px;
 @media (max-width: 340px) { #opLines :is(th, td):not(:first-child) { padding-left: 4px; } }
 /* A phone with much larger text than usual. */
 @media (max-width: 19.9em) {
-  #opLines { overflow-wrap: anywhere; }
+  #opLines { overflow-wrap: anywhere; } #opLines thead th { overflow-wrap: normal; }
   #opLines :is(th, td) { padding-left: 8px; font-size: .86em; }
 }
 
@@ -2967,7 +2967,9 @@ const SwitchBrief = (() => {
     const symbol = { INR: '₹', USD: '$', EUR: '€', GBP: '£' }[unit];
     const magnitude = Math.abs(amount);
     const digits = precise ? 8 : 2;
-    const value = magnitude && magnitude < 10 ** -digits ? '<' + 10 ** -digits : number(magnitude, digits);
+    // Whole amounts stay whole. All others show their cents.
+    const value = magnitude && magnitude < 10 ** -digits ? '<' + 10 ** -digits :
+      precise || Number.isInteger(+magnitude.toFixed(2)) ? number(magnitude, digits) : magnitude.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     return (amount < 0 ? '−' : '') + symbol + value;
   }
 
@@ -3011,7 +3013,7 @@ const SwitchBrief = (() => {
     if (!s.pivot) return null;
     const {index, price} = s.pivot;
     const direction = s.rows[index].extra > 0 ? 'above' : 'below';
-    const detail = `puts the whole switch at break-even at about ${money(unit, price, true)} per failure, if nothing else changes. The switch costs more ${direction} that.`;
+    const detail = `puts the whole switch at break-even at about ${money(unit, price, price < 1)} per failure, if nothing else changes. The switch costs more ${direction} that.`;
     return { index, detail: detail + (s.critical ? ' It stays on hold while a required group fails.' : '') };
   }
 
@@ -5270,7 +5272,7 @@ const ArciOpinion = (() => {
   const causes = {crashed: "Crashed", absent: "No result", "no grade": "No grade"};
   const listed = 200;
   // The files on show, with what was chosen and planned for them, and the names of the two versions.
-  let opened = null, choices = {}, planned = {}, names = [], asked = 0, activate;
+  let opened = null, choices = {}, planned = {}, names = [], asked = 0, reason = "", activate;
 
   async function decode(file) {
     let bytes;
@@ -5319,8 +5321,13 @@ const ArciOpinion = (() => {
     return at < 0 ? [capital(text), ""] : [capital(text.slice(0, at)), text.slice(at + 2)];
   }
 
+  // Why an answer stands alone, without the view of single tasks. Switch needs that view too.
+  const alone = ({tests, runs}) => "The view of single tasks and Switch " + (tests.length > ArciData.limits.maxTasks ? "hold at most 10,000 tasks" :
+    runs && runs[0] !== runs[1] ? "need the same number of runs on both sides" :
+    tests.some(({name}) => /\p{Cc}/u.test(name)) ? "cannot show a task name with a tab in it" : "are not available for these files") + ". The answer is complete.";
   function evaluate(files, options) {
     const table = ArciCompare.prepare(files, options), rows = ArciCompare.rows(table);
+    reason = alone(table);
     let comparison = null;
     // The view of single tasks needs a known plan and the same rounds on both sides. The answer does not.
     if (rows && table.runs) {
@@ -5508,7 +5515,7 @@ const ArciOpinion = (() => {
         // A long count may break after its slash.
         cell.append(...parts.map(part => {
           const [count, all] = part.split("/"), shown = make("span", count);
-          if (all) shown.append("/", make("wbr"), all);
+          if (all) shown.append("/", ...(part.length > 7 ? [make("wbr")] : []), all);
           return shown;
         }));
         return cell;
@@ -5521,7 +5528,7 @@ const ArciOpinion = (() => {
     const changed = new Set(answer.missing.filter(({why}) => why === "different check").map(({test}) => test)).size;
     const view = !local || imported || answer.grade !== "pass" ? [] :
       !answer.plan.runs ? ["The view of single tasks needs the planned number of runs."] :
-      !tasks ? ["The view of single tasks is not available for these files. The answer is complete."] :
+      !tasks ? [reason] :
         changed ? [`${plural(changed, "changed task")} ${changed === 1 ? "is" : "are"} not in the view of single tasks below.`] : [];
     fill("opNotes", [...sentences.notes.map(plain), ...sentences.remarks.map(plain), ...view]);
     fill("opNext", sentences.next.map(opened ? field : plain));
@@ -5865,7 +5872,12 @@ const ArciOpinion = (() => {
       row.setAttribute("aria-description", note(t) + ". Opens all runs");
       $("rows").append(row);
     }
-    if (!matching.length) $("rows").append(make("p", "No matching tasks.", "panel"));
+    if (!matching.length) {
+      const elsewhere = filter === "all" ? 0 : comparison.tasks.filter(t => t.id.toLowerCase().includes(q)).length;
+      const none = make("p", q && elsewhere ? "No match in this list. " : "No matching tasks.", "panel");
+      if (q && elsewhere) none.append(btn(`Search all ${comparison.taskCount} tasks`, "txt", () => { choose("all"); $("find").focus(); }));
+      $("rows").append(none);
+    }
     set("pageCount", matching.length ? `${start + 1}–${end} of ${matching.length}` : "0 tasks");
     $("prev").disabled = !page;
     $("next").disabled = end >= matching.length;
@@ -6114,7 +6126,7 @@ const ArciOpinion = (() => {
         (button.dataset.view === "replay" && !r);
       if (button.dataset.view === "switch") {
         button.disabled = !c;
-        button.title = c ? "" : "Needs pass or fail results with the same runs on both sides";
+        button.title = c ? "" : "Needs pass or fail results with the same runs on both sides, for at most 10,000 tasks";
       }
     }
     $("find").value = "";
@@ -6181,12 +6193,20 @@ const ArciOpinion = (() => {
     if (file.size > maxBytes) throw new Error(`Each file must be ${maxBytes / 1048576} MiB or smaller.`);
     return ArciOpinion.decode(file);
   }
+  // A file for the other half of the dialog.
+  function misplaced([file]) {
+    let doc = null;
+    try { doc = JSON.parse(file.text); } catch {}
+    if (single) return doc?.lines && doc.plan ? "This is a comparison. Choose Results above and open it there." : "";
+    return doc?.rule && doc.round_digests ? "This is a decision. Choose Decision JSON above and open it there." : "";
+  }
   $("openFile").onclick = async () => {
     const pending = ++ticket;
+    let files = [];
     $("openFile").disabled = true;
     try {
       const chosen = single ? ["recordFile"] : ["oldFile", "newFile"].filter(id => $(id).files[0]);
-      const files = await Promise.all((chosen.length ? chosen : ["oldFile"]).map(async id =>
+      files = await Promise.all((chosen.length ? chosen : ["oldFile"]).map(async id =>
         ({text: await read(id), name: $(id).files[0].name})));
       if (ticket !== pending || !$("importer").open) return;
       if (single) {
@@ -6203,7 +6223,7 @@ const ArciOpinion = (() => {
       const xml = ["oldFile", "newFile"].some(id => /\.xml$/i.test($(id).files[0]?.name || ""));
       if (ticket === pending) set("importError", xml
         ? "This is an XML report. Open “Using Promptfoo, Inspect AI, Harbor or pytest?” below and choose pytest. It shows the commands to run first."
-        : error.message);
+        : misplaced(files) || error.message);
       $("importError").classList.toggle("choice", !!error.choice);
     } finally {
       if (ticket === pending) {
@@ -6276,7 +6296,7 @@ const ArciOpinion = (() => {
   }
   demo(false);
   // The skip link only moves the focus. With #main in the address, Back and reload would lose the view.
-  document.querySelector(".skip").onclick = event => {
+  for (const link of document.querySelectorAll('a[href="#main"]')) link.onclick = event => {
     event.preventDefault();
     $("main").focus({preventScroll: true});
     $("main").scrollIntoView();

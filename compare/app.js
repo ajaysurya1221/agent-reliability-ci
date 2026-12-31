@@ -239,7 +239,12 @@
       row.setAttribute("aria-description", note(t) + ". Opens all runs");
       $("rows").append(row);
     }
-    if (!matching.length) $("rows").append(make("p", "No matching tasks.", "panel"));
+    if (!matching.length) {
+      const elsewhere = filter === "all" ? 0 : comparison.tasks.filter(t => t.id.toLowerCase().includes(q)).length;
+      const none = make("p", q && elsewhere ? "No match in this list. " : "No matching tasks.", "panel");
+      if (q && elsewhere) none.append(btn(`Search all ${comparison.taskCount} tasks`, "txt", () => { choose("all"); $("find").focus(); }));
+      $("rows").append(none);
+    }
     set("pageCount", matching.length ? `${start + 1}–${end} of ${matching.length}` : "0 tasks");
     $("prev").disabled = !page;
     $("next").disabled = end >= matching.length;
@@ -488,7 +493,7 @@
         (button.dataset.view === "replay" && !r);
       if (button.dataset.view === "switch") {
         button.disabled = !c;
-        button.title = c ? "" : "Needs pass or fail results with the same runs on both sides";
+        button.title = c ? "" : "Needs pass or fail results with the same runs on both sides, for at most 10,000 tasks";
       }
     }
     $("find").value = "";
@@ -555,12 +560,20 @@
     if (file.size > maxBytes) throw new Error(`Each file must be ${maxBytes / 1048576} MiB or smaller.`);
     return ArciOpinion.decode(file);
   }
+  // A file for the other half of the dialog.
+  function misplaced([file]) {
+    let doc = null;
+    try { doc = JSON.parse(file.text); } catch {}
+    if (single) return doc?.lines && doc.plan ? "This is a comparison. Choose Results above and open it there." : "";
+    return doc?.rule && doc.round_digests ? "This is a decision. Choose Decision JSON above and open it there." : "";
+  }
   $("openFile").onclick = async () => {
     const pending = ++ticket;
+    let files = [];
     $("openFile").disabled = true;
     try {
       const chosen = single ? ["recordFile"] : ["oldFile", "newFile"].filter(id => $(id).files[0]);
-      const files = await Promise.all((chosen.length ? chosen : ["oldFile"]).map(async id =>
+      files = await Promise.all((chosen.length ? chosen : ["oldFile"]).map(async id =>
         ({text: await read(id), name: $(id).files[0].name})));
       if (ticket !== pending || !$("importer").open) return;
       if (single) {
@@ -577,7 +590,7 @@
       const xml = ["oldFile", "newFile"].some(id => /\.xml$/i.test($(id).files[0]?.name || ""));
       if (ticket === pending) set("importError", xml
         ? "This is an XML report. Open “Using Promptfoo, Inspect AI, Harbor or pytest?” below and choose pytest. It shows the commands to run first."
-        : error.message);
+        : misplaced(files) || error.message);
       $("importError").classList.toggle("choice", !!error.choice);
     } finally {
       if (ticket === pending) {
@@ -650,7 +663,7 @@
   }
   demo(false);
   // The skip link only moves the focus. With #main in the address, Back and reload would lose the view.
-  document.querySelector(".skip").onclick = event => {
+  for (const link of document.querySelectorAll('a[href="#main"]')) link.onclick = event => {
     event.preventDefault();
     $("main").focus({preventScroll: true});
     $("main").scrollIntoView();

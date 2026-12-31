@@ -152,7 +152,7 @@ function missingCard() {
   return frame("1,330 pairs with a clear winner", `<h1>Missing grades could undo <b>1 in 9</b> clear Terminal-Bench wins</h1>
 <main>${dots(saved, 70)}</main><footer>${key(saved)}<span>Without the three with the most gaps: 1 in ${without}</span></footer>`, `
 h1 {font-size:62px; max-width:1040px} h1 b {font-weight:inherit; white-space:nowrap} .wins {display:block; width:1050px} footer {font-size:25px}
-.wins-key {display:flex; gap:34px} .wins-key span::before {content:""; display:inline-block; width:18px; height:18px; margin-right:11px; border-radius:50%; vertical-align:-1px; background:var(--red)} .wins-key span + span::before {background:var(--rim)}`);
+.wins-key {display:flex; gap:34px} .wins-key span::before {content:""; display:inline-block; width:18px; height:18px; margin-right:11px; border-radius:50%; vertical-align:-1px; box-sizing:border-box; border:5px solid var(--red)} .wins-key span + span::before {border-color:var(--rim); background:var(--rim)}`);
 }
 
 // The same 40 rounds twice: with the old version always first, and in the first draw on the page.

@@ -40,6 +40,8 @@ async function checkProof(page) {
       inside:[...svg[0].querySelectorAll("circle")].every(e => { const box = e.getBoundingClientRect(); return box.left >= 0 && box.right <= innerWidth; }),
       red, told:[...document.querySelectorAll(".duel b")].map(e => +e.textContent.match(/\d+/)[0]), start:document.querySelector(".go a:last-child").getAttribute("href")};
   });
+  // "Not one was wrong." is never broken in two.
+  assert(await page.evaluate(() => { const part = document.querySelector("#proof h2 span"); return part.offsetHeight < 1.5 * parseFloat(getComputedStyle(part).fontSize) && part.getBoundingClientRect().right <= innerWidth; }), "The headline of the proof is broken in two");
   assert.deepEqual(seen, {drawings:1, dots:[33, 6, 12], wrong:0, inside:true, red:[24, 0], told:[24, 0], start:"#proof"});
 }
 
@@ -133,6 +135,35 @@ async function checkFailures(page) {
   })), "Every failure should open and fit");
   await page.click("#next");
   assert.equal(await text(page, "count"), "Failure 1 of 26");
+  // The 26 dots are one stop of the Tab key. The arrow keys move on from there.
+  const stops = () => page.evaluate(() => [[...document.querySelectorAll("#dots button")].filter(e => e.tabIndex === 0).length, document.getElementById("count").textContent, document.activeElement.getAttribute("aria-pressed")]);
+  await page.evaluate(() => document.querySelector('#dots [aria-pressed="true"]').focus());
+  for (const [key, failure] of [["ArrowRight", 2], ["ArrowLeft", 1], ["ArrowLeft", 26], ["Home", 1], ["End", 26]]) {
+    await page.key(key);
+    assert.deepEqual(await stops(), [1, "Failure " + failure + " of 26", "true"]);
+  }
+}
+
+// The box of a tapped dot stands in the visible part of the screen, also on a phone held sideways.
+async function checkTap(page, origin) {
+  await page.emulate({reducedMotion:"reduce"});
+  for (const [width, height] of [[390, 844], [844, 390], [320, 640]]) {
+    await page.setViewport({width, height, mobile:true});
+    await page.goto(origin + "/");
+    const hidden = await page.evaluate(async () => {
+      const out = [], miss = document.querySelectorAll("#fan .miss");
+      for (const share of [.3, .5, .85]) for (const i of [0, 12, 25]) {
+        const at = () => miss[i].getBoundingClientRect();
+        scrollTo({top:scrollY + at().top - innerHeight * share, behavior:"instant"});
+        const {x, y, width:w, height:h} = at();
+        document.getElementById("fan").dispatchEvent(new PointerEvent("click", {pointerType:"touch", clientX:x + w / 2, clientY:y + h / 2, bubbles:true}));
+        const box = document.getElementById("tip").getBoundingClientRect();
+        if (!box.height || box.top < 0 || box.bottom > innerHeight || box.left < 0 || box.right > innerWidth) out.push([share, i, Math.round(box.top), Math.round(box.bottom)]);
+      }
+      return out;
+    });
+    assert.deepEqual(hidden, [], "The box of a tapped dot is cut off at " + width + " x " + height);
+  }
 }
 
 async function checkCommands(page) {
@@ -320,6 +351,7 @@ export async function checkHome(page, origin, width) {
   for (const line of lines) if (line !== "...") assert(readme.includes(line), "The README does not show: " + line);
   await page.emulate({reducedMotion:"reduce"});
   await checkSpacing(page, origin);
+  if (width === 390) await checkTap(page, origin);
 }
 
 // The tool lived at "/" until December 2026. Shared links to it must keep working.

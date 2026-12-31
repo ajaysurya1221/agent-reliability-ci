@@ -9,6 +9,7 @@ import {pathToFileURL} from "node:url";
 import {checkPublication} from "./audit-checks.mjs";
 import {checkCalculator, checkPlainCalculator, route as calculator} from "./calculator-checks.mjs";
 import {launchChrome} from "./driver.mjs";
+import {drawnView, views} from "./first-view.mjs";
 import {checkHome, checkOldAddresses, checkPaper, checkStatic} from "./home-checks.mjs";
 import {checkLayout} from "./layout-checks.mjs";
 import {checkOrder, route as launchOrder} from "./launch-order/checks.mjs";
@@ -352,10 +353,16 @@ async function checkHandOvers(page, origin) {
   await page.waitFor(() => location.pathname === "/" && document.getElementById("cost")?.textContent.includes("122,000 task runs"));
   assert.deepEqual(await page.evaluate(() => [location.hash, ...["tasks", "rate", "drop", "rounds"].map(id => document.getElementById(id).value)]), ["#own", "2000", "90", "8", "30"]);
   assert.match(await page.evaluate(() => document.getElementById("cmd").textContent), /--margin 2\/25 --max-rounds 30/);
+  // Back on the Plan page, the numbers are still there.
+  await page.evaluate(() => history.back());
+  await page.waitFor(() => location.pathname === "/plan/" && document.getElementById("quick-tasks")?.value === "2000");
+  assert.deepEqual(await page.evaluate(() => [...["rate", "limit", "loss", "rounds"].map(id => document.getElementById("quick-" + id).value), document.getElementById("quick-go").getAttribute("href")]), ["90", "8", "18", "30", "/#own=2000,90,8,30"]);
+  await page.evaluate(() => document.getElementById("quick-go").click());
+  await page.waitFor(() => location.pathname === "/" && document.getElementById("cost")?.textContent.includes("122,000 task runs"));
   const height = await page.evaluate(() => innerHeight);
   assert(await top("own") >= 0 && await top("own") < height / 3, "The form starts at " + await top("own"));
   await page.goto(origin + "/");
-  await page.click('a[href="#not-a-developer"]');
+  await page.evaluate(() => document.querySelector('a[href="#not-a-developer"]').click()); // the link can stand on two lines
   await page.waitFor(() => document.getElementById("not-a-developer").open);
   assert(await top("not-a-developer") >= 0 && await top("not-a-developer") < height / 3);
   for (const [path, button, title, words] of [["/compare/", "#invPlan", "#rk-title", /^Recheck 3 of 89 tasks$/], ["/switch/", "#planWorkflow", "#plan-workflow h2", /^Test one group from Switch$/]]) {
@@ -369,6 +376,34 @@ async function checkHandOvers(page, origin) {
     assert.match(shown.words, words);
     assert(shown.focus && shown.inside, path + " " + JSON.stringify(shown));
   }
+}
+
+// Switch and Plan show their finished example before any script runs. A file in the wrong half of the dialog is sent to the
+// other one, and an empty search says whether another list has the task.
+async function checkOpening(page, origin) {
+  for (const [route, parts] of Object.entries(views)) {
+    await page.goto(origin + route);
+    assert.deepEqual(await drawnView(page, route), parts, "Run first-view.mjs --write: " + route + " opens with an old answer");
+  }
+  await page.goto(origin + tool);
+  const put = (id, name, text) => page.evaluate((id, name, text) => {
+    const files = new DataTransfer(), input = document.getElementById(id);
+    files.items.add(new File([text], name));
+    input.files = files.files;
+    input.dispatchEvent(new Event("change"));
+    document.getElementById("openFile").click();
+  }, id, name, text);
+  const said = words => page.waitFor(words => document.getElementById("importError").textContent === words, {args:[words]});
+  await page.evaluate(() => document.querySelector('[data-action="import"]').click());
+  await put("oldFile", "decision.json", readFileSync(new URL("../fixture/support/decision.json", import.meta.url), "utf8"));
+  await said("This is a decision. Choose Decision JSON above and open it there.");
+  await page.click("#one");
+  await put("recordFile", "answer.json", await page.evaluate(() => JSON.stringify(ArciCompare.compare(["old.csv", "new.csv"].map(name => ({name, text:"task_id,outcome\na,pass"}))))));
+  await said("This is a comparison. Choose Results above and open it there.");
+  await page.key("Escape");
+  await page.evaluate(() => { const field = document.getElementById("find"); field.value = "delivery-01"; field.dispatchEvent(new Event("input", {bubbles:true})); });
+  await page.evaluate(() => [...document.querySelectorAll("#rows button")].find(button => button.textContent === "Search all 89 tasks").click());
+  assert.deepEqual(await page.evaluate(() => [document.querySelectorAll("#rows .taskRow:not(.head)").length, document.activeElement.id]), [1, "find"]);
 }
 
 // A wrong value is marked at its own field: the state, a visible note that describes it, and a drawn sign.
@@ -680,7 +715,7 @@ async function checkKeptWork(page, origin) {
   // More planned tests than the view of single tasks can hold.
   await load("opTests", "plan.txt", ["a", ...Array.from({length:10000}, (_, i) => "extra-" + i)].join("\n"));
   await press("opAgain");
-  assert.match(await words("opNotes"), /The view of single tasks is not available/);
+  assert.match(await words("opNotes"), /The view of single tasks and Switch hold at most 10,000 tasks/);
   // Scores have no view of single tasks. The same answer again keeps the plan too.
   await importer();
   const scores = score => "task_id,score\n" + [..."abcdef"].map(id => id + "," + score).join("\n");
@@ -1065,6 +1100,7 @@ try {
     await checkManualResults(page,origin);
     await checkFields(page,origin);
     await checkHandOvers(page,origin);
+    await checkOpening(page,origin);
     await page.goto(origin + tool + "#replay");
     await checkLeaving(page);
     await check("replay",width);

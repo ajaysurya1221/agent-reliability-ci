@@ -173,7 +173,11 @@ const extra = {
 for (const [name, section] of Object.entries(extra)) {
   const route = "/guides/" + name + "/";
   let html = pinned(route.slice(1) + "index.html", read("templates/" + name + ".html")).replaceAll(" — ARCI", " | ARCI");
-  if (name === "llm-switching-costs") html = html.replaceAll("₹", "$"); // the examples are in dollars, as on the tool page
+  if (name === "llm-switching-costs") {
+    html = html.replaceAll("₹", "$"); // the examples are in dollars, as on the tool page
+    html = change(html, "Move the slider from zero to 172 and watch the monthly total cross $740,000 while the overall success rate stays fixed.",
+      "Move the slider down from 200. At 172 the monthly total is still above $740,000, at 171 it is below. The overall success rate stays the same.");
+  }
   if (route === ciGuide) {
     html = change(html, 'Use the <a href="/plan/">test planner</a> to check what fits your budget.', 'The <a href="/plan/">test planner</a> shows what your number of rounds can decide with this rule. It also has a planner for the optional interval rule, which has two limits: it says stop above a loss of 2 points and ship below 5. Between them either answer is possible.');
     html = change(html, '<a class="cta" href="/plan/">Plan a regression test →</a>', '<p>Does an AI judge grade your tests? <a href="' + github + '/blob/main/docs/recipes/verdict.md#if-the-judge-can-break">Skip a test when its judge breaks</a>. Otherwise ARCI reads the crash as a wrong answer, and it can say ship for a worse version.</p>\n<a class="cta" href="/#setup">Set up a test</a>');

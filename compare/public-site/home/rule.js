@@ -117,7 +117,7 @@ const Rule = (() => {
         lost += l;
         won += some(n - l, up / (1 - down || 1));
         e = weigh(n * k, lost, won, m);
-        if (g < 16) path.push(e);
+        path.push(e);
         if (Math.abs(e) >= 1) {
           a = e > 0 ? "ship" : "stop";
           break;
@@ -125,7 +125,7 @@ const Rule = (() => {
       }
       out[a]++;
       out.rounds += k;
-      if (g < 16) out.paths.push({answer: a, round: k, path});
+      if (out[a] <= 12) out.paths.push({answer: a, round: k, path}); // the first dozen of each answer
     }
     out.rounds /= games;
     return out;

@@ -3,19 +3,17 @@
   position: relative;
   margin-top: clamp(40px, 4vw, 72px);
 }
+/* Both rows grow with their text, for readers who set more room between letters and lines. */
 .sides {
-  position: relative;
-  height: clamp(74px, 6.4vw, 118px);
-}
-.sides p {
-  position: absolute;
-  top: 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-content: start;
+  gap: 0 16px;
+  min-height: clamp(74px, 6.4vw, 118px);
 }
 .sides .ship {
-  left: 18%;
-}
-.sides .stop {
-  right: 0;
+  margin-left: 18%;
 }
 .sides b {
   display: block;
@@ -66,21 +64,19 @@
   stroke-width: 1.6;
 }
 .scale {
-  position: relative;
-  height: 58px;
+  display: grid;
   margin-top: 22px;
+  padding: 12px 0 14px;
   border-top: 1.5px solid #0a223052;
 }
 .scale span {
-  position: absolute;
-  top: 12px;
+  position: relative;
+  grid-area: 1 / 1;
+  justify-self: start;
   transform: translateX(-50%);
   white-space: nowrap;
 }
 @media (max-width: 899px) {
-  .scale {
-    height: 92px;
-  }
   .scale span {
     font-size: min(15px, 4.7vw);
     white-space: normal;
@@ -97,7 +93,7 @@
     display: block;
   }
   .sides .ship {
-    left: 0;
+    margin-left: 0;
   }
   .sides b {
     font-size: min(6.6vw, 30px);

@@ -373,13 +373,17 @@ section:last-child {
   padding-block: clamp(76px, 8vw, 140px) clamp(48px, 5vw, 88px);
   background: linear-gradient(90deg, #d3f3e9 0, #f0faf7 40%, #fff 56%, #fff1ed 66%, #ffcdbf);
 }
+/* The second sentence stays in one piece: "Not one was wrong." */
 .proof h2 {
-  font-size: clamp(46px, 7.4vw, 136px);
-  line-height: 0.96;
+  font-size: clamp(62px, 6.88vw, 130px);
+  line-height: 0.98;
   letter-spacing: -0.048em;
 }
+.proof h2 span {
+  display: inline-block;
+}
 .proof .hd {
-  grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1.85fr) minmax(0, 1fr);
   align-items: end;
 }
 .after {
@@ -493,6 +497,9 @@ section:last-child {
   margin-top: clamp(8px, 1.6vw, 28px);
 }
 @media (max-width: 899px) {
+  .proof h2 {
+    font-size: clamp(34px, calc(12.4vw - 5.6px), 62px);
+  }
   .proof .hd,
   .tested,
   .facts {
@@ -803,6 +810,10 @@ section:last-child {
 .demo pre {
   font: 500 15px/1.7 var(--mono);
   white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+[data-v] {
+  overflow-wrap: anywhere;
 }
 .demo .btn,
 .cmd .btn {
@@ -1137,12 +1148,15 @@ code {
   color: var(--ink);
 }
 .more pre {
-  margin-bottom: 26px;
+  margin-bottom: 14px;
   padding: 18px 22px;
   border-radius: 18px;
   background: var(--wash);
   font: 500 14px/1.65 var(--mono);
   overflow-x: auto;
+}
+.more pre + .btn {
+  margin-bottom: 26px;
 }
 /* one dot is one clear win between two submissions */
 .wins {
@@ -1171,10 +1185,12 @@ code {
   width: 13px;
   height: 13px;
   margin-right: 10px;
+  box-sizing: border-box;
   border-radius: 50%;
-  background: var(--red);
+  border: 3.5px solid var(--red);
 }
 .wins-key span + span::before {
+  border-color: var(--rim);
   background: var(--rim);
 }
 @media (max-width: 1099px) {
@@ -1685,6 +1701,7 @@ code {
 }
 /* With a forced palette the drawings keep their own colours on white. The controls take the reader's. */
 @media (forced-colors: active) {
+  .key path { stroke: CanvasText; }
   .stage, .pane, .three canvas { forced-color-adjust: none; --ink: #0a2230; --ship: #007a66; --stop: #c62a3c; }
   .dots button::before, .runs li::before, .runs li::after, .wins-key span::before, input[type="range"] { forced-color-adjust: none; }
   .dots button[aria-pressed="true"]::before { box-shadow: none; outline: 2px solid CanvasText; outline-offset: 4px; }

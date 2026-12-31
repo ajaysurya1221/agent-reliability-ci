@@ -2,7 +2,7 @@ import {createHash} from "node:crypto";
 import {readFileSync} from "node:fs";
 import {auditViews} from "./audit-views.mjs";
 import {chevron, code, copyScript} from "./copy.mjs";
-import {footer, header, theme} from "./shell.mjs";
+import {footer, header, read as styles, theme} from "./shell.mjs";
 
 export const route = "/research/agent-evaluation-audit/";
 export const paperTitle = "What Five Attempts Can Tell Us About Terminal-Bench 2.0";
@@ -54,7 +54,7 @@ export function auditPage(data, day) {
 <meta property="og:image:alt" content="${imageAlt}">
 <meta name="twitter:card" content="summary_large_image">
 <style>
-${theme}${read("prose.css")}${read("research.css")}${read("audit.css")}</style>
+${theme}${styles("prose.css")}${styles("research.css")}${styles("audit.css")}</style>
 </head><body class="audit">
 <a class="skip" href="#main">Skip to content</a>
 ${header(route)}

@@ -182,8 +182,9 @@ export function dots(saved, across) {
   assert(Number.isInteger(down));
   const rest = red % across, full = (red - rest) / across;
   const id = "wins" + across;
-  const tile = (name, fill) => `<pattern id="${id}${name}" width="10" height="10" patternUnits="userSpaceOnUse"><circle cx="5" cy="5" r="3.4" fill="${fill}"/></pattern>`;
-  return `<svg class="wins" viewBox="0 0 ${across * 10} ${down * 10}" role="img" aria-label="${imageAlt}"><defs>${tile("a", "#d8323c")}${tile("b", "#748a96")}</defs>` +
+  // Rings and full dots, so that nobody has to tell red from grey.
+  const tile = (name, look) => `<pattern id="${id}${name}" width="10" height="10" patternUnits="userSpaceOnUse"><circle cx="5" cy="5" ${look}/></pattern>`;
+  return `<svg class="wins" viewBox="0 0 ${across * 10} ${down * 10}" role="img" aria-label="${imageAlt}"><defs>${tile("a", 'r="3" fill="none" stroke="#d8323c" stroke-width="1.8"')}${tile("b", 'r="3.4" fill="#748a96"')}</defs>` +
     `<g><path fill="url(#${id}a)" d="M0 0H${across * 10}V${full * 10}H${rest * 10}v10H0z"/><path fill="url(#${id}b)" d="M${rest * 10} ${full * 10}H${across * 10}V${down * 10}H0V${full * 10 + 10}H${rest * 10}z"/></g></svg>`;
 }
 export const key = saved => `<p class="wins-key"><span>${saved["ignored, settled, could be undone"]} could be undone</span><span>${n(saved["counted both ways, settled"])} wins stand</span></p>`;
@@ -262,7 +263,7 @@ ${header(route)}
 <div class="actions"><a class="btn" href="/compare/">Check your own results</a><a href="pairs.csv" download>All ${n(saved.pairs)} pairs (CSV)</a></div>
 </div>
 <figure>
-<figcaption>${n(saved["ignored, settled"])} pairs with a clear winner. In the red ones, the missing grades could undo it.</figcaption>
+<figcaption>${n(saved["ignored, settled"])} pairs with a clear winner. In the red rings, the missing grades could undo it.</figcaption>
 ${dots(saved, 38)}
 ${key(saved)}
 </figure>

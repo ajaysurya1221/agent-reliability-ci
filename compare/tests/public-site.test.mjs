@@ -51,7 +51,7 @@ test("every page can reach every other page, and tools protect the links that le
     assert(!footer(path).includes(`href="${note}"`), path);
     const names = [...header(path).matchAll(/<li><a [^>]*>([^<]+)</g)].map(match => match[1]);
     assert.deepEqual(names, ["Set up a test","Compare","Switch","Plan","Research","GitHub"]);
-    const links = [...(header(path) + footer(path)).matchAll(/<a ([^>]*)>/g)].map(match => match[1]).filter(link => !/target=|mailto:/.test(link));
+    const links = [...(header(path) + footer(path)).matchAll(/<a ([^>]*)>/g)].map(match => match[1]).filter(link => !/target=|mailto:|href="#/.test(link));
     const tool = ["/compare/","/switch/","/plan/"].includes(path);
     for (const link of links) assert.equal(/data-view=|data-leaves/.test(link), tool, link);
   }

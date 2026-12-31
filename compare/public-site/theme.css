@@ -90,6 +90,7 @@ main:has(.band) { padding: 0 var(--edge) var(--gap); min-height: calc(100vh - 47
 .foot .logo circle:last-child { fill: var(--mint); }
 .foot .by { margin-top: 14px; font-size: 16px; line-height: 1.6; color: #c3d6de; }
 .foot .by a { text-decoration: underline; }
+.foot .up { grid-column: 1 / -1; justify-self: start; display: grid; place-items: center; min-height: 44px; font-size: 16px; font-weight: 600; color: #fff; text-decoration: underline; text-underline-offset: .3em; }
 
 @media (max-width: 1023px) {
   .foot { grid-template-columns: 1fr 1fr; }

@@ -83,6 +83,14 @@ script hash before pinning the new one. Leaving the tools clears local results. 
 comparison, an imported decision or a manual Switch result is in memory, each link marked
 `data-leaves` opens a new tab. Exporting a summary keeps the session.
 
+Switch and Plan open on a finished example. [first-view.json](first-view.json) holds that answer as the script draws it,
+so it is on the page from the first moment and nothing jumps. After a change to the example or to the script behind it,
+build the site, write the file again and build once more:
+
+```sh
+node compare/public-site/first-view.mjs --write DIR
+```
+
 The page opens on two result files. The worked example is invented and labelled so. Old review
 links open the sample memo. There is no enquiry form.
 

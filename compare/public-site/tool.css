@@ -58,6 +58,7 @@ label { font-size: 16px; font-weight: 600; min-width: 0; }
 #models div { display: grid; }
 #models small { font-size: 17px; font-weight: 700; }
 #models small[hidden] + span { font-weight: 700; }
+@media (forced-colors: active) { #models strong { line-height: 1.4; } }
 #models strong { font-weight: 550; font-size: var(--h1); line-height: 1.02; letter-spacing: -.055em; }
 #models em { font-style: normal; font-weight: 550; font-size: 21px; letter-spacing: -.02em; color: var(--soft); }
 #relation { font-weight: 500; font-size: 38px; line-height: 1.6; color: var(--soft); }

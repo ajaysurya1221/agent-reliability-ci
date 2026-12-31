@@ -26,7 +26,7 @@ pre code { font-size: inherit; }
 .code { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; margin-top: 20px; border-radius: 22px; background: var(--deep); --ring: #fff; }
 .code pre { margin: 0; border-radius: 22px 0 0 22px; } .code pre:focus-visible { outline-offset: -4px; }
 main .code button { margin: 14px 16px 14px 0; min-height: 44px; padding: 8px 20px; background: #fff; border-color: #fff; color: var(--deep); }
-main .code button:hover { background: #def4ed; border-color: #def4ed; }
+main .code button:hover { background: var(--mint); border-color: var(--mint); }
 aside, .note { margin-top: 26px; padding: 22px 26px; border-radius: 22px; background: var(--wash); }
 aside > :first-child { margin-top: 0; } :is(article, main) > aside { padding-right: max(26px, 100% - 33em); }
 .scroll, .raw { margin-top: 24px; overflow-x: auto; }

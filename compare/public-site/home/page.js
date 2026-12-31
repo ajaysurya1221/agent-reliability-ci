@@ -285,10 +285,18 @@ function point(i) {
   const W = $("stage").clientWidth,
     tw = 276,
     th = $("tip").offsetHeight;
-  // Under a finger the box goes to the other end of the picture. There it covers no neighbour of the dot.
+  // Under a finger the box goes to the other end of the picture, where it covers no neighbour of the dot. If the screen
+  // does not show that end, it stands above or below the finger, or beside it on a phone held sideways.
   if (touch) {
-    $("tip").style.left = (W - tw) / 2 + "px";
-    $("tip").style.top = (y < geo.y + geo.R * 0.55 ? $("dock").offsetTop - $("stage").offsetTop - th - 14 : 8) + "px";
+    const from = 8 - $("stage").getBoundingClientRect().top,
+      to = from + innerHeight - 16 - th,
+      fits = ([left, top]) => top >= from && top <= to && left >= 8 && left + tw <= W - 8,
+      mid = (W - tw) / 2,
+      end = y < geo.y + geo.R * 0.55 ? $("dock").offsetTop - $("stage").offsetTop - th - 14 : 8,
+      beside = [x > W / 2 ? x - tw - 34 : x + 34, Math.max(from, Math.min(to, y - th / 2))],
+      [left, top] = [[mid, end], [mid, y - th - 34], [mid, y + 34], beside].find(fits) ?? [mid, Math.max(from, to)];
+    $("tip").style.left = left + "px";
+    $("tip").style.top = top + "px";
   }
   let tx = x + 22,
     ty = y - th - 18;
@@ -302,12 +310,12 @@ function point(i) {
   $("fan").setAttribute("aria-valuenow", i);
   $("fan").setAttribute("aria-valuetext", $("tip").querySelector("b").textContent + " " + $("tip").querySelector("span").textContent);
 }
-function nearest(ev) {
+function nearest(ev, reach = 60) {
   const b = $("fan").getBoundingClientRect(),
     px = ev.clientX - b.left,
     py = ev.clientY - b.top;
   let best = 0,
-    d = 60 * 60;
+    d = reach * reach;
   const flat = RUNS[run].flat();
   for (let i = 1; i < line.length; i++) {
     const [x, y] = at(far(i), bend(line[i])),
@@ -328,7 +336,12 @@ const steps = () => {
 $("fan").addEventListener("pointermove", (e) => {
   if (shown !== Infinity || e.pointerType === "touch") return;
   touch = false;
-  const i = nearest(e);
+  // On the way from a dot to its box, the box keeps its text unless the pointer meets another dot.
+  const box = !$("tip").hidden && $("tip").getBoundingClientRect(),
+    dot = $("seek").getBoundingClientRect(),
+    within = box && e.clientX >= Math.min(box.left, dot.left) && e.clientX <= Math.max(box.right, dot.right) &&
+      e.clientY >= Math.min(box.top, dot.top) && e.clientY <= Math.max(box.bottom, dot.bottom),
+    i = nearest(e, within ? 9 : 60) || (within && spot);
   $("fan").style.cursor = i && !run && RUNS[0].flat()[i - 1] < 0 ? "pointer" : "";
   i ? point(i) : hide();
 });
@@ -426,6 +439,15 @@ $("dots").onclick = (e) => {
   const b = e.target.closest("button");
   if (b) turn(0, +b.dataset.k);
 };
+// The 26 dots are one stop of the Tab key.
+$("dots").onkeydown = (e) => {
+  const at = ORDER.indexOf(which),
+    to = {ArrowRight: at + 1, ArrowDown: at + 1, ArrowLeft: at - 1, ArrowUp: at - 1, Home: 0, End: 25}[e.key];
+  if (to === undefined) return;
+  e.preventDefault();
+  turn(to - at);
+  document.querySelector('#dots [aria-pressed="true"]').focus();
+};
 let which = 1;
 function turn(d, k = ORDER[(ORDER.indexOf(which) + d + 26) % 26]) {
   show(k);
@@ -489,7 +511,10 @@ function show(k) {
   $("reason").textContent = KIND[kind(DATA.fails[which])][1];
   fill([$("ol"), $("nl")], which);
   join();
-  for (const b of $("dots").querySelectorAll("button")) b.setAttribute("aria-pressed", +b.dataset.k === which);
+  for (const b of $("dots").querySelectorAll("button")) {
+    b.setAttribute("aria-pressed", +b.dataset.k === which);
+    b.tabIndex = +b.dataset.k === which ? 0 : -1;
+  }
 }
 $("prev").onclick = () => turn(-1);
 $("next").onclick = () => turn(1);
@@ -651,6 +676,18 @@ const ready = () => {
   const filled = [...$("cmd").querySelectorAll("input")].every((x) => x.value.trim());
   $("copy").disabled = !good || !filled;
 };
+// A few tries that end the way all of them did: 3 of 8 with a stop if 34 of 100 had one.
+function some(S, few) {
+  const kinds = ["ship", "stop", "unclear"],
+    all = S.ship + S.stop + S.unclear,
+    parts = kinds.map((a) => (S[a] / all) * few),
+    take = parts.map(Math.floor);
+  for (let left = few - take[0] - take[1] - take[2]; left > 0; left--) {
+    const i = parts.reduce((best, v, j) => (v - take[j] > parts[best] - take[best] ? j : best), 0);
+    take[i]++;
+  }
+  return kinds.flatMap((a, i) => S.paths.filter((t) => t.answer === a).slice(0, take[i]));
+}
 // The same drawing, flat and small: a dozen possible tries for each case.
 function preview(n, m, r, p) {
   $("plan").removeAttribute("viewBox");
@@ -686,7 +723,7 @@ function preview(n, m, r, p) {
   }
   for (const s of [1, -1]) o += `<path class="rim" d="M${f(P(r * 0.002, s))}L${f(P(r, s))}"/>`;
   for (const S of [M, A, Z])
-    for (const t of S.paths.slice(0, S === M ? 8 : 12)) {
+    for (const t of some(S, S === M ? 8 : 12)) {
       const [x, y] = P(t.round, t.path.at(-1)),
         col = t.answer === "ship" ? "var(--ship)" : t.answer === "stop" ? "var(--red)" : "var(--ink)";
       o += `<path d="M${t.path.map((e, k) => f(P(k, e))).join("L")}" fill="none" stroke="var(--ink)" stroke-opacity=".34" stroke-width="1.6" stroke-linejoin="round"/><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4.5" fill="${col}"/>`;

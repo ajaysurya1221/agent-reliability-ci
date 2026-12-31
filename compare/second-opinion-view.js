@@ -13,7 +13,7 @@ const ArciOpinion = (() => {
   const causes = {crashed: "Crashed", absent: "No result", "no grade": "No grade"};
   const listed = 200;
   // The files on show, with what was chosen and planned for them, and the names of the two versions.
-  let opened = null, choices = {}, planned = {}, names = [], asked = 0, activate;
+  let opened = null, choices = {}, planned = {}, names = [], asked = 0, reason = "", activate;
 
   async function decode(file) {
     let bytes;
@@ -62,8 +62,13 @@ const ArciOpinion = (() => {
     return at < 0 ? [capital(text), ""] : [capital(text.slice(0, at)), text.slice(at + 2)];
   }
 
+  // Why an answer stands alone, without the view of single tasks. Switch needs that view too.
+  const alone = ({tests, runs}) => "The view of single tasks and Switch " + (tests.length > ArciData.limits.maxTasks ? "hold at most 10,000 tasks" :
+    runs && runs[0] !== runs[1] ? "need the same number of runs on both sides" :
+    tests.some(({name}) => /\p{Cc}/u.test(name)) ? "cannot show a task name with a tab in it" : "are not available for these files") + ". The answer is complete.";
   function evaluate(files, options) {
     const table = ArciCompare.prepare(files, options), rows = ArciCompare.rows(table);
+    reason = alone(table);
     let comparison = null;
     // The view of single tasks needs a known plan and the same rounds on both sides. The answer does not.
     if (rows && table.runs) {
@@ -251,7 +256,7 @@ const ArciOpinion = (() => {
         // A long count may break after its slash.
         cell.append(...parts.map(part => {
           const [count, all] = part.split("/"), shown = make("span", count);
-          if (all) shown.append("/", make("wbr"), all);
+          if (all) shown.append("/", ...(part.length > 7 ? [make("wbr")] : []), all);
           return shown;
         }));
         return cell;
@@ -264,7 +269,7 @@ const ArciOpinion = (() => {
     const changed = new Set(answer.missing.filter(({why}) => why === "different check").map(({test}) => test)).size;
     const view = !local || imported || answer.grade !== "pass" ? [] :
       !answer.plan.runs ? ["The view of single tasks needs the planned number of runs."] :
-      !tasks ? ["The view of single tasks is not available for these files. The answer is complete."] :
+      !tasks ? [reason] :
         changed ? [`${plural(changed, "changed task")} ${changed === 1 ? "is" : "are"} not in the view of single tasks below.`] : [];
     fill("opNotes", [...sentences.notes.map(plain), ...sentences.remarks.map(plain), ...view]);
     fill("opNext", sentences.next.map(opened ? field : plain));
