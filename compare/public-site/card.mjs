@@ -10,7 +10,7 @@ import {paperTitle} from "./audit.mjs";
 import {launchChrome} from "./driver.mjs";
 import {reports} from "./deepeval.mjs";
 import {observed} from "../coverage.mjs";
-import {homePage} from "./home/home.mjs";
+import {realTestPage} from "./real-test/page.mjs";
 import {planner} from "./calculator-page.mjs";
 import {change} from "./tool.mjs";
 import {dots, key} from "./missing.mjs";
@@ -42,12 +42,13 @@ h1 {font-size:76px; line-height:1.02}
 footer {font-weight:600}
 ${css}</style><header><b>${logo}</b><span>${subject}</span><i>arcievals.com</i></header>${body}`;
 
-// The first screen of the site at the size of a link preview: the same page, the same script, the same recorded test.
+// The question of the home page with the picture of a real test: the page of that test at the size of a link preview.
 function homeCard() {
-  return change(change(homePage(), "</head>", `<style>
-.hero {height:630px} .top {padding:40px 64px; justify-content:flex-start; gap:28px} .top nav, .dock, .key, .go, .say > p, #w3, #nu, #nd {display:none} .top::after {content:"arcievals.com"; padding-top:8px; font-size:26px; font-weight:600; color:var(--soft)}
+  const page = change(realTestPage(), "<h1>One real test, run by run</h1>", "<h1>Did that change make your AI agent worse?</h1>");
+  return change(change(page, "</head>", `<style>
+.hero {height:630px} .top {padding:40px 64px; justify-content:flex-start; gap:28px} .top nav, .dock, .key, .say > p, #w3, #nu, #nd {display:none} .top::after {content:"arcievals.com"; padding-top:8px; font-size:26px; font-weight:600; color:var(--soft)}
 .brand {font-size:42px} .logo {width:52px; height:43px; margin-right:12px; vertical-align:-7px}
-.say {left:64px; top:112px; bottom:150px; width:600px} h1 {font-size:75px}
+.hero {min-height:0} .say {position:absolute; margin:0; left:64px; top:112px; bottom:150px; width:600px} h1 {font-size:75px}
 .said {position:absolute; z-index:3; left:64px; bottom:48px; font-size:30px; line-height:1.35; font-weight:500} .said b {font-weight:650; color:var(--stop)}
 #trail {stroke-width:6} .miss {r:5.5px} #head {r:15px} #halo {r:32px} #origin {r:9px} .word {font-size:58px}
 main > section, .foot {display:none !important}</style></head>`), '<div class="dock" id="dock">',

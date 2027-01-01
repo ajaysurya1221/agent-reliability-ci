@@ -52,7 +52,7 @@ const [first50,, ...lists] = tables.split("\n| Suite with 50 cases |")[1].split(
 assert(first50.trim().endsWith("Random cases / cheapest older rule |") && parts.length === 6 && parts.every(part => part >= .495 && part < .755), "The made-up lists");
 
 // Two other pages give the averages too.
-for (const [page, name] of [["research.mjs", "the default rule"], ["home/page.html", "ARCI’s default rule"]])
+for (const [page, name] of [["research.mjs", "the default rule"], ["setup/page.html", "ARCI’s default rule"]])
   assert(read(page).includes(`In ${draws.length} draws from recorded answers of one project, it needed ${mean.cases} runs on average, and ${name} ${mean.plain}.`), page);
 
 const guide = read("../../docs/recipes/check-change.md").replace(/\s+/g, " ");

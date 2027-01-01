@@ -89,7 +89,7 @@ const opened = [
   ["two grades, no choice", "importer"], ["skill-creator, unknown sides", "importer"]
 ].map(([name, inside]) => ({name, inside, files:vector(name).files}));
 
-// Every recorded failure of the home page fits, its curves meet its lines, and the buttons stay where they are.
+// Every recorded failure fits, its curves meet its lines, and the buttons stay where they are.
 function failures(wrong) {
   const problems = [], step = document.querySelector(".step"), places = new Set(), wide = innerWidth >= 1180;
   const section = document.getElementById("broke");
@@ -125,13 +125,13 @@ export async function checkLayout(browser, origin, routes) {
           await page.evaluate(() => document.fonts.ready.then(() => true));
           first = false;
         }
-        // The home page redraws a moment after a resize and says for which size.
-        await page.waitFor(() => (document.getElementById("stage")?.dataset.drawn ?? innerWidth + "x" + innerHeight) === innerWidth + "x" + innerHeight);
+        // A page that draws its own pictures draws them again a moment after a resize, and says in data-drawn for which size.
+        await page.waitFor(() => [...document.querySelectorAll("#stage, [data-drawn]")].every(e => e.dataset.drawn === innerWidth + "x" + innerHeight), {timeoutMs:20000});
         await page.evaluate(() => document.fonts.ready.then(() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(() => done(true))))));
         const add = list => problems.push(...list.map(text => `${route} at ${width} by ${height}: ${text}`));
         add(await page.evaluate("0, (" + wrong + ")(true)"));
         views++;
-        if (route === "/") {
+        if (route === "/research/real-test/") {
           const [count, found] = await page.evaluate("0, (" + failures + ")(" + wrong + ")");
           assert.equal(count, 26);
           add(found);

@@ -7,6 +7,9 @@ import {fileURLToPath} from "node:url";
 import {runInNewContext} from "node:vm";
 import {footer, github, hash, header, maintainer, origin, read, theme} from "./shell.mjs";
 import {cardAlt, homePage} from "./home/home.mjs";
+import * as setup from "./setup/page.mjs";
+import * as realTest from "./real-test/page.mjs";
+import * as trust from "./trust/page.mjs";
 import {change, exampleFiles, toolPage} from "./tool.mjs";
 import {csv, researchPage} from "./research.mjs";
 import * as missing from "./missing.mjs";
@@ -61,6 +64,9 @@ function picture(path, file, size = [1200, 630]) {
 const styled = (html, ...sheets) => html.replace(/<style>[\s\S]*?<\/style>/, () => "<style>\n" + theme + sheets.map(read).join("") + "</style>");
 
 pages.set("/", homePage());
+pages.set(setup.route, setup.setupPage());
+pages.set(realTest.route, realTest.realTestPage());
+pages.set(trust.route, trust.trustPage());
 
 // The three analysis routes use the same executable and local data handling.
 // Restore the other two pages from one copy, then check all three template digests.
@@ -98,7 +104,7 @@ for (const [name, text] of Object.entries(exampleFiles)) files.set(tools.overvie
 function article(html, path) {
   return withCopy(change(styled(html, "prose.css", "article.css"), "style-src 'unsafe-inline';", "style-src 'unsafe-inline'; font-src data:;")
     .replace(/<link rel="icon"[^>]*>/, '<link rel="icon" href="/favicon.png">')
-    .replace(/href="\/(?="|#(?!setup"))/g, 'href="/compare/').replaceAll('class="cta"', 'class="btn"')
+    .replace(/href="\/(?="|#)/g, 'href="/compare/').replaceAll('class="cta"', 'class="btn"')
     .replace(/(<a class="btn"[^>]*>[^<]*?) →<\/a>/g, "$1</a>") // a button says enough without a typed arrow
     .replace(/<pre><code>([\s\S]*?)<\/code><\/pre>/g, (_, text) => code(text))
     // a wide table scrolls in its box, with the keyboard too
@@ -163,7 +169,7 @@ const extra = {
 <p>With ARCI’s anytime-valid check you can inspect each completed paired round and stop at the first answer. Fix the tasks, margin and error limits before collecting results and keep the same test running. Do not start again after “can’t tell yet” until you get the answer you want. Every new test adds its own chance of a wrong answer. If you may need more rounds, plan them from the start and <a href="${github}/blob/main/docs/recipes/check-change.md#pause-and-continue-a-campaign">pause on the way</a>. That keeps the error limits, but it does not work with <code>--against</code>.</p>
 <p>When two versions usually agree, only a few tasks may distinguish them. See <a href="${research}">how that affects decisions near the margin</a> in a separate simulation study.</p>`,
   "llm-switching-costs": `<h2>Is the cheaper model worse?</h2>
-<p>Sometimes. We asked one open source agent the same questions with different models and counted how often it picked the right tool. From Claude Sonnet 5.6 to Haiku 5.5 it lost 4.9 points (95% range 4.2 to 5.5). From GPT-6.1 Terra to GPT-6 Luna it gained 2.3 to 7.3 points, in three versions of the agent. From Haiku to Luna it lost 2.9 to 12.7 points, in 13 versions. This holds only for that agent and that test, so <a href="/#setup">test your own</a>. <a href="/research/#real-changes">See the study</a></p>
+<p>Sometimes. We asked one open source agent the same questions with different models and counted how often it picked the right tool. From Claude Sonnet 5.6 to Haiku 5.5 it lost 4.9 points (95% range 4.2 to 5.5). From GPT-6.1 Terra to GPT-6 Luna it gained 2.3 to 7.3 points, in three versions of the agent. From Haiku to Luna it lost 2.9 to 12.7 points, in 13 versions. This holds only for that agent and that test, so <a href="/setup/">test your own</a>. <a href="/research/#real-changes">See the study</a></p>
 <h2>What if the pass rate stays flat?</h2>
 <p>Price the failures by workflow. If the old model misses one low-cost request and the replacement misses a refund worth $100 instead, an unchanged success count can still hide a loss. In the <a href="/compare/#memo">synthetic support example</a>, account recovery fails every time despite equal totals.</p>`,
   "compare-llm-evals": `${planningExample}
@@ -183,7 +189,7 @@ for (const [name, section] of Object.entries(extra)) {
   }
   if (route === ciGuide) {
     html = change(html, 'Use the <a href="/plan/">test planner</a> to check what fits your budget.', 'The <a href="/plan/">test planner</a> shows what your number of rounds can decide with this rule. It also has a planner for the optional interval rule, which has two limits: it says stop above a loss of 2 points and ship below 5. Between them either answer is possible.');
-    html = change(html, '<a class="cta" href="/plan/">Plan a regression test →</a>', '<p>Does an AI judge grade your tests? <a href="' + github + '/blob/main/docs/recipes/verdict.md#if-the-judge-can-break">Skip a test when its judge breaks</a>. Otherwise ARCI reads the crash as a wrong answer, and it can say ship for a worse version.</p>\n<a class="cta" href="/#setup">Set up a test</a>');
+    html = change(html, '<a class="cta" href="/plan/">Plan a regression test →</a>', '<p>Does an AI judge grade your tests? <a href="' + github + '/blob/main/docs/recipes/verdict.md#if-the-judge-can-break">Skip a test when its judge breaks</a>. Otherwise ARCI reads the crash as a wrong answer, and it can say ship for a worse version.</p>\n<a class="cta" href="/setup/">Set up a test</a>');
     html = change(html, "<p>Use Python 3.11 or newer on macOS or Linux.", "<p>CI is the service that runs your tests on every change, such as GitHub Actions. Use Python 3.11 or newer on macOS or Linux.");
     html = change(html, "The default rule allows a drop of less than ten percentage points in the average pass probability across tasks. Choose a smaller margin if that loss would be too costly.",
       "The default limit is a drop of ten percentage points in the average pass rate across tasks. Choose a smaller one if that loss would be too costly, for example <code>--margin 1/20</code> for five points.");
@@ -292,6 +298,7 @@ pages.set(caseDraw.route, caseDraw.caseDrawPage(day(caseDraw.route, "first")));
 files.set(caseDraw.route + "draws.json", caseDraw.json);
 picture(caseDraw.route + "random-case-draw.png", "random-case-draw.png");
 
+
 pages.set(audit, auditPage(publication.data, day(audit, "first")));
 files.set(audit + "paper.pdf", publication.paper);
 files.set(audit + "methods.md", publication.methods);
@@ -385,6 +392,8 @@ const stale = [...pages].flatMap(([path, html]) => {
 assert(bare || !stale.length, "The words of these pages changed. Replace their lines in dates.json:\n" + stale.join("\n"));
 assert.equal(Object.keys(dates).length, pages.size);
 
+// Pages that are no article: for these, search engines get the type WebPage.
+const plain = [calculator, security.route, setup.route, trust.route];
 const titles = new Set(), descriptions = new Set();
 for (const [path, source] of pages) {
   const url = origin + path;
@@ -416,10 +425,10 @@ for (const [path, source] of pages) {
   // tools would leave page data stale. The other pages describe themselves.
   if (path !== "/" && !Object.values(tools).includes(path)) {
     const page = {
-      "@context":"https://schema.org", "@type":[calculator, security.route].includes(path) ? "WebPage" : path === lab ? "CollectionPage" : "Article", url,
+      "@context":"https://schema.org", "@type":plain.includes(path) ? "WebPage" : path === lab ? "CollectionPage" : "Article", url,
       name:title, description, isPartOf:{"@type":"WebSite", name:"ARCI", url:origin + "/", maintainer}
     };
-    if (![calculator, security.route].includes(path)) {
+    if (!plain.includes(path)) {
       page.headline = source.match(/<h1[^>]*>(.*?)<\/h1>/)[1].replace(/<[^>]*>/g, "");
       page.image = social;
       assert(page.headline);
@@ -460,7 +469,7 @@ for (const [path, source] of pages) {
   for (const tag of ["google-site-verification", "msvalidate.01"]) assert.equal(html.includes(`name="${tag}"`), path === "/", tag);
   files.set(path + "index.html", html);
 }
-assert.equal(pages.size, 17);
+assert.equal(pages.size, 20);
 const icon = '<link rel="icon" href="/favicon.png', touch = '<link rel="apple-touch-icon" href="/apple-touch-icon.png">';
 for (const [file, contents] of files) {
   if (!file.endsWith(".html")) continue;

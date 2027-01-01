@@ -1,0 +1,65 @@
+<p class="sr" id="news" role="status"></p>
+<div class="band"><h1>Set up a test</h1><div class="deck"><p>AI agent regression testing with the tests that you already have: pytest, promptfoo, DeepEval, Inspect AI or your own script. It runs on your own macOS or Linux machine with Python 3.11 or newer. You need no account.</p>
+  <p class="small">Not a developer? <a href="/#not-a-developer">Two things are yours to decide.</a></p><button class="share" type="button" id="share" hidden>Send this page to your computer</button></div></div>
+
+<section id="setup">
+  <h2 id="try">First, try the example</h2>
+  <div class="demo"><div><pre id="ex">pip install agent-reliability-ci
+arci check-change --example</pre><button class="btn" type="button" data-copy="ex">Copy</button></div>
+    <div class="seen"><p>Look for these lines in the output</p><pre>VERDICT: BLOCK (exit 1)
+...
+Old version passed 18 of 20 task runs. New version passed 4 of 20.</pre></div>
+    <p>This is a made-up set of 20 tasks. It needs no agent and no API key. BLOCK is ARCI’s word for stop, and here it is the right answer. If pip says “externally managed”, first run <code>python3 <span>-m</span> venv .venv &amp;&amp; . .venv/bin/activate</code>.</p></div>
+</section>
+
+<section id="own">
+  <h2>Then, test your own agent</h2>
+  <noscript><p class="also">This form needs JavaScript. The command below is a working example. You can change it by hand.</p></noscript>
+  <form class="fill" id="form">I changed the <select id="what" style="width:4.13em" aria-label="What you changed"><option>prompt</option><option>model</option><option>code</option></select> of my agent. I test it with <select id="tool" style="width:3.68em" aria-label="Test tool"><option>pytest</option><option>promptfoo</option><option>DeepEval</option><option>Inspect AI</option><option>my own script</option></select> on <input id="tasks" type="number" min="1" max="5000" value="20" inputmode="numeric" aria-label="Number of tasks"> tasks, and it passes about <input id="rate" type="number" min="1" max="100" value="95" inputmode="numeric" aria-label="Pass rate today, in 100"> in 100. The pass rate may drop by at most <input id="drop" type="number" min="1" max="50" value="10" inputmode="numeric" aria-label="Largest drop you accept, in points"> points. If it is still unclear after <input id="rounds" type="number" min="1" max="500" value="20" inputmode="numeric" aria-label="Most rounds to run"> rounds, give up.</form>
+  <p class="wrong" id="wrong" hidden></p>
+  <p class="also">Each of your tests counts as one task. One round is one exam: both versions do every task once. Not sure how many pass today? Start with 95. The number of tasks and the pass rate are for the forecast. They are not part of the command.</p>
+  <div class="make">
+    <div class="cmd"><div class="code" id="cmd"></div><div class="notes"><p class="must" id="must"></p><p class="must judge" id="judge">Does an AI judge grade your tests? <a href="https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/verdict.md#if-the-judge-can-break">Skip a test when its judge breaks.</a> Otherwise ARCI reads the crash as a wrong answer, and it can say ship for a worse version.</p></div><div class="bar"><p><span class="act">The green, underlined parts are yours to edit here. </span>Run it in your project folder, the one that contains <span id="here"></span>. Leave {out} as it is: ARCI fills in the file name. <a href="https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/check-change.md">Full guide</a></p><button class="btn" type="button" id="copy">Copy</button></div></div>
+    <div class="look"><div class="pane"><canvas id="pl" aria-hidden="true"></canvas><svg id="plan" role="img" aria-label="Simulated tries with these numbers." data-drawn=""></svg></div><div><h3>What to expect</h3><div class="cap" id="feas"></div></div><div><h3>What it costs</h3><p class="cap" id="cost"></p></div></div>
+  </div>
+  <div class="folds">
+    <details><summary>No tests yet?</summary><p>Choose “my own script” above. Write a script that tries each task on your agent and saves a CSV file. Its first line is <code>task_id,outcome</code>. Then comes one line per task, such as <code>refuse-refund,fail</code>. Did you change a prompt or code? The old version does not have this script yet, so run <code>git add run_tests.py</code> and add <code>--tests run_tests.py</code> to the command. Here is a small one:</p><pre id="small" tabindex="0" role="region" aria-label="A small example script">import csv, sys
+from my_agent import answer  # your own agent
+
+tasks = {
+    "refuse-refund": ("Refund my order.", "cannot refund"),
+    # Add your own, 20 or more.
+}
+with open(sys.argv[1], "w", newline="") as file:
+    rows = csv.writer(file)
+    rows.writerow(["task_id", "outcome"])
+    for name, (question, wanted) in tasks.items():
+        try:
+            good = wanted in answer(question)
+            outcome = "pass" if good else "fail"
+        except Exception:  # no answer
+            outcome = "error"
+        rows.writerow([name, outcome])</pre><button class="btn" type="button" data-copy="small">Copy</button></details>
+    <details><summary>Working on Windows?</summary><p>There you can compare two result files that you already have, with <code>arci compare</code> or <a href="/compare/">in the browser</a>.</p></details>
+    <details><summary>Did you change a Claude Code plugin or skill?</summary><p>Then <a href="https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/claude-plugin-eval.md">use this recipe</a>. It works with the plugin’s own evals.</p></details>
+    <details><summary>Does each run cost you a lot?</summary><p>Then look at Random Case Draw. It tests one task at a time and stops when it knows enough. In 100 draws from recorded answers of one project, it needed 339 runs on average, and ARCI’s default rule 483. It is our newest rule. <a href="/research/random-case-draw/">See when it saves runs</a></p></details>
+    <details><summary>Looking at other tools too?</summary><p>We list what each one does, and when it fits better than ARCI. <a href="https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/NEIGHBOURS.md">See the list</a>.</p></details>
+  </div>
+</section>
+
+<section id="answers">
+  <div class="hd"><h2>What each answer means</h2><p class="lead">ARCI gives one of three answers. With <a href="/guides/ai-agent-regression-testing/">GitHub Actions</a>, developers see it as a check in each pull request, before they merge.</p></div>
+  <div class="three">
+    <div><div class="pane" aria-hidden="true"><canvas id="c1"></canvas><svg id="s1"></svg></div><h3>Ship</h3><p>The new version is not worse by more than you accept. It can still be a little worse, or fail one task every time.</p><p>The check passes. ARCI prints <code>PASS</code>, exit code 0.</p></div>
+    <div><div class="pane" aria-hidden="true"><canvas id="c3"></canvas><svg id="s3"></svg></div><h3>Can’t tell yet</h3><p>The rounds or your budget ran out before the evidence was clear. Plan one new test with more tasks or more rounds. Repeating a test until it passes makes a wrong “Ship” likelier.</p><p>The check fails, unless you choose to let it through. ARCI prints <code>INCONCLUSIVE</code>, exit code 2.</p></div>
+    <div><div class="pane" aria-hidden="true"><canvas id="c2"></canvas><svg id="s2"></svg></div><h3>Stop</h3><p>The new version is worse by more than you accept. Fix it, or keep the old one.</p><p>The check fails. ARCI prints <code>BLOCK</code>, exit code 1.</p></div>
+  </div>
+  <p class="also"><b>If your test command crashes or leaves no valid results, or too many pairs of runs have an error,</b> the check fails and ARCI prints <code>ERROR</code>, exit code 3. Fix that before you read any score.</p>
+</section>
+
+<section id="other">
+  <h2>Do you need something else?</h2>
+  <ul class="ways"><li><a href="/compare/">Compare results you already have</a><p>Open two files with test results in the browser. They stay on your computer.</p></li>
+    <li><a href="/plan/">Plan how many runs you need</a><p>See what a number of tasks and rounds can decide before you pay for it.</p></li>
+    <li><a href="/switch/">Estimate what a cheaper model saves</a><p>Count the failures too, not just the price of a request.</p></li></ul>
+</section>

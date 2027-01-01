@@ -4,7 +4,7 @@
 import assert from "node:assert/strict";
 import {readFileSync, writeFileSync} from "node:fs";
 import {runInNewContext} from "node:vm";
-import {data} from "../../../compare/public-site/home/record.mjs";
+import {data} from "../../../compare/public-site/real-test/record.mjs";
 import {pluginRuns} from "../../../compare/public-site/plugin-runs.mjs";
 import {mark, scene, svg, text, themes} from "./kit.mjs";
 
