@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+- **Clearer plans:** `--rule random-cases` now says in its plan that more results of the old version, given to
+  `--old-results`, can shorten the campaign. This line comes if the old results are few. They help most with a
+  short list of tasks and a small margin.
+- **Corrected text:** if `--rule random-order` refuses a plan because PASS can be out of reach, the plan said
+  `no PASS within 40 rounds`. For some orders that was wrong. It now says that some orders give no PASS. The
+  refusal says `can miss PASS`. Which plans are refused is the same as before, and so is every verdict.
+
 ## v3.17.0 (2027-01-01)
 
 - **New rule, opt-in:** `arci check-change --rule random-cases` (Random Case Draw) runs single tasks and not

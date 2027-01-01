@@ -1640,8 +1640,9 @@ What to do:
 - ARCI refuses `--floor`, `--critical`, `--critical-margin`, `--cluster round`, `--block-above`,
   `--pass-below`, `--example`, `--same`, `--ledger` and `--campaign-id` with this rule. Nothing is
   started, and the exit code is 3.
-- ARCI also refuses more than 400 tasks, and a plan that could not reach PASS if both versions always
-  agreed. These checks need your list of tasks, so they come after the first launch.
+- ARCI also refuses more than 400 tasks, and a plan that could miss PASS if both versions always agreed. To
+  find out, it plays your plan in two fixed orders. Both must end in PASS. These checks need your list of
+  tasks, so they come after the first launch.
 - **Stay away from the smallest margin that ARCI accepts.** The check for PASS does not look at the drawn
   order. So with a very small margin, PASS can be out of reach in that order, and the campaign starts all
   the same. With 5 tasks that always pass with both versions, `--margin 1/50` and 40 rounds, that was so
@@ -1818,6 +1819,7 @@ A pair is one task, run once with each version. ARCI draws the task at random, a
 If both versions always give the same results, PASS comes after about 43 pairs, so 86 runs of one task.
 If nothing got worse, but tasks vary as the old results suggest, PASS usually comes after 38 to 71 pairs. This is a forecast, not a promise.
 The old results are few, so they do not show how much each task varies. If many tasks sometimes pass and sometimes fail, it can take several times as long.
+More results of the old version can shorten the campaign. If you have some, give them to --old-results.
 If the new version fails every task, BLOCK comes after about 8 pairs.
 If the real loss is close to the margin, all 1000 pairs may run, so 2000 runs of one task.
 The campaign ends in ERROR if it has more than 10 errored pairs, or if the first pair or three pairs in a row are errored.
@@ -2106,6 +2108,10 @@ of date without any harm to the 2.5%. Wrong hints cost pairs. More than ten resu
 more than ten. ARCI ignores tasks that are not in your suite, and rows with an error. It leaves out a file
 that it cannot read, such as the rest of a lost run, and names it. It keeps a copy of the others in the folder
 of the campaign.
+
+Older results help most with a short list of tasks and a small margin. Take 5 tasks that always pass with both
+versions, and `--margin 1/50`. If ARCI knows nothing but the first run, PASS comes after 625 pairs. With two
+more results for each task, it comes after 267.
 
 In the command above, nothing got worse with the new prompt. In our try, PASS came after 45 pairs:
 

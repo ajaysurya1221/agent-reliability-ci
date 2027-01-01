@@ -1243,8 +1243,10 @@ def _register_own(
         for line in _plan_lines(rule, rule.floors()):
             emit(line)
         if kind and isinstance(rule, HistoryRule):  # the standard plan check names no option
+            # With a drawn order, PASS may be out of reach in some orders and not in others.
+            fails = "can miss" if isinstance(rule, RandomOrderRule) else "cannot reach"
             raise ValueError(
-                f"--max-rounds {cap} with --margin {rule.margin} cannot reach PASS on {n} tasks "
+                f"--max-rounds {cap} with --margin {rule.margin} {fails} PASS on {n} tasks "
                 f"if both versions always agree. Use {_ways_to_pass(kind, n, cap)}"
             ) from None
         raise

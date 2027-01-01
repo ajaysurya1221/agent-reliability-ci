@@ -168,6 +168,19 @@ def test_the_plan_says_so_if_most_campaigns_would_end_without_a_verdict(
     assert (few in text) is not usually
 
 
+def test_the_plan_says_how_to_give_more_old_results() -> None:
+    """Also if the margin is so small that the plan has no forecast. There they help most."""
+    advice = (
+        "More results of the old version can shorten the campaign. If you have some, give them to "
+        "--old-results."
+    )
+    few, enough = ({f"t{i}": (k, k) for i in range(5)} for k in (1, 3))
+    plans = [build_rule("s", old, margin="1/50", max_pairs=5000) for old in (few, enough)]
+    assert plans[0].forecast() is None
+    assert [advice in plan_lines(plan) for plan in plans] == [True, False]
+    assert [plan.never_differs[1] for plan in plans] == [625, 267]  # as in the recipe
+
+
 # --- the course of a campaign
 
 
