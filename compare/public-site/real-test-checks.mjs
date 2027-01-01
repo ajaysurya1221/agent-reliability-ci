@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import {checkControls, checkSpacing, text} from "./home-checks.mjs";
 import {route} from "./real-test/page.mjs";
-import {checkSteady, drawn} from "./setup/still.mjs";
+import {checkDrawn, checkSteady, drawn} from "./setup/still.mjs";
 
 const read = path => readFileSync(new URL(path, import.meta.url), "utf8").replaceAll("\r\n", "\n");
 
@@ -246,6 +246,6 @@ export async function checkRealTest(page, origin, width) {
   if (width !== 1440) return;
   // The page as built shows what its own script draws first.
   const own = {...page.viewport};
-  assert.deepEqual(await drawn(page, origin + route, "real-test"), JSON.parse(read("real-test/still.json")), "Run setup/still.mjs --write: the first view is out of date");
+  checkDrawn(await drawn(page, origin + route, "real-test"), JSON.parse(read("real-test/still.json")));
   await page.setViewport(own);
 }

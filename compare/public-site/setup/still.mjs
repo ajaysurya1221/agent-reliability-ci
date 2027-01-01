@@ -49,6 +49,15 @@ export async function drawn(page, address, name) {
   return still;
 }
 
+// The picture is the same. Not every computer draws letters equally wide, so a word at the edge may stand up to 2 px elsewhere.
+export function checkDrawn(now, saved) {
+  const moved = /translate\((-?[\d.]+)px, (-?[\d.]+)px\)/g, places = still => [...JSON.stringify(still).matchAll(moved)].map(([, x, y]) => [+x, +y]);
+  const without = still => JSON.parse(JSON.stringify(still).replace(moved, "translate()")), old = places(saved);
+  assert.deepEqual(without(now), without(saved), "Run setup/still.mjs --write: the first view is out of date");
+  for (const [i, place] of places(now).entries())
+    assert(place.every((at, k) => Math.abs(at - old[i][k]) <= 2), `Run setup/still.mjs --write: a word stands at ${place} and not at ${old[i]}`);
+}
+
 // Nothing on a page may move when its script starts. Scripts are off for the first look, and the page is told that one will run.
 export async function checkSteady(page, address) {
   const places = () => page.evaluate(() => document.fonts.ready.then(() => [...document.querySelectorAll("main :is(h1, h2, h3, details, canvas, input, [id]:not(svg *, noscript *)), footer")]
