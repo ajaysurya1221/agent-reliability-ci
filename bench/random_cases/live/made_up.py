@@ -92,7 +92,8 @@ def record(
             "decided": True,
         }
     done = {"half": half, "models": list(HALVES[half]), "missing": [], "not_started": []}
-    return {**done, "again": [], "stops": [], "tasks": names, "campaigns": campaigns, "full": full}
+    about = {"again": [], "lost_tasks": {}, "stops": [], "tasks": names}
+    return {**done, **about, "campaigns": campaigns, "full": full}
 
 
 def guessed(

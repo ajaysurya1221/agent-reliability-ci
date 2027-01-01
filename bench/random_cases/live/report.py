@@ -529,6 +529,28 @@ def run_counts(
     return table([*NAMES, "Live", *(names[way] for way in ways)], lines, 3)
 
 
+def lost_tasks(data: Sequence[Mapping[str, Any]]) -> list[str]:
+    """How often each version lost a task, with the attempts that started again."""
+    counted = {name: row for half in data for name, row in half["lost_tasks"].items()}
+    lost = {name: row for name, row in counted.items() if row[1]}
+    runs = sum(row[0] for name, row in counted.items() if name not in lost)
+    text = [
+        "One run of one task with one version counts as one, also if its job started again later.",
+        "",
+    ]
+    if lost:
+        lines = [
+            [*name.split(" "), *(f"{number:,}" for number in row)] for name, row in lost.items()
+        ]
+        head = ["Project", "Model", "Version", "Runs", "Without a result", "Blocked", "Time limit"]
+        text += [*table(head, lines, 3), ""]
+        text += ['Blocked means that the AI service answered a request with "Request blocked".']
+        text += ["Time limit means that ARCI stopped the run, because its time was up.", ""]
+    others = "The other" if lost else "All"
+    text += [f"{others} versions had {runs:,} runs, and none without a result."]
+    return text
+
+
 def page(data: Sequence[Mapping[str, Any]]) -> str:
     """Part 1 decides. The tables have both parts."""
     both = [Half(one, both=True) for one in data]
@@ -606,6 +628,7 @@ def page(data: Sequence[Mapping[str, Any]]) -> str:
         text += ["", "## Jobs that started again", ""]
         lines = [[one["job"], str(one["try"]), one["why"], str(one["pairs"])] for one in again]
         text += table(["Job", "Try", "Why", "Pairs so far"], lines, 3)
+    text += ["", "## Tasks without a result", "", *lost_tasks(data)]
     if stops := [why for half in data for why in half["stops"]]:
         text += ["", "## When the runner stopped", "", *(f"- {why}" for why in stops)]
     return "\n".join(text).rstrip() + "\n"

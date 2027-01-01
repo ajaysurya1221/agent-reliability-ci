@@ -13,7 +13,7 @@ from __future__ import annotations
 import argparse
 import json
 import xml.etree.ElementTree as ElementTree
-from collections.abc import Iterator, Sequence
+from collections.abc import Iterable, Iterator, Sequence
 from pathlib import Path
 from typing import Any
 
@@ -22,6 +22,13 @@ import yaml
 from bench.random_cases.live.design import HALVES, Job, added, jobs, part_1, repeats
 
 HERE = Path(__file__).parent
+BLOCKED = "Request blocked"
+FIRST_RUN = (
+    "full.xml",
+    "full-log/first-run-incomplete.xml",
+    "campaign/discovery/baseline.xml",
+    "log/first-run-incomplete.xml",
+)
 LETTER = {"pass": "P", "fail": "F"}  # everything else is the reason why there is no result
 
 
@@ -54,6 +61,41 @@ def results(path: Path, model: str) -> dict[str, str]:
         lost = case.find("error") is not None or case.find("skipped") is not None
         found[name] = "E" if lost else "F" if case.find("failure") is not None else "P"
     return found
+
+
+def tally(job: Job, folder: Path, count: dict[str, list[int]]) -> None:
+    """Adds every run of a task in this attempt to its version: all runs, the ones without a result,
+    and why: the AI service had blocked a request, or the time was up."""
+
+    def add(version: str, results: Iterable[tuple[bool, bool, bool]]) -> None:
+        row = count.setdefault(f"{job.project} {job.model} {version}", [0, 0, 0, 0])
+        for lost, blocked, late in results:
+            for at, yes in enumerate((True, lost, lost and blocked, lost and late)):
+                row[at] += yes
+
+    def read(path: Path) -> Iterator[tuple[bool, bool, bool]]:
+        try:
+            found = ElementTree.parse(path)
+        except ElementTree.ParseError:  # an attempt that was interrupted while it wrote this file
+            print(f"left out a file that is not whole: {path}")
+            return
+        for case in found.iter("testcase"):
+            lost = case.find("error") is not None or case.find("skipped") is not None
+            yield lost, BLOCKED in ElementTree.tostring(case, encoding="unicode"), False
+
+    for (
+        name
+    ) in FIRST_RUN:  # all tasks at once. A file of a run that was not complete has another name
+        if (folder / name).exists():
+            add(job.old, read(folder / name))
+            break
+    pairs = folder / "campaign/pairs.jsonl"
+    for row in log(pairs) if pairs.exists() else ():
+        for side, version in (("baseline", job.old), ("candidate", job.new)):
+            path = folder / f"campaign/pairs/{row['pair']:05}/{side}.xml"
+            blocked = path.exists() and BLOCKED in path.read_text(encoding="utf-8")
+            result = row[side]["result"]
+            add(version, [(result not in LETTER, blocked, result == "time limit")])
 
 
 def letter(side: dict[str, Any]) -> str:
@@ -107,6 +149,9 @@ def record(raw: Path, half: str) -> dict[str, Any]:
     started = {(e["job"], e["try"]): e["at"] for e in events if e["what"] == "start"}
     ended = {(e["job"], e["try"]): e for e in events if e["what"] == "end"}
     planned = {job.name: job for job in jobs(half)}
+    counted: dict[str, list[int]] = {}
+    for name, number in started:
+        tally(planned[name], raw / name / f"a{number}", counted)
     again = [
         {
             "job": name,
@@ -144,6 +189,7 @@ def record(raw: Path, half: str) -> dict[str, Any]:
         "missing": sorted(({job.name for job in part_1(half)} | begun) - done),
         "not_started": sorted({job.name for job in [*added(half), *repeats(half)]} - begun),
         "again": again,
+        "lost_tasks": dict(sorted(counted.items())),  # version: runs, lost, blocked, late
         "stops": [e["why"] for e in events if e["what"] == "stopped" and e["why"] != "money"],
         "tasks": names,
         "campaigns": dict(sorted(campaigns.items())),

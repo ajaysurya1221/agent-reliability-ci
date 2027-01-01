@@ -17,6 +17,7 @@ import yaml
 
 from arci.change_random_cases import CaseCampaign, build_rule
 from bench.random_cases.live import made_up, report
+from bench.random_cases.live.curves import DIGITS, TOP, curves, height
 from bench.random_cases.live.design import (
     EXTRA,
     GOOD,
@@ -35,7 +36,7 @@ from bench.random_cases.live.design import (
     part_1,
     repeats,
 )
-from bench.random_cases.live.record import log, record, results, short
+from bench.random_cases.live.record import FIRST_RUN, log, record, results, short, tally
 from bench.random_cases.live.report import (
     BLOCK,
     NONE,
@@ -48,6 +49,7 @@ from bench.random_cases.live.report import (
     all_plays,
     alone,
     default_rule,
+    lost_tasks,
     marks,
     play_default,
     replay,
@@ -119,6 +121,53 @@ def test_the_replay_makes_every_draw_again(data: dict[str, Any]) -> None:
     turned = pairs[0].replace("o", "x").replace("n", "o").replace("x", "n")
     assert replay({**entry, "pairs": " ".join([turned, *pairs[1:]])}, tasks) == "another draw"
     assert replay({**entry, "pairs": " ".join(pairs[:-1])}, tasks) == NONE
+
+
+def heights(line: str) -> list[int]:
+    at = [DIGITS.index(one) for one in line]
+    return [64 * high + low - TOP for high, low in zip(at[::2], at[1::2], strict=True)]
+
+
+def test_the_lines_touch_an_edge_only_with_the_verdict(data: dict[str, Any]) -> None:
+    found = curves([data])
+    planned = {x.name for x in part_1(data["half"]) if x.what == "campaign"}
+    assert {f"campaign-{name}" for name in found} == planned
+    for name, one in found.items():
+        entry = data["campaigns"][f"campaign-{name}"]
+        pairs, line = entry["pairs"].split(), heights(one["line"])
+        assert len(one["draws"]) == len(line) == len(pairs)
+        new, old = (sum(pair.endswith(two) for pair in pairs) for two in ("PF", "FP"))
+        assert (one["draws"].count("n"), one["draws"].count("o")) == (new, old)
+        assert all(abs(at) < TOP for at in line[:-1])
+        edge = {PASS: TOP, BLOCK: -TOP}.get(entry["verdict"])
+        assert line[-1] == edge if edge else abs(line[-1]) < TOP
+
+
+def test_a_line_stops_where_the_record_leaves_its_rule(data: dict[str, Any]) -> None:
+    broken = deepcopy(data)
+    name, whole = max(curves([data]).items(), key=lambda one: len(one[1]["draws"]))
+    entry = broken["campaigns"][f"campaign-{name}"]
+    pairs = entry["pairs"].split()
+    half = len(pairs) // 2  # from here on, the record names the other version first
+    turned = [pair.translate(str.maketrans("on", "no")) for pair in pairs[half:]]
+    entry["pairs"] = " ".join([*pairs[:half], *turned])
+    found = curves([broken])[name]
+    assert found["draws"] == whole["draws"]
+    assert len(found["line"]) == len(whole["line"])
+    before, after = heights(found["line"])[:half], heights(found["line"])[half:]
+    assert before == heights(whole["line"])[:half]
+    assert set(after) == {before[-1]}
+    entry["rule_sha256"] = "0" * 64  # another rule: no draw fits
+    assert set(heights(curves([broken])[name]["line"])) == {0}
+
+
+def test_the_height_is_a_logarithm() -> None:
+    assert height(Fraction(1), Fraction(1, 9), "INCONCLUSIVE") == 0
+    assert height(Fraction(40), Fraction(1), "INCONCLUSIVE") == TOP - 1  # a PASS can wait
+    assert height(Fraction(1), Fraction(40), "BLOCK") == -TOP
+    assert height(Fraction(1600), Fraction(40), "INCONCLUSIVE") == TOP - 1
+    up, down = height(Fraction(4), Fraction(1), "x"), height(Fraction(1), Fraction(4), "x")
+    assert up == -down == round(TOP * 0.3758)
 
 
 def test_a_made_up_test_reaches_the_marks(data: dict[str, Any]) -> None:
@@ -346,11 +395,14 @@ def test_the_record_keeps_every_pair(tmp_path: Path) -> None:
     (raw / "discovery/baseline.xml").write_text(junit(named))
     drawn = CaseCampaign(rule).draw()[0]
     pair = {
+        "pair": 1,
         "task": tasks[drawn.case],
         "first": "baseline" if drawn.old_first else "candidate",
     }
     sides = {"baseline": {"result": "pass"}, "candidate": {"result": "the row is an error"}}
     (raw / "pairs.jsonl").write_text(json.dumps({**pair, **sides}) + "\n")
+    (raw / "pairs/00001").mkdir(parents=True)
+    (raw / "pairs/00001/candidate.xml").write_text("<e>Request blocked.</e>")
     (raw / "verdict.txt").write_text("VERDICT: ERROR (exit 3)\n")
     (raw.parent / "report.md").write_text("## VERDICT: ERROR (exit 3)\n")
     (raw.parent / "report.exit").write_text("3")
@@ -359,7 +411,9 @@ def test_the_record_keeps_every_pair(tmp_path: Path) -> None:
     (other / "full.xml").write_text(junit({**named, next(iter(named)): "F"}))
     first = tmp_path / job.name / "a1" / "campaign"
     first.mkdir(parents=True)
-    (first / "pairs.jsonl").write_text("{}\n{}\n")
+    good = {"baseline": {"result": "pass"}, "candidate": {"result": "fail"}}
+    rows = [{**pair, **good, "pair": number} for number in (1, 2)]
+    (first / "pairs.jsonl").write_text("".join(json.dumps(row) + "\n" for row in rows))
     events = [
         {"at": 0, "what": "start", "job": job.name, "try": 1},
         {"at": 50, "what": "stopped", "why": "STOP file"},
@@ -379,10 +433,54 @@ def test_the_record_keeps_every_pair(tmp_path: Path) -> None:
     assert found["again"] == [
         {"job": job.name, "try": 1, "why": "interrupted", "pairs": 2, "usd": 0.0}
     ]
+    # The first run and a pair of the second try, two pairs of the first one, and the full run.
+    assert found["lost_tasks"] == {f"deepagents {HAIKU} head": [2 + 2 + 4 + 2, 1, 1, 0]}
     assert found["stops"] == ["STOP file"]
     assert len(found["missing"]) == 154 - 2
     assert len(found["not_started"]) == 70 + 190
     assert replay(campaign, found["tasks"]["deepagents 2"]) == "ERROR"  # a lost first pair
+
+
+def test_a_first_run_that_lost_a_task_counts(tmp_path: Path) -> None:
+    job = Job("campaign", "deepagents", HAIKU, "trim-old", "trim-new", "change", 1)
+    (tmp_path / "log").mkdir()
+    lost = junit({"a": "P", "b": "F", "c": "E", "d": "E"})
+    (tmp_path / "log/first-run-incomplete.xml").write_text(lost)
+    (tmp_path / "campaign").mkdir()
+    sides = {"baseline": {"result": "fail"}, "candidate": {"result": "time limit"}}
+    (tmp_path / "campaign/pairs.jsonl").write_text(json.dumps({"pair": 1, **sides}) + "\n")
+    counted: dict[str, list[int]] = {}
+    tally(job, tmp_path, counted)
+    old, new = (f"deepagents {HAIKU} trim-{version}" for version in ("old", "new"))
+    assert counted == {old: [4 + 1, 2, 0, 0], new: [1, 1, 0, 1]}
+    blocked = lost.replace("<error/>", '<error message="400: Request blocked."/>', 1)
+    (tmp_path / "log/first-run-incomplete.xml").write_text(blocked)
+    tally(job, tmp_path, counted)
+    assert counted == {old: [8 + 2, 4, 1, 0], new: [2, 2, 0, 2]}
+
+
+def test_a_file_that_is_not_whole_is_left_out(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    job = Job("full", "deepagents", HAIKU, "head", "", "", 1)
+    path = tmp_path / FIRST_RUN[0]
+    path.write_text(junit({"a": "P", "b": "F"})[:-20])
+    counted: dict[str, list[int]] = {}
+    tally(job, tmp_path, counted)
+    assert counted == {f"deepagents {HAIKU} head": [0, 0, 0, 0]}
+    assert f"not whole: {path}" in capsys.readouterr().out
+
+
+def test_the_report_names_the_versions_that_lost_tasks() -> None:
+    first = {"a x old": [1200, 2, 1, 1], "a x new": [100, 0, 0, 0]}
+    text = "\n".join(
+        lost_tasks([{"lost_tasks": first}, {"lost_tasks": {"b y old": [50, 0, 0, 0]}}])
+    )
+    assert "| a | x | old | 1,200 | 2 | 1 | 1 |" in text
+    assert "The other versions had 150 runs, and none without a result." in text
+    assert lost_tasks([{"lost_tasks": {"a x new": [100, 0, 0, 0]}}])[-1] == (
+        "All versions had 100 runs, and none without a result."
+    )
 
 
 def test_a_lost_result_is_an_error(tmp_path: Path) -> None:
