@@ -54,11 +54,11 @@ const SwitchPlans = (() => {
   function policy(result, caps, selection) {
     if (result.error || !selection || !caps.includes(selection) ||
         !Number.isSafeInteger(selection) || selection < 1 || selection > (result.affordable ?? result.largest)) return '';
-    // v3.16.0. Only validated numerics are interpolated. Never include uploaded
+    // v3.17.0. Only validated numerics are interpolated. Never include uploaded
     // task IDs, group labels, credentials or commands supplied by users.
     return [
       '- name: Check the selected group',
-      '  uses: ajaysurya1221/agent-reliability-ci@3168df3e8ac63ee61bd729a51c7c7debb6f82767 # v3.16.0',
+      '  uses: ajaysurya1221/agent-reliability-ci@06da03f4775d7fd19e6b01abd3c73eaf99b652ef # v3.17.0',
       '  with:',
       '    mode: check-change',
       '    rule: interval',

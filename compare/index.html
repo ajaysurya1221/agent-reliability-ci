@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-mxL3CTfAOBVe/V+KA8XSMz1FxKyHp9JagSODYjmRO+g='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; base-uri 'none'; form-action 'none'; connect-src 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-iZUw/zn3VrtgfYWyzWqPbv9uUBEOUx8iGUZiUdPnXAY='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; base-uri 'none'; form-action 'none'; connect-src 'none'; object-src 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
 <title>ARCI · Compare agent runs, estimate costs and plan tests</title>
@@ -1372,7 +1372,7 @@ select { text-overflow: ellipsis; }
     <summary>What the forecast assumes</summary>
     <p>Projections assume independent pairs and rounds, equal rates across tasks, stable conditions and no errors.
       Choose the rule and the number of rounds before collecting fresh outcomes.
-      <a href="https://github.com/ajaysurya1221/agent-reliability-ci/blob/v3.16.0/docs/recipes/plan-change.md#plan-for-the-interval-rule"
+      <a href="https://github.com/ajaysurya1221/agent-reliability-ci/blob/v3.17.0/docs/recipes/plan-change.md#plan-for-the-interval-rule"
          target="_blank" rel="noopener noreferrer">Planner assumptions</a></p>
     <p id="plan-grid">The web calculator covers 50, 96, 200 or 500 tasks with 5%, 10% or 20% disagreement,
       drops of 0, 3, 5 or 10 points and targets of 80%, 90% or 95% at the starting limits and rounds.
@@ -1416,7 +1416,7 @@ select { text-overflow: ellipsis; }
       is the smallest maximum it accepts. With 11 rounds, an unchanged agent got ship in only about 22% of
       20,000 simulations with 10% disagreement (seed 25). A plan that ARCI accepts can still be too small to give
       you an answer.
-      <a href="https://github.com/ajaysurya1221/agent-reliability-ci/blob/v3.16.0/src/arci/change_interval.py#L223-L304"
+      <a href="https://github.com/ajaysurya1221/agent-reliability-ci/blob/v3.17.0/src/arci/change_interval.py#L223-L304"
          target="_blank" rel="noopener noreferrer">How ARCI checks this</a></p>
     <p class="pl-note">The example also tests a 3-point drop against a target of 80% for stop.</p>
   </div>
@@ -2874,11 +2874,11 @@ const SwitchPlans = (() => {
   function policy(result, caps, selection) {
     if (result.error || !selection || !caps.includes(selection) ||
         !Number.isSafeInteger(selection) || selection < 1 || selection > (result.affordable ?? result.largest)) return '';
-    // v3.16.0. Only validated numerics are interpolated. Never include uploaded
+    // v3.17.0. Only validated numerics are interpolated. Never include uploaded
     // task IDs, group labels, credentials or commands supplied by users.
     return [
       '- name: Check the selected group',
-      '  uses: ajaysurya1221/agent-reliability-ci@3168df3e8ac63ee61bd729a51c7c7debb6f82767 # v3.16.0',
+      '  uses: ajaysurya1221/agent-reliability-ci@06da03f4775d7fd19e6b01abd3c73eaf99b652ef # v3.17.0',
       '  with:',
       '    mode: check-change',
       '    rule: interval',

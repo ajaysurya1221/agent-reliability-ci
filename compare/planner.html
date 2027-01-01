@@ -72,7 +72,7 @@
     <summary>What the forecast assumes</summary>
     <p>Projections assume independent pairs and rounds, equal rates across tasks, stable conditions and no errors.
       Choose the rule and the number of rounds before collecting fresh outcomes.
-      <a href="https://github.com/ajaysurya1221/agent-reliability-ci/blob/v3.16.0/docs/recipes/plan-change.md#plan-for-the-interval-rule"
+      <a href="https://github.com/ajaysurya1221/agent-reliability-ci/blob/v3.17.0/docs/recipes/plan-change.md#plan-for-the-interval-rule"
          target="_blank" rel="noopener noreferrer">Planner assumptions</a></p>
     <p id="plan-grid">The web calculator covers 50, 96, 200 or 500 tasks with 5%, 10% or 20% disagreement,
       drops of 0, 3, 5 or 10 points and targets of 80%, 90% or 95% at the starting limits and rounds.
@@ -116,7 +116,7 @@
       is the smallest maximum it accepts. With 11 rounds, an unchanged agent got ship in only about 22% of
       20,000 simulations with 10% disagreement (seed 25). A plan that ARCI accepts can still be too small to give
       you an answer.
-      <a href="https://github.com/ajaysurya1221/agent-reliability-ci/blob/v3.16.0/src/arci/change_interval.py#L223-L304"
+      <a href="https://github.com/ajaysurya1221/agent-reliability-ci/blob/v3.17.0/src/arci/change_interval.py#L223-L304"
          target="_blank" rel="noopener noreferrer">How ARCI checks this</a></p>
     <p class="pl-note">The example also tests a 3-point drop against a target of 80% for stop.</p>
   </div>
