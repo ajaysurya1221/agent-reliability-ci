@@ -389,7 +389,7 @@ lost its tasks to blocked requests and to nothing else. After any other stop, a 
 
 ## Added later: two details of mark 5
 
-Added on 1 January 2027 at 13:00 (UTC). Both halves were still running, and nobody had opened a result. A
+Added on 1 January 2027 at 12:54 (UTC). Both halves were still running, and nobody had opened a result. A
 [second program](second_count) counts the test again, and it was written from this plan. That showed two places where
 the plan says too little. In both, `report.py` has done the same since before the first campaign, and that does not
 change:
