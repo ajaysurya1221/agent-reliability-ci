@@ -45,6 +45,7 @@ const findings = [
   ["/research/missing-grades/", "Missing grades could undo 1 win in 9", "We compared 64 public Terminal-Bench 2.0 submissions with each other. In 146 of 1,330 clear wins, the runs without a grade could undo the lead. Without the three submissions with the most gaps, it is 1\u00a0in\u00a015.", "Count of public results", "coverage"],
   [audit, "The same agent can get two different grades", "We took 72 Terminal-Bench submissions and compared two attempts at the same task. In the typical submission (the median), one passed and the other failed in 14.58% of these pairs.", "Working paper", "repeats"],
   ["/case-studies/evaluation-coverage/", "A score rose by 37, but not on the tasks both runs did", "Two OpenHands runs on SWE-bench Verified each solved 371 of the issues that both of them handed in.", "Case study"],
+  ["/research/real-test/", "A smaller model broke 26 of 96 task runs", "An order desk agent moved to a smaller AI model. The old version had passed all 96. See every run on one line, move the limit yourself, and open each failure with its recorded steps.", "One recorded test"],
   ["#small-losses", "A loss close to your limit is hard to see", "The default rule then often runs out of rounds. A newer rule finds more of these losses. We do not recommend it yet.", "Limit of ARCI"],
   ["#service-down", "A broken service can hide a real loss", "If most tasks fail at once, ARCI can say ship for a worse version. It warns you, but it misses most smaller outages.", "Limit of ARCI"]
 ];
@@ -106,7 +107,7 @@ ${header("/research/")}
 <section class="opening" aria-labelledby="opening-title">
 <h2 id="opening-title">39 decisions on a real agent. <span>Not one was wrong.</span></h2>
 ${picture}
-<p class="opening-note"><i class="ring" aria-hidden="true"></i>The other 12 times, ARCI said “can’t tell yet”. In six of them, the new version lost more than our limit. One project, four models: a good sign, not proof. <a href="#real-changes">See the study</a></p>
+<p class="opening-note"><i class="ring" aria-hidden="true"></i>The other 12 times, ARCI said “can’t tell yet”. In at least five of them, the new version lost more than our limit. One project, four models: a good sign, not proof. <a href="#real-changes">See the study</a></p>
 </section>
 ${rules({conditions: more("When does the 1 in 40 hold?", `<p>It holds under conditions that ARCI cannot check for you. Choose the rule, the tasks and the grading first. Use fresh runs that do not affect each other, keep every round in order, and record broken runs as errors. Do not start a test again until it gives the answer you like: each new test adds its own chance of a wrong one.</p>
 <p>The default rule needs more: each task must keep its chance to pass during the whole test, and it must not matter which version runs first. The two rules below allow good and bad minutes. But if nearly everything fails for a while, a real loss can stay hidden with them, too.</p>

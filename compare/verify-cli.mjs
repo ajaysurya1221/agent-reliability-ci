@@ -1,12 +1,13 @@
 // Run after the pinned POSIX environment is installed. Production ships only
 // the local browser UI. The released CLI defines all statistical behaviour.
 import assert from "node:assert/strict";
-import {execFileSync} from "node:child_process";
-import {mkdtempSync, readFileSync, rmdirSync, unlinkSync, writeFileSync} from "node:fs";
+import {execFileSync, spawnSync} from "node:child_process";
+import {mkdtempSync, readFileSync, rmSync, rmdirSync, unlinkSync, writeFileSync} from "node:fs";
 import {tmpdir} from "node:os";
-import {join} from "node:path";
+import {join, resolve} from "node:path";
 import {runInNewContext} from "node:vm";
 import {promptfooFixture} from "./onboarding.mjs";
+import {recordedLines} from "./public-site/home/home.mjs";
 import {plannerCommand, planningRows} from "./public-site/paired-guide.mjs";
 
 const cli = args => execFileSync(".venv/bin/arci", args, {encoding:"utf8", timeout:120000});
@@ -74,3 +75,12 @@ for (const [i, expected] of [demo.old, demo.next].entries()) {
 unlinkSync(source);
 rmdirSync(dir);
 console.log("PASS both downloadable JSONL examples match arci convert byte for byte");
+
+// The home page plays five recorded lines of this example. The command still prints them, and still ends with BLOCK.
+const place = mkdtempSync(join(tmpdir(), "arci-example-"));
+const example = spawnSync(resolve(".venv/bin/arci"), ["check-change", "--example"], {cwd:place, encoding:"utf8", timeout:120000});
+rmSync(place, {recursive:true});
+assert.equal(example.status, 1, example.stderr);
+const said = example.stdout.split("\n");
+assert.deepEqual(recordedLines.filter(line => !said.includes(line)), [], "The recorded example on the home page is out of date");
+console.log("PASS the example on the home page is what arci check-change --example prints");

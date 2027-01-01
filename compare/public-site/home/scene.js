@@ -1,6 +1,6 @@
 // The scale as light. A white beam is where the test is still open. Colour outside it: sea green for ship, coral for stop.
 // Each glass ring is one round. One WebGL2 context paints every picture on the page. No library, no request.
-const Scene = (() => {
+const Scene = (() => { try { // a graphics chip that fails must not take the rest of the page with it
   const cv = document.createElement("canvas"),
     gl = cv.getContext("webgl2", {antialias: false, preserveDrawingBuffer: true, premultipliedAlpha: false});
   if (!gl) return null;
@@ -23,7 +23,7 @@ vec3 shade(vec2 px, out float edge){ vec2 p=px-uO; float f=mix(p.x,p.y,uDown), s
   float cone=1.-smoothstep(.97,1.03,m); c*=1.-vec3(.050,.036,.028)*uG*in_*cone*exp(-d1*.055/wide)*(.6+.4*wide); return min(c,1.); }
 void main(){ vec2 px=vec2(gl_FragCoord.x,uS.y*uD-gl_FragCoord.y)/uD; float e, z; vec3 c=shade(px,e);
   if(e<1.6){ c*=.0; for(int n=0;n<9;n++) c+=shade(px+(vec2(n%3,n/3)-1.)*.34/uD*1.2,z)/9.; }
-  c=mix(vec3(1),c,smoothstep(uEdge.x,uEdge.y,mix(px.x,px.y,uDown))*(uTop>0.?mix(.07,1.,smoothstep(uTop*.5,uTop*1.15,px.y)):1.)); c+=(hash(gl_FragCoord.xy)-.5)*.045*(1.-min(min(c.r,c.g),c.b)); C=vec4(clamp(c,0.,1.),1); }`;
+  c=mix(vec3(1),c,smoothstep(uEdge.x,uEdge.y,mix(px.x,px.y,uDown))*(uTop>0.?mix(.3,1.,smoothstep(0.,uTop*1.6,px.y)):1.)); c+=(hash(gl_FragCoord.xy)-.5)*.045*(1.-min(min(c.r,c.g),c.b)); C=vec4(clamp(c,0.,1.),1); }`;
   const p = gl.createProgram();
   for (const [t, s] of [
     [gl.VERTEX_SHADER, "#version 300 es\nvoid main(){vec2 q=vec2((gl_VertexID<<1)&2,gl_VertexID&2);gl_Position=vec4(q*2.-1.,0,1);}"],
@@ -45,6 +45,7 @@ void main(){ vec2 px=vec2(gl_FragCoord.x,uS.y*uD-gl_FragCoord.y)/uD; float e, z;
       const w = to.clientWidth,
         h = to.clientHeight;
       if (!w || !h) return;
+      if (gl.isContextLost()) return void (to.width = to.width); // the plain colours below show again
       const d = Math.min(1.5, Math.max(1, devicePixelRatio)),
         W = Math.round(w * d),
         H = Math.round(h * d);
@@ -75,4 +76,4 @@ void main(){ vec2 px=vec2(gl_FragCoord.x,uS.y*uD-gl_FragCoord.y)/uD; float e, z;
       to.getContext("2d").drawImage(cv, 0, 0, W, H, 0, 0, W, H);
     },
   };
-})();
+} catch { return null; } })();

@@ -11,6 +11,12 @@ import {checkCalculator, checkPlainCalculator, route as calculator} from "./calc
 import {launchChrome} from "./driver.mjs";
 import {drawnView, views} from "./first-view.mjs";
 import {checkHome, checkOldAddresses, checkPaper, checkStatic} from "./home-checks.mjs";
+import {checkRealTest} from "./real-test-checks.mjs";
+import {route as realTest} from "./real-test/page.mjs";
+import {checkSetup} from "./setup-checks.mjs";
+import {route as setup} from "./setup/page.mjs";
+import {route as trust} from "./trust/page.mjs";
+import {checkTrust} from "./trust-checks.mjs";
 import {checkLayout} from "./layout-checks.mjs";
 import {checkOrder, route as launchOrder} from "./launch-order/checks.mjs";
 import {checkDraws, route as caseDraw} from "./case-draw/checks.mjs";
@@ -32,7 +38,7 @@ const missing = lab + "missing-grades/";
 const security = "/security/";
 const routes = Object.keys(inventory).filter(name => name.endsWith("index.html"))
   .map(name => name.replace("case-studies/terminal-bench/", "case-studies/evaluation-coverage/"))
-  .map(name => "/" + name.replace(/index\.html$/, "")).concat(tool, evidence, lab, audit, deepEval, missing, launchOrder, caseDraw, security);
+  .map(name => "/" + name.replace(/index\.html$/, "")).concat(tool, evidence, lab, audit, deepEval, missing, launchOrder, caseDraw, security, setup, realTest, trust);
 const html = new Map(routes.map(route => [route, readFileSync(join(root, route, "index.html"))]));
 html.set(audit + "index.html", html.get(audit)); // the audit's offline download link
 html.set("/404.html", readFileSync(join(root, "404.html")));
@@ -63,7 +69,7 @@ for (const [type, paths] of [
 ]) {
   for (const url of paths) assets.set(url,{type,bytes:readFileSync(join(root,url))});
 }
-assert.equal(routes.length, 17);
+assert.equal(routes.length, 20);
 assert(html.get("/").length < 220_000, "The home page is too heavy");
 assert.match(assets.get(license).bytes.toString(),/SIL OPEN FONT LICENSE/i);
 // Do this outside the browser: outbound connections (even fetch('/robots.txt'))
@@ -146,6 +152,18 @@ assert.equal(readFileSync(join(root,audit,"pairs.csv"),"utf8").trimEnd().split("
 assert(article.includes("27,197 selected attempts") && article.includes('href="upstream.json"'));
 assert.equal(JSON.parse(readFileSync(join(root,audit,"upstream.json"))).grade_and_timeout_matches,32803);
 assert(readFileSync(join(root,audit,"paper.pdf")).subarray(0,5).equals(Buffer.from("%PDF-")));
+
+// On a phone the links of the header wait behind "Menu".
+async function openMenu(page) {
+  if (await page.evaluate(() => document.querySelector(".more").checkVisibility())) await page.click(".more");
+}
+// Goes to another view of the tool. On a phone the links wait behind "Menu", and the list closes after a tap on one.
+async function choose(page, view) {
+  const shown = () => page.evaluate(view => document.querySelector(`nav [data-view="${view}"]`).checkVisibility(), view), before = await shown();
+  if (!before) await page.click(".more");
+  await page.click(`nav [data-view="${view}"]`);
+  assert.equal(await shown(), before, "The menu stayed open");
+}
 
 async function checkPairedGuide(page) {
   const before = page.network.length;
@@ -353,7 +371,8 @@ async function checkEarly(page, origin) {
     await page.waitFor(ready);
     return () => { held = null; more(); };
   };
-  for (const [route, id, opened] of [["/", "p1", () => document.getElementById("p1").getAttribute("aria-pressed") === "true" && run === 1],
+  for (const [route, id, opened] of [["/", "go", () => document.getElementById("ans").textContent === "Ship it."],
+    [realTest, "p1", () => document.getElementById("p1").getAttribute("aria-pressed") === "true" && run === 1],
     [tool, "importFiles", () => document.getElementById("importer").open]]) {
     const finish = await start(route, () => typeof arciReady === "function" && document.readyState === "loading" && !!document.querySelector("footer"));
     await page.evaluate((id, tool) => (tool ? document.querySelector('[data-action="import"]') : document.getElementById(id)).click(), id, route === tool);
@@ -363,7 +382,7 @@ async function checkEarly(page, origin) {
   const finish = await start("/plan/", () => document.readyState === "loading" && !!document.querySelector("footer"));
   await page.evaluate(() => { document.getElementById("quick-tasks").value = "50"; });
   finish();
-  await page.waitFor(() => document.readyState === "complete" && document.getElementById("quick-go").getAttribute("href").startsWith("/#own=50,"));
+  await page.waitFor(() => document.readyState === "complete" && document.getElementById("quick-go").getAttribute("href").startsWith("/setup/#own=50,"));
   assert.equal(await page.evaluate(() => document.getElementById("quick-tasks").value), "50");
 }
 
@@ -379,10 +398,10 @@ async function checkHandOvers(page, origin) {
   });
   assert.equal(await page.evaluate(() => document.getElementById("quick-games").textContent), "3,300"); // a test with many rounds is played less often
   await page.click("#quick-go");
-  await page.waitFor(() => location.pathname === "/" && document.getElementById("cost")?.textContent.includes("122,000 task runs"));
+  await page.waitFor(() => location.pathname === "/setup/" && document.getElementById("cost")?.textContent.includes("122,000 task runs"));
   assert.deepEqual(await page.evaluate(() => [location.hash, ...["tasks", "rate", "drop", "rounds"].map(id => document.getElementById(id).value)]), ["#own", "2000", "90", "8", "30"]);
   assert.match(await page.evaluate(() => document.getElementById("cmd").textContent), /--margin 2\/25 --max-rounds 30/);
-  // A reload of the home page keeps them.
+  // A reload of the page keeps them.
   await page.goto("about:blank");
   await page.evaluate(() => history.back());
   await page.waitFor(() => document.getElementById("cost")?.textContent.includes("122,000 task runs"));
@@ -392,9 +411,9 @@ async function checkHandOvers(page, origin) {
   // Back on the Plan page, the numbers are still there.
   await page.evaluate(() => history.back());
   await page.waitFor(() => location.pathname === "/plan/" && document.getElementById("quick-tasks")?.value === "2000");
-  assert.deepEqual(await page.evaluate(() => [...["rate", "limit", "loss", "rounds"].map(id => document.getElementById("quick-" + id).value), document.getElementById("quick-go").getAttribute("href")]), ["90", "8", "18", "30", "/#own=2000,90,8,30"]);
+  assert.deepEqual(await page.evaluate(() => [...["rate", "limit", "loss", "rounds"].map(id => document.getElementById("quick-" + id).value), document.getElementById("quick-go").getAttribute("href")]), ["90", "8", "18", "30", "/setup/#own=2000,90,8,30"]);
   await page.evaluate(() => document.getElementById("quick-go").click());
-  await page.waitFor(() => location.pathname === "/" && document.getElementById("cost")?.textContent.includes("122,000 task runs"));
+  await page.waitFor(() => location.pathname === "/setup/" && document.getElementById("cost")?.textContent.includes("122,000 task runs"));
   const inPlace = id => page.waitFor(id => { // the page may still be on its way there
     const {top} = document.getElementById(id).getBoundingClientRect();
     return top >= 0 && top < innerHeight / 3;
@@ -421,20 +440,24 @@ async function checkHandOvers(page, origin) {
     await page.evaluate(() => { scrollTo({top:document.body.scrollHeight, behavior:"instant"}); document.querySelector(".foot .up").click(); });
     await page.waitFor(() => scrollY === 0);
   }
-  await page.goto(origin + "/");
-  await page.evaluate(() => document.querySelector('a[href="#not-a-developer"]').click()); // the link can stand on two lines
-  await page.waitFor(() => document.getElementById("not-a-developer").open);
-  await inPlace("not-a-developer");
+  await page.goto(origin + "/setup/");
+  await page.evaluate(() => document.querySelector('a[href="/#not-a-developer"]').click()); // the link can stand on two lines
+  await page.waitFor(() => location.pathname === "/" && document.readyState === "complete");
+  await page.waitFor(() => { // the last part of the page cannot always reach the top of the window
+    const {top, bottom} = document.getElementById("not-a-developer").getBoundingClientRect();
+    return top >= 0 && (bottom <= innerHeight + 2 || top < innerHeight / 3); // on a phone it is taller than the window
+  });
   for (const [path, button, title, words] of [["/compare/", "#invPlan", "#rk-title", /^Recheck 3 of 89 tasks$/], ["/switch/", "#planWorkflow", "#plan-workflow h2", /^Test one group from Switch$/]]) {
     await page.goto(origin + path);
     await page.click(button);
     await page.waitFor(() => location.pathname === "/plan/");
-    const shown = await page.evaluate(title => {
-      const found = document.querySelector(title), {top} = found.getBoundingClientRect();
-      return {words:found.textContent, focus:document.activeElement === found, inside:top >= 0 && top < innerHeight / 2};
-    }, title);
+    await page.waitFor(title => { // the page glides there
+      const {top} = document.querySelector(title).getBoundingClientRect();
+      return top >= 0 && top < innerHeight / 2;
+    }, {args:[title]});
+    const shown = await page.evaluate(title => ({words:document.querySelector(title).textContent, focus:document.activeElement === document.querySelector(title)}), title);
     assert.match(shown.words, words);
-    assert(shown.focus && shown.inside, path + " " + JSON.stringify(shown));
+    assert(shown.focus, path + " " + JSON.stringify(shown));
   }
 }
 
@@ -454,7 +477,7 @@ async function checkOpening(page, origin) {
         field.value = tasks;
         field.dispatchEvent(new Event("input", {bubbles:true}));
       }, tasks);
-      await page.waitFor(tasks => document.getElementById("quick-go").getAttribute("href").startsWith("/#own=" + tasks + ","), {args:[tasks]});
+      await page.waitFor(tasks => document.getElementById("quick-go").getAttribute("href").startsWith("/setup/#own=" + tasks + ","), {args:[tasks]});
       const now = await drawnView(page, route);
       assert.equal(now[".quick-out"].inside === wanted[".quick-out"].inside, same, "Run first-view.mjs --write: the forecast has changed");
     }
@@ -537,7 +560,11 @@ async function checkFields(page, origin) {
   // The older planner: an example with its answer at once. Typing never moves the field.
   const place = () => page.evaluate(() => document.getElementById("plan-differ").getBoundingClientRect().top);
   assert(await page.evaluate(() => document.getElementById("plan-forecast").checkVisibility() && document.getElementById("plan-command").textContent.startsWith("arci plan change")));
-  await page.evaluate(() => document.getElementById("plan-differ").focus());
+  await page.evaluate(() => {
+    const field = document.getElementById("plan-differ");
+    field.scrollIntoView({block:"center", behavior:"instant"}); // a page that glides there would still be moving
+    field.focus({preventScroll:true});
+  });
   const before = await place();
   await enter({"#plan-differ":"200"});
   assert.deepEqual((await marked()).map(([id, shown]) => [id, shown]), [["plan-differ", true]]);
@@ -582,14 +609,14 @@ async function checkManualResults(page, origin) {
   await checkLeaving(page);
   await enter("trials","10");
   await enter("newPass","7");
-  await page.click('nav [data-view="plan"]');
+  await choose(page, "plan");
   await checkLeaving(page,true);
   // The example stays on Compare while typed rates wait on Switch. No link there may drop them.
-  await page.click('nav [data-view="overview"]');
+  await choose(page, "overview");
   await checkLeaving(page,true);
   assert.deepEqual(await page.evaluate(() => [...document.querySelectorAll("#main a[href]")]
     .filter(a => a.checkVisibility() && a.target !== "_blank" && !a.dataset.view && a.getAttribute("href")[0] !== "#").map(a => a.textContent)), []);
-  await page.click('nav [data-view="switch"]');
+  await choose(page, "switch");
   await enter("trials","");
   await enter("newPass","");
   await checkLeaving(page);
@@ -666,7 +693,7 @@ async function compare(page, visited, innerWidth) {
   // Walk the in-app links with a private session open. Public metadata must
   // match direct visits, and loading a new document would lose the session.
   for (const [view, route] of [["switch","/switch/"], ["plan","/plan/"], ["overview",tool]]) {
-    await page.click("nav a[data-view=" + view + "]");
+    await choose(page, view);
     assert.deepEqual(await page.evaluate(() => [
       location.pathname + location.search + location.hash,
       document.querySelector("nav [aria-current=page]")?.dataset.view,
@@ -687,7 +714,7 @@ async function compare(page, visited, innerWidth) {
     document.querySelectorAll("#map .tile").length === 89), "Clearing an import should restore the example");
   await checkAnswer(page);
   // Switch needs single tasks. Going back to it with scores open shows Compare under its own address.
-  await page.click('nav [data-view="switch"]');
+  await choose(page, "switch");
   assert.equal(await page.evaluate(openFiles, vector("scores").files), "");
   await page.evaluate(() => history.back());
   await page.waitFor(() => location.pathname === "/compare/" && !document.getElementById("opinion").hidden);
@@ -698,6 +725,7 @@ async function compare(page, visited, innerWidth) {
 // backgrounded source document does not throttle the rest of the suite.
 async function checkResearchNavigation(page, origin) {
   await page.goto(origin + tool);
+  await openMenu(page);
   await Promise.all([page.waitForEvent("Page.loadEventFired", null, 5000),page.click(researchLink)]);
   assert.equal(await page.evaluate(() => location.href), origin + lab);
 
@@ -714,6 +742,7 @@ async function checkResearchNavigation(page, origin) {
     await document.getElementById("openFile").onclick();
   }, decision);
   await checkLeaving(page,true);
+  await openMenu(page);
   const [opened] = await Promise.all([
     page.waitForEvent("Page.windowOpen", null, 5000), page.click(researchLink)
   ]);
@@ -1141,7 +1170,8 @@ try {
       const github = "https://github.com/ajaysurya1221/agent-reliability-ci";
       assert.deepEqual(await page.evaluate(() => [[...document.querySelectorAll("header nav ul")].map(menu => [...menu.querySelectorAll("a")].map(a => [a.textContent, a.getAttribute("href")])),
         document.querySelector("header .brand").getAttribute("href"), getComputedStyle(document.querySelector("h1")).fontFamily.split(",")[0]]),
-      [[[["Set up a test",route === "/" ? "#setup" : "/#setup"], ["Compare",tool], ["Switch","/switch/"], ["Plan","/plan/"], ["Research",lab], ["GitHub",github]]], "/", '"Red Hat Display"']);
+      [[[tool,"/switch/","/plan/"].includes(route) ? [["Evidence",lab], ["Compare",tool], ["Switch","/switch/"], ["Plan","/plan/"], ["GitHub",github]] :
+        [["How it works",route === "/" ? "#how" : "/#how"], ["Evidence",lab], ["Compare results",tool], ["GitHub",github]]], "/", '"Red Hat Display"']);
       if ([tool,"/switch/","/plan/"].includes(route)) {
         await checkLeaving(page);
         // Each tool describes itself to a search engine, as a part of the site.
@@ -1155,6 +1185,9 @@ try {
         await checkHome(page, origin, width);
         await check(route, width);
       }
+      if (route === setup) await checkSetup(page, origin, width);
+      if (route === realTest) await checkRealTest(page, origin, width);
+      if (route === trust) await checkTrust(page, origin, width);
       if (route === study) {
         assert(await page.evaluate(source => {
           const article = document.querySelector("article");
@@ -1262,7 +1295,7 @@ try {
     console.log("Verified " + routes.length + " public routes, Compare and evidence controls at " + width + "px");
   }
   await checkOldAddresses(page,origin,on => { oldRedirect = on; });
-  await checkStatic(page,origin,audit,lab,launchOrder,caseDraw);
+  await checkStatic(page,origin,audit,lab,launchOrder,caseDraw,tool);
   await checkPlainCalculator(page,origin);
   // A downloaded review bundle resolves paper and data links locally, with no server.
   const offline = pathToFileURL(join(root,audit,"index.html")).href;

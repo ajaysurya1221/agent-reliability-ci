@@ -32,16 +32,18 @@ test("old links to the tool leave the home page before it is drawn and its own l
   }
   for (const name of ["memo","review","written","replay","quick","experiment","landing","cov-detail"]) assert.equal(open(name), "/compare/?#" + name);
   for (const [name, url] of [["overview","/compare/?"], ["compare","/compare/?"], ["switch","/switch/"], ["switch-example","/switch/"], ["plan","/plan/"]]) assert.equal(open(name), url);
+  for (const [name, url] of [["own","/setup/#own"], ["own=20,95,10,20","/setup/#own=20,95,10,20"], ["answers","/setup/#answers"], ["try","/setup/#try"], ["broke","/research/real-test/#broke"],
+    ["real-test","/research/real-test/#broke"], ["tested","/trust/#tested"], ["saved","/compare/?"]]) assert.equal(open(name), url);
   assert.equal(open(""), "js");
   // A browser that remembers the old redirect from /compare/ lands here. It wanted the tool.
   assert.equal(open("", 1), "/compare/?");
   assert.equal(open("memo", 1), "/compare/?#memo");
   assert.equal(open("how", 1), "js");
-  for (const name of ["run","broke","setup","how","real-test","guides","try","main","constructor","switchboard","//example.com"]) assert.equal(open(name), "js");
+  for (const name of ["run","setup","how","proof","limits","luck","decide","approve","not-a-developer","guides","owner","main","constructor","switchboard","//example.com"]) assert.equal(open(name), "js");
 });
 
 test("every page can reach every other page, and tools protect the links that leave them", () => {
-  const paths = ["/","/compare/","/switch/","/plan/","/plan/calculator/","/research/","/research/random-launch-order/","/research/missing-grades/","/research/agent-evaluation-audit/","/case-studies/evaluation-coverage/",
+  const paths = ["/","/setup/","/trust/","/compare/","/switch/","/plan/","/plan/calculator/","/research/","/research/random-launch-order/","/research/missing-grades/","/research/agent-evaluation-audit/","/case-studies/evaluation-coverage/",
     "/guides/ai-agent-regression-testing/","/guides/compare-llm-evals/","/guides/compare-deepeval-results/","/guides/llm-switching-costs/"];
   // The simulation study is a note for researchers. The research page links to it, the footer does not.
   const note = "/evidence/low-disagreement/";
@@ -50,9 +52,10 @@ test("every page can reach every other page, and tools protect the links that le
     for (const target of paths) assert(footer(path).includes(`href="${target}"`), path + " → " + target);
     assert(!footer(path).includes(`href="${note}"`), path);
     const names = [...header(path).matchAll(/<li><a [^>]*>([^<]+)</g)].map(match => match[1]);
-    assert.deepEqual(names, ["Set up a test","Compare","Switch","Plan","Research","GitHub"]);
-    const links = [...(header(path) + footer(path)).matchAll(/<a ([^>]*)>/g)].map(match => match[1]).filter(link => !/target=|mailto:|href="#/.test(link));
     const tool = ["/compare/","/switch/","/plan/"].includes(path);
+    assert.deepEqual(names, tool ? ["Evidence","Compare","Switch","Plan","GitHub"] : ["How it works","Evidence","Compare results","GitHub"]);
+    assert(header(path).includes('href="/setup/"'), path);
+    const links = [...(header(path) + footer(path)).matchAll(/<a ([^>]*)>/g)].map(match => match[1]).filter(link => !/target=|mailto:|href="#/.test(link));
     for (const link of links) assert.equal(/data-view=|data-leaves/.test(link), tool, link);
   }
   // The one address is the name of the SVG format, which no browser loads.
