@@ -24,7 +24,7 @@ test("CI requires an explicit listed cap, suppresses unaffordable choices and on
   }
   assert.equal(policy(plan({...example, block: "bad"}), caps, 10), "");
   const step = policy(priced, caps, 10);
-  assert.match(step, /agent-reliability-ci@[0-9a-f]{40} # v3\.16\.0\n/);
+  assert.match(step, /agent-reliability-ci@[0-9a-f]{40} # v3\.17\.0\n/);
   for (const term of ["max-rounds: '10'", "block-above: '1\/100'", "pass-below: '1\/50'",
     "allow-inconclusive: 'false'", "redact-task-ids: 'true'", "upload-evidence: 'false'"]) {
     assert.ok(step.includes(term));
