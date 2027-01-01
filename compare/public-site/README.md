@@ -8,11 +8,14 @@ node compare/public-site/browser-checks.mjs "$OUTPUT"
 ```
 
 The first command emits the complete static site. Two builds are byte-identical. The second
-serves the seventeen pages on loopback, blocks outside requests and tests six viewport widths
+serves the twenty pages on loopback, blocks outside requests and tests six viewport widths
 from 320 to 1440 px with a disposable Chrome profile. Then [layout-checks.mjs](layout-checks.mjs) looks
 at every page and every recorded failure at fourteen window sizes for text that overlaps, is covered or
 is cut off. It takes about two and a half minutes. The browser
 driver comes from the same pinned Git history as the Compare tests. The Linux CI job runs both.
+[browser-checks.mjs](browser-checks.mjs) calls the checks of the single pages: [home-checks.mjs](home-checks.mjs) and
+[home-parts-checks.mjs](home-parts-checks.mjs), [setup-checks.mjs](setup-checks.mjs),
+[real-test-checks.mjs](real-test-checks.mjs) and [trust-checks.mjs](trust-checks.mjs).
 
 ## What is where
 
@@ -20,6 +23,9 @@ driver comes from the same pinned Git history as the Compare tests. The Linux CI
 |---|---|
 | Every page: font, colours, header, footer | [shell.mjs](shell.mjs), [theme.css](theme.css) |
 | Home page `/` | [home/](home/) |
+| Set up a test `/setup/` | [setup/](setup/) |
+| One recorded test `/research/real-test/` | [real-test/](real-test/) |
+| How far to trust ARCI `/trust/` | [trust/](trust/) |
 | Tool at `/compare/`, `/switch/`, `/plan/` | [tool.mjs](tool.mjs), [tool.css](tool.css), [quick-plan.js](quick-plan.js), `templates/compare.html` |
 | Guides, case study, 404 | [article.css](article.css), [prose.css](prose.css), `templates/` |
 | Research, the audit and the missing grades | [research.mjs](research.mjs), [audit.mjs](audit.mjs) and their styles, [missing.mjs](missing.mjs) |
@@ -45,22 +51,30 @@ server for anything, and there are no analytics.
 
 ## Home page
 
-[record.mjs](home/record.mjs) reads the recorded tests from
-[examples/outcomes/order-desk](../../examples/outcomes/order-desk/) and the tool calls of the 26 failures
-from [docs/results/order-desk-study](../../docs/results/order-desk-study/). It stops the build if a number
-in the copy and the recording disagree. [rule.js](home/rule.js) is ARCI's default rule in the browser: the
-page draws the line, answers for other limits and forecasts a test of your size with it.
-[scene.js](home/scene.js) paints the light with WebGL and the page falls back to CSS gradients.
+The page is for people who have never heard of an AI eval. One round of tasks is called an “exam” there, and the words
+“points”, “rounds” and “runs” belong to the other pages. The first picture is a made-up test that runs in the browser:
+[exam.js](home/exam.js) makes up the results of both versions, and [rule.js](home/rule.js), ARCI's default rule, decides.
+We picked the first example, and the page says so. [page.js](home/page.js) draws the line and
+[scene.js](home/scene.js) paints the light with WebGL. Without WebGL, the page falls back to plain gradients.
 
-[proof.mjs](home/proof.mjs) draws the proof right after the first view: 51 dots, one for each comparison whose real
-loss was measured, 100 dots for a single run of each version beside 100 for ARCI, and the two bars of the live test.
-Their places and numbers come from [TABLES.md](../../bench/decafclaw_history/results/TABLES.md) and the
+Below the first picture, each part has its own script: [sheet.js](home/sheet.js) for the made-up shop, [strip.js](home/strip.js)
+for 100 pairs of real exams, [decide.js](home/decide.js) for the five changes that a visitor decides, [field.js](home/field.js)
+for the 51 dots and [finale.js](home/finale.js) for the recorded output in [example.txt](home/example.txt).
+[study.mjs](home/study.mjs) counts all real exams from the published result files, and [cases.mjs](home/cases.mjs) holds
+the words about the five changes. We picked these five and the first 100 pairs, and the page says so.
+
+[proof.mjs](home/proof.mjs) draws the 51 dots, one for each comparison whose real loss was measured. It also counts the 24
+in 100 and the wrong answers of the live test for the page about trust. The places and numbers come from
+[TABLES.md](../../bench/decafclaw_history/results/TABLES.md) and the
 [record of the live test](../../bench/random_order/live/README.md). The build stops when a sentence on the
 page no longer fits those files. The 51 answers came from ARCI's default rule and the live test from Random Launch
 Order, so never put a number of one beside a promise of the other.
 
+Until January 2027, the home page also held the recorded test, the form for your own test and the six things that can go
+wrong. They have [pages of their own](#set-up-a-test-the-recorded-test-and-trust) now.
+
 The finished first view is part of the page, so it reads the same without JavaScript. After a change to
-the page, its scripts or the recording, write it again:
+the page or its scripts, write it again:
 
 ```sh
 node compare/public-site/home/still.mjs --write
@@ -73,8 +87,29 @@ The Compare tool lived at `/` until December 2026. A small script in the head se
 links, such as `/#memo` and `/#replay`, to the new address before anything is drawn. Until then
 `/compare/` answered with a permanent redirect to `/`, and a browser may repeat that from memory. So
 the script sends people to `/compare/?`, which the browser asks for afresh, and treats a visit to
-`/` that came through a redirect as a visit to the tool. Keep that list and the matching checks in
+`/` that came through a redirect as a visit to the tool. The same script leads the old addresses of the
+parts that moved, such as `/#own`, to their new pages. Keep that list and the matching checks in
 [home-checks.mjs](home-checks.mjs).
+
+## Set up a test, the recorded test and trust
+
+The page to [set up a test](setup/) builds the command and forecasts a test of your size with the same
+[rule.js](home/rule.js). The [recorded test](real-test/) shows one test run by run. [record.mjs](real-test/record.mjs) reads
+it from [examples/outcomes/order-desk](../../examples/outcomes/order-desk/) and the tool calls of the 26 failures
+from [docs/results/order-desk-study](../../docs/results/order-desk-study/). It stops the build if a number
+in the copy and the recording disagree.
+
+Both pages hold what their scripts write and draw first, in `setup/still.json` and `real-test/still.json`. So they read the
+same, and are as high, without JavaScript. Write both files again after a change to the `page.html` or `page.js` of either
+page, to rule.js or to the recording:
+
+```sh
+node compare/public-site/setup/still.mjs --write
+```
+
+The page about [trust](trust/) lists what has to be true for the promise of 1 in 40. Its [page module](trust/page.mjs) stops
+the build if the guide, the statistics or the study no longer say what the page says. The button below the 100 dots draws
+single exams from the recordings behind the 24 in 100. They are in the page, and nothing is stored or sent.
 
 ## The tool
 
@@ -85,8 +120,8 @@ script hash before pinning the new one. Leaving the tools clears local results. 
 comparison, an imported decision or a manual Switch result is in memory, each link marked
 `data-leaves` opens a new tab. Exporting a summary keeps the session.
 
-The home page and the three tools are on the screen before their script at the end of the page has arrived. A small script
-in the head (`early` in [shell.mjs](shell.mjs)) remembers the last button that was clicked until then, and `arciReady()`
+The home page, the three pages above and the three tools are on the screen before their script at the end of the page has
+arrived. A small script in the head (`early` in [shell.mjs](shell.mjs)) remembers the last button that was clicked until then, and `arciReady()`
 at the end of the page's script repeats that click.
 
 Switch and Plan open on a finished example. [first-view.json](first-view.json) holds that answer as the script draws it,
@@ -199,8 +234,8 @@ download paths from that local file.
 ## Link previews and the icon
 
 `node compare/public-site/card.mjs --write home` draws `compare/social-card.png`, which `/`,
-the tools and the guides use. It is the first screen of the built home page. The other names are `icon`, `touch`, `selection`, `research`, `audit`, `coverage`,
-`deepeval`, `calculator`, `missing` and `order`. The drawings read the same checked sources as the pages. Inspect each
+the tools and the guides use. It is the picture of the recorded test under the question of the home page. The other names are `icon`, `touch`, `selection`, `research`, `audit`, `coverage`,
+`deepeval`, `calculator`, `missing`, `order` and `cases`. The drawings read the same checked sources as the pages. Inspect each
 1200 × 630 result for legibility and overlap before committing it. Font rasterization varies by
 platform.
 

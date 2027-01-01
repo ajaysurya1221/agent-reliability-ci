@@ -16,13 +16,17 @@ export const hash = value => createHash("sha256").update(value).digest("base64")
 export const early = `
 var arciReady = (function () {
   var last;
-  function note(e) { last = e.target.closest('button'); }
+  function note(e) { last = e.target.closest('button:not([popovertarget])'); }
   addEventListener('click', note, true);
   return function () {
     removeEventListener('click', note, true);
     if (last && last.isConnected) last.click();
   };
 })();
+addEventListener('click', function (e) {
+  var menu = document.getElementById('menu');
+  if (e.target.closest('#menu a') && menu.hidePopover) menu.hidePopover();
+});
 `;
 export const origin = "https://arcievals.com";
 export const github = "https://github.com/ajaysurya1221/agent-reliability-ci";
@@ -49,16 +53,23 @@ const views = {"/compare/":["Compare","overview"], "/switch/":["Switch","switch"
 const link = (href, text, tools, extra = "") => `<a href="${href}"` +
   (!tools ? "" : views[href] ? ` data-view="${views[href][1]}"` : " data-leaves") + extra + `>${text}</a>`;
 
+// On a phone the links wait behind a button. The list is a popover, which needs no script, and a browser that does not
+// know popovers shows the links below the logo. The small script above closes it after a tap, for links within the page.
 export function header(path) {
   const tools = Object.hasOwn(views, path);
-  const items = [[path === "/" ? "#setup" : "/#setup", "Set up a test"], ...Object.entries(views).map(([href, [text]]) => [href, text]), ["/research/", "Research"], [github, "GitHub"]];
-  const here = /^\/(research|evidence|case-studies)\//.test(path) ? "/research/" : path.startsWith("/plan/") ? "/plan/" : path;
-  return `<header class="top inner">
+  const items = [...(tools ? [] : [[path === "/" ? "#how" : "/#how", "How it works"]]), ["/research/", "Evidence"],
+    ...(tools ? Object.entries(views).map(([href, [text]]) => [href, text]) : [["/compare/", "Compare results"]]), [github, "GitHub"]];
+  const here = /^\/(research|evidence|case-studies|trust)\//.test(path) ? "/research/" : path.startsWith("/plan/") ? "/plan/" : path;
+  const current = href => href === here ? ` aria-current="${href === path ? "page" : "location"}"` : "";
+  return `<header class="top inner" id="top">
   ${link("/", logo, tools, ' class="brand"')}
-  <nav aria-label="Main"><ul>
-    ${items.map(([href, text]) => "<li>" + link(href, text, tools,
-      href === here ? ` aria-current="${href === path ? "page" : "location"}"` : "") + "</li>").join("\n    ")}
-  </ul></nav>
+  <nav aria-label="Main">
+    <ul id="menu" popover>
+    ${items.map(([href, text]) => "<li>" + link(href, text, tools, current(href)) + "</li>").join("\n    ")}
+    </ul>
+    ${link("/setup/", "Set up a test", tools, ' class="pill"' + current("/setup/"))}
+    <button type="button" class="more" popovertarget="menu">Menu</button>
+  </nav>
 </header>`;
 }
 
@@ -70,12 +81,12 @@ const columns = [
     ["/guides/llm-switching-costs/", "What switching models costs"]
   ]],
   ["Tools", [
-    ["/#setup", "Set up a test"], ["/compare/", "Compare my results"], ["/switch/", "Switch models"], ["/plan/", "Plan a test"],
+    ["/setup/", "Set up a test"], ["/compare/", "Compare my results"], ["/switch/", "Switch models"], ["/plan/", "Plan a test"],
     ["/plan/calculator/", "How many eval runs?"]
   ]],
   ["Research", [
     ["/research/", "All research"],
-    ["/research/#real-changes", "Is ARCI’s answer right?"],
+    ["/trust/", "How far can you trust ARCI?"],
     ["/research/random-launch-order/", "When a bad minute hits one version"],
     ["/research/random-case-draw/", "Fewer runs: one task at a time"],
     ["/research/missing-grades/", "When missing grades undo a win"],
@@ -99,4 +110,47 @@ ${columns.map(([title, links]) => `  <div${title === "Guides" ? ' id="guides"' :
   </ul></div>`).join("\n")}
   <a class="up" href="#top">Back to top</a>
 </footer>`;
+}
+
+// A page with its own text, style and script, inside the shared frame.
+export function page({route, title, description, main, css, script = ""}) {
+  const first = "\ndocument.documentElement.className = 'js';\n" + early.trimStart();
+  // The script goes out without the lines that hold just a note, and without indents.
+  const own = script && "\n" + script.replace(/^\s*\/\/.*\n/gm, "").replace(/\n\s+/g, "\n");
+  const scripts = script ? [first, own] : [];
+  const policy = `default-src 'none'; ${script ? `script-src ${scripts.map(one => `'sha256-${hash(one)}'`).join(" ")}; ` : ""}style-src 'unsafe-inline'; img-src 'self' data:; font-src data:; base-uri 'none'; form-action 'none'; connect-src 'none'; object-src 'none'`;
+  const light = css.replace(/\/\*[\s\S]*?\*\//g, "").replace(/\n\s+/g, "\n");
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="${policy}">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>${title}</title>
+<meta name="description" content="${description}">
+<link rel="canonical" href="${origin + route}">
+<link rel="icon" href="/favicon.png">
+<meta property="og:url" content="${origin + route}">
+<meta property="og:title" content="${title}">
+<meta property="og:description" content="${description}">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ARCI">
+<meta property="og:image" content="${origin}/social-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+${script ? `<script>${first}</script>\n` : ""}<style>
+${theme}${light}</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the page</a>
+${header(route)}
+<main id="main">
+${main.replace(/\n +(?=<)/g, "\n").trim()}
+</main>
+${footer(route)}
+${script ? `<script>${own}</script>\n` : ""}</body>
+</html>
+`;
 }

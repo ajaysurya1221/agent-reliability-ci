@@ -1,0 +1,32 @@
+<p class="sr" id="news" role="status"></p>
+<div class="hero" id="run">
+  <div class="say">
+    <p class="kind"><a href="/research/">Research</a></p>
+    <h1>One real test, run by run</h1>
+    <p>We moved an agent that handles orders to a smaller AI model. Both versions did the same tasks, and ARCI counted what broke. <span class="act">Change the limit and watch the answer change.</span></p>
+    <noscript><p>Without JavaScript you see the first test with our limit of 10 points.</p></noscript>
+    <ul class="key" id="key"><li><svg viewBox="0 0 26 18" aria-hidden="true"><circle cx="13" cy="9" r="4.6"/></svg><span>Old version passed, new one failed.<span class="act"> Select a dot to see the task.</span></span></li><li><svg viewBox="0 0 26 18" aria-hidden="true"><path d="M3 2a12 12 0 0 1 0 14M11 2a14 14 0 0 1 0 14M19 2a16 16 0 0 1 0 14"/></svg><span>In our example, one round is 96 runs on each version.</span></li></ul>
+  </div>
+  <div class="stage" id="stage" data-drawn=""><canvas id="light" aria-hidden="true"></canvas>
+    <svg id="fan" role="img" aria-label="The line of evidence. After 96 task runs on each version it has crossed the lower border: stop."></svg>
+    <div class="tip" id="tip" hidden></div></div>
+  <div class="dock" id="dock">
+    <div><p class="lab">A real run on made-up orders</p>
+      <div class="pick" role="group" aria-label="Which recording"><button type="button" id="p0" aria-pressed="true">First test</button><button type="button" id="p1" aria-pressed="false">Follow-up</button></div>
+      <p class="keeps" data-most="An order desk agent moved from Gemma 12B to a smaller AI model, Qwen 4B. Each did 24 tasks four times: once as usual, three times with a fault we added. One wrong tool call ended a task. Read the study"><span><span id="about"></span> <a href="https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/results/order-desk-study.md">Read the study</a></span></p></div>
+    <div><label class="lab" for="limit">Accept a drop of at most <span id="lv">10</span> points</label>
+      <input type="range" id="limit" min="2" max="30" value="10">
+      <p class="keeps" data-most="Move it and watch the answer. In a real test you choose it before you start. We chose 10."><span id="lnote"></span></p></div>
+    <div class="ans" id="ans" data-a="stop"><p class="lab eg">Our example</p><p class="big keeps" data-most="Ship. It is not worse by more than you accept."><span id="big"></span></p><p class="keeps" data-most="The old version passed all 480 task runs, the new one 428 (89.2%): a drop of 10.8 points. That is too close to 10 to settle in five rounds." data-or="With a limit of 23 points, ARCI would have said stop after round 5. The old version passed all 480 task runs, the new one 428 (89.2%)."><span id="why"></span></p></div>
+  </div>
+</div>
+
+<section class="night" id="broke">
+  <div class="hd"><h2>What broke in the first test</h2><p class="lead">In 26 of 96 pairs of runs, the old version passed and the new one failed. <span class="act">Pick one to see the recorded steps.</span> They come from the full recording of our study. For your own agent, <code>check-change</code> reports the losses task by task, not the steps inside them.</p></div>
+  <div class="dots" id="dots" role="group" aria-label="The 26 failures. The arrow keys move through them."></div>
+  <div class="step"><button type="button" id="prev" aria-label="Previous failure"><svg viewBox="0 0 16 16"><path d="M10 2 4 8l6 6"/></svg></button><button type="button" id="next" aria-label="Next failure"><svg viewBox="0 0 16 16"><path d="m6 2 6 6-6 6"/></svg></button><span id="count"></span></div>
+  <p class="reason" id="reason"></p>
+  <div class="fork"><div><p class="ask" id="ask"></p><p class="cond" id="cond"></p></div>
+    <div class="split" aria-hidden="true"><svg viewBox="0 0 120 100" preserveAspectRatio="none"><defs><linearGradient id="gu"><stop stop-color="#fff"/><stop offset="1" stop-color="#5fe0c4"/></linearGradient></defs><path stroke="url(#gu)" vector-effect="non-scaling-stroke" d="M10 100C74 100 46 0 121 0"/></svg><svg viewBox="0 0 120 100" preserveAspectRatio="none"><defs><linearGradient id="gd"><stop stop-color="#fff"/><stop offset="1" stop-color="#ff857b"/></linearGradient></defs><path stroke="url(#gd)" vector-effect="non-scaling-stroke" d="M10 0C74 0 46 100 121 100"/></svg></div>
+    <div class="runs"><div><h3>Old version <span id="ot"></span></h3><ol id="ol"></ol></div><div><h3>New version <span id="nt"></span></h3><ol id="nl"></ol></div></div></div>
+</section>

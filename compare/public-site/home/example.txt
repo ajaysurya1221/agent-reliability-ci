@@ -1,0 +1,31 @@
+arci check-change plan: 20 tasks, 20 rounds, at most 41 launches including discovery.
+Cluster: none. PASS threshold 40. BLOCK threshold 40.
+Earliest PASS: round 1.
+Earliest BLOCK: round 1.
+PASS with all ties (both pass): round 4.
+arci check-change verdict
+VERDICT: BLOCK (exit 1)
+This covers the 20 tasks you gave. Behaviour that no task tests is not covered.
+Mean loss exceeds the registered margin 1/10.
+Rule SHA-256: 68fe7d34f9310225d2306ea4779204fdb4f0ab809e92a5ccb7b3cfc6a6909ef3
+Cluster: none. PASS threshold 40. BLOCK threshold 40.
+Evaluated through round 1 of 20. Crossings include earlier complete round ends.
+Main PASS: wealth 1.05430e-02, crossed False.
+Main BLOCK: wealth 5.19110e+01, crossed True.
+Old version passed 18 of 20 task runs. New version passed 4 of 20.
+No task lost at least two rounds and more rounds than it won. The candidate results of each round show what failed.
+Launch record (discovery excluded from scoring):
+  discovery/baseline: success (exit 0)
+  round-001/baseline: success (exit 0)
+  round-001/candidate: success (exit 0)
+Absolute passes: baseline 18, candidate 4.
+Tasks that got worse on their own (checked across all 20 tasks, false discovery rate at most 1 in 40):
+  None flagged.
+One task alone needs at least 13 losses and no win to be flagged among 20 tasks; 1 round was evaluated, so no task could have been flagged in this run.
+This is a warning and does not change the verdict. An empty list is not evidence that no task got worse.
+Budget summary: {"admission_estimates_usd": [], "caps": {}, "cost_usd": null, "elapsed_minutes": "50033999/10000000000", "launches": 3, "reasons": []}
+Conditions for the campaign bound:
+Fix the rule, tasks, inputs, versions, common grading criterion and retry policy before evaluation.
+Use fresh answers, fixed task laws and the registered pairing and order. Never omit or replace rounds. Label infrastructure failures as errors.
+Pairs must be jointly independent across tasks and rounds. Launch order must have no effect.
+Under these conditions, a wrong PASS has probability at most 2.5%. Naming any false BLOCK component has probability at most 2.5%.

@@ -2,6 +2,7 @@
 // Every dot and every number comes from a published result file. The build stops if a file says something else.
 import assert from "node:assert/strict";
 import {read} from "../shell.mjs";
+import {study} from "./study.mjs";
 
 const bench = "../../bench/";
 const limit = 5, from = -8.5, to = 14; // points lost by the new version
@@ -18,11 +19,15 @@ export const answers = (() => {
   assert(rows.every(([verdict, loss]) => loss > from && loss < to && (verdict !== "PASS" || loss < 2.5) && (verdict !== "BLOCK" || loss > limit)));
   const open = rows.filter(row => row[0] === "INCONCLUSIVE").map(row => row[1]);
   assert.deepEqual([open.filter(loss => loss > limit).length, Math.round(Math.max(...open))], [6, 11]);
-  return rows.map(([verdict, loss]) => [verdict, loss]).sort((a, b) => a[1] - b[1]);
+  const sorted = rows.map(([verdict, loss]) => [verdict, loss]).sort((a, b) => a[1] - b[1]);
+  // The same order as in study.mjs, so the number of a dot is the number of its comparison there.
+  assert.deepEqual(sorted.map(row => row[1]), study.map(s => s.loss));
+  return study.map(s => [{ship:"PASS", stop:"BLOCK", open:"INCONCLUSIVE"}[s.answer], s.loss]);
 })();
 
-// Each dot stands at its real loss. If its place is taken, it moves up or down until it has room.
-function swarm(width, radius, gap, name) {
+// Each dot stands at its real loss. If its place is taken, it moves up or down until it has room. On the home page, each
+// dot can be touched, so it carries its number.
+function swarm(width, radius, gap, name, numbers) {
   const placed = [], air = (2 * radius + gap) ** 2;
   for (const [verdict, loss] of answers) {
     const x = (loss - from) / (to - from) * width, free = y => placed.every(dot => (dot.x - x) ** 2 + (dot.y - y) ** 2 >= air);
@@ -32,6 +37,7 @@ function swarm(width, radius, gap, name) {
   }
   const edge = radius + 2, top = Math.min(...placed.map(dot => dot.y)) - edge, high = Math.max(...placed.map(dot => dot.y)) + edge - top;
   const kinds = {PASS:"ship", BLOCK:"stop", INCONCLUSIVE:"open"};
+  if (numbers) return `<svg class="${name}" viewBox="0 0 ${width} ${high}" aria-hidden="true">${placed.map((dot, i) => `<circle class="${kinds[dot.verdict]}" data-i="${i}" cx="${dot.x.toFixed(1)}" cy="${dot.y - top}" r="${radius}"/>`).join("")}</svg>`;
   return `<svg class="${name}" viewBox="0 0 ${width} ${high}" aria-hidden="true">` + Object.entries(kinds).map(([verdict, kind]) =>
     `<g class="${kind}">${placed.filter(dot => dot.verdict === verdict).map(dot => `<circle cx="${dot.x.toFixed(1)}" cy="${dot.y - top}" r="${radius}"/>`).join("")}</g>`).join("") + "</svg>";
 }
@@ -42,6 +48,16 @@ export const picture = `<div class="field" role="img" aria-label="51 dots, one f
     <div class="cloud"><i ${at(limit)}></i>${swarm(1312, 13.5, 5, "wide")}${swarm(350, 6, 2.5, "slim")}</div>
     <div class="scale"><span ${at(-5)}>5 points better</span><span ${at(0)}>No change</span><span ${at(limit)}><b>5 points worse: our limit</b></span><span ${at(10)}>10 points worse</span></div>
   </div>`;
+
+// The same field for the home page (field.js). It opens on the worst miss.
+const miss = study.findIndex(s => s.run === "b29df38f-haiku-to-luna");
+assert.equal(Math.max(...study.filter(s => s.answer === "open").map(s => s.loss)), study[miss].loss);
+export const field = {
+  dots:`<div class="cloud"><i ${at(limit)}></i>${swarm(1312, 13.5, 5, "wide", true)}${swarm(350, 6, 2.5, "slim", true)}</div>`,
+  scale:`<div class="scale" aria-hidden="true"><span ${at(-5)}>5 in 100 better</span><span ${at(0)}>No change</span><span ${at(limit)}><b>5 in 100 worse: our limit</b></span><span ${at(10)}>10 in 100 worse</span></div>`,
+  start:miss + 1,
+  miss:`A cheaper AI model, ${study[miss].tasks} tasks. It made ${study[miss].loss.toFixed(1)} more mistakes in 100 tasks. ARCI could not tell after ${study[miss].rounds} exams. So it did not catch this one.`,
+};
 
 // The 17 of 34 comparisons in which the new version was as good as the old one, or better. Both ways to test were
 // replayed on the same recordings: one run of each version, and ARCI.
@@ -66,8 +82,6 @@ export const wrong = (() => {
   assert(found("control: the standard rule is wrong") > 10 * (ship + stop), "The page says that the default rule was wrong far more often");
   return {ship, stop};
 })();
-export const bars = `<div class="kept">` + [["ship", wrong.ship], ["stop", wrong.stop]].map(([answer, share]) =>
-  `<p><span>Wrong “${answer}”</span> <b>${share} in 100</b><i style="width:${(share / 2.5 * 100).toFixed(1)}%"></i></p>`).join("") + `<p class="most">The limit: 2.5 in 100, or 1 in 40</p></div>`;
 export function hundred(red) {
   const rows = [0, 1, 2, 3, 4].map(row => 8 + 17 * row);
   const line = (y, dots) => dots > 0 ? `M8 ${y}h${17 * (dots - 1) + .1}` : "";

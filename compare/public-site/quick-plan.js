@@ -58,7 +58,7 @@ const ArciQuick = (() => {
   function wait(headline, text) {
     const rows = get("rows");
     drawn = "";
-    get("go").href = "/#own";
+    get("go").href = "/setup/#own";
     if (!rows.style.getPropertyValue("--kept")) rows.style.setProperty("--kept", rows.offsetHeight + "px");
     say(headline, `<p>${text}</p>`, "");
   }
@@ -75,8 +75,8 @@ const ArciQuick = (() => {
     if (asked === drawn) return;
     drawn = asked;
     get("rows").style.removeProperty("--kept");
-    // The setup form on the home page takes these numbers over. This part of an address is never sent to a server.
-    get("go").href = "/#own=" + [n, p, m, r];
+    // The form on /setup/ takes these numbers over. This part of an address is never sent to a server.
+    get("go").href = "/setup/#own=" + [n, p, m, r];
     const games = Rule.games(r), near = Math.round((m + d) / 2);
     const play = (loss) => Rule.simulate(n, m, r, p / 100, (p - loss) / 100);
     get("games").textContent = number(games);

@@ -1,0 +1,252 @@
+/* One recorded test, run by run. Shared parts are in ../theme.css. */
+.top { position: absolute; inset: 0 0 auto; }
+/* without a script the page shows one finished answer, so what needs a script goes */
+html:not(.js) :is(.pick, #limit, .step button, .act) { display: none; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+/* The text and the panel give the first screen its height. The picture lies behind them. */
+.hero { position: relative; display: grid; grid-template-rows: 1fr auto; min-height: clamp(770px, 100vh, 1080px); --after: clamp(64px, 6.6vw, 110px); }
+.say { position: relative; z-index: 2; margin: 76px 0 36px var(--edge); width: min(47vw, 860px); display: flex; flex-direction: column; justify-content: center; pointer-events: none; }
+.say a { pointer-events: auto; }
+h1 { font-size: clamp(50px, min(6vw, 8.7vh), 118px); max-width: 7.4em; }
+.say p { font-size: var(--lead); line-height: 1.45; margin: 22px 0 26px; max-width: 28em; width: min(100%, 35vw); }
+.say noscript p { margin-top: 0; }
+.say > .kind { width: auto; margin: 0 0 14px; font-size: 16px; font-weight: 600; }
+.nb { white-space: nowrap; }
+/* The light goes on below the first screen and fades out before the dark part. */
+.stage, .stage > * { position: absolute; inset: 0; width: 100%; height: 100%; }
+.stage { bottom: calc(-1 * var(--after)); height: auto; overflow: hidden; }
+#light { -webkit-mask-image: linear-gradient(#000 calc(100% - 220px), #0000); mask-image: linear-gradient(#000 calc(100% - 220px), #0000);
+  background: linear-gradient(90deg, #fff 40%, #fff0 66%), radial-gradient(circle at 42% 38%, #fff 0, #fff0 34%), conic-gradient(from 0deg at 42% 38%, #fff 8deg, #e3f7f1 48deg, #fff 74deg, #fff 106deg, #ff9c80 132deg, #f0625c 158deg, #fff 178deg); } /* without the script: as plain colour */
+#fan { touch-action: pan-y; outline-offset: -8px; }
+/* Before its script, the page has each picture twice: for a wide window and for a phone. */
+.slim { display: none; }
+/* A click or a tap leaves no frame around the drawing. The keyboard still shows one. */
+#fan:focus:not(:focus-visible) { outline: none; }
+#fan text { font-family: var(--sans); fill: var(--ink); }
+.num { font-size: 15px; font-weight: 600; opacity: 0.92; }
+#fan g.off { opacity: 0; }
+#fan g { transition: opacity 0.3s; }
+.rim { stroke: var(--ink); stroke-width: 1.6; stroke-dasharray: 0.1 8; stroke-linecap: round; stroke-opacity: 0.5; }
+.word { font-size: clamp(min(28px, 8.75vw), 3.3vw, 60px); font-weight: 600; letter-spacing: -0.045em; opacity: 0.65; transition: opacity 0.35s, transform 0.5s cubic-bezier(0.16, 1, 0.3, 1); }
+.word.on { opacity: 1; }
+.word.mid { font-size: clamp(19px, 1.75vw, 30px); letter-spacing: -0.03em; }
+.trail { fill: none; stroke: var(--ink); stroke-width: 4.5; stroke-linejoin: round; stroke-linecap: round; }
+.miss { fill: var(--red); }
+.head { stroke: #fff; stroke-width: 4; }
+.halo { opacity: 0.2; }
+#seek { fill: none; stroke: var(--ink); stroke-width: 2; }
+.key { list-style: none; padding: 0; margin-top: 22px; display: grid; gap: 5px; font-size: 15px; line-height: 1.36; }
+.key li { display: flex; gap: 9px; }
+.key svg { flex: none; width: 26px; height: 18px; margin-top: 1px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; opacity: 0.8; }
+.key circle { fill: var(--red); stroke: none; }
+.key li:first-child svg { opacity: 1; }
+.tip button { margin-top: 10px; background: #fff; color: var(--ink); border: 0; border-radius: 99px; padding: 11px 18px; font-weight: 650; display: none; }
+.tip.tap button { display: block; }
+.stage > .tip { inset: auto; width: 276px; height: auto; z-index: 4; background: var(--deep); color: #fff; border-radius: 16px; padding: 15px 18px; font-size: 16px; line-height: 1.42; box-shadow: 0 24px 50px -18px #071c2899; }
+.tip b { display: block; margin-bottom: 3px; }
+.tip span { color: #a9c1cb; }
+.dock { position: relative; z-index: 3; margin: 0 var(--edge) clamp(20px, 3.4vh, 40px); display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.98fr) minmax(0, 1.12fr); background: #ffffffec; -webkit-backdrop-filter: blur(22px); backdrop-filter: blur(22px); border-radius: 28px; box-shadow: 0 0 0 1px #ffffffb0 inset, 0 30px 70px -34px #0a223066; }
+.dock > div { padding: 22px clamp(20px, 2.2vw, 36px) 22px; }
+.dock > div + div { position: relative; }
+.dock > div + div::before { content: ""; position: absolute; left: 0; top: 24px; bottom: 24px; width: 1px; background: #0a22301f; }
+.dock p { font-size: 16px; line-height: 1.42; }
+/* The longest text that a place can hold stands there unseen, so the panel keeps its height. */
+.keeps { display: grid; }
+.keeps > *, .keeps::before, .keeps::after { grid-area: 1 / 1; }
+.keeps::before, .keeps::after { content: attr(data-most); visibility: hidden; }
+.keeps::before { /* a second long text, a little narrower, since others can break in worse places */ content: attr(data-or); padding-right: 1.2em; }
+.dock .lab { display: block; font-size: 16px; font-weight: 650; line-height: 1.3; }
+#lv { /* one digit takes the room of two, so the panel keeps its height */ display: inline-block; width: 1.25em; text-align: center; }
+.dock .lab.eg { display: none; }
+.pick { display: inline-flex; gap: 22px; margin: 7px 0 6px; }
+.pick button { border: 0; background: none; padding: 6px 0; font-size: 20px; font-weight: 600; letter-spacing: -0.02em; opacity: 0.7; border-bottom: 2.5px solid transparent; }
+.pick button:hover { opacity: 0.9; }
+.pick [aria-pressed="true"] { opacity: 1; border-color: currentColor; }
+input[type="range"] { -webkit-appearance: none; appearance: none; display: block; width: 100%; height: 36px; background: none; margin: 3px 0 1px; cursor: grab; }
+input[type="range"]:active { cursor: grabbing; }
+input[type="range"]::-webkit-slider-runnable-track { height: 8px; border-radius: 9px; background: var(--track, var(--line)); box-shadow: 0 0 0 1px #0a223018 inset; }
+input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 28px; height: 28px; margin-top: -10px; border-radius: 50%; background: #fff; border: 0; box-shadow: 0 0 0 2.5px var(--ink) inset, 0 6px 14px -4px #0a223080; }
+input[type="range"]::-moz-range-track { height: 8px; border-radius: 9px; background: var(--track, var(--line)); }
+input[type="range"]::-moz-range-thumb { width: 28px; height: 28px; border-radius: 50%; background: #fff; border: 2.5px solid var(--ink); }
+.ans .big { font-size: clamp(25px, 2.1vw, 36px); font-weight: 600; letter-spacing: -0.035em; line-height: 1.1; margin-bottom: 8px; }
+.ans[data-a="stop"] i { color: var(--stop); }
+.ans[data-a="ship"] i { color: var(--ship); }
+i { font-style: normal; }
+section { padding: clamp(84px, 10vw, 176px) var(--edge) 0; }
+section:last-child { padding-bottom: clamp(84px, 10vw, 176px); }
+.lead { font-size: var(--lead); line-height: 1.46; max-width: 30em; }
+/* The focus ring is dark, so it needs another colour on the dark panels. */
+.night { --ring: #fff; }
+.night { margin-top: clamp(64px, 6.6vw, 110px); background: var(--deep) radial-gradient(90% 120% at 22% 62%, #103b4c 0, #0a2836 38%, var(--deep) 78%); color: #fff; padding-bottom: clamp(72px, 8vw, 140px); overflow: hidden; }
+.hd { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr); gap: 22px clamp(32px, 6vw, 110px); align-items: start; }
+.hd > .lead { padding-top: 0.35em; }
+.night .lead { color: #c3d6de; }
+.night .lead code { color: #fff; }
+.dots { display: flex; flex-wrap: wrap; gap: 20px clamp(28px, 4vw, 64px); margin-top: clamp(40px, 5vw, 84px); }
+.dots p { font-size: inherit; color: #c3d6de; margin-bottom: 8px; }
+.dots div > span { display: flex; flex-wrap: wrap; margin-left: -6px; }
+.dots button { width: 28px; height: 28px; border: 0; background: none; padding: 0; display: grid; place-items: center; }
+.dots button::before { content: ""; width: 13px; height: 13px; border-radius: 50%; background: var(--coral); transition: transform 0.16s, box-shadow 0.16s; }
+.dots button:hover::before { transform: scale(1.4); }
+.dots button[aria-pressed="true"]::before { transform: scale(1.25); box-shadow: 0 0 0 4px var(--deep), 0 0 0 6px #fff; }
+.reason { display: none; }
+.fork { display: grid; grid-template-columns: minmax(0, 22%) clamp(70px, 9vw, 160px) minmax(0, 1fr); align-items: center; margin-top: clamp(30px, 3.4vw, 56px); }
+/* Both rows are as high as the higher one. A line lies 95px below the top of its row, so the lower one lies
+   95px below the middle. The script measures both again in case a heading needs more room. */
+.split { --up: 95px; --down: 95px; position: relative; align-self: stretch; }
+.split svg { position: absolute; left: 0; width: 100%; fill: none; stroke-width: 4; overflow: visible; }
+.split svg:first-child { top: var(--up); height: calc(50% - var(--up)); }
+.split svg:last-child { top: 50%; height: var(--down); }
+.ask { font-size: var(--mid); font-weight: 500; letter-spacing: -0.035em; line-height: 1.14; }
+.cond { color: #a9c1cb; margin-top: 14px; font-size: 16px; line-height: 1.42; max-width: 22em; }
+.runs { display: grid; grid-auto-rows: minmax(220px, 1fr); min-height: var(--room, 0); } /* the height of the longest task, so the page below stays where it is */
+@media (min-width: 1180px) and (max-width: 1700px) { .runs { min-height: var(--room, 480px); } }
+.runs > div { padding-top: 26px; }
+.runs h3 { display: flex; flex-wrap: wrap; gap: 0 12px; align-items: baseline; align-content: flex-start; min-height: 68px; padding-bottom: 18px; }
+.runs h3 span { font-weight: 500; color: #a9c1cb; font-size: 16px; letter-spacing: 0; }
+.runs ol { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(var(--n, 4), 1fr); }
+.runs li { position: relative; padding: 26px 16px 0 0; --c: var(--mint); }
+.runs li::before { content: ""; position: absolute; z-index: 1; left: 0; top: -9px; width: 20px; height: 20px; border-radius: 50%; background: var(--c); box-shadow: 0 0 0 5px #0a2836; }
+.runs li:not(:last-child)::after { content: ""; position: absolute; left: 10px; top: -1px; width: 100%; height: 4px; background: var(--mint); }
+#nl li { --c: var(--coral); }
+#nl li:not(:last-child)::after { background: var(--coral); }
+.runs li b { display: block; font-weight: 650; font-size: 18px; line-height: 1.3; letter-spacing: -0.01em; }
+.runs em { font-style: normal; font-size: 16px; line-height: 1.4; display: block; margin-top: 2px; color: #d6e4ea; }
+.runs code { display: block; font: 500 clamp(12.5px, 0.95vw, 13.5px)/1.45 var(--mono); color: #8fabb7; margin-top: 7px; overflow-wrap: anywhere; }
+#nl li.bad b, #nl li.bad em { color: #ffb0a0; }
+.runs li.forced::before { left: -4px; top: -13px; background: var(--deep); border: 4px solid var(--c); }
+.runs .note { padding: 0; align-self: start; font-size: var(--lead); line-height: 1.3; font-weight: 500; letter-spacing: -0.022em; margin-top: -17px; max-width: 19em; }
+.runs li.bad:not(:last-child)::after, .runs li.note::before, .runs li.note::after { display: none; }
+.step { display: flex; align-items: center; gap: 14px; margin-top: 30px; font-size: inherit; }
+.step button { width: 52px; height: 52px; border-radius: 50%; border: 1.5px solid #ffffff66; background: none; display: grid; place-items: center; transition: background 0.2s, color 0.2s; }
+.step button:hover { background: #fff; color: var(--deep); }
+.step svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.step span { margin-left: 8px; color: #c3d6de; }
+code { font: 600 0.88em var(--mono); }
+@media (min-width: 1180px) and (max-height: 880px) {
+  .say p { font-size: 18px; margin: 16px 0 20px; }
+  .key { margin-top: 15px; font-size: 14.5px; gap: 3px; white-space: nowrap; }
+}
+/* A laptop's window is low. A slimmer panel leaves room for the text above it. */
+@media (min-width: 1180px) and (max-height: 920px) {
+  .dock > div { padding-block: 17px; }
+}
+/* So does a smaller headline on a tablet held sideways. */
+@media (min-width: 1180px) and (max-width: 1260px) and (max-height: 840px) {
+  h1 { font-size: clamp(54px, calc(16vh - 69px), 62px); }
+}
+@media (max-width: 1179px) {
+  /* One column. The key to the picture stands right under it, so the picture starts higher. */
+  .top { position: relative; }
+  .hero { grid-template: none; min-height: 0; padding-top: 20px; }
+  .say { display: contents; }
+  .hero .say > :not(noscript), .say noscript p { margin-inline: var(--edge); }
+  .key { order: 1; position: relative; margin-top: -30px; }
+  .say p { width: auto; }
+  h1 { font-size: clamp(44px, 12.2vw, 96px); }
+  .stage { position: relative; bottom: auto; height: min(138vw, 820px); margin-top: 20px; overflow: visible; }
+  #light { -webkit-mask-image: linear-gradient(#000 74%, #0000 96%); mask-image: linear-gradient(#000 74%, #0000 96%);
+    background: radial-gradient(circle at 50% 4%, #fff 0, #fff0 40%), conic-gradient(from 90deg at 50% 4%, #fff 8deg, #f0625c 30deg, #ff9c80 46deg, #fff 70deg, #fff 110deg, #e3f7f1 134deg, #fff 170deg); }
+  .wide { display: none; }
+  .slim { display: inline; }
+  #fan { overflow: visible; }
+  .trail { stroke-width: 3px; }
+  .origin { r: 5.5px; }
+  .night { margin-top: 72px; }
+  .dock { order: 2; margin: 24px 14px 0; grid-template-columns: 1fr; border-radius: 26px; }
+  .dock > div { padding: 22px 22px 20px; }
+  .dock > div + div::before { left: 22px; right: 22px; top: 0; bottom: auto; width: auto; height: 1px; }
+  .ans { order: -1; }
+  .dock .ans::before { display: none; }
+  .dock .lab.eg { display: block; margin-bottom: 6px; }
+  .dock > div:first-child::before { content: ""; position: absolute; }
+  .hd { grid-template-columns: minmax(0, 1fr); }
+  .fork { display: block; }
+  .split { display: none; }
+  .runs { display: block; min-height: 0; }
+  .runs > div { padding-top: 38px; }
+  .runs h3 { min-height: 0; padding-bottom: 0; margin-bottom: 26px; }
+  .runs ol { display: block; }
+  .runs li, .runs .note { padding: 0 0 28px 40px; margin: 0; }
+  .runs li::before { top: 2px; }
+  .runs li.forced::before { top: -2px; }
+  .runs li:not(:last-child)::after { left: 8.5px; top: 14px; width: 3px; height: 100%; }
+  #nl li:not(:last-child)::after { background: var(--coral); }
+}
+@media (max-width: 699px) {
+  body { font-size: 17px; }
+  .hero { padding-top: 30px; }
+  .dots button::before { width: 15px; height: 15px; }
+  .reason { display: block; margin-top: 22px; font-size: 20px; line-height: 1.35; font-weight: 500; }
+  .runs .note { display: none; }
+  .runs li.bad::after { display: none; }
+  #nl li:nth-last-child(2)::after { display: none; }
+}
+@media print {
+  .top { position: static; }
+  .hero { display: block; min-height: 0; padding: 0; }
+  .say { display: block; width: auto; margin: 0; }
+  .hero .say > :not(noscript), .say noscript p { margin-inline: 0; }
+  h1 { max-width: none; font-size: 30pt; }
+  h2 { font-size: 19pt; }
+  .say p, .lead { width: auto; max-width: none; font-size: 12pt; }
+  .stage, .key, .pick, #limit, .dots, .step { display: none !important; }
+  .dock, .hd { display: block; position: static; min-height: 0; margin: 12pt 0 0; box-shadow: none; background: none; }
+  .dock > div { padding: 6pt 0; background: none; color: inherit; }
+  .dock > div::before, .keeps::before, .keeps::after { display: none; }
+  section { padding: 22pt 0 0; }
+  .night { background: none; color: inherit; overflow: visible; margin: 0; }
+  .night :is(.lead, .lead code, .cond, .runs h3 span, .runs em, .runs code), #nl li.bad :is(b, em) { color: inherit; }
+  .fork { display: block; margin-top: 12pt; }
+  .split { display: none; }
+  .runs { display: block; min-height: 0; }
+  .runs > div { padding-top: 12pt; }
+  .runs h3 { min-height: 0; padding-bottom: 0; margin-bottom: 6pt; }
+  .runs ol { display: block; }
+  .runs li, .runs .note { padding: 0 0 8pt; margin: 0; }
+  .runs li::before, .runs li::after { display: none !important; }
+  h2, h3 { break-after: avoid; }
+}
+/* On a tablet the headline takes two lines, so the picture starts on the first screen. */
+@media screen and (min-width: 700px) and (max-width: 1179px) and (min-height: 501px) {
+  h1 { font-size: clamp(56px, 7.6vw, 84px); max-width: none; }
+  .key { margin-top: -12px; }
+}
+/* A tablet held sideways has room for the text beside the picture, with the answer right below. */
+@media screen and (min-width: 900px) and (max-width: 1179px) and (min-height: 501px) {
+  .hero { grid-template: auto auto / minmax(0, 1.12fr) minmax(0, 1fr); padding-top: 0; }
+  .say { display: flex; margin: 0 0 30px var(--edge); width: auto; }
+  .hero .say > :not(noscript), .say noscript p { margin-inline: 0; }
+  .hero .key { margin-top: 22px; }
+  h1 { font-size: clamp(50px, 5.6vw, 66px); }
+  .say p { font-size: 18px; margin: 18px 0 22px; }
+  .stage { height: 520px; margin: 0; }
+  .dock { grid-column: 1 / -1; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr) minmax(0, 1.1fr); margin: -6px var(--edge) 0; }
+  #light { mask: linear-gradient(#000 74%, #0000 96%), linear-gradient(90deg, #0000, #000 22%); mask-composite: intersect; }
+  .dock .ans { order: 0; }
+  .dock > div + div::before, .dock .ans::before { display: block; left: 0; right: auto; top: 24px; bottom: 24px; width: 1px; height: auto; }
+  .dock .lab.eg { display: none; }
+}
+/* A phone held sideways shows the headline and the explanation together. */
+@media screen and (min-width: 560px) and (max-width: 1179px) and (max-height: 500px) {
+  .hero { padding-top: 0; }
+  h1 { font-size: 40px; max-width: none; }
+  .say p { font-size: 18px; margin: 12px 0 16px; max-width: none; }
+}
+/* With a forced palette the drawings keep their own colours on white. The controls take the reader's. */
+@media (forced-colors: active) {
+  .key path { stroke: CanvasText; }
+  .stage { forced-color-adjust: none; --ink: #0a2230; --ship: #007a66; --stop: #c62a3c; }
+  .dots button::before, .runs li::before, .runs li::after, input[type="range"] { forced-color-adjust: none; }
+  .dots button[aria-pressed="true"]::before { box-shadow: none; outline: 2px solid CanvasText; outline-offset: 4px; }
+  .runs li::before { box-shadow: none; }
+  input[type="range"]::-webkit-slider-thumb { background: Canvas; box-shadow: 0 0 0 3px CanvasText inset; }
+  input[type="range"]::-moz-range-thumb { background: Canvas; border-color: CanvasText; }
+  .dock { background: Canvas; border: 1px solid; }
+  .brand svg { background: Canvas; }
+}
+/* For a finger, everything to tap is 44px high. */
+@media (pointer: coarse) {
+  .dots button { width: 44px; height: 44px; }
+  .dots div > span { margin-left: -14px; }
+}
