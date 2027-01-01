@@ -350,3 +350,39 @@ the real answers. The answers themselves are not in the repository.
 
 **All results are published, whichever way they go.** The website and the other texts change only to what the
 results say.
+
+## Added later: how we will word the result
+
+Added on 1 January 2027 in the morning (UTC). Both halves were running then, and nobody had opened a result. This
+section changes no job, no mark and no program. It fixes the headlines on arcievals.com, so that the result
+cannot choose its own words. All numbers are those of part 1, both halves together.
+
+**On the home page**, W is the number of wrong verdicts in the clear campaigns, and CLEAR is the number of these
+campaigns:
+
+- W is 0: "CLEAR tests. Not one wrong answer."
+- W is 1: "CLEAR tests. One wrong answer."
+- W is more: "CLEAR tests. W wrong answers."
+
+The next line always says how many answers were right, how often ARCI could not tell, how many campaigns ended in
+ERROR, and how many were too close to 10 points to judge. So all 84 campaigns are there.
+
+**On the page about the test**, the verdict is "N of 5 promises kept.", one promise for each mark. It is green only if
+all five are kept, and red if mark 1 is missed. Every wrong verdict of part 1 and part 2 is named right below
+it. There it also says, whatever the result is, that this test finds big mistakes and is too small to show
+that a verdict is wrong at most 1 time in 40.
+
+If only one half is done, both pages say that only half of the test was done.
+
+## Added later: one task that OpenAI often blocks
+
+Added on 1 January 2027 in the morning (UTC), also before anybody opened a result. Above, we said that OpenAI had
+blocked 1 of 3,379 requests of Deep Agents. That was the wrong way to count: all five blocked requests so far belong
+to one task, `test_task_calls_general_purpose_subagent` with Luna. OpenAI blocked it in 5 of 14 runs. So a full run
+of Deep Agents with Luna has to start again more often than 1 in 8 times, and the runner will stop more often because
+one job failed three times or three jobs failed in a row.
+
+Nothing changes in the jobs, the tasks or the marks. A run without a result for this task still counts for
+nothing and starts again. It is kept, and the results page will count these runs. The one thing that is new is a small
+program that starts the runner again after such a stop. It does so only if every run that failed since the last start
+lost its tasks to blocked requests and to nothing else. After any other stop, a person looks first.
