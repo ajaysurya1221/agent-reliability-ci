@@ -386,3 +386,20 @@ Nothing changes in the jobs, the tasks or the marks. A run without a result for 
 nothing and starts again. It is kept, and the results page will count these runs. The one thing that is new is a small
 program that starts the runner again after such a stop. It does so only if every run that failed since the last start
 lost its tasks to blocked requests and to nothing else. After any other stop, a person looks first.
+
+## Added later: two details of mark 5
+
+Added on 1 January 2027 at 13:00 (UTC). Both halves were still running, and nobody had opened a result. A
+[second program](second_count) counts the test again, and it was written from this plan. That showed two places where
+the plan says too little. In both, `report.py` has done the same since before the first campaign, and that does not
+change:
+
+- **The standard error.** For each task of each version, the variance comes from its single runs and its full runs
+  together. So it takes for granted that both have the same chance to pass, which is what the mark asks. The second
+  program first took the variance from the full runs alone. In 2 of 20 made-up readings, this changed which projects
+  are apart. If it does so in the real test, the results page says it.
+- **A lost pair.** ARCI learns nothing from a pair in which a run has no result. So the first pair of a task is the
+  first one in which both runs have a result.
+
+And two smaller ones: next to mark 3, the default rule with up to 40 rounds plays 500 campaigns and not 2,000, and the
+column "No verdict" in the table of losses also counts the campaigns that ended in ERROR.

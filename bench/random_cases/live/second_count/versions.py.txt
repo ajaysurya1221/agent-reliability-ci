@@ -1,0 +1,219 @@
+"""Did each job run the versions, the model and the settings that the plan says, and in the drawn order?
+
+    versions.py FOLDER ...      the raw folder of one half: one folder for each job, with a1, a2 ... in it
+
+record.py, report.py and replay.py take for granted that "baseline" is the old version of the comparison in the
+name of the job. This program does not. It reads, for each try of each job:
+  campaign/plan.json, provenance.json, rule.yaml    the two commands and the settings
+  campaign/pairs.jsonl, campaign/pairs/*/*.xml      the order of each pair, and the time in each result file
+  usage.jsonl, full-usage.jsonl, log/runs.jsonl, full-log/runs.jsonl
+                                                    the logs of the three test setups. They name the version,
+                                                    the task and the model of each run, and mostly the pair
+It prints how many runs it checked and every job that is not as planned. It prints no result and no verdict.
+Exit code 1 if anything is wrong.
+
+All tables are typed from PLAN.md: "What is compared", "Part 2", "Models", and the command with its time limits.
+"""
+
+from __future__ import annotations
+
+import json
+import re
+import shlex
+import sys
+import xml.etree.ElementTree as ElementTree
+from collections import Counter
+from datetime import datetime
+from pathlib import Path
+from typing import Any, Iterator
+
+HAIKU, SONNET, LUNA, TERRA = "claude-haiku-5-5", "claude-sonnet-5-6", "gpt-6-luna", "gpt-6.1-terra"
+SECONDS = {"apify": 900, "deepagents": 300, "mapbox": 1800}
+COMPARED = {  # the old and the new version
+    "apify change": ("before-docs", "docs"),
+    "apify worse": ("head", "head-ask"),  # with Sonnet head-ask-all
+    "apify same": ("docs", "docs"),
+    "apify later": ("docs", "head"),
+    "apify close": ("head", "head-cut"),
+    "deepagents change": ("trim-old", "trim-new"),
+    "deepagents worse": ("head", "head-short"),
+    "deepagents same": ("head", "head"),
+    "deepagents later": ("trim-new", "head"),
+    "deepagents commit": ("sentence-old", "sentence-new"),
+    "mapbox change": ("oct13-old", "oct13-new"),
+    "mapbox worse": ("today", "no-guidance-ask"),
+    "mapbox same": ("today", "today"),
+    "mapbox wording": ("texts-before-oct13", "today"),
+    "mapbox tools": ("before-tilesets", "today"),
+}
+JOB = re.compile(rf"(campaign|full)-(apify|deepagents|mapbox)-({HAIKU}|{SONNET}|{LUNA}|{re.escape(TERRA)})-(.+)-(\d+)")
+
+
+def size(project: str, model: str, version: str) -> int:
+    """How many tasks the plan gives this version."""
+    tasks = {"apify": 84, "deepagents": 120, "mapbox": 34 if version.startswith("oct13") else 58}[project]
+    return tasks // 2 if project == "mapbox" and model == LUNA else tasks
+
+
+def rows(path: Path) -> Iterator[dict[str, Any]]:
+    for line in path.read_text(encoding="utf-8").splitlines() if path.exists() else ():
+        try:
+            yield json.loads(line)
+        except ValueError:
+            pass  # the machine stopped while this line was written
+
+
+def runs(folder: Path, project: str) -> list[tuple[str, str, str, str, str]]:
+    """Each call or run in the log: pair, side, version, task, model. "" if the log does not say it."""
+    found = []
+    for name in ("usage.jsonl", "full-usage.jsonl", "log/runs.jsonl", "full-log/runs.jsonl"):
+        for row in rows(folder / name):
+            if row.get("event", "start") == "start" and "version" in row:
+                task = str(row.get("case", row.get("task"))).split("::", 1)[-1]
+                asked = str(row.get("asked", row.get("model"))).removeprefix("openai:")
+                found.append((str(row.get("pair") or ""), row.get("side") or "", row["version"], task, asked))
+    return found
+
+
+def when(path: Path) -> datetime | None:
+    """The time in a result file, if it can be read."""
+    try:
+        stamps = [e.get("timestamp") for e in ElementTree.parse(path).iter() if e.get("timestamp")]
+    except (OSError, ElementTree.ParseError):
+        return None
+    return datetime.fromisoformat(stamps[0]) if stamps else None
+
+
+class Check:
+    def __init__(self) -> None:
+        self.wrong: dict[str, list[str]] = {}
+        self.count: Counter[str] = Counter()
+        self.seeds: dict[str, str] = {}
+
+    def campaign(self, folder: Path, project: str, model: str, kind: str) -> Iterator[str]:
+        old, new = COMPARED[f"{project} {kind}"]
+        if (kind, model) == ("worse", SONNET):
+            new = "head-ask-all"
+        raw = folder / "campaign"
+        if not (raw / "plan.json").exists():
+            self.count["campaigns without a plan: they ended in the first run"] += 1
+            return
+        plan = json.loads((raw / "plan.json").read_bytes())
+        sides = []
+        for side, version in (("baseline", old), ("candidate", new)):
+            words = shlex.split(plan[side])
+            names = [word.removeprefix("openai:") for word in words]
+            if names.count(version) != 1 or names.count(model) != 1:
+                yield f"the command of the {side} is not {version} with {model}: {plan[side]}"
+            sides.append([word for word, name in zip(words, names) if name != version])
+        if sides[0] != sides[1]:
+            yield "the two commands differ in more than the version"
+        rule = (raw / "rule.yaml").read_text(encoding="utf-8")
+        settings = {
+            "rule": plan["rule"] == "random-cases" and "schema_version: arci-change/11" in rule,
+            "margin": plan["margin"] == "1/10" and re.search(r"^margin: '?1/10'?$", rule, re.M) is not None,
+            "pairs": plan["max_pairs"] == 1000 and plan["pairs_at_once"] == 1,
+            "time limit": plan["timeout_seconds"] == SECONDS[project],
+            "money limit": not plan["budget"],
+            "tasks": len(plan["tasks"]) == size(project, model, old),
+            "ARCI version": json.loads((raw / "provenance.json").read_bytes())["arci_version"] == "3.17.0",
+        }
+        yield from (f"another {name} than in the plan" for name, same in settings.items() if not same)
+        seed = re.search(r"^draw_seed: (\S+)$", rule, re.M)
+        if seed is None or self.seeds.setdefault(seed[1], str(folder)) != str(folder):
+            yield "its draw seed is missing, or another campaign has it too"
+        self.count["campaigns"] += 1
+        yield from self.pairs(folder, project, model, (old, new))
+
+    def pairs(self, folder: Path, project: str, model: str, versions: tuple[str, str]) -> Iterator[str]:
+        said = runs(folder, project)
+        if {row[4] for row in said} - {model}:
+            yield "the log names another model"
+        place = {"baseline": 0, "candidate": 1}
+        planned: list[tuple[str, str]] = []  # version and task of each run, in order
+        needed: list[bool] = []
+        by_pair: dict[str, list[tuple[str, str, str, str, str]]] = {}
+        for row in said:
+            by_pair.setdefault(row[0], []).append(row)
+        for row in rows(folder / "campaign/pairs.jsonl"):
+            first = row["first"]
+            second = "candidate" if first == "baseline" else "baseline"
+            task = row["task"].split("::", 1)[1]
+            good = [row[side]["result"] in ("pass", "fail") for side in (first, second)]
+            times = [when(folder / f"campaign/pairs/{row['pair']:05}/{side}.xml") for side in (first, second)]
+            if all(good) and None not in times:
+                if times[0] >= times[1]:
+                    yield f"pair {row['pair']}: {second} ran first"
+                self.count["pairs in the drawn order, by the time in the files"] += 1
+            for side, has in zip((first, second), good):
+                planned.append((versions[place[side]], task))
+                needed.append(has)
+            mine = by_pair.get(str(row["pair"]), [])
+            if mine:  # Apify and Mapbox name the pair
+                wrong = {(r[1], r[2], r[3]) for r in mine} - {
+                    (side if r1 else "", versions[place[side]], task) for side in place for r1 in (0, 1)
+                }
+                order = list(dict.fromkeys(r[2] for r in mine))
+                if wrong or (all(good) and order != list(dict.fromkeys((versions[place[first]], versions[place[second]])))):
+                    yield f"pair {row['pair']}: the log has other runs or another order"
+                self.count["pairs with the right versions in the right order, by the log"] += 1
+            elif any(good) and project != "deepagents":
+                yield f"pair {row['pair']}: the log has no run of it"
+        if project == "deepagents" and planned:  # its log has no pairs, only the runs in their order
+            first_run = [(r[2], r[3]) for r in said[: size(project, model, versions[0])]]
+            ran = [(r[2], r[3]) for r in said[len(first_run) :]]
+            if {version for version, _ in first_run} != {versions[0]}:
+                yield "the first run of all tasks was not the old version"
+            at = 0
+            for one, has in zip(planned, needed):
+                if at < len(ran) and ran[at] == one:
+                    at += 1
+                elif has:
+                    yield f"run {at + 1} after the first run is not {one[0]} with the drawn task"
+                    return
+            if at < len(ran) - 2:  # at most the runs of one pair can be missing in pairs.jsonl
+                yield "the log has more runs than the pairs"
+            self.count["pairs with the right versions in the right order, by the log"] += len(planned) // 2
+        elif planned and {r[2] for r in by_pair.get("0", [])} != {versions[0]}:
+            yield "the first run of all tasks was not the old version"
+
+    def full(self, folder: Path, project: str, model: str, version: str) -> Iterator[str]:
+        said = runs(folder, project)
+        if {(row[2], row[4]) for row in said} != {(version, model)}:
+            yield "the log has another version or model, or nothing"
+        try:
+            tasks = len(list(ElementTree.parse(folder / "full.xml").iter("testcase")))
+        except (OSError, ElementTree.ParseError):
+            tasks = 0  # it has no result, and the runner starts it again
+        if tasks not in (0, size(project, model, version)):
+            yield f"{tasks} tasks"
+        self.count["full runs with the right version and model"] += 1
+
+    def half(self, top: Path) -> None:
+        for folder in sorted(top.glob("*/a*")):
+            found = JOB.fullmatch(folder.parent.name)
+            if not found:
+                self.wrong[str(folder)] = ["the plan has no such job"]
+                continue
+            what, project, model, name, _ = found.groups()
+            check = self.campaign if what == "campaign" else self.full
+            if faults := list(check(folder, project, model, name)):
+                self.wrong[f"{folder.parent.name}/{folder.name}"] = faults
+
+
+def main() -> int:
+    if len(sys.argv) < 2:
+        raise SystemExit(__doc__)
+    check = Check()
+    for top in sys.argv[1:]:
+        check.half(Path(top))
+    for what, number in sorted(check.count.items()):
+        print(f"{what}: {number}")
+    print(f"jobs that are not as planned: {len(check.wrong)}")
+    for job, faults in check.wrong.items():
+        print(f"  {job}: {faults[0]}" + (f", and {len(faults) - 1} more" if len(faults) > 1 else ""))
+    return 1 if check.wrong or not check.count else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
