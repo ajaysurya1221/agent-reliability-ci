@@ -21,6 +21,7 @@ from bench.random_cases.live.design import (
     EXTRA,
     GOOD,
     HAIKU,
+    HALVES,
     PROJECTS,
     REPEATS,
     SAME,
@@ -68,11 +69,12 @@ def always(chance: float, tasks: int) -> Callable[[str, str, str], list[float]]:
     return same
 
 
-def test_the_jobs_are_those_of_the_plan() -> None:
-    found = part_1("anthropic")
+@pytest.mark.parametrize("half", HALVES)
+def test_the_jobs_are_those_of_the_plan(half: str) -> None:
+    found = part_1(half)
     assert Counter(job.what for job in found) == {"campaign": 42, "full": 112}
     assert len({job.name for job in found}) == 154
-    assert found == part_1("anthropic")  # the order is fixed
+    assert found == part_1(half)  # the order is fixed
     first_half = Counter(job.what for job in found[:77])
     assert min(first_half.values()) > 10  # both kinds are spread over the whole time
     for job in found:
@@ -82,15 +84,16 @@ def test_the_jobs_are_those_of_the_plan() -> None:
             assert (job.old, job.new) == (GOOD[job.project], WORSE[job.project, job.model])
 
 
-def test_part_2_comes_after_part_1_and_adds_to_it() -> None:
-    first, more, again = part_1("anthropic"), added("anthropic"), repeats("anthropic")
-    assert jobs("anthropic") == [*first, *more, *again]
-    assert len({job.name for job in jobs("anthropic")}) == len(first) + len(more) + len(again)
+@pytest.mark.parametrize("half", HALVES)
+def test_part_2_comes_after_part_1_and_adds_to_it(half: str) -> None:
+    first, more, again = part_1(half), added(half), repeats(half)
+    assert jobs(half) == [*first, *more, *again]
+    assert len({job.name for job in jobs(half)}) == len(first) + len(more) + len(again)
     assert Counter(job.what for job in more) == {"campaign": 30, "full": 40}
     there = {(job.project, job.model, job.old) for job in [*first, *more] if job.what == "full"}
-    for c in EXTRA["anthropic"]:  # every version of part 2 has full runs
+    for c in EXTRA[half]:  # every version of part 2 has full runs
         assert {(c.project, c.model, c.old), (c.project, c.model, c.new)} <= there
-    every = len(comparisons("anthropic")) + len(EXTRA["anthropic"])
+    every = len(comparisons(half)) + len(EXTRA[half])
     assert len(again) == REPEATS * every
     for at in range(REPEATS):  # each round has every comparison once
         one = again[at * every : (at + 1) * every]
@@ -98,12 +101,12 @@ def test_part_2_comes_after_part_1_and_adds_to_it() -> None:
 
 
 def test_step_0_chose_the_first_step_that_lost_15_points() -> None:
-    tasks = {"apify": 84, "deepagents": 120, "mapbox": 58}
     for (project, model), chosen in WORSE.items():
         passed = PASSED[project, model]
         for step in STEPS[project]:
             if step in passed:
-                lost = (passed[GOOD[project]] - passed[step]) / tasks[project]
+                tasks = made_up.tasks_of(project, model, step)
+                lost = (passed[GOOD[project]] - passed[step]) / tasks
                 assert (step == chosen) == (lost >= 0.15), (project, model, step)
 
 

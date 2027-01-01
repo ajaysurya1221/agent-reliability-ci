@@ -2,8 +2,9 @@
 
     python -m bench.random_cases.live.design        prints the list of jobs
 
-Nothing here was changed after the first campaign started. Only WORSE gets its entries for the two
-OpenAI models later, from their own step 0. PLAN.md has the rule for them.
+Nothing for the Anthropic models was changed after the first campaign started. The entries for
+the two OpenAI models in WORSE and EXTRA came later, but before their first campaign. PLAN.md says
+why.
 """
 
 from __future__ import annotations
@@ -42,6 +43,10 @@ WORSE = {
     ("apify", SONNET): "head-ask-all",
     ("deepagents", HAIKU): "head-short",
     ("mapbox", HAIKU): "no-guidance-ask",
+    ("apify", LUNA): "head-ask",
+    ("apify", TERRA): "head-ask",
+    ("deepagents", LUNA): "head-short",
+    ("mapbox", LUNA): "no-guidance-ask",
 }
 REPEATS = 10  # at most so many more campaigns for each comparison in part 2, if the money lasts
 
@@ -59,20 +64,21 @@ class Comparison:
         return f"{self.project} {self.model} {self.kind}"
 
 
-# Part 2 adds these comparisons. "close" is a step of STEPS that lost less than 15 points.
-EXTRA: dict[str, tuple[Comparison, ...]] = {
-    "anthropic": (
-        Comparison("apify", HAIKU, "later", "docs", "head"),
-        Comparison("apify", HAIKU, "close", "head", "head-cut"),
-        Comparison("deepagents", HAIKU, "later", "trim-new", "head"),
-        Comparison("deepagents", HAIKU, "commit", "sentence-old", "sentence-new"),
-        Comparison("mapbox", HAIKU, "wording", "texts-before-oct13", "today"),
-        Comparison("mapbox", HAIKU, "tools", "before-tilesets", "today"),
-        Comparison("apify", SONNET, "later", "docs", "head"),
-        Comparison("apify", SONNET, "same", "docs", "docs"),
-    ),
-    "openai": (),
-}
+def more_comparisons(small: str, large: str) -> tuple[Comparison, ...]:
+    """What part 2 adds. "close" is a step of STEPS that lost less than 15 points."""
+    return (
+        Comparison("apify", small, "later", "docs", "head"),
+        Comparison("apify", small, "close", "head", "head-cut"),
+        Comparison("deepagents", small, "later", "trim-new", "head"),
+        Comparison("deepagents", small, "commit", "sentence-old", "sentence-new"),
+        Comparison("mapbox", small, "wording", "texts-before-oct13", "today"),
+        Comparison("mapbox", small, "tools", "before-tilesets", "today"),
+        Comparison("apify", large, "later", "docs", "head"),
+        Comparison("apify", large, "same", "docs", "docs"),
+    )
+
+
+EXTRA = {half: more_comparisons(*models) for half, models in HALVES.items()}
 
 
 @dataclass(frozen=True)
@@ -161,5 +167,6 @@ def jobs(half: str) -> list[Job]:
 
 
 if __name__ == "__main__":
-    for job in jobs("anthropic"):
-        print(job.name, job.old, job.new)
+    for half in HALVES:
+        for job in jobs(half):
+            print(half, job.name, job.old, job.new)

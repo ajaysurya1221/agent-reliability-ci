@@ -4,7 +4,7 @@ These runs chose the version that we made worse, and they set the limits for the
 count for any result of the test.
 """
 
-from bench.random_cases.live.design import HAIKU, SONNET
+from bench.random_cases.live.design import HAIKU, LUNA, SONNET, TERRA
 
 PASSED = {
     ("apify", HAIKU): {"before-docs": 82, "docs": 81, "head": 81, "head-cut": 74, "head-ask": 67},
@@ -31,5 +31,24 @@ PASSED = {
         "no-guidance-ask": 42,
         "texts-before-oct13": 45,
         "before-tilesets": 51,
+    },
+    ("apify", LUNA): {"before-docs": 73, "docs": 74, "head": 77, "head-cut": 70, "head-ask": 61},
+    ("apify", TERRA): {"before-docs": 79, "docs": 80, "head": 80, "head-ask": 63},
+    ("deepagents", LUNA): {
+        "trim-old": 107,
+        "trim-new": 105,
+        "sentence-old": 105,
+        "sentence-new": 110,
+        "head": 112,
+        "head-short": 24,
+    },
+    ("mapbox", LUNA): {  # of 17 and 29 tasks
+        "oct13-old": 15,
+        "oct13-new": 16,
+        "today": 28,
+        "no-guidance": 27,
+        "no-guidance-ask": 22,
+        "texts-before-oct13": 22,
+        "before-tilesets": 27,
     },
 }

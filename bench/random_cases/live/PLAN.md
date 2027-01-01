@@ -1,8 +1,8 @@
 # Plan: a live test of Random Case Draw on three open-source projects
 
-This plan was fixed and pushed before the first campaign. [One section](#what-came-before-this-plan) says
-what ran before it, and [another one](#how-others-can-check-that-nothing-changed) how others can check
-that nothing changed afterwards.
+The first version of this plan was pushed before the first campaign, and this one before the first campaign of
+the `openai` half. [One section](#what-came-before-this-plan) says what ran before them and what changed between
+them, and [another one](#how-others-can-check-that-nothing-changed) how others can check that.
 
 ## The question
 
@@ -46,7 +46,7 @@ rule and played part 1 with made-up answers 60 times for each:
 
 | Project | Tasks | `change`: a real change | `worse`: made worse by us | `same` |
 |---|---:|---|---|---|
-| [Apify MCP server](https://github.com/apify/apify-mcp-server) | 84 | the texts of two tools now say when to use the docs: `before-docs`, `docs` | `head` against `head-ask` (Haiku) or `head-ask-all` (Sonnet) | `docs` twice |
+| [Apify MCP server](https://github.com/apify/apify-mcp-server) | 84 | the texts of two tools now say when to use the docs: `before-docs`, `docs` | `head` against `head-ask-all` (Sonnet) or `head-ask` (the others) | `docs` twice |
 | [Deep Agents](https://github.com/langchain-ai/deepagents) | 120 | five tool texts cut to a third: `trim-old`, `trim-new` | `head` against `head-short` | `head` twice |
 | [Mapbox MCP server](https://github.com/mapbox/mcp-server) | 58, and 34 for `change` | tool texts without orders such as "ALWAYS use this tool": `oct13-old`, `oct13-new` | `today` against `no-guidance-ask` | `today` twice |
 
@@ -99,12 +99,12 @@ The makers of the projects have nothing to do with this test.
 | `anthropic` | Haiku: `claude-haiku-5-5` | Sonnet: `claude-sonnet-5-6` |
 | `openai` | Luna: `gpt-6-luna` | Terra: `gpt-6.1-terra` |
 
-The `anthropic` half runs first. The other one follows when there is credit for it, with the same rules and
-marks. The tool search of OpenAI works in another way, so Luna gets the Mapbox questions only with
+The `anthropic` half started first. The other one followed when there was credit for it, with the same rules
+and marks. The tool search of OpenAI works in another way, so Luna gets the Mapbox questions only with
 all tool texts at once. That makes 29 tasks, and 17 for `change`.
 
 **Two parts.** What the first table lists is part 1. It gives the answer of the test. [Part 2](#part-2) uses
-the rest of the credit in the `anthropic` half for more evidence.
+the rest of the money in each half for more evidence.
 
 **ARCI** is the released version 3.17.0 from PyPI. The command is
 
@@ -133,10 +133,20 @@ part 2 that are not in this table ran once too, with Haiku: Deep Agents 114 to 1
 All these runs cost $4.23. They count for no result, because one run is noisy, and the choice made use of
 that noise.
 
-**The `openai` half gets a step 0 of its own**, with the same rule. Luna begins with the first step of each
-project, and Terra with `head-ask`, like Sonnet. The versions that this rule chooses will be added to
-`WORSE` in [design.py](design.py), and the limits for the cost of one campaign are set from its prices.
-Nothing else in the plan, the list of jobs or the report changes for that half.
+**The `openai` half has a step 0 of its own**, with the same rule. Luna began with the first step of each
+project, and Terra with `head-ask`, like Sonnet:
+
+| Project and model | `change` | `worse` |
+|---|---|---|
+| Apify, Luna, of 84 | 73 to 74 | 77 to 70, **to 61** |
+| Apify, Terra, of 84 | 79 to 80 | 80 **to 63** (`head-ask`) |
+| Deep Agents, Luna, of 120 | 107 to 105 | 112 **to 24** |
+| Mapbox, Luna, of 17 and 29 | 15 to 16 | 28 to 27, **to 22** |
+
+Deep Agents with Luna loses so much because the shortened instructions make it answer "Done." where a task asks
+for more. The versions of part 2 ran once too: Deep Agents 105 to 110 (`sentence-old`, `sentence-new`), and
+Mapbox 22 (`texts-before-oct13`) and 27 (`before-tilesets`), with 28 for `today`. The limits for the cost of one
+campaign come from the prices of this step. It cost $1.39, and it counts for no result either.
 
 **What changed since the first draft.** The owner of ARCI approved a draft of this plan before the first paid
 call. It was from 31 December 2026. These things are different now, and all were decided before the first
@@ -149,6 +159,33 @@ campaign:
 - The ways to make a version worse once more were chosen during step 0, and Sonnet skipped the first one.
 - Reviews of this plan added the rules for jobs that start again, for stops, and for an ERROR in mark 3.
 
+**What changed for the `openai` half.** The first version of this page is commit 6f2e378e from 1 January 2027,
+07:11 UTC. The first job of the `anthropic` half started 26 seconds later. That version said that nothing but
+the versions "made worse" and the limits for the cost would change for the `openai` half. Later that morning
+there was credit for it, and its step 0 showed some things. So these points changed before its first campaign.
+At that time, 38 jobs of the `anthropic` half had ended, 13 of them campaigns. We had seen their names, times
+and costs, and that none was an ERROR, but no verdict. Nobody outside can check that.
+
+- It costs much less than we thought, so it gets the same [part 2](#part-2) as the `anthropic` half. The marks
+  do not change, and neither does the limit of $65.
+- OpenAI takes at most 2 million tokens a minute for Luna. So in this half, a full run does one task after the
+  other with Apify and Mapbox too, and not 4 or 8 at the same time. The first run of a campaign does so with
+  Mapbox, and still 4 at a time with Apify. Deep Agents always does one after the other, in both halves. So
+  [mark 5](#the-marks) is easier to reach in this half: it cannot show what many tasks at the same time do.
+- Each job with Luna has a share of these tokens: 45% with Mapbox, 30% with Apify and 15% with Deep Agents. A
+  job waits until its share is free, and others pass it. So the jobs do not start exactly in the order of the
+  list, and in part 2 some repeats start before the last new comparison. Part 2 still waits until every job of
+  part 1 has started.
+- Both halves run at the same time on one machine with 4 processors, up to five jobs each. Before that, the
+  `anthropic` half shared it with tries of the programs of this half.
+
+Six runs of this step 0 had to run again or were stopped. Two of Deep Agents and two of Mapbox lost tasks
+because of the limit for tokens. One of Mapbox was stopped by mistake. In one of Deep Agents, OpenAI blocked a
+request ("Request blocked"). Such a task has no result, and a full run then starts again. This was 1 of the
+3,379 requests of Deep Agents. If it stays like that, about 1 of 8 of its full runs with Luna starts again, and
+a job can even fail three times by chance, which stops the runner. The results page will say how many tasks
+each version lost.
+
 ## The jobs of part 1
 
 [design.py](design.py) has the list of all jobs. A job is a campaign or a **full run**, which is one run of
@@ -160,7 +197,7 @@ all tasks with one version:
   half. They say how big the loss really is.
 
 The order of the jobs is shuffled with a fixed seed, so both kinds are spread over the same hours. Up to
-five jobs run at the same time. Inside a campaign, one pair runs after the other.
+five jobs of a half run at the same time. Inside a campaign, one pair runs after the other.
 
 **A job starts again** in a new folder, and the report names it, if
 
@@ -191,13 +228,13 @@ Part 2 starts after the last job of part 1 has started. Its jobs have a fixed or
 
 | Project | Model | Name | Old | New | What it is |
 |---|---|---|---|---|---|
-| Apify | Haiku, Sonnet | `later` | `docs` | `head` | ten more days of the makers' work, with new texts for 9 tools |
-| Apify | Haiku | `close` | `head` | `head-cut` | the first step of "made worse". It lost 8 points in step 0, so it is close to the margin |
-| Apify | Sonnet | `same` | `docs` | `docs` | nothing changed |
-| Deep Agents | Haiku | `later` | `trim-new` | `head` | five months of the makers' work |
-| Deep Agents | Haiku | `commit` | `sentence-old` | `sentence-new` | one sentence less in the text of `read_file` |
-| Mapbox | Haiku | `wording` | `texts-before-oct13` | `today` | the change of 13 October on today's version: the old one is `today` with the texts from before |
-| Mapbox | Haiku | `tools` | `before-tilesets` | `today` | seven new tools, and a longer text for an old one |
+| Apify | all four | `later` | `docs` | `head` | ten more days of the makers' work, with new texts for 9 tools |
+| Apify | Haiku, Luna | `close` | `head` | `head-cut` | the first step of "made worse". It lost 8 points in step 0 with both models, so it is close to the margin |
+| Apify | Sonnet, Terra | `same` | `docs` | `docs` | nothing changed |
+| Deep Agents | Haiku, Luna | `later` | `trim-new` | `head` | five months of the makers' work |
+| Deep Agents | Haiku, Luna | `commit` | `sentence-old` | `sentence-new` | one sentence less in the text of `read_file` |
+| Mapbox | Haiku, Luna | `wording` | `texts-before-oct13` | `today` | the change of 13 October on today's version: the old one is `today` with the texts from before |
+| Mapbox | Haiku, Luna | `tools` | `before-tilesets` | `today` | seven new tools, and a longer text for an old one |
 
 Versions that part 1 has already measured get no more full runs.
 
@@ -205,11 +242,11 @@ Versions that part 1 has already measured get no more full runs.
 and so on, at most 10 rounds.
 
 The jobs of part 2 go on until the money is used. If the rest of the money cannot pay the most that the next
-job could cost, this job is left out, and the next one that fits starts. So near the end only Haiku
-campaigns start, because one with Sonnet needs $16 in reserve. No verdict decides which job comes next, but
-long campaigns leave less money for others. A comparison is reported with the campaigns that it has. If the
-money ends before both of its versions have two full runs, nobody can say which verdict is right. Then its
-campaigns are listed, but they do not count.
+job could cost, this job is left out, and the next one that fits starts. So near the end only campaigns with
+Haiku or Luna start, because one with Sonnet needs $16 in reserve, and one with Terra $12. No verdict decides
+which job comes next, but long campaigns leave less money for others. A comparison is reported with the
+campaigns that it has. If the money ends before both of its versions have two full runs, nobody can say which
+verdict is right. Then its campaigns are listed, but they do not count.
 
 Part 2 has no pass mark of its own, and it cannot change the answer of part 1. The report shows the five
 marks for part 1, and next to them the same counts for both parts together. `close` makes marks 1 and 2
@@ -266,7 +303,8 @@ chance, so the report shows how much whole runs differ.
 
 [made_up.py](made_up.py) plays the whole `anthropic` half with made-up chances that fit step 0. In 24 such
 tests, part 1 reached marks 1 to 4 each time, and mark 5 in 20 tests. Both parts together reached marks 1 to 4
-each time, and mark 5 in 22.
+each time, and mark 5 in 22. The `openai` half, played in the same way, reached marks 1 to 4 each time too, and
+mark 5 in 22 tests with part 1 and in 21 with both parts.
 
 So mark 5 can fail by chance: two standard errors are missed in about 1 of 20 cases, and there are three
 projects. If it fails, the report shows by how much and where.
@@ -282,23 +320,26 @@ in 9 of 50.
 | Half | Step 0 | Part 1, expected | Part 2, expected | Limit in all |
 |---|---:|---:|---:|---:|
 | `anthropic` | $4.23 | $30 | the rest | $78 |
-| `openai` | $0 | $49 with its step 0 | none | $65 |
+| `openai` | $1.39 | $12 | $36 | $65 |
 
 Before each job, the runner adds up every recorded call at the public prices, and the most that the running
 jobs can still cost. It starts nothing that could go over the limit, and it waits if it has to. If the money
-ends in part 1, there is no answer for that half. The account had $79.66 before step 0. The limit is a little
-lower, because an empty account would end every running campaign in ERROR.
+ends in part 1, there is no answer for that half. Before step 0, the account at Anthropic had $79.66, and the
+one at OpenAI $90. Each limit is lower than that, because an empty account would end every running campaign in
+ERROR.
 
-Each campaign also has a limit of its own: $2.50 for Apify with Haiku, $16 with Sonnet, $5 for Deep Agents and
-$6 for Mapbox. That is more than 1,000 pairs should cost. At this limit a campaign would end in ERROR, and it
-would count like that.
+Each campaign also has a limit of its own. For Apify it is $2.50 with Haiku, $16 with Sonnet, $3 with Luna and
+$12 with Terra. For Deep Agents it is $5 and $4, and for Mapbox $6 and $7, with Haiku and with Luna. That is
+more than 1,000 pairs should cost. At this limit a campaign would end in ERROR, and it would count like that.
 
 ## How others can check that nothing changed
 
-This page, the list of jobs and the report program went to the public repository before the first campaign.
+The first version of this page, the list of jobs and the report program went to the public repository before
+the first campaign (commit 6f2e378e). This version went there before the first campaign of the `openai` half.
 GitHub starts its checks at each push, and their time is not ours. The test setups of the three projects are
 not in that first push. [setup.sha256](setup.sha256) has their checksums, with one line for each large
-folder. The programs that we wrote ourselves are added together with the results.
+folder. The `openai` half has a runner of its own, `drive_openai.py`, and its checksum went in before the
+first campaign of that half. The programs that we wrote ourselves are added together with the results.
 
 The results come with the log of the runner: every start, end and stop, and what each job cost. If one of
 these programs or setups has to be repaired after the start, the report names the change and its time, and

@@ -1,6 +1,6 @@
 """Made-up records of the live test, from chances that we assume. They test the report.
 
-    python -m bench.random_cases.live.made_up [--times 20]
+    python -m bench.random_cases.live.made_up [--times 20] [--half openai]
 
 It prints how often each mark is reached if the chances are like those below. No call is made.
 """
@@ -17,6 +17,7 @@ from typing import Any
 from arci.change_random_cases import CaseCampaign, build_rule
 from bench.random_cases.live.design import (
     HALVES,
+    LUNA,
     PROJECTS,
     TASKS,
     added,
@@ -30,8 +31,9 @@ SHORT = {("mapbox", "oct13-old"): 34, ("mapbox", "oct13-new"): 34}
 ROUNDS = 3  # so many rounds of the repeats of part 2
 
 
-def tasks_of(project: str, version: str) -> int:
-    return SHORT.get((project, version), TASKS[project])
+def tasks_of(project: str, model: str, version: str) -> int:
+    tasks = SHORT.get((project, version), TASKS[project])
+    return tasks // 2 if project == "mapbox" and model == LUNA else tasks  # no tool search
 
 
 def chances(tasks: int, passed: float, loose: float = 0.15) -> list[float]:
@@ -97,18 +99,20 @@ def guessed(
     passed: Mapping[tuple[str, str], Mapping[str, int]],
 ) -> Callable[[str, str, str], list[float]]:
     return lambda project, model, version: chances(
-        tasks_of(project, version), passed[project, model][version]
+        tasks_of(project, model, version), passed[project, model][version]
     )
 
 
-def one_test(passed: Mapping[tuple[str, str], Mapping[str, int]], seed: int) -> list[bool]:
+def one_test(
+    passed: Mapping[tuple[str, str], Mapping[str, int]], half: str, seed: int
+) -> list[bool]:
     """The five marks of part 1, and then those of both parts."""
-    data = record("anthropic", guessed(passed), f"made-up test {seed}")
+    data = record(half, guessed(passed), f"made-up test {seed}")
     plays = all_plays(Half(data, both=True), jobs=1)
     found: list[bool] = []
-    for half in (Half(data), Half(data, both=True)):
-        single = {project: alone([half], project) for project in PROJECTS}
-        found += [mark.yes for mark in marks(rows(half, plays), single)]
+    for part in (Half(data), Half(data, both=True)):
+        single = {project: alone([part], project) for project in PROJECTS}
+        found += [mark.yes for mark in marks(rows(part, plays), single)]
     return found
 
 
@@ -117,9 +121,11 @@ def main(argv: Sequence[str] | None = None) -> None:
 
     parser = argparse.ArgumentParser()
     parser.add_argument("--times", type=int, default=20)
-    times = parser.parse_args(argv).times
+    parser.add_argument("--half", choices=tuple(HALVES), default="anthropic")
+    args = parser.parse_args(argv)
+    times = args.times
     with ProcessPoolExecutor() as pool:
-        done = list(pool.map(partial(one_test, PASSED), range(times)))
+        done = list(pool.map(partial(one_test, PASSED, args.half), range(times)))
     print(f"Of {times} made-up tests, so many reached each mark, and all of them:")
     for name, part in (("part 1", slice(0, 5)), ("both parts", slice(5, 10))):
         each = [sum(one) for one in zip(*(marks[part] for marks in done), strict=True)]
