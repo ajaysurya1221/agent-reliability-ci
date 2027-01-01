@@ -7,6 +7,9 @@ each pair, the rule stops with PASS, BLOCK or ERROR, or it goes on. ERROR means 
 is probably down. [Its contract](../../docs/STATISTICS_RANDOM_CASES.md) says what it promises, and
 why.
 
+A live test with fresh answers of real models comes next. [Its plan](live/PLAN.md) was fixed before the
+first campaign.
+
 This folder plays the rule on the settings of [the older replays](../random_order/README.md). There,
 the three older rules of ARCI were played: the standard rule, the case-history rule and the
 random-order rule. It uses the same modules as ARCI itself, and it needs no network and no key.
