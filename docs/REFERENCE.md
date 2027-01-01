@@ -367,7 +367,7 @@ All other counts are totals through the round. In the Markdown report, the colum
 
 ## The check-change random-cases rule
 
-**Status: opt-in.** `arci check-change --rule random-cases` (Random Case Draw) selects this rule. It is never the default. It is not released yet: you need the version after 3.16.0. The limit for wrong verdicts has a proof, and [a computer has checked it](../bench/random_cases/lean/README.md). No outside specialist has checked it yet, and there was no live test with fresh answers of a model. Choose the rule if your runs are expensive or slow, each task can run alone, and you want to know about the average over all tasks. [Recipe, with examples](recipes/check-change.md#random-cases-rule) · [Statistical contract](STATISTICS_RANDOM_CASES.md) · [Design record 0054](design/0054-random-cases-rule.md)
+**Status: opt-in.** `arci check-change --rule random-cases` (Random Case Draw) selects this rule. It is never the default. You need ARCI 3.17.0 or later. The limit for wrong verdicts has a proof, and [a computer has checked it](../bench/random_cases/lean/README.md). No outside specialist has checked it yet, and there was no live test with fresh answers of a model. Choose the rule if your runs are expensive or slow, each task can run alone, and you want to know about the average over all tasks. [Recipe, with examples](recipes/check-change.md#random-cases-rule) · [Statistical contract](STATISTICS_RANDOM_CASES.md) · [Design record 0054](design/0054-random-cases-rule.md)
 
 ```text
 arci check-change ... --rule random-cases [--margin R] [--max-pairs K] [--pairs-at-once N] [--old-results FILE ...]
@@ -1123,15 +1123,15 @@ schema); re-run the experiment rather than trust an unreadable store.
 
 ### GitHub Actions
 
-This example pins `v3.16.0`, the current release (the Action installs that tag's source; the
-same code is on PyPI as `agent-reliability-ci==3.16.0`). See
+This example pins `v3.17.0`, the current release (the Action installs that tag's source; the
+same code is on PyPI as `agent-reliability-ci==3.17.0`). See
 [CHANGELOG.md](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/CHANGELOG.md).
 
 ```yaml
 - uses: actions/setup-python@v7
   with: { python-version: "3.12" }
 - run: pip install -e .            # your agent, importable
-- uses: ajaysurya1221/agent-reliability-ci@v3.16.0
+- uses: ajaysurya1221/agent-reliability-ci@v3.17.0
   id: gate
   with:
     manifest: reliability/manifest.json
@@ -1289,9 +1289,9 @@ records live in [docs/design](https://github.com/ajaysurya1221/agent-reliability
 
 ### Availability and project status
 
-**Availability:** v3.16.0 is the current release. Install `agent-reliability-ci==3.16.0` from PyPI
-(`agent-reliability-ci[langchain]==3.16.0` for the LangChain adapter), use `uvx realornoise`,
-or use Action tag `v3.16.0`. The `realornoise` distribution pins the same main-package version.
+**Availability:** v3.17.0 is the current release. Install `agent-reliability-ci==3.17.0` from PyPI
+(`agent-reliability-ci[langchain]==3.17.0` for the LangChain adapter), use `uvx realornoise`,
+or use Action tag `v3.17.0`. The `realornoise` distribution pins the same main-package version.
 The [release page](https://github.com/ajaysurya1221/agent-reliability-ci/releases/latest)
 links the wheel, sdist, checksums and verification receipt. The release workflow
 builds both distributions, tests their wheels on Ubuntu/macOS, and publishes the main
@@ -1305,7 +1305,7 @@ from 3.7.0, `harbor` job folders
 (Terminal-Bench): see the [harbor recipe](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/harbor.md).
 It also reads `inspect` logs, from 3.8.0: see the
 [Inspect recipe](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/inspect.md).
-After 3.16.0, it also reads `waza` results: see the
+It also reads `waza` results, from 3.17.0: see the
 [Waza recipe](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/waza.md).
 **Boundary:** PASS means relative non-inferiority, not absolute reliability. This is not a sandbox.
 

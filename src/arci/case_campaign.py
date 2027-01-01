@@ -326,7 +326,8 @@ class CaseCourse:
             if missing := sorted(set(tasks) - listed):
                 raise ValueError(
                     f"{len(missing)} of {len(tasks)} tasks of the first run cannot be run alone "
-                    f"with the {_SIDE[arm]} version: {_names(missing)}. Both commands need the "
+                    f"with the {_SIDE[arm]} version: {_names(missing)}. If pytest could not load "
+                    f"a test file, check/{arm}.stdout has the reason. Both commands need the "
                     "same tests, and their names must not change from run to run"
                 )
             if arm == "baseline" and (missing := sorted(listed - set(found))):

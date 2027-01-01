@@ -1664,7 +1664,7 @@ See the [statistical contract](../STATISTICS_RANDOM_ORDER.md) and [design record
 ## Random-cases rule
 
 **Status: opt-in.** You get this rule, Random Case Draw, only with `--rule random-cases`. It is never the
-default. It is not released yet: you need the version after 3.16.0.
+default. You need ARCI 3.17.0 or later.
 
 **What is known so far:** the limit for wrong verdicts [has a proof](../STATISTICS_RANDOM_CASES.md), and
 a computer [has checked it](../../bench/random_cases/lean/README.md). No outside specialist has checked it
