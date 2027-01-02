@@ -423,3 +423,18 @@ stays as it was before the first campaign.
   blocks, there is sometimes no answer at all, and after 15 minutes the connection ends. That had happened in 4 runs.
   The program also checks now that no other task was lost. At the next stop, at 01:04, it started the runner again.
   Before the change, the runner would have waited for a person there.
+
+## Added later: we open the results before the last repeats
+
+Added on 2 January 2027 at 08:14 (UTC). Nobody has opened a result yet. Above, we said that nobody looks at the results
+before a half is done. Now we do it a little earlier, because the owner of ARCI wants to publish what is there.
+
+- **What is done:** in both halves, all of part 1 and all of "more comparisons". The last job of part 1 ended on
+  1 January at 16:51. The `anthropic` half is done. In the `openai` half, 132 of the 190 repeats are done, and the rest
+  needs about nine more hours.
+- **Why this cannot change the answer:** the answer comes from the marks of part 1, and no more job of part 1 can run.
+- **What happens with the repeats:** they go on in their fixed order, with the same program, whatever the results
+  say. They end when the list is done or the money is used. If the runner stops, we look for the cause and start it
+  again, as before. Should they end earlier for any other reason, the results page says so and says why.
+- **What the results page says:** how many repeats it has so far. When the last one is done, it gets the final
+  numbers, and the first ones stay in the history of this repository.
