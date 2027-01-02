@@ -195,9 +195,14 @@ export async function checkCalculator(page, origin, width) {
       document.activeElement.blur();
       for (let y = 0; y < end - innerHeight; y += 260) {
         scrollTo({top:y, behavior:"instant"});
-        await new Promise(done => setTimeout(done, 90));
-        const {top, bottom} = answer.getBoundingClientRect(), edge = innerHeight - 90, box = bar.getBoundingClientRect();
-        const want = form.querySelector(".ask").getBoundingClientRect().bottom < edge && (top >= innerHeight - 130 || bottom <= 0), seen = getComputedStyle(bar).visibility === "visible" && box.top > 0 && box.bottom <= innerHeight;
+        // A busy browser tells the page a little later what is in view.
+        let want, seen;
+        for (let waited = 0; waited < 20 && (!waited || want !== seen); waited++) {
+          await new Promise(done => setTimeout(done, 90));
+          const {top, bottom} = answer.getBoundingClientRect(), edge = innerHeight - 90, box = bar.getBoundingClientRect();
+          want = form.querySelector(".ask").getBoundingClientRect().bottom < edge && (top >= innerHeight - 130 || bottom <= 0);
+          seen = getComputedStyle(bar).visibility === "visible" && box.top > 0 && box.bottom <= innerHeight;
+        }
         if (want !== seen) wrong.push([y, want, seen]);
       }
       return wrong;

@@ -48,7 +48,7 @@ ${css}</style><header><b>${logo}</b><span>${subject}</span><i>arcievals.com</i><
 
 // The question of the home page with the picture of a real test: the page of that test at the size of a link preview.
 function homeCard() {
-  const page = change(realTestPage(), "<h1>One real test, run by run</h1>", "<h1>Did that change make your AI agent worse?</h1>");
+  const page = change(realTestPage(), "<h1>A smaller model broke 26 of 96 task runs</h1>", "<h1>Did that change make your AI agent worse?</h1>");
   return change(change(page, "</head>", `<style>
 .hero {height:630px} .top {padding:40px 64px; justify-content:flex-start; gap:28px} .top nav, .dock, .key, .say > p, #w3, #nu, #nd {display:none} .top::after {content:"arcievals.com"; padding-top:8px; font-size:26px; font-weight:600; color:var(--soft)}
 .brand {font-size:42px} .logo {width:52px; height:43px; margin-right:12px; vertical-align:-7px}
@@ -128,7 +128,7 @@ function calculatorCard() {
   // The example the page opens with, counted as on the page.
   const {pick} = planner(read("templates/calculator.html")).run("recommend(defaults)");
   assert.deepEqual([pick.cap, (pick.score / 200).toFixed(1), pick.same.pass], [30, "94.3", 20000]);
-  return frame("Test size calculator", `<main class="row"><h1>How many runs do I need to catch a drop?</h1>
+  return frame("Test size calculator", `<main class="row"><h1>How many eval runs do I need?</h1>
 <div><p>Example: 96 tasks, a 5-point drop, 10% same-version disagreement</p><p class="n"><strong>30</strong> rounds at most</p><div class="bar"><i></i></div><p>They stop the drop in about 94 of 100 simulated tests</p></div></main>
 <footer><span>If nothing changed: ship in all 20,000 simulated tests</span></footer>`, `
 h1 {width:590px; font-size:82px} main > div {width:440px; border-radius:28px; background:#fffffff2; box-shadow:0 0 0 1px #0a223014, 0 26px 60px -34px #0a223066; padding:32px 34px; font-size:24px} .n {margin-top:14px} strong {font-weight:500; font-size:118px; letter-spacing:-.06em; line-height:.95}

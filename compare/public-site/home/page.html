@@ -43,7 +43,7 @@
     <p class="ans" id="ans">Looks like it.</p>
     <p class="why" id="why">ARCI is a free test for that. This new version got 17 of 20 tasks right, the old one 20. But we changed nothing: it was luck.</p>
     <div class="go"><button class="btn" type="button" id="go">Repeat the exam</button><a href="#proof">Does ARCI work?</a></div>
-    <p class="what">An AI agent is software that does a job by itself, such as answering your customers. ARCI is a free program that gives the old and the new version the same exam, again and again. Then it says ship, stop or can’t tell yet. Ship means: not worse than you allow.<span class="note-small"> In the picture, each ring is one exam, and a red dot is a task that just the new version got wrong. We picked the first example, and chance decides the next ones.</span></p>
+    <p class="what">An AI agent is software that does a job by itself, such as answering your customers. ARCI is a free, open source program that gives the old and the new version the same exam, again and again. Then it says ship, stop or can’t tell yet. Ship means: not worse than you allow.<span class="note-small"> In the picture, each ring is one exam, and a red dot is a task that just the new version got wrong. We picked the first example, and chance decides the next ones.</span></p>
   </div>
   <div class="stage" id="stage"><canvas id="light" aria-hidden="true"></canvas><svg id="fan" role="img" aria-label="{{fanLabel}}"></svg></div>
   <div class="dock" id="dock">
@@ -82,7 +82,7 @@
         <div data-n="2"><p class="reply">Yes, at any time. <i>Have a nice day!</i></p><p class="check"><b class="bad">Wrong.</b> The shop has no such rule.</p></div></div></div>
     </div>
   </div>
-  <p class="big">Ask both versions the same questions, and check what really happened. That is an exam. Developers call it an eval. <span>In this small example, you can see what each sentence does. In a real agent, nobody can tell that from the text.</span></p>
+  <p class="big">Ask both versions the same questions, and check what really happened. That is an exam. Developers call it an eval. Repeating it after each change is called regression testing. <span>In this small example, you can see what each sentence does. In a real agent, nobody can tell that from the text.</span></p>
 </section>
 
 <section class="luck" id="luck">
@@ -170,7 +170,7 @@
     <details><summary><span>What does it cost?</span><b>ARCI is free. The exams are not.</b></summary><p>Each exam runs your agent again, and your AI provider charges for that. In our study, one test with a small model and at most 20 exams cost up to about 2.50 dollars. But there, a task was a single call to the AI. An agent that works in many steps costs more, and so does a larger model. <a href="/switch/">Estimate what a cheaper model saves</a></p></details>
     <details><summary><span>What do our developers need?</span><b>Python, and an exam.</b></summary><p>Python 3.11 or newer, on macOS or Linux. On Windows, ARCI can compare results that you already have. The exam is a list of tasks from your own work, and a way to mark each answer right or wrong. You write it, ARCI repeats it. <a href="/setup/">Set up a test</a></p></details>
     <details><summary><span>Can it guard every change?</span><b>Yes, on GitHub.</b></summary><p>It runs as a check in pull requests. If ARCI says stop, the check turns red. So it does after “can’t tell” or a failed run. Your developers can allow “can’t tell”, but then a worse version can get through. <a href="/guides/ai-agent-regression-testing/">How to set that up</a></p></details>
-    <details><summary><span>How often is it wrong?</span><b>At most 1 time in 40, if the conditions above hold.</b></summary><p>That is the limit for a version that is worse than you allow. In our study, no answer that we could check was wrong. One single task can still get worse, so keep the old version until the new one has shown itself at work.</p></details>
+    <details><summary><span>How often is it wrong?</span><b>At most 1 time in 40, if six conditions hold.</b></summary><p>That is the limit for a version that is worse than you allow. <a href="/trust/#conditions">These are the conditions</a>. In our study, no answer that we could check was wrong. One single task can still get worse, so keep the old version until the new one has shown itself at work.</p></details>
     <details><summary><span>Who stands behind it?</span><b>One person.</b></summary><p>The name is at the end of this page. You can ask in the open on GitHub, and nobody promises you a time for the answer. The code is open (Apache-2.0), so your developers can read it, change it and keep it. Each file on PyPI carries a signed note that says from which commit it was built.</p></details>
   </div>
 </section>

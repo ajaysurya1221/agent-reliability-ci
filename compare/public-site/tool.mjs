@@ -18,9 +18,16 @@ const paths = {overview:"/compare/", switch:"/switch/", plan:"/plan/"};
 const title = "Compare two AI agent test runs in your browser | ARCI";
 const titles = {"/compare/":"ARCI Compare", "/switch/":"ARCI Switch", "/plan/":"ARCI Plan"};
 // One ending for every page title.
-const endings = [["LLM Switching Cost Calculator — ARCI Switch", "LLM Switching Cost Calculator | ARCI"],
-  ["Plan an AI Agent Regression Test — ARCI Plan", "Plan an AI Agent Regression Test | ARCI"]];
+const endings = [["LLM Switching Cost Calculator — ARCI Switch", "LLM cost calculator that counts failed tasks | ARCI"],
+  ["Plan an AI Agent Regression Test — ARCI Plan", "Plan an AI agent regression test | ARCI"]];
 const description = "Open the results of your old and new version. See if the average really moved, which tasks changed and which grades are missing. Files stay on your computer.";
+// The search previews of the other two tools, in plain words.
+const descriptions = {
+  switch:"Compare the monthly cost of two AI models with failed tasks counted. See how many extra failures would use up the savings. Free, in your browser.",
+  plan:"See which drop your number of tasks and rounds can find, and how many runs it costs at most, before you pay for one. Then copy the command. Free."
+};
+const previews = routes => [[routes.overview.title, title], ...endings, [routes.overview.description, description],
+  ...Object.entries(descriptions).map(([key, text]) => [routes[key].description, text])];
 
 // Two made-up files for a visitor who has none at hand: 60 tests, of which 15 break and 2 get better. The build stops
 // if the answer is anything but "worse".
@@ -57,6 +64,20 @@ const after = `<section class="after" aria-label="After the comparison">
     <p>A score can rise because tasks were missing before. An AI coding agent went from 371 to 408 of 500 solved. On the tasks both runs handed in, each solved 371. The other 37 came from tasks the earlier run never handed in.</p>
     <p><a href="${study}" data-leaves>Read the case study</a></p></div>
   </section>`;
+
+// The question behind each of the other two tools, with its short answer. It is there without JavaScript too.
+const answers = {
+  switch:`<section class="asked" aria-label="About switching models">
+   <h2>When does a cheaper model save money?</h2>
+   <p>When the savings on requests are larger than the extra cost of failures. In our made-up example, a support team saves $80,000 a month on requests. One of two systems still costs $14,000 a month more than before, because it misses more billing questions.</p>
+   <p><a href="/guides/llm-switching-costs/" data-leaves>See the example step by step</a> or <a href="/guides/test-a-new-llm/" data-leaves>test the new model in your agent first</a></p>
+  </section>`,
+  plan:`<section class="asked" aria-label="About the number of runs">
+   <h2>How many runs does a test of an AI agent need?</h2>
+   <p>For 20 tasks and at most 20 rounds, plan up to 820 task runs: 20 × (2 × 20 + 1). Each round runs every task once with both versions, and one run before that lists the tasks. ARCI stops earlier if the evidence is enough.</p>
+   <p><a href="/plan/calculator/" data-leaves>How many eval runs do I need?</a></p>
+  </section>`
+};
 
 const excerpt = (file, start, end) => {
   const text = read(file), at = text.indexOf(start);
@@ -128,7 +149,7 @@ function program(template, routes) {
   return swap(source, [
     // The tool moved from the front page to its own address.
     ['"overview":{"path":"/"', '"overview":{"path":"/compare/"'],
-    [routes.overview.title, title], ...endings, [routes.overview.description, description],
+    ...previews(routes),
     ['const paths = {overview:"/", switch:"/switch/", plan:"/plan/", replay:"/#replay"};',
       'const paths = {overview:"/compare/", switch:"/switch/", plan:"/plan/", replay:"/compare/#replay"};'],
     ['const path = story ? "/#" + key : paths[key];', 'const path = story ? "/compare/#" + key : paths[key];'],
@@ -239,7 +260,7 @@ const markup = [
   ['01 &nbsp; / &nbsp; Your numbers', 'Your numbers'], ['02 &nbsp; / &nbsp; Sample report', 'Sample report'],
   // Without JavaScript only the headings and the way to the guides stay.
   ["#overview>:not(.comparison),.comparison>:not(.hero)", ".band button,#overview>:not(.band,.after)"],
-  ["#switch>:not(.sw-head),.sw-head button,#plan>:not(h1,.pl-intro)", "#switch>:not(.sw-head),#plan>:not(.band)"],
+  ["#switch>:not(.sw-head),.sw-head button,#plan>:not(h1,.pl-intro)", "#switch>:not(.sw-head,.asked),#plan>:not(.band,.asked)"],
   ["  .comparison{display:block}\n", ""]
 ];
 const offline = {
@@ -261,7 +282,7 @@ function entry(head, path) {
 export function toolPage(template, key, routes, bare = false) {
   const path = paths[key];
   const old = template.match(/<script>([\s\S]*?)<\/script>/)[1];
-  const script = program(old, routes) + "arciReady();\n";
+  const script = change(program(old, routes), "'use strict';\nconst Demo = ", "'use strict';\n" + unpack + "const Demo = ") + "arciReady();\n";
   // The program waits outside while the page around it changes.
   let html = change(change(template, "sha256-" + hash(old), "sha256-" + hash(early) + "' 'sha256-" + hash(script)), old, "{{PROGRAM}}");
   for (const [from, to] of markup) {
@@ -270,7 +291,7 @@ export function toolPage(template, key, routes, bare = false) {
     html = html.replace(from, typeof to === "string" ? () => to : to);
   }
   const [head, body] = html.split("</head>");
-  const named = [[routes.overview.title, title], ...endings, [routes.overview.description, description]]
+  const named = previews(routes)
     .reduce((text, [from, to]) => text.replaceAll(from, to), head);
   const page = named
     .replace(/^<meta name="google-site-verification".*\n/m, "").replace(/^<script type="application\/ld\+json">.*\n/m, "")
@@ -286,7 +307,24 @@ export function toolPage(template, key, routes, bare = false) {
     .replace(/<code>(--[a-z-]+ [\d/]+|--rule \w+)<\/code>/g, '<code class="nw">$1</code>');
   const drawn = change(signs(page), '<meta name="viewport"', "<script>" + early + '</script>\n<meta name="viewport"');
   assert.doesNotMatch(drawn, /[→↓↑↗←]\s*(<\/span>)?\s*<\/(a|button)>/, "A text arrow is left in a link or button");
-  return change(bare ? drawn : opened(drawn, path), "{{PROGRAM}}", script);
+  const asked = Object.entries(answers).reduce((text, [id, words]) => {
+    const [whole] = element(text, "#" + id);
+    return change(text, whole, whole.replace(/\s*<\/section>$/, () => "\n  " + words + "\n </section>"));
+  }, drawn);
+  return change(ownFirst(bare ? asked : opened(asked, path), key), "{{PROGRAM}}", script);
+}
+
+// All three addresses hold all three tools. At its own address each tool comes first, and the parts that are not shown
+// wait in a <template>. So whoever reads the page without JavaScript, as most AI crawlers do, meets one tool and one main
+// heading. The first line of the script puts the parts back before anything else runs.
+const unpack = 'for (const part of document.querySelectorAll("template[data-tab]")) part.replaceWith(part.content);\n';
+function ownFirst(html, key) {
+  for (const selector of ["#overview", "#replay", "#switch", "#plan", "#landing", ".after"]) {
+    const [whole] = element(html, selector), own = selector === "#" + key || (key === "overview" && selector === ".after");
+    if (!own) html = change(html, whole, "<template data-tab>" + whole + "</template>");
+    else if (key !== "overview") html = change(change(html, whole, ""), '<template data-tab><section id="overview"', whole + '\n<template data-tab><section id="overview"');
+  }
+  return html;
 }
 
 // The finished examples, put into their places. first-view.mjs writes that file. Each page holds the forecast of the
@@ -303,7 +341,7 @@ function opened(html, path) {
 // One element with all it holds: its whole text, its opening tag and the name of that tag.
 export function element(html, selector) {
   const name = selector.slice(1), mark = selector[0] === "#" ? `id="${name}"` : `class="${name}"`;
-  const [open, tag] = html.match(new RegExp(`<(div|span)\\b[^>]*${mark}[^>]*>`)) ?? assert.fail("Expected a place for " + mark);
+  const [open, tag] = html.match(new RegExp(`<(div|span|section)\\b[^>]*${mark}[^>]*>`)) ?? assert.fail("Expected a place for " + mark);
   const start = html.indexOf(open);
   let depth = 0;
   for (const part of html.slice(start).matchAll(new RegExp(`<(/?)${tag}\\b[^>]*>`, "g")))

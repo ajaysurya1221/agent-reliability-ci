@@ -5,9 +5,9 @@
 
 # ARCI: AI agent regression testing for CI
 
-**Know if your AI agent got worse before you ship it.** Changed the model, prompt or code? Set the drop you accept. ARCI runs both versions on the same tasks and says ship, stop or can’t tell yet.
+**Know if your AI agent got worse before you ship it.** Changed the model, prompt or code? Set your limit. This open-source tool runs both versions on the same tasks and says ship, stop or can’t tell yet.
 
-[Website](https://arcievals.com/) · [Compare your results](https://arcievals.com/compare/) · [Study](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/results/order-desk-study.md) · [Email](mailto:ajaysuryasenthilrajan@gmail.com) · [LinkedIn](https://www.linkedin.com/in/ajay-surya-senthilrajan/)
+[Website](https://arcievals.com/) · [Compare two results](https://arcievals.com/compare/) · [Study](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/results/order-desk-study.md) · [Email](mailto:ajaysuryasenthilrajan@gmail.com) · [LinkedIn](https://www.linkedin.com/in/ajay-surya-senthilrajan/)
 
 [![PyPI](https://img.shields.io/pypi/v/agent-reliability-ci?label=PyPI&style=flat-square&labelColor=0a2230&color=007a66)](https://pypi.org/project/agent-reliability-ci/)
 [![CI](https://img.shields.io/github/actions/workflow/status/ajaysurya1221/agent-reliability-ci/ci.yml?branch=main&label=CI&style=flat-square&labelColor=0a2230)](https://github.com/ajaysurya1221/agent-reliability-ci/actions/workflows/ci.yml)
@@ -46,7 +46,8 @@ In a separate follow-up with new seeds, both models could see a wrong call fail 
 | See which tasks changed | [Compare my results](https://arcievals.com/compare/) for pass or fail results with the same runs on both sides |
 | Use my existing grades | [Inspect AI](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/verdict.md#inspect-ai) · [DeepEval](https://arcievals.com/guides/compare-deepeval-results/) · [pytest](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/verdict.md#pytest-junit-xml) · [Promptfoo](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/promptfoo.md) |
 | Check a change before merging | [Run paired tests](#use-it-on-your-own-agent) · [GitHub Actions](#check-every-pull-request) |
-| Know how many runs I need | [Check repeat noise](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/audit.md#compare-two-recorded-evaluations) · [Plan a fresh run](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/plan-change.md#how-many-runs-do-i-need) |
+| Test a new or cheaper model | [The steps, and what we saw in 17 switches](https://arcievals.com/guides/test-a-new-llm/) |
+| Know how many runs I need | [Open the calculator](https://arcievals.com/plan/calculator/) · [Check repeat noise](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/audit.md#compare-two-recorded-evaluations) · [Plan a fresh run](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/plan-change.md#how-many-runs-do-i-need) |
 
 **Need a CI decision?** Before testing, choose the largest drop in average pass rate you can tolerate. ARCI runs both versions on the same tasks in fresh paired rounds and returns **PASS**, **BLOCK** or **INCONCLUSIVE**. The default limit is 10 percentage points. The suite can PASS even with a smaller regression or a broken task.
 
@@ -210,7 +211,7 @@ The Gate-2 study tested the opt-in interval rule, which blocks above 2 points, w
 
 Keep promptfoo, Inspect AI and similar tools for scoring your runs. ARCI reads the results in the formats below. [How ARCI compares with its neighbours](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/NEIGHBOURS.md)
 
-Guides: [Compare LLM evaluations](https://arcievals.com/guides/compare-llm-evals/) · [Test AI agents for regressions](https://arcievals.com/guides/ai-agent-regression-testing/) · [Estimate LLM switching costs](https://arcievals.com/guides/llm-switching-costs/)
+Guides: [Regression test an AI agent in GitHub Actions](https://arcievals.com/guides/ai-agent-regression-testing/) · [Compare two LLM eval runs](https://arcievals.com/guides/compare-llm-evals/) · [Flaky LLM evals: a drop or luck?](https://arcievals.com/guides/flaky-llm-evals/) · [Will a cheaper LLM save money?](https://arcievals.com/guides/llm-switching-costs/)
 
 | You have | Start here |
 |---|---|
@@ -222,6 +223,9 @@ Guides: [Compare LLM evaluations](https://arcievals.com/guides/compare-llm-evals
 | pytest | [Run the same tests twice per round](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/check-change.md#a-pytest-example) or [read saved JUnit XML with the CLI](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/verdict.md#pytest-junit-xml) |
 | Inspect AI | [Compare two JSON logs](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/verdict.md#inspect-ai) or [convert each log to JSONL](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/inspect.md) with `arci convert --from inspect` |
 | Promptfoo | [Convert one prompt and provider at a time](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/promptfoo.md) with `arci convert --from promptfoo` |
+| Langfuse, MLflow or Opik | [Add a small export to your Langfuse or MLflow script, or run Opik with pytest](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/eval-tools.md) |
+| Harbor | [Compare two job folders](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/harbor.md) |
+| A LangChain agent | [Test a change to it](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/langchain.md) |
 | CSV or JSONL | [Open either in Compare](#compare-saved-results) or [read either format with `arci verdict`](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/verdict.md#csv-or-jsonl) |
 | GitHub Actions | [Run fresh checks on pull requests](#check-every-pull-request) |
 | Two saved benchmark runs | [Check how task coverage affects the score](https://arcievals.com/case-studies/evaluation-coverage/) with OpenHands on SWE-bench Verified |

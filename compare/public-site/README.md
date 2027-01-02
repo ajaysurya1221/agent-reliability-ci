@@ -8,7 +8,7 @@ node compare/public-site/browser-checks.mjs "$OUTPUT"
 ```
 
 The first command emits the complete static site. Two builds are byte-identical. The second
-serves the 21 pages on loopback, blocks outside requests and tests six viewport widths
+serves the 23 pages on loopback, blocks outside requests and tests six viewport widths
 from 320 to 1440 px with a disposable Chrome profile. Then [layout-checks.mjs](layout-checks.mjs) looks
 at every page and every recorded failure at fourteen window sizes for text that overlaps, is covered or
 is cut off. It takes about two and a half minutes. The browser
@@ -29,6 +29,7 @@ driver comes from the same pinned Git history as the Compare tests. The Linux CI
 | How far to trust ARCI `/trust/` | [trust/](trust/) |
 | Tool at `/compare/`, `/switch/`, `/plan/` | [tool.mjs](tool.mjs), [tool.css](tool.css), [quick-plan.js](quick-plan.js), `templates/compare.html` |
 | Guides, case study, 404 | [article.css](article.css), [prose.css](prose.css), `templates/` |
+| The guides on flaky evals and on testing a new model | [guides/](guides/): the texts, and [more.mjs](guides/more.mjs), which works out their numbers and puts them into the frame of an older guide |
 | Research, the audit and the missing grades | [research.mjs](research.mjs), [audit.mjs](audit.mjs) and their styles, [missing.mjs](missing.mjs) |
 | “How does ARCI decide?” on the Research page | [rules/](rules/) |
 | Random Launch Order | [launch-order/](launch-order/) |

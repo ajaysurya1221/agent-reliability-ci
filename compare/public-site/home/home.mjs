@@ -12,13 +12,15 @@ import {packed} from "./study.mjs";
 const read = file => shared("home/" + file);
 
 export const title = "AI agent regression testing | ARCI";
-export const description = "Regression testing for AI agents. ARCI runs the old and the new version on the same tasks and answers ship, stop or can’t tell yet. Free and open source.";
+export const description = "Changed a prompt or a model? ARCI runs the old and the new version of your AI agent on the same tasks and says ship, stop or can’t tell yet. Free, open source.";
 // What a messenger shows when somebody sends the link.
 const shareTitle = "Did that change make your AI agent worse? | ARCI";
 const shareText = "ARCI is a free program. It gives the old and the new version of your AI agent the same tasks again and again, then says ship, stop or can’t tell yet.";
 export const cardAlt = "Did that change make your AI agent worse? One real test: the old version passed all 96 task runs, the new one 70 of 96. ARCI’s answer: stop.";
 export const identity = JSON.stringify({"@context":"https://schema.org", "@type":"WebSite", name:"ARCI",
   alternateName:["ARCI Evals", "Agent Reliability CI", "agent-reliability-ci"], url:"https://arcievals.com/", maintainer,
+  publisher:{"@type":"Organization", name:"ARCI", alternateName:["ARCI Evals", "Agent Reliability CI"], url:"https://arcievals.com/", logo:"https://arcievals.com/apple-touch-icon.png",
+    sameAs:[github, "https://pypi.org/project/agent-reliability-ci/"]},
   about:{"@type":"SoftwareSourceCode", name:"agent-reliability-ci", description:"AI agent regression testing for CI", codeRepository:github,
     programmingLanguage:"Python", license:"https://www.apache.org/licenses/LICENSE-2.0", sameAs:[github, "https://pypi.org/project/agent-reliability-ci/"]}});
 

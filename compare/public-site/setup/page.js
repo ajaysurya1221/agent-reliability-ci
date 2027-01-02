@@ -428,7 +428,7 @@ addEventListener("resize", () => {
       stills();
       more();
     }
-    done();
+    if (!chores.length) done(); // the first drawings say it themselves
   }, 80);
 });
 document.fonts?.ready.then(() => (fit(), more()));

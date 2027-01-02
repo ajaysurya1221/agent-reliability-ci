@@ -1,0 +1,41 @@
+<h1>How to test a new model in your AI agent before you switch</h1>
+<p class="lede">A cheaper or newer model can make your agent worse, or better. We tested {{all}} switches in one open source agent. ARCI said ship {{ship}} times, stop {{stop}} times and can’t tell yet {{open}} times. So test your own agent before you switch. Give both models the same tasks several times, and decide first how much worse the new one may be.</p>
+
+<h2>What happened in {{all}} switches</h2>
+<div class="scroll"><table>
+<caption>The same agent, with another model</caption>
+<thead><tr><th scope="col">Switch</th><th scope="col">Versions of the agent</th><th scope="col">Pass rate with the new model</th><th scope="col">What ARCI said</th></tr></thead>
+<tbody>
+{{table}}
+</tbody></table></div>
+<p>The same model, GPT-6 Luna, was the better one in one switch and the worse one in another. So no list of good models can tell you what happens in your agent.</p>
+<p>The agent is decafclaw, a project that other people built. In each task it reads a message and picks a tool, and we check its first pick. Our limit was a loss of 5 points. The pass rates come from 30 more runs of each version. Many of these versions build on each other, so they are not {{all}} separate examples. <a href="/research/#real-changes">See the study</a></p>
+
+<h2>Change the model and nothing else</h2>
+<p>Keep the prompt, the tools, the tasks and the grading as they are. If you also rewrite the prompt for the new model, you test both changes together. That is fine if you want to ship both, but then you cannot say which one made the difference.</p>
+<p>Write down the exact version of each model. A name that always points to the newest version can change in the middle of your test.</p>
+
+<h2>Run both models on the same tasks</h2>
+<p>Let your agent read the name of its model from a setting, here <code>AGENT_MODEL</code>. Then give ARCI the same test command twice:</p>
+<pre><code>pip install agent-reliability-ci
+arci check-change \
+  --baseline 'env AGENT_MODEL=old-model
+    python -m pytest tests/agent --junitxml={out}' \
+  --candidate 'env AGENT_MODEL=new-model
+    python -m pytest tests/agent --junitxml={out}' \
+  --margin 1/20 --max-rounds 20</code></pre>
+<p>Put in the names of your two models, and leave <code>{out}</code> as it is. <code>--margin 1/20</code> says that the new model must lose less than 5 points. ARCI runs both, round after round, and stops when the evidence is clear or after 20 rounds. To do this in a pull request, see <a href="/guides/ai-agent-regression-testing/">the guide for GitHub Actions</a>.</p>
+<p>ARCI is free, but the answers of the models are not. With 50 tasks and at most 20 rounds, plan up to 2,050 task runs: 50 × (2 × 20 + 1). Smaller losses need more runs. <a href="/plan/calculator/">How many eval runs do I need?</a></p>
+
+<h2>Look at what broke, not just at the score</h2>
+<p>Two scores can be close, and still one task fails every time with the new model. So read the tasks that got worse one by one. In one of our tests, an agent that handles orders moved to a smaller model, and 26 of its 96 task runs broke. In 23 of them, a wrong product code ended the run. <a href="/research/real-test/">See each failure, step by step</a></p>
+<p>If a task must never go wrong, test it on its own.</p>
+
+<h2>Is the saving worth it?</h2>
+<p>A lower price per request can be eaten up by failures that somebody has to fix. <a href="/switch/">Put your numbers into the cost calculator</a>, or read <a href="/guides/llm-switching-costs/">an example with 100,000 support requests</a>.</p>
+
+<h2>What this test cannot tell you</h2>
+<p>Two models often run on two services. If one of them has a bad hour during your test, its model looks worse than it is, and no rule of ARCI can make up for that. So look at the errors, not just at the answer. And keep the old model ready until the new one has shown itself at work.</p>
+
+<a class="cta" href="/setup/">Set up a test</a>
+</article>

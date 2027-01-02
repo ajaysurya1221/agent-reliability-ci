@@ -1,0 +1,43 @@
+<h1>Flaky LLM evals: did your agent get worse, or was it luck?</h1>
+<p class="lede">An AI agent does not give the same answer every time, so its eval score moves even when nothing changed. In our recordings of one agent, the second run of the same version looked worse in {{worse}} of 100 cases and better in {{better}}. One lower score tells you little. Run the old and the new version several times on the same tasks, and compare the two.</p>
+
+<h2>How big a drop can luck make?</h2>
+<p>Take an agent that passes each task 80% of the time. Run its tests twice and change nothing. This is how often the second score is lower by at least so much:</p>
+<div class="scroll"><table>
+<caption>Two runs of the same version</caption>
+<thead><tr><th scope="col">Tasks in the test</th><th scope="col">5 points lower, or more</th><th scope="col">10 points lower, or more</th></tr></thead>
+<tbody>
+{{table}}
+</tbody></table></div>
+<p>These are calculations, not measurements. They take every task as equally hard and independent of the others. If many of your tasks share one service, luck can make larger drops. More tasks make luck smaller, but slowly.</p>
+<p>Our recordings are 1,080 pairs of runs of one open source agent, with 12 to 83 tasks each. Nothing was changed inside a pair. <a href="/#luck">See 100 of the pairs</a></p>
+
+<h2>Where does the noise come from?</h2>
+<ul>
+  <li><strong>The model.</strong> It picks its words partly by chance, and one other word can lead an agent down another path. A temperature of 0 helps, but it does not promise the same answer. <a href="https://platform.claude.com/docs/en/about-claude/glossary">One model provider says so itself</a>.</li>
+  <li><strong>The grader.</strong> If an AI grades the answers, the same answer can pass once and fail once.</li>
+  <li><strong>The service.</strong> In a bad minute, many tasks fail at once, and the version that runs then gets the blame. <a href="/research/random-launch-order/">What a bad minute does to a test</a></li>
+  <li><strong>The test data.</strong> If one run leaves an order or a file behind, the next run starts from another place. Reset it before every run.</li>
+</ul>
+
+<h2>Why does a fixed pass mark turn red by luck?</h2>
+<p>Say your check wants all 20 tasks to pass, and each one passes 95% of the time. Then all 20 pass in just {{green}} of 100 runs. The others are red, and nobody changed anything. With a lower mark the check is red less often, but it also lets more real drops through.</p>
+
+<h2>Measure your own noise first</h2>
+<p>Run the version that you have today twice, on the same tasks. Count the tasks that passed once and failed once. If that is 10 in 100 tasks, a small drop needs many runs. Our calculator turns this share into a plan: <a href="/plan/calculator/">How many eval runs do I need?</a></p>
+
+<h2>Count a crash as an error, not as a wrong answer</h2>
+<p>A time-out says nothing about the answer. Count it as a fail, and a slow hour looks like a worse agent. Leave it out without a word, and the score can look better than it is. In public Terminal-Bench 2.0 results, missing grades could undo 146 of 1,330 clear wins. <a href="/research/missing-grades/">See how we counted</a></p>
+
+<h2>Compare the old and the new version in CI</h2>
+<p>Do not hold the new version against a score from last week. Run both versions now, on the same tasks, several times. Before you start, decide how big a drop you accept and how many rounds you pay for.</p>
+<p>ARCI, our free and open source tool, does this. After each round it says ship, stop or can’t tell yet. If the new version is worse than your limit, it says ship at most 1 time in 40, <a href="/trust/#conditions">if six conditions hold</a>. This example needs no key:</p>
+<pre><code>pip install agent-reliability-ci
+arci check-change --example</code></pre>
+<p>Then <a href="/setup/">build the command for your own tests</a>, or <a href="/guides/ai-agent-regression-testing/">add the check to GitHub Actions</a>.</p>
+
+<h2>Do not run it again until it is green</h2>
+<p>Each new try is another chance for luck. Take the check that wants all 20 tasks to pass. It is green in {{green}} of 100 runs. Try it up to three times, and it is green at least once in {{thrice}} of 100 cases. A version that really got worse comes through in the same way. If you may need more rounds, plan them before you start.</p>
+
+<a class="cta" href="/setup/">Set up a test</a>
+</article>
