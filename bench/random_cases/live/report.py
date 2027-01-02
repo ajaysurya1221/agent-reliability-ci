@@ -38,6 +38,7 @@ from bench.random_cases.live.design import (
     comparisons,
     full_runs_of,
     part_1,
+    repeats,
 )
 
 HERE = Path(__file__).parent
@@ -551,6 +552,20 @@ def lost_tasks(data: Sequence[Mapping[str, Any]]) -> list[str]:
     return text
 
 
+def repeated(data: Sequence[Mapping[str, Any]]) -> list[str]:
+    """How many of the repeats have a result, and which half still ran when its record was made."""
+    planned = {one["half"]: [job.name for job in repeats(one["half"])] for one in data}
+    counts = (
+        f"{sum(name in one['campaigns'] for name in names)} of {len(names)} ({one['half']})"
+        for one in data
+        for names in [planned[one["half"]]]
+    )
+    lines = [f"Repeats of part 2 with a result: {', '.join(counts)}."]
+    if halves := [str(one["half"]) for one in data if one.get("running")]:
+        lines += [f"Still running when this page was made: {', '.join(halves)}."]
+    return lines
+
+
 def page(data: Sequence[Mapping[str, Any]]) -> str:
     """Part 1 decides. The tables have both parts."""
     both = [Half(one, both=True) for one in data]
@@ -578,7 +593,8 @@ def page(data: Sequence[Mapping[str, Any]]) -> str:
     ]
     if len(data) < len(HALVES):
         text += ["**This is one half of the test.** The answer of the test needs both halves.", ""]
-    if cut := [name for one in data for name in one["missing"]]:
+    text += [*repeated(data), ""]
+    if cut := [name for one in data if not one.get("running") for name in one["missing"]]:
         text += [f"These jobs of part 2 began and never got a result: {', '.join(cut)}.", ""]
     lines = [
         [one.name, one.found, yes(one), two.found, yes(two)]

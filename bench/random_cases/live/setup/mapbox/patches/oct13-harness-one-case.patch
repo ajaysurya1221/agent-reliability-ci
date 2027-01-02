@@ -1,0 +1,25 @@
+diff --git a/evals/tool-selection/harness.ts b/evals/tool-selection/harness.ts
+index 1c6460d..bad0610 100644
+--- a/evals/tool-selection/harness.ts
++++ b/evals/tool-selection/harness.ts
+@@ -238,7 +238,19 @@ export function loadCases(): EvalCase[] {
+       throw new Error(`EVAL_MODES entries must be eager or deferred, got ${m}`);
+     }
+   }
+-  return base.flatMap((c) =>
++  // EVAL_CASES=site-route,site-walksheds runs just those cases, for a
++  // cheap check of one change.
++  const only = (process.env.EVAL_CASES ?? '')
++    .split(',')
++    .map((id) => id.trim())
++    .filter(Boolean);
++  for (const id of only) {
++    if (!base.some((c) => c.id === id)) {
++      throw new Error(`EVAL_CASES names unknown case ${id}`);
++    }
++  }
++  const picked = only.length ? base.filter((c) => only.includes(c.id)) : base;
++  return picked.flatMap((c) =>
+     modes.map((mode) => ({
+       id: `${c.id}__${mode}`,
+       prompt: c.prompt,

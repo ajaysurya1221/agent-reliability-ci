@@ -1,0 +1,28 @@
+"""Do the log and the fake server agree on the money?  python check_cost.py LOGS/fake USAGE.jsonl...
+
+The fake server wrote the token numbers that it sent. This adds them up with the prices, apart from cost.py's sums.
+"""
+import json, sys
+from collections import Counter
+from pathlib import Path
+
+PRICE = {  # typed in again by hand: input, cache write, cache read, output
+    "claude-haiku-5-5": (0.10, 0.125, 0.01, 0.50), "claude-sonnet-5-6": (2, 2.5, 0.10, 10),
+    "gpt-6-luna": (0.10, 0.125, 0.01, 0.50), "gpt-6.1-terra": (1, 1.25, 0.05, 5),
+}
+sys.path.insert(0, str(Path(__file__).parent))
+import cost
+
+usage = [json.loads(line) for name in sys.argv[2:] for line in open(name)]
+wanted = Counter((row["version"], row["case"], row["model"]) for row in usage if "input" in row)
+sent, money = Counter(), 0.0
+low, high = min(r["time"] for r in usage) - 5, max(r["time"] for r in usage) + 1
+for line in (Path(sys.argv[1]) / "requests.jsonl").open():
+    row = json.loads(line)
+    key = (row["version"], row["case"], row["model"])
+    if low <= row["time"] <= high and key in wanted:
+        sent[key] += 1
+        u = row["usage"]
+        money += sum(n * p for n, p in zip((u["input"], u["cache_write"], u["cache_read"], u["output"]), PRICE[row["model"]])) / 1e6
+logged = sum(cost.dollars(row) for row in usage if "input" in row)
+print(f"log {sum(wanted.values())} calls ${logged:.6f} | server {sum(sent.values())} calls ${money:.6f} | same: {sent == wanted and abs(logged - money) < 1e-9}")

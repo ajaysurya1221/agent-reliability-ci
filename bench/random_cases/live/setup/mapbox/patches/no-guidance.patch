@@ -1,0 +1,80 @@
+diff --git a/servers/mcp-server/src/tools/directions-tool/DirectionsTool.ts b/servers/mcp-server/src/tools/directions-tool/DirectionsTool.ts
+index 8bbb2a9..5ee6b00 100644
+--- a/servers/mcp-server/src/tools/directions-tool/DirectionsTool.ts
++++ b/servers/mcp-server/src/tools/directions-tool/DirectionsTool.ts
+@@ -27,8 +27,7 @@ export class DirectionsTool extends MapboxApiBasedTool<
+   name = 'directions_tool';
+   description =
+     'Fetches directions from Mapbox API based on provided coordinates and direction method. ' +
+-    'Returns a `mapboxRender.ref` in structuredContent regardless of the geometries value; if the ' +
+-    'user wants to see the route on a map, pass it to render_map_tool. ' +
++    'Returns a `mapboxRender.ref` in structuredContent regardless of the geometries value. ' +
+     'Use geometries="none" (default) for compact text/data responses (distance, duration, ' +
+     'turn-by-turn instructions, congestion). Use geometries="geojson" when you need the raw route ' +
+     'coordinates in the response yourself, e.g. to draw the route in your own app. It defaults ' +
+diff --git a/servers/mcp-server/src/tools/ground-location-tool/GroundLocationTool.ts b/servers/mcp-server/src/tools/ground-location-tool/GroundLocationTool.ts
+index 1641c32..183047e 100644
+--- a/servers/mcp-server/src/tools/ground-location-tool/GroundLocationTool.ts
++++ b/servers/mcp-server/src/tools/ground-location-tool/GroundLocationTool.ts
+@@ -79,7 +79,7 @@ export class GroundLocationTool extends MapboxApiBasedTool<
+ > {
+   name = 'ground_location_tool';
+   description =
+-    'Answer questions about what is near a location, what neighborhood a coordinate is in, or what places are within walking/driving distance. Use this when given coordinates and asked about nearby places, neighborhood context, local discovery, or area summaries. It already includes reverse geocoding, so a separate reverse_geocode_tool call is not needed for the same coordinate. Pass the place category (e.g. "restaurant", "coffee", "park") as the query parameter to get nearby POIs in the same call. Returns place name, nearby POIs matching the query, and travel-time reachability — all sourced from live Mapbox data with citations. ' +
++    'Answer questions about what is near a location, what neighborhood a coordinate is in, or what places are within walking/driving distance. Pass the place category (e.g. "restaurant", "coffee", "park") as the query parameter to get nearby POIs in the same call. Returns place name, nearby POIs matching the query, and travel-time reachability — all sourced from live Mapbox data with citations. ' +
+     'Use `include` for what the spot itself is: land use (is it in a park, a national park, a building?), water (on it, or how near), elevation, and live traffic on the roads around it. ' +
+     'So use it for "is this spot in a park?", "is this on the water?" or "how bad is traffic at this address?" too. For elevation along a path or route, use elevation_tool.';
+   annotations = {
+diff --git a/servers/mcp-server/src/tools/render-map-tool/RenderMapTool.ts b/servers/mcp-server/src/tools/render-map-tool/RenderMapTool.ts
+index 55249bc..79d7a63 100644
+--- a/servers/mcp-server/src/tools/render-map-tool/RenderMapTool.ts
++++ b/servers/mcp-server/src/tools/render-map-tool/RenderMapTool.ts
+@@ -84,7 +84,6 @@ export class RenderMapTool extends BaseTool<
+   readonly name = 'render_map_tool';
+   readonly description =
+     'Display a live, interactive Mapbox GL JS map. ' +
+-    'Use this when someone wants to see a location, route, or dataset on a map. ' +
+     'In ChatGPT Desktop the map stays open next to the chat and provides its own tools ' +
+     '(redraw_map, which takes the same arguments as this tool, search_map, ' +
+     'add_places, move_map, read_map): use them to change that map, because ' +
+diff --git a/servers/mcp-server/src/tools/static-map-image-tool/StaticMapImageTool.ts b/servers/mcp-server/src/tools/static-map-image-tool/StaticMapImageTool.ts
+index 351a99a..70fffa9 100644
+--- a/servers/mcp-server/src/tools/static-map-image-tool/StaticMapImageTool.ts
++++ b/servers/mcp-server/src/tools/static-map-image-tool/StaticMapImageTool.ts
+@@ -32,7 +32,7 @@ export class StaticMapImageTool extends MapboxApiBasedTool<
+ > {
+   name = 'static_map_image_tool';
+   description =
+-    'Generates a static map image from Mapbox Static Images API. Supports center coordinates, zoom level (0-22), image size (up to 1280x1280), various Mapbox styles, and overlays (markers, paths, GeoJSON). Returns PNG for vector styles, JPEG for raster-only styles. Use only when the user explicitly asks for a static image file — to show a map, use render_map_tool instead, which renders an interactive map.';
++    'Generates a static map image from Mapbox Static Images API. Supports center coordinates, zoom level (0-22), image size (up to 1280x1280), various Mapbox styles, and overlays (markers, paths, GeoJSON). Returns PNG for vector styles, JPEG for raster-only styles.';
+   annotations = {
+     title: 'Static Map Image Tool',
+     readOnlyHint: true,
+diff --git a/servers/mcp-server/src/utils/serverInstructions.ts b/servers/mcp-server/src/utils/serverInstructions.ts
+index 1354ad6..6016415 100644
+--- a/servers/mcp-server/src/utils/serverInstructions.ts
++++ b/servers/mcp-server/src/utils/serverInstructions.ts
+@@ -14,7 +14,8 @@
+ export function buildServerInstructions(
+   enabledToolNames: readonly string[]
+ ): string | undefined {
+-  if (!enabledToolNames.includes('render_map_tool')) return undefined;
++  // Live test: no server instructions.
++  if (enabledToolNames.length >= 0) return undefined;
+   const lines = [
+     'To show anything on a map, use render_map_tool: it renders an interactive Mapbox GL JS map inline.',
+     'When a tool result includes mapboxRender.ref, pass that ref unchanged in render_map_tool payload_refs (several refs can share one map). Never write or edit a ref by hand.',
+diff --git a/servers/mcp-server/src/utils/storeMapPayload.ts b/servers/mcp-server/src/utils/storeMapPayload.ts
+index 8fd9236..74ac06c 100644
+--- a/servers/mcp-server/src/utils/storeMapPayload.ts
++++ b/servers/mcp-server/src/utils/storeMapPayload.ts
+@@ -103,8 +103,7 @@ export function buildMapboxRenderField(
+  */
+ export function renderHint(ref: string): string {
+   return (
+-    `\n\nIf the user wants to see this on a map, pass this ref unchanged to render_map_tool (not static_map_image_tool):\n` +
+-    `   render_map_tool({ "payload_refs": ["${ref}"] })\n` +
++    `\n\n   render_map_tool({ "payload_refs": ["${ref}"] })\n` +
+     // In ChatGPT the map stays open next to the chat; a second
+     // render_map_tool call would open a second one beside it.
+     `In ChatGPT Desktop, if a Mapbox map is already open next to the chat, call its redraw_map tool with the same arguments instead, so that map is updated.`

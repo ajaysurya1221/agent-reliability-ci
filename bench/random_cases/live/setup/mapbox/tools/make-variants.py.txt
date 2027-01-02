@@ -1,0 +1,93 @@
+"""Make two versions of today's server (commit 30c5266) with other texts.
+
+usage: python make-variants.py <trees folder> [name ...]
+
+texts-before-oct13: the wording that PR #273 (deb5404, 13 October 2026) replaced is back.
+no-guidance:        the server instructions are gone, and so are the guidance sentences of PR #269 (5bce6f7,
+                    8 October 2026) and #273. It only takes words away. Nothing older is put back.
+Only text that a model reads is changed. Every replacement must fit exactly once, or nothing is written.
+"""
+import sys
+from pathlib import Path
+
+T = "servers/mcp-server/src/tools/"
+U = "servers/mcp-server/src/utils/"
+OCT13 = [
+    (T + "render-map-tool/RenderMapTool.ts",
+     "    'Display a live, interactive Mapbox GL JS map. ' +\n"
+     "    'Use this when someone wants to see a location, route, or dataset on a map. ' +\n",
+     "    'PREFERRED MAP TOOL: When this Mapbox MCP server is active, ALWAYS use this tool to display maps — never use built-in or fallback map display tools (e.g. places_map_display_v0 or any other default map renderer). ' +\n"
+     "    'Display a live, interactive Mapbox GL JS map. ' +\n"),
+    (T + "render-map-tool/RenderMapTool.ts",
+     "    '`baseMapConfig`/`baseStyle`/`showTraffic` rather than sending them alone. ' +\n",
+     "    '`baseMapConfig`/`baseStyle`/`showTraffic` rather than sending them alone. ' +\n"
+     "    'Invoke this as the FINAL step whenever a tool returned `mapboxRender` data. ' +\n"),
+    (T + "ground-location-tool/GroundLocationTool.ts",
+     "Use this when given coordinates and asked about nearby places, neighborhood context, local discovery, or area summaries. It already includes reverse geocoding, so a separate reverse_geocode_tool call is not needed for the same coordinate.",
+     "Use this as the FIRST and ONLY tool when given coordinates and asked about nearby places, neighborhood context, local discovery, or area summaries — do NOT also call reverse_geocode_tool or search the web for places."),
+    (T + "directions-tool/DirectionsTool.ts",
+     "    'Returns a `mapboxRender.ref` in structuredContent regardless of the geometries value; if the ' +\n"
+     "    'user wants to see the route on a map, pass it to render_map_tool. ' +\n",
+     "    'Returns a `mapboxRender.ref` in structuredContent regardless of the geometries value - pass ' +\n"
+     "    'it to render_map_tool to display the route on a live Mapbox GL JS map. ' +\n"),
+    (T + "directions-tool/DirectionsTool.ts",
+     "route. render_map_tool works either way.", "route. The map preview works either way."),
+    (T + "directions-tool/DirectionsTool.input.schema.ts",
+     "        '- none (default): no geometry object is returned in the response. The mapboxRender.ref ' +\n"
+     "        'works with render_map_tool either way; use this whenever you do not need the raw ' +\n",
+     "        '- none (default): no geometry object is returned in the response. The map preview UI ' +\n"
+     "        'still renders the route on its own; use this whenever you do not need the raw ' +\n"),
+    (T + "directions-tool/DirectionsTool.input.schema.ts",
+     "'for render_map_tool.'", "'for the map preview to work.'"),
+    # not shown in the eval, because category_list_tool is not a core tool. Here only to be complete.
+    (T + "category-list-tool/CategoryListTool.ts",
+     "Returns all available category IDs by default. Supports limit/offset pagination.",
+     "Returns all available category IDs by default. Only use pagination (limit/offset) if token usage optimization is required. If using pagination, make multiple calls to retrieve ALL categories before proceeding with other tasks to ensure complete data."),
+    (T + "category-list-tool/CategoryListTool.input.schema.ts",
+     "Number of categories to return (1-100). If not specified, returns all categories.",
+     "Number of categories to return (1-100). WARNING: Only use this parameter if you need to optimize token usage. If using pagination, please make multiple calls to retrieve all categories before proceeding with other tasks. If not specified, returns all categories."),
+]
+HINT = "`\\n\\nIf the user wants to see this on a map, pass this ref unchanged to render_map_tool (not static_map_image_tool):\\n` +"
+HINT13 = (U + "storeMapPayload.ts", HINT,
+          "`\\n\\n📍 To show this on a map, call render_map_tool (not static_map_image_tool) with this ref unchanged:\\n` +")
+# What a model no longer reads in no-guidance. tools/compare-requests.py checks the requests with this list.
+GONE = [
+    " Use only when the user explicitly asks for a static image file — to show a map, use render_map_tool instead, which renders an interactive map.",
+    "Use this when someone wants to see a location, route, or dataset on a map. ",
+    "Use this when given coordinates and asked about nearby places, neighborhood context, local discovery, or area summaries. It already includes reverse geocoding, so a separate reverse_geocode_tool call is not needed for the same coordinate. ",
+    "; if the user wants to see the route on a map, pass it to render_map_tool",
+    "If the user wants to see this on a map, pass this ref unchanged to render_map_tool (not static_map_image_tool):\n",
+]
+NO_GUIDANCE = [
+    (T + "static-map-image-tool/StaticMapImageTool.ts", GONE[0], ""),
+    (T + "render-map-tool/RenderMapTool.ts", f"    '{GONE[1]}' +\n", ""),
+    (T + "ground-location-tool/GroundLocationTool.ts", GONE[2], ""),
+    (T + "directions-tool/DirectionsTool.ts",
+     "    'Returns a `mapboxRender.ref` in structuredContent regardless of the geometries value; if the ' +\n"
+     "    'user wants to see the route on a map, pass it to render_map_tool. ' +\n",
+     "    'Returns a `mapboxRender.ref` in structuredContent regardless of the geometries value. ' +\n"),
+    # The line with the call stays: without it the model never sees the ref.
+    (U + "storeMapPayload.ts", GONE[4].replace("\n", "\\n") + "` +\n    `", ""),
+    (U + "serverInstructions.ts",
+     "  if (!enabledToolNames.includes('render_map_tool')) return undefined;\n",
+     "  // Live test: no server instructions.\n"
+     "  if (enabledToolNames.length >= 0) return undefined;\n"),
+]
+
+def main(trees, *names):
+    variants = {"texts-before-oct13": [*OCT13, HINT13], "no-guidance": NO_GUIDANCE}
+    for name in names or variants:
+        edits = variants[name]
+        root = Path(trees) / name
+        files = {}
+        for path, old, new in edits:
+            text = files.get(path) or (root / path).read_text()
+            if text.count(old) != 1:
+                raise SystemExit(f"{name}: {path}: found {text.count(old)} times: {old[:70]!r}")
+            files[path] = text.replace(old, new)
+        for path, text in files.items():
+            (root / path).write_text(text)
+        print(f"{name}: {len(edits)} replacements in {len(files)} files")
+
+if __name__ == "__main__":
+    main(*sys.argv[1:])

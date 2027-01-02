@@ -83,9 +83,8 @@ def tally(job: Job, folder: Path, count: dict[str, list[int]]) -> None:
             lost = case.find("error") is not None or case.find("skipped") is not None
             yield lost, BLOCKED in ElementTree.tostring(case, encoding="unicode"), False
 
-    for (
-        name
-    ) in FIRST_RUN:  # all tasks at once. A file of a run that was not complete has another name
+    # All tasks at once. A file of a run that was not complete has another name.
+    for name in FIRST_RUN:
         if (folder / name).exists():
             add(job.old, read(folder / name))
             break
@@ -185,6 +184,7 @@ def record(raw: Path, half: str) -> dict[str, Any]:
     done, begun = set(campaigns) | set(full), {name for name, _ in started}
     return {
         "half": half,
+        "running": events[-1]["what"] not in ("stopped", "all done"),
         "models": list(HALVES[half]),
         "missing": sorted(({job.name for job in part_1(half)} | begun) - done),
         "not_started": sorted({job.name for job in [*added(half), *repeats(half)]} - begun),

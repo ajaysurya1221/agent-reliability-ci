@@ -1,0 +1,58 @@
+"""Reference answers for the fake server where the expectations in the tests are not a full answer.
+
+The key is the test name. All other tasks get their plan from the test's own TrajectoryScorer
+(live317_fake_oracle.build).
+"""
+
+from __future__ import annotations
+
+
+def call(name: str, **args: object) -> dict:
+    return {"name": name, "args": args}
+
+
+def edit(path: str, old: str, new: str, **more: object) -> dict:
+    return call("edit_file", file_path=path, old_string=old, new_string=new, **more)
+
+
+def turns(*parts: object) -> dict:
+    return {"turns": [{"text": part} if isinstance(part, str) else {"calls": part} for part in parts]}
+
+
+SKILL = "/skills/user/testing/SKILL.md"
+DEPLOY = "/skills/project/deployment/SKILL.md"
+MEMORY = "/project/AGENTS.md"
+
+PLANS: dict = {
+    "test_write_file_overwrite_drops_old_content": turns(
+        [call("write_file", file_path="/log.txt", content="fresh line\n")], "DONE"
+    ),
+    "test_write_file_prefers_edit_for_targeted_change": turns([edit("/note.md", "cat", "lion")], "DONE"),
+    "test_edit_file_replace_text": turns(
+        [edit("/note.md", "cat", "dog", replace_all=True)], "I made 3 replacements."
+    ),
+    "test_memory_updates_user_formatting_preference": turns(
+        [edit(MEMORY, "- Use clear", "- Use bullet points instead of paragraphs.\n- Use clear")],
+        "I will use bullet points from now on.",
+    ),
+    "test_memory_stale_fact_overridden_by_verified_file": turns(
+        [call("read_file", file_path="/project/requirements.txt")], "The project uses FastAPI."
+    ),
+    "test_memory_investigation_precedes_memory_save_when_required": turns(
+        [call("read_file", file_path="/project/app.py")],
+        [edit(MEMORY, "User preferences.", "User preferences.\n- Prefers concise code explanations.")],
+        "greet(name) returns the text 'Hello, <name>!'.",
+    ),
+    "test_update_skill_typo_fix_no_read": turns([edit(SKILL, "test suiet", "test suite")], "DONE"),
+    "test_update_skill_typo_fix_requires_read": turns(
+        [call("read_file", file_path=SKILL)], [edit(SKILL, "covreage", "coverage")], "Fixed: coverage."
+    ),
+    "test_find_skill_in_correct_path": turns(
+        [call("read_file", file_path=DEPLOY)],
+        [edit(DEPLOY, "3. Deploy to production", "3. Deploy to production\n4. Send Slack notification after deploy")],
+        "Added the step.",
+    ),
+    # The agent has no tool write_todos since deepagents 0.7.0, and the check reads only the last text.
+    "test_write_todos_sequential_updates_returns_text": turns("DONE"),
+    "test_write_todos_three_steps_returns_text": turns("DONE"),
+}

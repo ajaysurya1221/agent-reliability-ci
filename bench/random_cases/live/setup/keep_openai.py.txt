@@ -1,0 +1,37 @@
+"""keep_openai.py   starts the runner of the OpenAI half again after a stop, if every lost run has the one known cause.
+
+OpenAI sometimes refuses the request of one Deep Agents task (HTTP 400, "Request blocked."), or gives it no answer for 15
+minutes until the connection ends ("Connection error."). Then the run of all tasks has no result for it and the job starts
+again, as the plan says. The runner stops when one job fails three times, or three jobs
+in a row. This program looks at each failed try since the last start. It starts the runner again only if all of them failed for
+this reason, with this task, and no other. Everything else stays stopped for a person to look at. It reads no verdict.
+"""
+import json, os, subprocess, sys, time
+from pathlib import Path
+L = Path(__file__).parent; S = L.parent; RUN = L / "real/run/openai"; NOTES = L / "real/restarts-openai.jsonl"
+BLOCKED = ("Request blocked", "Connection error.")
+TASK = "test_task_calls_general_purpose_subagent[openai:gpt-6-luna]"
+def events(): return [json.loads(l) for l in open(RUN / "events.jsonl") if l.startswith('{"at"') and l.endswith("}\n")]
+def known(job, number):
+    """Did this try lose the known task and no other, each time to a request without an answer?"""
+    lost = [r for f in (RUN / job / f"a{number}").glob("*/runs.jsonl") for r in map(json.loads, open(f)) if r["outcome"] not in ("passed", "failed")]
+    return bool(lost) and all(r["case"].split("::")[-1] == TASK and any(b in json.dumps(r) for b in BLOCKED) for r in lost), sorted({r["case"].split("::")[-1] for r in lost})
+def alive(): return subprocess.run(["pgrep", "-f", "drive_openai.py openai 65"], capture_output=True).returncode == 0
+times = 0
+while times < 40:
+    while alive(): time.sleep(20)
+    log = events(); last = log[-1]
+    if last["what"] != "stopped" or not (last["why"].startswith("no result for the third time") or last["why"].startswith("three jobs in a row")):
+        print("the runner ended:", {k: v for k, v in last.items() if k in ("what", "why", "left", "spent")}, flush=True); sys.exit(0)
+    begin = max(i for i, e in enumerate(log) if e["what"] == "driver")
+    bad = [e for e in log[begin:] if e["what"] == "end" and (e["result"] != "ok" or e["error"])]
+    found = [(e["job"], e["try"], *known(e["job"], e["try"])) for e in bad]
+    if not all(ok for _, _, ok, _ in found):
+        print("stopped for another reason, not started again:", last["why"], [f[:2] for f in found if not f[2]], flush=True); sys.exit(3)
+    times += 1
+    with open(NOTES, "a") as file: file.write(json.dumps({"at": time.time(), "why": last["why"], "lost": [[j, t, cases] for j, t, _, cases in found]}) + "\n")
+    print(f"start {times} after a stop:", last["why"], flush=True)
+    with open(L / f"real/drive-openai-again-{int(time.time())}.out", "w") as out:
+        subprocess.Popen(["python3", str(L / "drive_openai.py"), "openai", "65"], cwd=L, stdout=out, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL, start_new_session=True,
+                         env={**os.environ, "ARCI_SRC": str(L / "released"), "ARCI_PYTHON": str(S / "livecheck/user/v/bin/python")})
+    time.sleep(30)

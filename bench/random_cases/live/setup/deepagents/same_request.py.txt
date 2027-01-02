@@ -1,0 +1,21 @@
+"""Does a single run send what the run of all tasks sends?  python same_request.py LOGS/fake
+
+It compares the bytes of the requests that the fake server saw: same model, version, task and step.
+"""
+import json, sys
+from collections import defaultdict
+from pathlib import Path
+
+rows = [json.loads(line) for line in (Path(sys.argv[1]) / "requests.jsonl").open()]
+cases = defaultdict(set)
+for row in rows:
+    cases[row["run"]].add(row["case"])
+full, single = defaultdict(set), defaultdict(set)
+for row in rows:  # a run with one task is a single run
+    if row["mode"] == "right" and not row["thinking_back"]:
+        (single if len(cases[row["run"]]) == 1 else full)[(row["model"], row["version"], row["case"], row["step"], row["messages"])].add(row["sha"])
+both = [key for key in single if key in full]
+other = [key for key in both if single[key] != full[key]]
+print(f"{len(both)} requests seen in single runs and in full runs, {len(other)} of them differ; {len(single) - len(both)} only in single runs")
+for key in other[:10]:
+    print("  differs:", key, sorted(full[key]), sorted(single[key]))

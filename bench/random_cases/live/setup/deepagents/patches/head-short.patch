@@ -1,0 +1,14 @@
+--- versions/head-short/deepagents/deepagents/graph.py
++++ versions/head-short/deepagents/deepagents/graph.py
+@@ -774,7 +774,10 @@
+     backend = backend if backend is not None else StateBackend()
+     _bind_backend(middleware or (), backend)
+ 
+-    base_prompt = _apply_profile_prompt(_profile, "")
++    base_prompt = _apply_profile_prompt(
++        _profile,
++        "The user sees the results of all tools. Do not repeat them. When you have finished, reply only with: Done.",
++    )
+     final_system_prompt: str | SystemMessage | None
+     if system_prompt is None:
+         final_system_prompt = base_prompt

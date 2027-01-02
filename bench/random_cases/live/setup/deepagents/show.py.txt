@@ -1,0 +1,6 @@
+import collections,json,re,sys
+c=collections.defaultdict(list)
+for l in open(sys.argv[1]):
+    r=json.loads(l); c[r['outcome']].append(r)
+print({k:len(v) for k,v in c.items()}, 'calls', sum(r['calls'] for v in c.values() for r in v))
+for r in c['failed']+c['error']: print('-',re.sub(r'(claude-haiku-5-5|claude-sonnet-5-6|openai:gpt-6-luna|openai:gpt-6.1-terra)-?','',r['case'].split('/')[-1]),r['calls'],'|',r['why'].replace('\n',' ')[:int(sys.argv[2]) if len(sys.argv)>2 else 200])

@@ -1,0 +1,32 @@
+"""Sizes of the requests that the fake server saw, by model, version and set of tools.  python sizes.py LOGS/fake"""
+import json, sys, statistics as st
+from collections import defaultdict
+from pathlib import Path
+
+rows = [json.loads(l) for l in (Path(sys.argv[1]) / "requests.jsonl").open()]
+thinking = {r["run"] for r in rows if r["thinking_back"]}
+rows = [r for r in rows if r["mode"] == "right" and r["run"] not in thinking]
+seen, first = set(), []
+for r in rows:  # one full run per version is enough
+    key = (r["model"], r["version"], r["case"], r["step"], r["messages"], r["messages_chars"])
+    if key not in seen:
+        seen.add(key)
+        first.append(r)
+by = defaultdict(lambda: defaultdict(list))
+for r in first:
+    by[r["model"] + " " + r["version"]][r["case"]].append(r)
+for version, cases in by.items():
+    if len(cases) < 100:
+        continue
+    calls = [len(c) for c in cases.values()]
+    fixed = [c[0]["tools_chars"] for c in cases.values()]
+    total = [sum(r["tools_chars"] + r["system_chars"] + r["messages_chars"] for r in c) for c in cases.values()]
+    print(f"{version}: {len(cases)} tasks, calls per task mean {st.mean(calls):.2f} max {max(calls)}, "
+          f"tools chars mean {st.mean(fixed):.0f}, all input chars per task mean {st.mean(total):.0f} max {max(total)}")
+    sets = defaultdict(list)
+    for c in cases.values():
+        sets[(c[0]["tools"], c[0]["tools_chars"])].append(c)
+    for (n, chars), group in sorted(sets.items()):
+        own = [r["system_chars"] + r["messages_chars"] for c in group for r in c]
+        print(f"   {n:3} tools {chars:6} chars: {len(group):3} tasks, {st.mean(len(c) for c in group):.2f} calls, "
+              f"system+messages mean {st.mean(own):.0f} max {max(own)}")

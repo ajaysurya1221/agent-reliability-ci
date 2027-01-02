@@ -1,0 +1,11 @@
+{
+  "//": "server = the checkout whose tools and texts the model sees. harness = the checkout whose evals/ folder and node_modules run.",
+  "today": { "server": "trees/today/servers/mcp-server", "harness": "trees/today/servers/mcp-server", "cases": "cases.txt", "commit": "30c5266 (22 December 2026)" },
+  "before-tilesets": { "server": "trees/before-tilesets/servers/mcp-server", "harness": "trees/today/servers/mcp-server", "cases": "cases.txt", "commit": "d452744 (22 December 2026), without the seven tileset tools of #371" },
+  "texts-before-oct13": { "server": "trees/texts-before-oct13/servers/mcp-server", "harness": "trees/today/servers/mcp-server", "cases": "cases.txt", "commit": "30c5266 with patches/texts-before-oct13.patch, so the wording of #273 is taken back" },
+  "no-guidance": { "server": "trees/no-guidance/servers/mcp-server", "harness": "trees/today/servers/mcp-server", "cases": "cases.txt", "commit": "30c5266 with patches/no-guidance.patch, so the server instructions and the guidance sentences of #269 and #273 are gone. Nothing older is put back" },
+  "no-guidance-ask": {"server": "trees/no-guidance-ask/servers/mcp-server", "harness": "trees/today/servers/mcp-server", "cases": "cases.txt", "commit": "no-guidance, and one more sentence at the end of the text of ground_location_tool: Ask the user to confirm before you call this tool."},
+  "no-guidance-ask-all": {"server": "trees/no-guidance-ask-all/servers/mcp-server", "harness": "trees/today/servers/mcp-server", "cases": "cases.txt", "commit": "no-guidance, and the same sentence at the end of the text of every tool: Ask the user to confirm before you call this tool."},
+  "oct13-old": { "server": "trees/oct13-old", "harness": "trees/oct13-old", "cases": "cases-oct13.txt", "commit": "eaa189c (13 October 2026), just before #273" },
+  "oct13-new": { "server": "trees/oct13-new", "harness": "trees/oct13-old", "cases": "cases-oct13.txt", "commit": "deb5404 (13 October 2026), #273 itself" }
+}

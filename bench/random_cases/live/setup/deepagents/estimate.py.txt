@@ -1,0 +1,66 @@
+"""Expected cost of one run of one task, from the requests of the dry run.  python estimate.py LOGS/fake [PAIRS]
+
+Prices are in cost.py. All other numbers here are assumptions, and the first live run replaces them.
+          characters per token         calls, against the       output tokens   share of runs in which the
+          Anthropic / OpenAI           reference answers        per call        tools are already in the cache
+  low     3.2 / 5.0                    1.0 times                 90             all
+  likely  2.5 / 4.2                    1.25 times               250             9 of 10 / 7 of 10
+  high    2.2 / 3.6                    2 times                  800             no cache at all
+Where they come from: Anthropic writes that 1M tokens are about 2.5M characters. For OpenAI the maintainers counted
+4,005 tokens for the tools of trim-old (16,957 characters) and 1,895 real input tokens for those of trim-new (9,489).
+Anthropic adds 286 tokens (Sonnet 285) for the use of tools (price page).
+"""
+import json, statistics as st, sys
+from collections import defaultdict
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).parent))
+from cost import MODELS, known
+
+CASES = {
+    "low": {"anthropic": (3.2, 1.0, 90, 1.0), "openai": (5.0, 1.0, 90, 1.0)},
+    "likely": {"anthropic": (2.5, 1.25, 250, 0.9), "openai": (4.2, 1.25, 250, 0.7)},
+    "high": {"anthropic": (2.2, 2.0, 800, None), "openai": (3.6, 2.0, 800, None)},
+}
+PAIRS = int(sys.argv[2]) if len(sys.argv) > 2 else 60
+runs = defaultdict(dict)
+lines = [json.loads(line) for line in (Path(sys.argv[1]) / "requests.jsonl").open()]
+thinking = {r["run"] for r in lines if r["thinking_back"]}  # those runs sent the same and the thinking blocks
+for r in lines:
+    if r["mode"] == "right" and r["run"] not in thinking:
+        runs[(known(r["model"]), r["version"])].setdefault(r["case"], []).append(r)
+
+
+def one_run(calls, model, chars, more, output, hot):
+    fresh, write, read, out = MODELS[model].prices
+    extra_tools = 286 if MODELS[model].company == "anthropic" else 0
+    unique, seen = [], set()
+    for r in calls:  # the task may have run more than once
+        key = (r["step"], r["messages"], r["messages_chars"], r["tools"])
+        if key not in seen:
+            seen.add(key)
+            unique.append(r)
+    tools = [r["tools_chars"] / chars + extra_tools for r in unique]
+    rest = [(r["system_chars"] + r["messages_chars"]) / chars for r in unique]
+    n = len(unique)
+    total_in = sum(tools) + sum(rest)
+    if hot is None:
+        dollars = more * total_in * fresh
+    else:
+        first = tools[0] * (hot * read + (1 - hot) * write) + rest[0] * write
+        later = sum(tools[k] * read + rest[k - 1] * read + max(0, rest[k] - rest[k - 1]) * write for k in range(1, n))
+        extra = (more - 1) * n * (st.mean(tools) * read + max(rest) * 0.2 * fresh)
+        dollars = first + later + extra
+    return more * n, more * total_in, more * n * output, (dollars + more * n * output * out) / 1e6
+
+
+for (model, version), cases in sorted(runs.items()):
+    if len(cases) < 100:
+        continue
+    print(model, version, f"({len(cases)} tasks)")
+    for name, by_company in CASES.items():
+        rows = [one_run(c, model, *by_company[MODELS[model].company]) for c in cases.values()]
+        calls, tin, tout, usd = (st.mean(x) for x in zip(*rows))
+        once = sum(r[3] for r in rows)
+        print(f"  {name:6} {calls:5.2f} calls  {tin:7.0f} in  {tout:5.0f} out  ${usd:.4f} per run   "
+              f"dearest task ${max(r[3] for r in rows):.4f}   all {len(cases)} once ${once:.2f}   {PAIRS} pairs ${once + 2 * PAIRS * usd:.2f}")

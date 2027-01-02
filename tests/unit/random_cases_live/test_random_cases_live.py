@@ -16,7 +16,7 @@ import pytest
 import yaml
 
 from arci.change_random_cases import CaseCampaign, build_rule
-from bench.random_cases.live import made_up, report
+from bench.random_cases.live import made_up, report, why_wrong
 from bench.random_cases.live.curves import DIGITS, TOP, curves, height
 from bench.random_cases.live.design import (
     EXTRA,
@@ -52,6 +52,7 @@ from bench.random_cases.live.report import (
     lost_tasks,
     marks,
     play_default,
+    repeated,
     replay,
     rows,
     side_error,
@@ -306,6 +307,37 @@ def test_the_page_has_every_campaign(data: dict[str, Any], monkeypatch: pytest.M
     assert text.count("| mean, part 1 |") == text.count("| mean, both parts |") == 3
 
 
+def test_the_page_says_how_many_repeats_are_in(data: dict[str, Any]) -> None:
+    names = [job.name for job in repeats("anthropic")]
+    some = {name: one for name, one in data["campaigns"].items() if name not in names[3:]}
+    assert repeated([{**data, "campaigns": some}]) == [
+        f"Repeats of part 2 with a result: 3 of {len(names)} (anthropic)."
+    ]
+    running = {**data, "campaigns": some, "running": True}
+    assert repeated([running])[1:] == ["Still running when this page was made: anthropic."]
+
+
+def test_bad_luck_in_the_draws_is_counted(
+    data: dict[str, Any], tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """The made-up worse version fails every task, and this campaign said BLOCK at once."""
+    job = next(
+        job for job in part_1("anthropic") if job.project == "mapbox" and job.kind == "worse"
+    )
+    full = {
+        name: {**run, "results": ("F" if f"-{job.new}-" in name else "P") * len(run["results"])}
+        for name, run in data["full"].items()
+        if name.startswith(f"full-mapbox-{job.model}-")
+    }
+    (tmp_path / "anthropic.json").write_text(json.dumps({**data, "full": full}))
+    why_wrong.main([job.name, "--half", "anthropic", "--folder", str(tmp_path), "--plays", "4"])
+    out = capsys.readouterr().out
+    pairs = len(data["campaigns"][job.name]["pairs"].split())
+    assert f"after {pairs} pairs" in out and "loss: 100.0 points" in out
+    assert f"drawn: {pairs} times, expected: {pairs}.0, chance of so few: 100.00%" in out
+    assert "BLOCK: 4 of 4 new campaigns" in out
+
+
 def test_a_wrong_verdict_stands_at_the_top(
     data: dict[str, Any], monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -435,9 +467,11 @@ def test_the_record_keeps_every_pair(tmp_path: Path) -> None:
     ]
     # The first run and a pair of the second try, two pairs of the first one, and the full run.
     assert found["lost_tasks"] == {f"deepagents {HAIKU} head": [2 + 2 + 4 + 2, 1, 1, 0]}
-    assert found["stops"] == ["STOP file"]
+    assert found["stops"] == ["STOP file"] and not found["running"]
     assert len(found["missing"]) == 154 - 2
     assert len(found["not_started"]) == 70 + 190
+    (tmp_path / "events.jsonl").write_text("".join(json.dumps(one) + "\n" for one in events[:-1]))
+    assert record(tmp_path, "anthropic")["running"]
     assert replay(campaign, found["tasks"]["deepagents 2"]) == "ERROR"  # a lost first pair
 
 
