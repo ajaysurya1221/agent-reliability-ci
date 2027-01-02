@@ -23,6 +23,7 @@ ROOT = Path(__file__).parents[3]
 VECTORS = Path(__file__).with_name("vectors.json")
 PUBLIC = "research/compare-check/public/"
 PLUGIN = "tests/unit/integrations/real/claude_plugin_eval/"
+CHECKS = "tests/unit/integrations/real/plugin_eval_checks/"
 
 Case = dict[str, Any]
 
@@ -308,6 +309,80 @@ def cases() -> Iterator[Case]:
         for marks, names in (("FFFFFFFF", ()), ("PPPPPPPP", ("t000",)))
     ]
     yield case("plugin eval, a changed case", _json(*changed_case))
+    # 1/3 and 2/3 as files write them: their average is not exactly 1/2, and nothing moved.
+    thirds = [
+        {
+            "name": name,
+            "text": "".join(
+                json.dumps({"task_id": test, "score": score, "round": number}) + "\n"
+                for test in names
+                for number, score in enumerate(scores, 1)
+            ),
+        }
+        for name, scores in (
+            ("old.jsonl", (0.3333333333333333, 0.6666666666666666)),
+            ("new.jsonl", (0.5, 0.5)),
+        )
+    ]
+    yield case("scores with rounded thirds", thirds)
+    for version in ("2.1.322", "2.1.358"):
+        both = CHECKS + f"{version}-with-without.json"
+        yield case(f"plugin eval, a check of the skill, {version}", _real(both))
+        yield case(
+            f"plugin eval, a check of the skill in files of two kinds, {version}",
+            _real(CHECKS + f"{version}-none.json", both),
+            new="with",
+        )
+    # The second check fails everywhere. It counts in the one file and not in the other, so the
+    # files hold grades of different things, whatever the plugin did (record 0056).
+    skill = {"type": "tool_used", "config": {"tool": "Skill"}}
+    calls = {"type": "regex", "config": {"target": "mock_calls", "pattern": "x"}}
+    half = {"without": named("F" * 6 + "P" * 6), "with": named("P" * 12)}
+    alone = {"with": half["with"]}
+    left_out = formats.plugin_eval(half, beside=skill, left_out=True)
+    yield case("plugin eval, a check of the skill left out", _json(left_out))
+    yield case(
+        "plugin eval, a check of the skill counts in one file",
+        _json(formats.plugin_eval(alone, beside=skill), left_out),
+        new="with",
+    )
+    counted = formats.plugin_eval(half, beside=calls)
+    dropped = formats.plugin_eval(half, beside=calls, left_out=True)
+    yield case("plugin eval, mocked calls left out", _json(dropped))
+    yield case("plugin eval, mocked calls counted", _json(counted))
+    yield case(
+        "plugin eval, mocked calls count in one file",
+        _json(counted, dropped),
+        old="with",
+        new="with",
+    )
+    edited = json.loads(json.dumps(counted))
+    edited["cases"][0]["arms"]["with"][0]["graders"][1]["scored"] = False
+    yield case("plugin eval, mocked calls count in one run", _json(edited))
+    # NEW asks for something else in 12 cases, and all runs of these cases crashed. Nobody can know
+    # if the second check would have counted there, but the cases changed.
+    failed, rest = named("F" * 30), named("E" * 12 + "P" * 18)
+    crashed = formats.plugin_eval(
+        {"without": rest, "with": rest},
+        beside=calls,
+        left_out=True,
+        changed=frozenset(list(rest)[:12]),
+    )
+    before = formats.plugin_eval({"without": failed, "with": failed}, beside=calls, left_out=True)
+    yield case(
+        "plugin eval, mocked calls in changed cases that crashed",
+        _json(before, crashed),
+        old="with",
+        new="with",
+    )
+    # Without an active mock, Claude Code asks no judge and writes a fail without votes.
+    idle = formats.plugin_eval(
+        half, beside={"type": "llm", "config": {"focus": "mock_calls", "criteria": "x"}}
+    )
+    for one in idle["cases"]:
+        for run in (*one["arms"]["without"], *one["arms"]["with"]):
+            run["graders"][1]["explanation"] = "no mock stand-ins were active in this run"
+    yield case("plugin eval, a judge of mocked calls and no mock", _json(idle))
 
     yield case(
         "SWE-bench, five errors", _real(PUBLIC + "david-share.json", PUBLIC + "david-share.json")

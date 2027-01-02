@@ -20,6 +20,8 @@ Reason = Literal[
 ]
 FEWEST_TESTS = 6
 """With fewer, even a change from 0 to 1 on every test leaves zero inside the range."""
+SAME = Fraction(1, 10**12)
+"""Files write 1/3 as 0.3333333333333333, so equal averages can differ by less than this."""
 
 
 @dataclass(frozen=True)
@@ -86,7 +88,7 @@ def _reading(pairs: Sequence[Pair], *, known: bool, undelivered_fail: bool) -> R
     reason: Reason
     if count < FEWEST_TESTS:
         reason = "too few tests"
-    elif not any(worst) and not any(best):
+    elif all(abs(value) < SAME for value in (*worst, *best)):
         reason = "no test changed"
     elif low != high and (lower(high) > TOUCH or upper(low) < -TOUCH):
         reason = "missing grades"
@@ -414,7 +416,11 @@ def _lines(table: Table) -> tuple[Line, ...]:
     noun = "test" if len(shared) == 1 else "tests"
     line = averaged("shared", f"Same {len(shared)} {noun}, graded in both", shared)
     counts = table.missing()
-    if counts or (line.old, line.new) != (old, new):
+    moved = any(
+        first is not None and second is not None and abs(first - second) >= SAME
+        for first, second in ((line.old, old), (line.new, new))
+    )
+    if counts or moved:
         lines.append(line)
     if table.runs and any(counts[side, why] for side in ("old", "new") for why in UNDELIVERED):
         delivered = [
@@ -440,8 +446,8 @@ def decide(table: Table) -> Answer:
     for pair in table.tests:
         old, new = pair.old.average, pair.new.average
         if old is not None and new is not None:
-            up += new > old
-            down += new < old
+            up += new - old >= SAME
+            down += old - new >= SAME
     # Said only when it adds a word. Every sentence then speaks of the ranges that are shown.
     settled_twice = second is not None and second.word == main.word != "cannot tell"
     said = None if settled_twice else second

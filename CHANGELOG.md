@@ -8,6 +8,20 @@
 - **Corrected text:** if `--rule random-order` refuses a plan because PASS can be out of reach, the plan said
   `no PASS within 40 rounds`. For some orders that was wrong. It now says that some orders give no PASS. The
   refusal says `can miss PASS`. Which plans are refused is the same as before, and so is every verdict.
+- **Claude Code plugins and skills with a check that Claude used the skill:** `check-change`, `convert` and
+  `compare` refused the results of `claude plugin eval` with such a check, for example the check `skill-fired`
+  from Claude Code's own guide. They read it now, and so does the page that compares two files in the browser.
+  In `check-change` it counts like any other check. If one file has runs with the plugin and runs without it,
+  Claude Code leaves this check out of the score, and so does ARCI. It counts there only if its definition says
+  `arm: both`, or if the case has no other check that would count. `arci compare` does not compare a case if different
+  checks counted in the two files. ARCI also reads a judge of mocked calls that had nothing to judge because no
+  mocked server was active, and counts it as a fail. [Design record 0056](docs/design/0056-checks-left-out-of-the-score.md)
+- **Claude Code plugins and skills with several cases at once:** ARCI refused nearly every result of
+  `claude plugin eval -j 2` and higher, because runs can start in the same millisecond. It reads them now.
+  [Design record 0057](docs/design/0057-runs-that-start-together.md)
+- **`arci compare` with scores:** files write 1/3 as 0.3333333333333333. So a test with the same average in both
+  files could count as one that went up or down, and the advice could be wrong. Such a test now counts as
+  unchanged. The answer (better, worse or cannot tell) and its range were right.
 
 ## v3.17.0 (2027-01-01)
 

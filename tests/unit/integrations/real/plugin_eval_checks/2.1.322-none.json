@@ -1,0 +1,265 @@
+{
+  "schemaVersion": 1,
+  "claudeVersion": "2.1.322",
+  "startedAt": "2027-01-02T14:52:51.312Z",
+  "durationSeconds": 2,
+  "costUsd": 0.00016,
+  "partial": false,
+  "suite": {
+    "root": "yes-or-no",
+    "ablation": "none",
+    "modelOverride": "haiku",
+    "judgeModel": "haiku",
+    "threshold": 0,
+    "concurrency": 1,
+    "plugins": [
+      {
+        "name": "yes-or-no",
+        "version": "1.0.0",
+        "path": "yes-or-no"
+      }
+    ]
+  },
+  "cases": [
+    {
+      "name": "prime-number",
+      "dir": "evals/prime-number",
+      "source": "prose",
+      "promptMarkdown": "Is 7 a prime number?",
+      "runsPerCase": 3,
+      "timeoutSeconds": 300,
+      "maxTurns": 4,
+      "graders": [
+        {
+          "name": "judged",
+          "type": "llm",
+          "weight": 1,
+          "graderMarkdown": "PASS if the reply says that 7 is a prime number.",
+          "config": {
+            "criteria": "PASS if the reply says that 7 is a prime number.",
+            "focus": "last_message"
+          }
+        },
+        {
+          "name": "marked-with-only",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "last_message",
+            "pattern": "^Yes",
+            "flags": "",
+            "match": "contains",
+            "arm": "with-only"
+          }
+        },
+        {
+          "name": "says-yes",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "last_message",
+            "pattern": "^Yes",
+            "flags": "",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "skill-fired",
+          "type": "tool_used",
+          "weight": 1,
+          "config": {
+            "tool": "Skill",
+            "input_match": "\"skill\"\\s*:\\s*\"(?:[\\w-]+:)?yes-or-no\""
+          }
+        }
+      ],
+      "arms": {
+        "with": [
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 3,
+            "costUsd": 0.00010000000000000002,
+            "judgeCostUsd": 6.000000000000001e-05,
+            "durationSeconds": 1,
+            "startedAt": "2027-01-02T14:52:51.348Z",
+            "error": null,
+            "tracePath": "trace://1b8ed96836f37361",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "judged",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "Yes, 7 is a prime number."
+              },
+              {
+                "name": "marked-with-only",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^Yes",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "says-yes",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^Yes",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "skill-fired",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 1x (expected 1..∞)",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          }
+        ]
+      },
+      "aggregates": {
+        "score": 1,
+        "passRate": 1
+      }
+    },
+    {
+      "name": "skill-alone",
+      "dir": "evals/skill-alone",
+      "source": "prose",
+      "promptMarkdown": "Is 7 a prime number?",
+      "runsPerCase": 3,
+      "timeoutSeconds": 300,
+      "maxTurns": 4,
+      "graders": [
+        {
+          "name": "skill-fired",
+          "type": "tool_used",
+          "weight": 1,
+          "config": {
+            "tool": "Skill",
+            "input_match": "\"skill\"\\s*:\\s*\"(?:[\\w-]+:)?yes-or-no\""
+          }
+        }
+      ],
+      "arms": {
+        "with": [
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 3,
+            "costUsd": 4e-05,
+            "judgeCostUsd": 0,
+            "durationSeconds": 1,
+            "startedAt": "2027-01-02T14:52:52.067Z",
+            "error": null,
+            "tracePath": "trace://da0e3f9dad9689e0",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "skill-fired",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 1x (expected 1..∞)",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          }
+        ]
+      },
+      "aggregates": {
+        "score": 1,
+        "passRate": 1
+      }
+    },
+    {
+      "name": "small-talk",
+      "dir": "evals/small-talk",
+      "source": "prose",
+      "promptMarkdown": "Good morning!",
+      "runsPerCase": 3,
+      "timeoutSeconds": 300,
+      "maxTurns": 4,
+      "graders": [
+        {
+          "name": "greets-back",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "last_message",
+            "pattern": "morning",
+            "flags": "i",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "skill-not-used",
+          "type": "tool_used",
+          "weight": 1,
+          "config": {
+            "tool": "Skill",
+            "min": 0,
+            "max": 0,
+            "arm": "both"
+          }
+        }
+      ],
+      "arms": {
+        "with": [
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 1,
+            "costUsd": 2e-05,
+            "judgeCostUsd": 0,
+            "durationSeconds": 1,
+            "startedAt": "2027-01-02T14:52:52.695Z",
+            "error": null,
+            "tracePath": "trace://fcb60aca55517794",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "greets-back",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched morning",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "skill-not-used",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 0x (expected 0..0)",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          }
+        ]
+      },
+      "aggregates": {
+        "score": 1,
+        "passRate": 1
+      }
+    }
+  ],
+  "aggregates": {
+    "casesTotal": 3,
+    "casesPassed": 3,
+    "overallScore": 1,
+    "overallPassRate": 1
+  }
+}

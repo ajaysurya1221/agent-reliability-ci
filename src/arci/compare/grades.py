@@ -27,6 +27,8 @@ class Run:
     why: Literal["crashed", "no grade"] | None = None
     # A digest of what graded the run, when the file says so.
     check: str | None = None
+    # A digest of the task, when it can be known without the check.
+    task: str | None = None
 
 
 @dataclass(frozen=True)
@@ -167,8 +169,10 @@ def _kept(numbered: Mapping[int, Run], planned: int | None) -> list[Run]:
 
 
 def _regraded(old: Sequence[Run], new: Sequence[Run]) -> bool:
-    """Whether the runs that count were graded by more than one check."""
-    return len({run.check for run in (*old, *new) if run.check is not None}) > 1
+    """Whether the runs that count had more than one task or check."""
+    runs = (*old, *new)
+    known = ({run.task for run in runs} - {None}, {run.check for run in runs} - {None})
+    return any(len(held) > 1 for held in known)
 
 
 def _cell(numbered: Mapping[int, Run], planned: int | None, regraded: bool) -> Cell:
