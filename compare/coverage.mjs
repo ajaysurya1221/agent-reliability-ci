@@ -52,10 +52,10 @@ export function picture() {
       <label><input type="radio" name="cov-view" value="shared" checked>452 shared</label>
       <label><input type="radio" name="cov-view" value="added">48 June-only submissions</label>
       <div class="cov-matrix" aria-hidden="true">${dots}</div>
-      <div class="cov-key" aria-hidden="true"><span>Resolved</span><span>Unresolved</span><span><span class="cov-shared">Gained</span><span class="cov-added">Resolved in June</span></span><span>Lost</span></div>
+      <div class="cov-key" aria-hidden="true"><span>Resolved in both</span><span>Unresolved<span class="cov-shared"> in both</span></span><span><span class="cov-shared">Gained in June</span><span class="cov-added">Resolved in June</span></span><span>Lost in June</span></div>
       <div class="cov-readout" aria-live="polite">
-        <p class="cov-shared"><strong>18 gained · 18 lost</strong>On the 452 shared issues, both runs resolved 371.</p>
-        <p class="cov-added"><strong>37 resolved · 11 unresolved</strong>No April submission exists for these 48 issues.</p>
+        <p class="cov-shared"><strong>18 gained, 18 lost</strong>On the 452 shared issues, each run resolved 371, but not the same 371.</p>
+        <p class="cov-added"><strong>37 resolved, 11 unresolved</strong>No April submission exists for these 48 issues.</p>
       </div>
     </fieldset>`,
     sources: `<details><summary>See the task IDs and source reports</summary>

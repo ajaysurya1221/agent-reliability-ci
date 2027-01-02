@@ -26,9 +26,9 @@ const archive = {
   member_sha256: pins.MEMBER, records: 144, distinct_issues: 48
 };
 export const headline = "Why did OpenHands resolve 37 more issues on SWE-bench Verified?";
-export const title = "OpenHands on SWE-bench Verified: 37 more issues resolved | ARCI";
+export const title = "Why OpenHands resolved 37 more SWE-bench Verified issues | ARCI";
 export const imageAlt = "OpenHands resolved 371 of 500 issues in April and 408 in June. On the 452 issues submitted in both runs, each resolved 371. The other 37 came from issues with no April submission.";
-export const description = "Both OpenHands runs resolved 371 of 452 issues with submissions in common. Reproduce the 37 extra resolutions on SWE-bench Verified from the two public reports.";
+export const description = "OpenHands resolved 371 of 500 SWE-bench Verified issues in April and 408 in June. All 37 extra ones had no April submission. See every issue.";
 export const date = "2026-12-23"; // First public record of this study in ARCI PR #107.
 export const basedOn = reports.flatMap(run => [run.record,run.url]).concat(archive.url);
 
@@ -102,7 +102,7 @@ ${sources}
 </ol>
 <pre><code>python recount.py april.json june.json --out rebuilt.csv</code></pre>
 <p>The script checks the file hashes, verifies both ID sets and counts outcomes by issue ID. It prints a summary and writes a new file. Its <span class="nw">SHA-256</span> must match <code>coverage.csv</code> in the <a href="manifest.json" download>source manifest</a>. Omit <code>--out rebuilt.csv</code> to print only the summary.</p>
-<details class="study-errors"><summary>Optional check · What did the April error log show?</summary>
+<details class="study-errors"><summary>What did the April error log show?</summary>
 <p>The two reports show zero explicit errors. The separate <a href="${archive.url}">April archive (365 MB)</a> contains <code>output_errors.jsonl</code>. Its 144 records cover the same 48 issue IDs. Each record reports a missing agent server image and an empty history. Repeated records do not establish separate attempts.</p>
 <pre><code>python recount.py april.json june.json --archive results.tar.gz</code></pre>
 <p>The script checks the archive and member hashes, then reads the records without unpacking them to disk. Without the archive, the summary shows <code>archive</code> as <code>null</code>.</p></details>

@@ -47,7 +47,7 @@ export const theme = "/* Red Hat Display and Red Hat Mono, SIL Open Font License
 export const logo = '<svg class="logo" viewBox="0 0 34 28" aria-hidden="true"><path d="M4 14 31 5M4 14l27 9"/><path d="M4 14c10 0 14-1 21-11"/>' +
   '<circle cx="4" cy="14" r="2.6"/><circle cx="25.4" cy="3.6" r="3.6"/></svg>ARCI';
 
-const views = {"/compare/":["Compare","overview"], "/switch/":["Switch","switch"], "/plan/":["Plan","plan"]};
+const views = {"/compare/":["Compare results","overview"], "/switch/":["Switch","switch"], "/plan/":["Plan","plan"]};
 // The three tools share one tab, so links between them carry a view name. Every other link
 // leaves the tab: the tool opens it in a new one while private results are in memory.
 const link = (href, text, tools, extra = "") => `<a href="${href}"` +
@@ -57,8 +57,9 @@ const link = (href, text, tools, extra = "") => `<a href="${href}"` +
 // know popovers shows the links below the logo. The small script above closes it after a tap, for links within the page.
 export function header(path) {
   const tools = Object.hasOwn(views, path);
-  const items = [...(tools ? [] : [[path === "/" ? "#how" : "/#how", "How it works"]]), ["/research/", "Evidence"],
-    ...(tools ? Object.entries(views).map(([href, [text]]) => [href, text]) : [["/compare/", "Compare results"]]), [github, "GitHub"]];
+  // On the tools the other two take the place of GitHub, which is in the footer too.
+  const items = [[path === "/" ? "#how" : "/#how", "How it works"], ["/research/", "Evidence"],
+    ...(tools || path.startsWith("/plan/") ? Object.entries(views).map(([href, [text]]) => [href, text]) : [["/compare/", "Compare results"], [github, "GitHub"]])];
   const here = /^\/(research|evidence|case-studies|trust)\//.test(path) ? "/research/" : path.startsWith("/plan/") ? "/plan/" : path;
   const current = href => href === here ? ` aria-current="${href === path ? "page" : "location"}"` : "";
   return `<header class="top inner" id="top">
@@ -83,7 +84,7 @@ const columns = [
     ["/guides/llm-switching-costs/", "What switching models costs"]
   ]],
   ["Tools", [
-    ["/setup/", "Set up a test"], ["/compare/", "Compare my results"], ["/switch/", "Switch models"], ["/plan/", "Plan a test"],
+    ["/setup/", "Set up a test"], ["/compare/", "Compare my results"], ["/switch/", "Cost of a cheaper model"], ["/plan/", "Plan a test"],
     ["/plan/calculator/", "How many eval runs?"]
   ]],
   ["Research", [
@@ -110,7 +111,7 @@ export function footer(path) {
     <p class="by">ARCI (Agent Reliability CI) is a free, open source tool for AI agent regression testing. It tests whether a change to the prompt, the model or the code made your AI agent worse.</p>
     <p class="by">Maintained by <a href="${maintainer.url}" target="_blank" rel="noopener noreferrer">${maintainer.name}</a><br><!--email_off--><a href="mailto:ajaysuryasenthilrajan@gmail.com">Email</a><!--/email_off--> and <a href="https://www.linkedin.com/in/ajay-surya-senthilrajan/" target="_blank" rel="noopener noreferrer">LinkedIn</a><br><a href="${coffee}" target="_blank" rel="noopener noreferrer">Buy me a coffee</a></p></div>
 ${columns.map(([title, links]) => `  <div${title === "Guides" ? ' id="guides"' : ""}><h2>${title}</h2><ul>
-    ${links.map(([href, text]) => "<li>" + link(href, text, tools) + "</li>").join("\n    ")}
+    ${links.map(([href, text]) => "<li>" + link(href, text, tools, href === path ? ' aria-current="page"' : "") + "</li>").join("\n    ")}
   </ul></div>`).join("\n")}
   <a class="up" href="#top">Back to top</a>
 </footer>`;

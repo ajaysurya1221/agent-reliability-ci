@@ -4,7 +4,7 @@ const ArciQuick = (() => {
   const get = (id) => document.getElementById("quick-" + id);
   const names = {ship: "Ship", unclear: "Can’t tell yet", stop: "Stop"};
   const fields = {tasks: [1, 5000, "the number of tasks"], rate: [1, 100, "how many tasks pass today"], limit: [1, 50, "the drop you accept"],
-    loss: [2, 100, "the drop that must not slip through"], rounds: [1, 500, "the rounds"]};
+    loss: [2, 100, "the drop it must stop"], rounds: [1, 500, "the rounds"]};
   const empty = (id) => !get(id).value.trim() && !get(id).validity.badInput;
   const number = (value) => value.toLocaleString("en");
   let later;

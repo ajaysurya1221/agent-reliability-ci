@@ -11,7 +11,7 @@ const seen = () => {
   const middle = document.querySelector("#comb").getBoundingClientRect();
   return {
     passed:shown("#order .side strong > span").map(e => +e.textContent),
-    panel:shown(".says p, .says strong").map(e => e.innerText.trim()),
+    panel:shown(".says p, .says strong").map(e => e.innerText.replace(/\s+/g, " ").trim()),
     marks:shown("#comb .mark").map(e => [e.dataset.said, Math.round((e.getBoundingClientRect().left + 1 - middle.left) / middle.width * 40)]),
     up:[...document.querySelectorAll("#comb b")].map(b => b.firstChild.getBoundingClientRect().bottom < middle.top + middle.height / 2 ? "O" : "N").join(""),
     wide:document.documentElement.scrollWidth

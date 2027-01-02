@@ -34,7 +34,7 @@ function displayed(value, percent = false) {
   const hundredths = (2n * scaled + denominator) / (2n * denominator);
   return String(Number(hundredths) / 100) + (percent ? "%" : "");
 }
-const [program, command, mode, ...args] = plannerCommand.split(" ");
+const [program, command, mode, ...args] = plannerCommand.split(/[\s\\]+/);
 assert.deepEqual([program, command, mode], ["arci", "plan", "change"]);
 const guideRows = [[], ["--agreement", ".98"], ["--agreement", "1"]].map(flags => {
   const {rule, scenarios} = plan([...args, ...flags]);

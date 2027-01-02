@@ -33,7 +33,7 @@ async function checkExam(page, moving) {
   await page.click("#go");
   await settled(page, "Ship it.");
   assert.equal(await text(page, "news"), await text(page, "ans") + " " + await text(page, "why"), "A screen reader hears the answer");
-  assert.match(await text(page, "why"), /^Use the new version\. It is not worse than we allow\. That was clear after 6 exams\.$/);
+  assert.match(await text(page, "why"), /^Use the new version\. After 6 exams together, it got \d+ of 120 tasks right, the old one \d+\. That is not worse than we allow\.$/);
   // The answer comes from ARCI's own rule, whichever example the browser draws, and the words never lie under the line.
   const seen = {wrong:[], answers:{}};
   for (const broken of [0, 2, 6]) {

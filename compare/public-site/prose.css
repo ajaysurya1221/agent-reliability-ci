@@ -11,7 +11,8 @@ main { overflow-wrap: break-word; }
 :where(main) ol li::marker { font-weight: 700; }
 figcaption { font-weight: 650; font-size: var(--lead); letter-spacing: -.02em; line-height: 1.25; }
 main .btn { margin-top: 28px; }
-.nw { white-space: nowrap; } /* in a headline or a command it breaks when it is longer than the line */ :is(h1, h2, code) .nw { display: inline-block; max-width: 100%; white-space: normal; }
+th { text-wrap: balance; }
+/* in a headline or a command, a part that should not break does break when it is longer than the line */ :is(h1, h2, code) .nw { display: inline-block; max-width: 100%; white-space: normal; }
 .links { display: flex; flex-wrap: wrap; gap: 6px 24px; }
 .kind { margin-top: 10px; font-size: 16px; font-weight: 600; color: var(--soft); } .band .kind { margin: 0 0 14px; font-size: 16px; }
 code, pre { font-family: var(--mono); font-size: .9em; font-weight: 500; overflow-wrap: anywhere; }
@@ -26,11 +27,11 @@ pre code { font-size: inherit; }
 /* The button never covers the code: it stands beside it, or below it if the code needs the whole width. */
 .code { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: start; margin-top: 20px; border-radius: 22px; background: var(--deep); --ring: #fff; }
 .code pre { flex: 1 1 auto; min-width: 0; max-width: 100%; margin: 0; background: none; white-space: pre-wrap; overflow-wrap: break-word; }
-.code .line { display: inline-block; width: 100%; padding-left: 4ch; text-indent: -4ch; } .code .nw { text-indent: 0; } .code pre:focus-visible { outline-offset: -4px; }
+.code .line { --h: max(4, var(--in, 0)); display: inline-block; width: 100%; padding-left: calc(var(--h) * 1ch); text-indent: calc(var(--h) * -1ch); } .code .nw { text-indent: 0; } .code pre:focus-visible { outline-offset: -4px; }
 main .code button { margin: 14px 16px 14px 24px; min-height: 44px; padding: 8px 20px; background: #fff; border-color: #fff; color: var(--deep); }
 main .code button:hover { background: var(--over); border-color: var(--over); color: var(--deep); }
 aside, .note { margin-top: 26px; padding: 22px 26px; border-radius: 22px; background: var(--wash); }
-aside > :first-child { margin-top: 0; } :is(article, main) > aside { padding-right: max(26px, 100% - 33em); }
+aside > :first-child { margin-top: 0; } :is(aside, .note) code { background: #fff; } :is(article, main) > aside { padding-right: max(26px, 100% - 33em); }
 .scroll, .raw { margin-top: 24px; overflow-x: auto; }
 table { width: 100%; border-collapse: collapse; font-size: 16px; line-height: 1.4; font-variant-numeric: tabular-nums; }
 caption { text-align: left; font-weight: 650; font-size: 17px; padding-bottom: 14px; }

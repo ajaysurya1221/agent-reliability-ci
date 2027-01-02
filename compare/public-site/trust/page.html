@@ -2,7 +2,7 @@
 
 <section id="conditions">
   <div class="split"><div class="intro"><h2>What has to be true</h2><p class="lead">The 1 in 40 holds only if all six points are true. ARCI cannot check them for you.</p></div>
-  <fieldset><legend class="act">Does it hold for your test? Tick what is true.</legend><ol class="rows">
+  <fieldset><legend class="act"><span>Does it hold for your test?</span> <span>Tick what is true.</span></legend><ol class="rows">
     <li><input class="act" type="checkbox" id="c1" aria-describedby="w1" autocomplete="off"><h3><label for="c1">You choose first</label></h3><p id="w1">Your limit, the rule, the tasks, the grading and the largest number of rounds are fixed before the test starts.</p><p class="act risk"><b>If not:</b> you could see the results first, and then pick the limit or the number of rounds that gives the answer you want.</p></li>
     <li><input class="act" type="checkbox" id="c2" aria-describedby="w2" autocomplete="off"><h3><label for="c2">Every run is fresh</label></h3><p id="w2">The agent really does each task again. It gets no saved answers, and no run changes another one.</p><p class="act risk"><b>If not:</b> saved answers count as new evidence, and ARCI cannot see that they are old.</p></li>
     <li><input class="act" type="checkbox" id="c3" aria-describedby="w3" autocomplete="off"><h3><label for="c3">Nothing changes on the way</label></h3><p id="w3">Both versions, their settings and the grading stay the same. So does the chance of each task to pass. A bad minute of the AI service breaks this point.</p><p class="act risk"><b>If not:</b> a bad minute can hit just one version, and then a good version looks worse. For bad minutes, you can choose <a href="/research/random-launch-order/">Random Launch Order</a> or <a href="/research/random-case-draw/">Random Case Draw</a>.</p></li>
@@ -27,9 +27,9 @@
 </section>
 
 <section id="tested">
-  <div class="split"><h2>Tested in the open</h2><div><p class="lead">In one study, we made 58 comparisons of an old and a new version. We could check 51 of them. There, ARCI said ship or stop 39 times, and all 39 were right. That is a good sign, not proof.</p>
-    <p class="fine">Our limit was 5 points, such as from 80 to 75 right answers in 100. The 33 “ship” answers were easy: each loss was less than 2.5 points. We added the comparisons behind the 6 “stop” answers later. The other 12 times, ARCI could not tell, and at least five of those versions lost more than our limit. Nothing checked the seven comparisons that are left. They all ended with ship. Each task looked only at the first tool that the agent picks. <a href="/research/#real-changes">See the study</a></p>
-    <p class="fine">Our newest rule, Random Case Draw, had a live test on three other projects. It kept all five of our promises, and ARCI gave no wrong answer in the 84 planned tests. In 294 extra tests so far, it gave one wrong answer, and 22 times it could not tell. <a href="/research/live-test/">See the live test</a></p></div></div>
+  <div class="split"><h2>Tested in the open</h2><p class="lead">In one study, we made 58 comparisons of an old and a new version. In 51 of them, we also measured the real loss. There, ARCI said ship or stop 39 times, and all 39 were right. That is a good sign, not proof.</p>
+    <p class="fine">Our limit was 5 points, such as from 80 to 75 right answers in 100. The 33 “ship” answers were easy: each loss was less than 2.5 points. We added the comparisons behind the 6 “stop” answers later. The other 12 times, ARCI could not tell, and at least five of those versions lost more than our limit. We did not check the other seven comparisons. They all ended with ship. Each task looked only at the first tool that the agent picks. <a href="/research/#real-changes">See the study</a></p>
+    <p class="fine">Our newest rule, Random Case Draw, had a live test on three other projects. It kept all five of our promises, and ARCI gave no wrong answer in the 84 planned tests. In 294 extra tests so far, it gave one wrong answer, and 22 times it could not tell. <a href="/research/live-test/">See the live test</a></p></div>
   <div class="split tested">
     <div><h3>One exam can fool you</h3><p>In one exam, a version does every task once. In 34 of our comparisons, just the agent’s instructions and tools changed. In 17 of these, the new version was as good as the old one, or better. We replayed each of the 17 many times, in two ways.</p>
       <div class="duel"><div>{{onceDots}}<p><b class="stop">{{once}} in 100</b><span>looked worse after one exam of each version</span></p></div><div>{{noneDots}}<p><b>0 in 100</b><span>were stopped by ARCI</span></p></div></div>
@@ -37,7 +37,7 @@
         <div class="hold"><p id="took" role="status"><b>Will it fool you?</b> One press is one exam of the old version and one of the new.</p><p class="ghost"><b>It looks worse.</b> 83 of 83 tasks right before, 83 after. That was luck.<span>1,000 so far: 1,000 worse, 1,000 better, 1,000 the same.</span></p></div>
         <div class="mine" id="mine" aria-hidden="true">{{mine}}</div>
         <p class="fine">Each press picks one of the 17 comparisons, and one of the 30 recorded exams of each version. Your browser draws them by chance, and the dots show your last 20.</p></div>
-      <p class="fine">Both ways used the same recordings of a real agent. ARCI repeated the exam, about 12 times for both versions together. After one exam of each, 4 in 100 even looked more than 5 points worse, which was our limit. <a href="/research/#real-changes">See the study</a></p></div>
+      <p class="fine">Both ways used the same recordings of a real agent. ARCI repeated the exam, about 6 times with each version. After one exam of each, 4 in 100 even looked more than 5 points worse, which was our limit. <a href="/research/#real-changes">See the study</a></p></div>
     <div><h3>When the service has a bad minute</h3><p>It can hit just one of the two versions, and a good version looks bad. Random Launch Order is made for this. You can choose it with one option.</p>
       {{bars}}
       <p class="fine">We recorded 12,000 fresh answers of one AI model in 10 long tests, and made the bad minutes and the loss ourselves. Then we judged these tests 20,000 times with newly drawn orders, and with the limit exactly at the real loss, the hardest case. Four more tests with 2,880 answers all ended with the right answer. ARCI’s default rule makes no promise for bad minutes, and there it was wrong far more often. On a steady service, it mostly needs fewer runs. <a href="/research/random-launch-order/">See both rules in one picture</a></p></div>
@@ -51,6 +51,8 @@
 </section>
 
 <section id="mistake">
-  <h2>Found a mistake?</h2>
-  <p class="lead"><a href="https://github.com/ajaysurya1221/agent-reliability-ci/issues">Tell us on GitHub</a>. If it is about security, <a href="/security/">read how to report it</a> first.</p>
+  <div class="split"><div><h2>Test your own agent</h2>
+    <p class="lead"><a href="/setup/">Set up a test</a>. You get the command for your own tests, and a forecast of what it can find.</p></div>
+  <div><h2>Found a mistake?</h2>
+    <p class="lead"><a href="https://github.com/ajaysurya1221/agent-reliability-ci/issues">Tell us on GitHub</a>. If it is about security, <a href="/security/">read how to report it</a> first.</p></div></div>
 </section>

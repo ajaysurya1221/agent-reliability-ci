@@ -134,7 +134,7 @@ const SwitchBrief = (() => {
         edit.net > 0 && !edit.zeroGroup ? ' The hold would then be lifted.' : ' The required group would then pass, but the switch stays on hold.';
       else if (s.critical) hold = ' The switch stays on hold, because a required group fails.';
       if (edit.zeroGroup && !edit.critical) hold += ' A group still needs evidence of success.';
-      return `Group ${edit.index + 1} · Changing ${arm} successes from ${edit.before}/${edit.trials} to ${edit.after}/${edit.trials} ${outcome}. ` +
+      return `Group ${edit.index + 1}: changing ${arm} successes from ${edit.before}/${edit.trials} to ${edit.after}/${edit.trials} ${outcome}. ` +
         `One grade shifts savings by ${money(unit, Math.abs(edit.delta))} (${number(group.volume)} × ${money(unit, group.failure, true)} ÷ ${edit.trials}), to ${money(unit, edit.net)} per month.` + hold;
     });
     lines.push('Among the groups with counts, no other single grade comes closer to changing the answer. Your results stay as they are.' +

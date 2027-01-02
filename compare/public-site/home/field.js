@@ -61,6 +61,7 @@ const Field = (() => {
   const area = field.querySelector(".cloud");
   area.addEventListener("pointermove", point);
   area.addEventListener("pointerdown", point);
+  area.addEventListener("click", () => matchMedia("(hover: hover)").matches && slide.focus({preventScroll: true, focusVisible: false})); // now the arrow keys go on from this dot
   function colour() {
     for (const list of dot)
       for (const d of list) d.setAttribute("class", once ? once[+d.dataset.i][2] : cases[+d.dataset.i].answer);
@@ -87,8 +88,9 @@ const Field = (() => {
     $("f-stop").textContent = count("stop") + " times stop";
     const bad = once && cases.filter((_, i) => wrong(i)).length;
     $("f-said").textContent = once
-      ? `One exam: ${bad} of the 47 answers that we can check ${bad === 1 ? "is" : "are"} wrong. On average, it is 5.`
+      ? `One exam: ${bad} of the 47 clear cases wrong, 5 on average. ARCI: none wrong, and 8 left open.`
       : "How many exams are enough? In 22 of the 39, ARCI needed 6 or fewer. In the others, up to 20.";
+    $("f-key").textContent = once ? "Its colour is what one exam says, and a cross means wrong." : "Its colour is ARCI’s answer, and an empty ring means can’t tell.";
     for (const b of field.querySelectorAll(".pick button")) b.setAttribute("aria-pressed", (b.dataset.by === "once") === !!once);
     $("f-again").style.visibility = once ? "" : "hidden";
     show(at);

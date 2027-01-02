@@ -20,6 +20,7 @@ import {record as liveResult} from "./live-test/record.mjs";
 import {calculatorPage, route as calculator} from "./calculator-page.mjs";
 import * as security from "./security.mjs";
 import {code, withCopy, wrapped} from "./copy.mjs";
+import {unbroken} from "./names.mjs";
 import {deepEvalGuide, guide, reports} from "./deepeval.mjs";
 import {pairedGuide, planningExample} from "./paired-guide.mjs";
 import {more, moreGuide} from "./guides/more.mjs";
@@ -173,12 +174,12 @@ const extra = {
 <h2>Why not run the tests once and compare the scores?</h2>
 <p>Because luck alone moves the score. In 17 comparisons of our <a href="/research/#real-changes">study of real changes</a>, the new version was as good as the old one or better over 30 runs of each. A single run of each version still showed a lower score in 24% of the tries. <a href="/guides/flaky-llm-evals/">How big a drop luck can make</a></p>
 <h2>Can I look after each round?</h2>
-<p>With ARCI’s anytime-valid check you can inspect each completed paired round and stop at the first answer. Fix the tasks, margin and error limits before collecting results and keep the same test running. Do not start again after “can’t tell yet” until you get the answer you want. Every new test adds its own chance of a wrong answer. If you may need more rounds, plan them from the start and <a href="${github}/blob/main/docs/recipes/check-change.md#pause-and-continue-a-campaign">pause on the way</a>. That keeps the error limits, but it does not work with <code>--against</code>.</p>
-<p>When two versions usually agree, only a few tasks may distinguish them. See <a href="${research}">how that affects decisions near the margin</a> in a separate simulation study.</p>`,
+<p>Yes. ARCI itself looks after each round and stops at the first answer. The 1&nbsp;in&nbsp;40 already allows for that. Choose the tasks and the limits before the first run, and keep the same test going. Do not start again after “can’t tell yet” until you get the answer you want. Every new test adds its own chance of a wrong answer. If you may need more rounds, plan them from the start and <a href="${github}/blob/main/docs/recipes/check-change.md#pause-and-continue-a-campaign">pause on the way</a>. That keeps the error limits, but it does not work with <code>--against</code>.</p>
+<p>When two versions usually agree, only a few tasks may distinguish them. See <a href="${research}">how that affects decisions near the limit</a> in a separate simulation study.</p>`,
   "llm-switching-costs": `<h2>Is the cheaper model worse?</h2>
 <p>Sometimes. In 17 switches of one open source agent, the new model passed more tasks 3 times and fewer 14 times. This holds only for that agent and that test, so <a href="/guides/test-a-new-llm/">test the new model in your own agent first</a>. In another test, you can <a href="/research/real-test/">see what broke when an agent moved to a smaller model</a>.</p>
 <h2>What if the pass rate stays flat?</h2>
-<p>Price the failures by workflow. If the old model misses one low-cost request and the replacement misses a refund worth $100 instead, an unchanged success count can still hide a loss. In the <a href="/compare/#memo">synthetic support example</a>, account recovery fails every time despite equal totals.</p>`,
+<p>Price the failures by workflow. If the old model misses one low-cost request and the replacement misses a refund worth $100 instead, an unchanged success count can still hide a loss. In our made-up <a href="/compare/#memo">account recovery example</a>, both models pass equally often, but the new one fails every account recovery.</p>`,
   "compare-llm-evals": `${planningExample}
 <h2>Can I reproduce this with public data?</h2>
 <p>In two OpenHands runs, 37 more issues were resolved overall. On shared submissions the net change was zero. <a href="${study}">Inspect the two groups</a> or download <a href="${study}coverage.csv" download>all 500 rows (CSV)</a>.</p>`
@@ -187,7 +188,7 @@ const extra = {
 const previews = {
   "ai-agent-regression-testing":["How to regression test an AI agent in GitHub Actions",
     "Changed a prompt, a model or code? Run your tests on the old and the new version in GitHub Actions. The check passes when the new one is clearly good enough.",
-    "How to regression test an AI agent in GitHub Actions"],
+    'How to <span class="nw">regression test</span> an AI agent in GitHub Actions'],
   "llm-switching-costs":["Will a cheaper LLM save money? Count the failures",
     "A lower price per request can hide a higher bill for failures. An example with 100,000 support requests shows when a cheaper LLM costs more.",
     "Will a cheaper LLM save money?"],
@@ -204,8 +205,10 @@ for (const [name, section] of Object.entries(extra)) {
   let html = preview(pinned(route.slice(1) + "index.html", read("templates/" + name + ".html")), previews[name]);
   if (name === "llm-switching-costs") {
     html = html.replaceAll("₹", "$"); // the examples are in dollars, as on the tool page
-    html = change(html, "Move the slider from zero to 172 and watch the monthly total cross $740,000 while the overall success rate stays fixed.",
-      "Move the slider down from 200. At 172 the monthly total is still above $740,000, at 171 it is below. The overall success rate stays the same.");
+    html = change(html, "bringing the average to $1.20. Both resolve 95.4% of requests, up from 95% today.", "bringing the average to $1.20. That is $80,000 less a month for AI. Both resolve 95.4% of requests, up from 95% today.");
+    html = change(html, 'Try the <a href="/#experiment">support routing example</a>. Move the slider from zero to 172 and watch the monthly total cross $740,000 while the overall success rate stays fixed.',
+      'Open the <a href="/#experiment">FAQ and billing example</a> and choose <strong>First loss vs today</strong>. The slider goes to 172, and the monthly total is just above $740,000. At 171 it is below. The overall success rate stays the same.');
+    html = change(html, 'In <a href="/switch/">ARCI Switch</a>, select <strong>Enter my own rates</strong>', 'In the <a href="/switch/">cost calculator</a>, choose <strong>Enter my own rates</strong>');
   }
   if (route === ciGuide) {
     html = change(html, 'Use the <a href="/plan/">test planner</a> to check what fits your budget.', 'The <a href="/plan/">test planner</a> shows what your number of rounds can decide with this rule. It also has a planner for the optional interval rule, which has two limits: it says stop above a loss of 2 points and ship below 5. Between them either answer is possible.');
@@ -218,6 +221,8 @@ for (const [name, section] of Object.entries(extra)) {
   }
   if (route === ciGuide) {
     html = change(html, "A rule chosen after either run gives a descriptive verdict with no error guarantee.", "If you choose the limit after either version has run, the verdict only describes those results, without an error guarantee.");
+    html = change(html, "The default check assumes independent task pairs across tasks and rounds, with stable conditions for each task. Disable response caches. A shared outage can affect many tasks at once. Check that your grader distinguishes errors from wrong answers before collecting results.",
+      'Every run has to be fresh, so switch off response caches. Nothing may change during the test: one bad minute of the AI service can spoil it. A broken run must count as an error, not as a wrong answer. If all <a href="/trust/#conditions">six conditions</a> hold, ARCI says ship for a version that is worse than your limit at most 1&nbsp;time in&nbsp;40.');
     html = change(html, "<p>Expect <strong>BLOCK</strong> and exit code 1.", "<p><strong>The answer is “stop”.</strong> The program prints <code>BLOCK</code>, its own word for it, and ends with exit code 1.");
     html = html.replace(/<p>With the default rule, <strong>PASS \(0\)<\/strong>[\s\S]*?<\/p>/, () => answers);
     assert(html.includes(answers));
@@ -499,7 +504,7 @@ for (const [path, source] of pages) {
   for (const [,json] of html.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/g)) JSON.parse(json);
   // Google and Bing check these two tags on the home page again and again.
   for (const tag of ["google-site-verification", "msvalidate.01"]) assert.equal(html.includes(`name="${tag}"`), path === "/", tag);
-  files.set(path + "index.html", html);
+  files.set(path + "index.html", [...Object.values(tools), calculator].includes(path) ? html : unbroken(html));
 }
 assert.equal(pages.size, 23);
 const icon = '<link rel="icon" href="/favicon.png', touch = '<link rel="apple-touch-icon" href="/apple-touch-icon.png">';

@@ -114,7 +114,7 @@ async function checkForecast(page) {
   assert.match((await enter([5000, 95, 10, 21]))[1], /more than 100,000 pairs/);
   const [chances, cost, blocked] = await enter([20, 95, 10, 20]);
   assert(!blocked);
-  assert.match(chances, /^We simulated this test 5,000 times .*Nothing changedShip in over 99 of 100 tries, after about \d+ rounds or [\d,]+ task runs\.15 points worseStop in \d+ of 100 tries, no answer in \d+\.30 points worseStop in/);
+  assert.match(chances, /^We simulated this test 5,000 times .*Nothing changedShip in over 99 of 100 tries, after about \d+ rounds or [\d,]+ task runs\.15 points worseStop in \d+ of 100 tries, can’t tell in \d+\.30 points worseStop in/);
   assert.match(cost, /^At most 820 task runs: your 20 tasks, 41 times/);
   // An agent that passes 5 in 100 cannot lose more than 10 points.
   assert.match((await enter([20, 5, 10, 20]))[0], /^This limit can never be broken\. Your agent passes 5 in 100.*Stop in 0 of 100 tries, ship in \d+/);

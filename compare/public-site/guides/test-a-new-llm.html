@@ -2,9 +2,9 @@
 <p class="lede">A cheaper or newer model can make your agent worse, or better. We tested {{all}} switches in one open source agent. ARCI said ship {{ship}} times, stop {{stop}} times and can’t tell yet {{open}} times. So test your own agent before you switch. Give both models the same tasks several times, and decide first how much worse the new one may be.</p>
 
 <h2>What happened in {{all}} switches</h2>
-<div class="scroll"><table>
+<div class="scroll"><table class="switches">
 <caption>The same agent, with another model</caption>
-<thead><tr><th scope="col">Switch</th><th scope="col">Versions of the agent</th><th scope="col">Pass rate with the new model</th><th scope="col">What ARCI said</th></tr></thead>
+<thead><tr><th scope="col">Switch</th><th scope="col">Pass rate with the new model</th><th scope="col">What ARCI said</th></tr></thead>
 <tbody>
 {{table}}
 </tbody></table></div>
@@ -25,7 +25,7 @@ arci check-change \
     python -m pytest tests/agent --junitxml={out}' \
   --margin 1/20 --max-rounds 20</code></pre>
 <p>Put in the names of your two models, and leave <code>{out}</code> as it is. <code>--margin 1/20</code> says that the new model must lose less than 5 points. ARCI runs both, round after round, and stops when the evidence is clear or after 20 rounds. To do this in a pull request, see <a href="/guides/ai-agent-regression-testing/">the guide for GitHub Actions</a>.</p>
-<p>ARCI is free, but the answers of the models are not. With 50 tasks and at most 20 rounds, plan up to 2,050 task runs: 50 × (2 × 20 + 1). Smaller losses need more runs. <a href="/plan/calculator/">How many eval runs do I need?</a></p>
+<p>ARCI is free, but the answers of the models are not. With 50 tasks and at most 20 rounds, plan up to 2,050 task runs: 50 × (2 × 20 + 1). Smaller losses need more runs. <a href="/plan/">See what your number of tasks and rounds can find</a> before you pay for a run.</p>
 
 <h2>Look at what broke, not just at the score</h2>
 <p>Two scores can be close, and still one task fails every time with the new model. So read the tasks that got worse one by one. In one of our tests, an agent that handles orders moved to a smaller model, and 26 of its 96 task runs broke. In 23 of them, a wrong product code ended the run. <a href="/research/real-test/">See each failure, step by step</a></p>

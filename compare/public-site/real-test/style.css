@@ -82,6 +82,8 @@ section:last-child { padding-bottom: clamp(84px, 10vw, 176px); }
 .hd > .lead { padding-top: 0.35em; }
 .night .lead { color: #c3d6de; }
 .night .lead code { color: #fff; }
+.night .next { margin-top: clamp(40px, 4.4vw, 72px); color: #c3d6de; }
+.night .next a { color: #fff; }
 .dots { display: flex; flex-wrap: wrap; gap: 20px clamp(28px, 4vw, 64px); margin-top: clamp(40px, 5vw, 84px); }
 .dots p { font-size: inherit; color: #c3d6de; margin-bottom: 8px; }
 .dots div > span { display: flex; flex-wrap: wrap; margin-left: -6px; }
@@ -119,7 +121,7 @@ section:last-child { padding-bottom: clamp(84px, 10vw, 176px); }
 .runs li.bad:not(:last-child)::after, .runs li.note::before, .runs li.note::after { display: none; }
 .step { display: flex; align-items: center; gap: 14px; margin-top: 30px; font-size: inherit; }
 .step button { width: 52px; height: 52px; border-radius: 50%; border: 1.5px solid #ffffff66; background: none; display: grid; place-items: center; transition: background 0.2s, color 0.2s; }
-.step button:hover { background: #fff; color: var(--deep); }
+@media (hover: hover) { .step button:hover { background: #fff; color: var(--deep); } }
 .step svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 .step span { margin-left: 8px; color: #c3d6de; }
 code { font: 600 0.88em var(--mono); }
@@ -196,7 +198,7 @@ code { font: 600 0.88em var(--mono); }
   .dock > div::before, .keeps::before, .keeps::after { display: none; }
   section { padding: 22pt 0 0; }
   .night { background: none; color: inherit; overflow: visible; margin: 0; }
-  .night :is(.lead, .lead code, .cond, .runs h3 span, .runs em, .runs code), #nl li.bad :is(b, em) { color: inherit; }
+  .night :is(.lead, .lead code, .next, .next a, .cond, .runs h3 span, .runs em, .runs code), #nl li.bad :is(b, em) { color: inherit; }
   .fork { display: block; margin-top: 12pt; }
   .split { display: none; }
   .runs { display: block; min-height: 0; }

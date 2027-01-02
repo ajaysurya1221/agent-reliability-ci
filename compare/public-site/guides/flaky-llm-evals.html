@@ -5,7 +5,7 @@
 <p>Take an agent that passes each task 80% of the time. Run its tests twice and change nothing. This is how often the second score is lower by at least so much:</p>
 <div class="scroll"><table>
 <caption>Two runs of the same version</caption>
-<thead><tr><th scope="col">Tasks in the test</th><th scope="col">5 points lower, or more</th><th scope="col">10 points lower, or more</th></tr></thead>
+<thead><tr><th scope="col">Tasks in the test</th><th scope="col">5&nbsp;points lower, or more</th><th scope="col">10&nbsp;points lower, or more</th></tr></thead>
 <tbody>
 {{table}}
 </tbody></table></div>
@@ -24,7 +24,7 @@
 <p>Say your check wants all 20 tasks to pass, and each one passes 95% of the time. Then all 20 pass in just {{green}} of 100 runs. The others are red, and nobody changed anything. With a lower mark the check is red less often, but it also lets more real drops through.</p>
 
 <h2>Measure your own noise first</h2>
-<p>Run the version that you have today twice, on the same tasks. Count the tasks that passed once and failed once. If that is 10 in 100 tasks, a small drop needs many runs. Our calculator turns this share into a plan: <a href="/plan/calculator/">How many eval runs do I need?</a></p>
+<p>Run the version that you have today twice, on the same tasks. Count the tasks that passed once and failed once. If that is 10 in 100 tasks, a small drop needs many runs. Our calculator turns this share into a plan: <a href="/plan/calculator/">How many eval runs do I need?</a> It plans ARCI’s optional rule with two limits, one for stop and one for ship.</p>
 
 <h2>Count a crash as an error, not as a wrong answer</h2>
 <p>A time-out says nothing about the answer. Count it as a fail, and a slow hour looks like a worse agent. Leave it out without a word, and the score can look better than it is. In public Terminal-Bench 2.0 results, missing grades could undo 146 of 1,330 clear wins. <a href="/research/missing-grades/">See how we counted</a></p>

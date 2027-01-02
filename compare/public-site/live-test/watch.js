@@ -29,8 +29,8 @@ const Watch = (() => {
   }
   const WHAT = {b: "both right", n: "just the new version wrong", o: "just the old version wrong", w: "both wrong", e: "no answer, so it does not count"},
     END = {
-      PASS: " Now ARCI is sure enough: ship.",
-      BLOCK: " Now ARCI is sure enough: stop.",
+      PASS: " Now the evidence is strong enough: ship.",
+      BLOCK: " Now the evidence is strong enough: stop.",
       INCONCLUSIVE: " That was the last draw, and ARCI can’t tell yet.",
       ERROR: " Here the test broke off with an error.",
     };

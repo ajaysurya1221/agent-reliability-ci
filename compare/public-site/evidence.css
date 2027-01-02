@@ -3,7 +3,7 @@
 .intro.band::before { opacity: .55; }
 .intro h1 { font-size: var(--h1); } .intro .lede { margin-top: 24px; }
 .intro figure { border-radius: var(--round); background: #ffffffe0; border: 1px solid var(--line); padding: clamp(20px, 2.6vw, 38px); }
-.axis, .row { display: grid; grid-template-columns: 4.4rem 1fr 1fr 4.4rem; align-items: center; }
+.axis, .row { display: grid; grid-template-columns: 7.2rem 1fr 1fr 4.4rem; align-items: center; }
 .axis { margin-top: 18px; font-size: 16px; font-weight: 600; color: var(--soft); }
 .axis span:is(:nth-child(2), :nth-child(3)) { text-align: center; }
 .axis span:last-child, .row strong { text-align: right; }
@@ -43,7 +43,7 @@ main ul { list-style: none; padding: 0; }
   .tall thead tr:first-child th:first-child { z-index: 2; }
 }
 @media (max-width: 699px) {
-  .axis, .row { grid-template-columns: 3.4rem 1fr 1fr 3.4rem; }
+  .axis, .row { grid-template-columns: 7.2rem 1fr 1fr 3.4rem; }
   #filters { grid-template-columns: repeat(2, minmax(0, 1fr)); } #filters button { grid-column: 1 / -1; }
   #metric-choice, #panel-choice { display: grid; gap: 6px; width: 100%; } #metric-choice select, #panel-choice select { margin: 0; }
   :is(#laws thead th:first-child, #laws tbody th, #diagnostic tbody th) { white-space: normal; min-width: 7rem; max-width: 7.4rem; }
@@ -51,3 +51,4 @@ main ul { list-style: none; padding: 0; }
 @media (forced-colors: active) { .loss rect { fill: Canvas; } }
 @media (max-width: 17em) { .axis, .row { grid-template-columns: 2.9rem minmax(0, 1fr) minmax(0, 1fr) 2.9rem; } .axis { font-size: .6rem; } }
 @media print { #filters, #metric-choice { display: none; } .scroll { overflow: visible; max-height: none; border: 0; } .tall thead th { position: static; } .wide::before { display: none; } table { font-size: 8pt; } th, td { padding: 3pt; } }
+@media (max-width: 359px) { .axis { display: flex; justify-content: space-between; } }

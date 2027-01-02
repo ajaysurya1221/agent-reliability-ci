@@ -29,7 +29,7 @@ main section#own { scroll-margin-top: 2px; }
 .demo .btn:hover, .cmd .btn:hover { background: var(--over); }
 .demo .seen { background: var(--wash); color: var(--ink); display: block; }
 .seen p { font-size: 16px; color: var(--soft); margin-bottom: 8px; }
-.demo > p { grid-column: 1/-1; max-width: 44em; color: var(--soft); }
+.demo > p { grid-column: 1/-1; max-width: 36em; color: var(--soft); }
 /* Links from other places lead here. */
 #own { scroll-margin-top: 28px; }
 .fill { font-size: var(--mid); font-weight: 500; letter-spacing: -0.024em; line-height: 1.62; margin-top: 18px; max-width: 29em; text-wrap: pretty; }
@@ -97,7 +97,7 @@ h3:has(+ #cost:empty) { display: none; }
 .three p { max-width: 23em; }
 .three p + p { margin-top: 10px; color: var(--soft); }
 code { font: 600 0.88em var(--mono); }
-.also { margin-top: clamp(28px, 3vw, 48px); color: var(--soft); max-width: 46em; }
+.also { margin-top: clamp(28px, 3vw, 48px); color: var(--soft); max-width: 36em; }
 .also b { color: var(--ink); }
 /* What just some readers need is one fold-out each. */
 .folds { margin-top: clamp(36px, 4vw, 64px); border-top: 1.5px solid var(--ink); }
@@ -107,7 +107,7 @@ code { font: 600 0.88em var(--mono); }
 .folds summary::after { content: ""; flex: none; width: 11px; height: 11px; margin: 0 6px 6px 0; border: solid currentColor; border-width: 0 2.4px 2.4px 0; transform: rotate(45deg); transition: transform 0.2s; }
 .folds [open] > summary::after { margin-bottom: -6px; transform: rotate(225deg); }
 .folds summary:hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.25em; }
-.folds p { max-width: 44em; padding-bottom: 24px; color: var(--soft); }
+.folds p { max-width: 36em; padding-bottom: 24px; color: var(--soft); }
 .folds a { color: var(--ink); }
 .folds pre { margin-bottom: 14px; padding: 18px 22px; border-radius: 18px; background: var(--wash); font: 500 14px/1.65 var(--mono); overflow-x: auto; }
 .folds pre + .btn { margin-bottom: 26px; }

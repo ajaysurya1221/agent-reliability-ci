@@ -47,8 +47,13 @@ function select(pair,sync=true) {
     for (const o of el(a).options) o.disabled = o.value===el(b).value;
   }
   el("comparison").innerHTML = ui.compare(row);
-  el("taskFilter").value = "all";
+  // The heading asks which tasks explain the difference. Two submissions can also agree on every task.
+  el("taskFilter").value = "changed";
   updateTasks();
+  if (!taskButtons().length) {
+    el("taskFilter").value = "all";
+    updateTasks();
+  }
   updateReplay();
 }
 function selectByName() {

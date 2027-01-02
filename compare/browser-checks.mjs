@@ -590,7 +590,7 @@ try {
   await page.click("#replayLink");
   assert.match(await page.evaluate(() => document.querySelector("#readout").textContent), /178 pairs.+11 losses.+10 gains.+157 ties/);
   await page.click("#earlier");
-  assert.match(await page.evaluate(() => document.querySelector("#readout").textContent), /Round 1 · Can’t tell yet/);
+  assert.match(await page.evaluate(() => document.querySelector("#readout").textContent), /Round 1: can’t tell yet/);
   console.log("PASS layouts, keyboard, 89 tasks, 20 changes and both recorded looks");
 
   const params = await page.evaluate(() => {

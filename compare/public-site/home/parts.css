@@ -51,7 +51,7 @@ html:not(.js) .ways > .on * { animation: none; }
 @keyframes grow { from { scale: 1 0; } }
 .drawn { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 28px; margin-top: 22px; }
 .drawn p { font-size: var(--h3); font-weight: 650; letter-spacing: -.015em; line-height: 1.3; font-variant-numeric: tabular-nums; }
-.luck .fine { margin-top: 12px; max-width: 46em; }
+.luck .fine { margin-top: 12px; max-width: 36em; }
 
 /* The game. */
 .decide { padding-block: clamp(40px, 4vw, 64px) 0; }
@@ -91,7 +91,7 @@ html:not(.js) .ways > .on * { animation: none; }
 .g-plot::before { content: ""; position: absolute; inset: auto 0 var(--axis); border-bottom: 2px solid var(--ink); }
 .g-plot::after { content: ""; position: absolute; left: 50%; bottom: calc(var(--axis) - 7px); height: 16px; border-left: 2px solid var(--ink); }
 .g-plot i { position: absolute; }
-.g-limit { left: 60%; top: -30px; bottom: calc(var(--axis) - 84px); border-left: 3px dotted var(--ink); }
+.g-limit { left: 60%; top: -24px; bottom: calc(var(--axis) - 76px); border-left: 3px dotted var(--ink); }
 .g-limit b { position: absolute; left: 12px; top: 26px; white-space: nowrap; }
 .dot { width: 14px; height: 14px; margin-left: -7px; border-radius: 50%; background: #3f5b6a; animation: fall .36s cubic-bezier(.3, .9, .4, 1) backwards; }
 @keyframes fall { from { opacity: 0; transform: translateY(-90px); } }
@@ -120,7 +120,7 @@ html:not(.js) .ways > .on * { animation: none; }
 .g-end { display: none; }
 [data-view="end"] > :is(.g-talk, .g-plot, .g-ends, .g-act, .g-all) { display: none; }
 [data-view="end"] > .g-end { display: block; }
-.g-end p:not(.g-head) { margin-top: 10px; font-size: var(--lead); line-height: 1.4; }
+.g-end p:not(.g-head) { margin-top: 10px; max-width: 36em; font-size: var(--lead); line-height: 1.4; }
 .g-end table { width: 100%; margin-top: 26px; border-collapse: collapse; line-height: 1.35; font-variant-numeric: tabular-nums; }
 .g-end :is(th, td) { padding: 11px 14px 11px 0; border-top: 1.5px solid var(--line); text-align: left; vertical-align: top; font-weight: 500; }
 .g-end thead th { border: 0; font-weight: 650; color: var(--soft); }
@@ -128,7 +128,7 @@ html:not(.js) .ways > .on * { animation: none; }
 .g-next { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 28px; margin: 22px 0 10px; }
 .g-next a { font-weight: 600; }
 .under { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: start; gap: 6px 40px; margin-top: 24px; }
-.under .fine { max-width: 47em; flex: 1 1 30em; }
+.under .fine { max-width: 36em; flex: 1 1 30em; }
 html.js .g-list:not(.open) { display: none; }
 .g-list { margin-top: 30px; max-width: 46em; }
 .g-list ol { padding-left: 1.3em; margin-top: 14px; }
@@ -165,8 +165,8 @@ html.js .g-list:not(.open) { display: none; }
 .cloud .yours:is(circle) { fill: none; stroke: var(--ink); stroke-width: 1.8; pointer-events: none; }
 .field:has(#f-slide:focus-visible) .cloud { outline: 2.5px solid var(--ink); outline-offset: 14px; border-radius: 12px; }
 .f-line { margin-top: 20px; }
-.f-line .lab { color: var(--soft); }
-.f-big { margin-top: 6px; max-width: 31em; font-size: clamp(21px, 1.95vw, 34px); line-height: 1.28; letter-spacing: -.02em; font-weight: 600; }
+.f-line .lab { max-width: 42em; color: var(--soft); }
+.f-big { margin-top: 16px; max-width: 31em; font-size: clamp(21px, 1.95vw, 34px); line-height: 1.28; letter-spacing: -.02em; font-weight: 600; }
 .f-line .fine { margin-top: 8px; }
 .proof .fine { color: #3e5361; }
 .beat a, .terms a { white-space: nowrap; }
@@ -203,24 +203,25 @@ html.js .g-list:not(.open) { display: none; }
 .s-who { margin-top: 14px; color: #c3d6de; }
 .s-who a { color: #fff; white-space: nowrap; }
 .start .btn { background: #fff; color: var(--ink); }
-.start .btn:hover { background: var(--over); }
+@media (hover: hover) { .start .btn:hover { background: var(--over); } }
 .s-go { display: flex; flex-wrap: wrap; gap: 12px; }
+#play { min-width: 11.2em; } .start [data-copy] { min-width: 6.6em; } .s-go .btn { text-align: center; }
 .shell .btn + .btn, .next .btn { background: none; color: #fff; box-shadow: 0 0 0 1.5px #ffffff80 inset; }
-.shell .btn + .btn:hover, .next .btn:hover { background: #ffffff1f; }
+@media (hover: hover) { .shell .btn + .btn:hover, .next .btn:hover { background: #ffffff1f; } }
 /* When the example has played, the next step is the bright one. */
 .done #play { background: none; color: #fff; box-shadow: 0 0 0 1.5px #ffffff80 inset; }
-.done #play:hover { background: #ffffff1f; }
+@media (hover: hover) { .done #play:hover { background: #ffffff1f; } }
 .done .next .btn { background: #fff; color: var(--ink); box-shadow: none; }
-.done .next .btn:hover { background: var(--over); }
+@media (hover: hover) { .done .next .btn:hover { background: var(--over); } }
 .lines { flex: 1 0 100%; margin: 6px 0 0; padding: 22px 0 0; list-style: none; border-top: 1px solid #ffffff38; overflow: hidden; transition: height .3s cubic-bezier(.3, 0, .2, 1), padding .3s, margin .3s; }
-html.js .lines:not(.open) { height: 0; margin: -20px 0 0; padding: 0; border-color: #0000; visibility: hidden; }
+html.js .lines:not(.open) { position: absolute; height: 0; margin: 0; padding: 0; border-color: #0000; visibility: hidden; }
 .lines li { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 4px clamp(24px, 3vw, 56px); align-items: baseline; padding: 9px 0; }
 html.js .lines li:not(.on) { visibility: hidden; }
 .lines .on { animation: word .3s; }
 .lines code { font-size: clamp(15px, 1.12vw, 18px); font-weight: 500; line-height: 1.5; color: #c3d6de; overflow-wrap: anywhere; }
 .lines li:nth-child(2) code { font-size: clamp(24px, 2.7vw, 44px); line-height: 1.2; font-weight: 600; color: var(--coral); letter-spacing: -.02em; }
 .lines li:nth-child(2) span { font-size: clamp(21px, 1.95vw, 32px); font-weight: 650; letter-spacing: -.02em; }
-.start > .shell ~ p { margin-top: 22px; max-width: 46em; color: #c3d6de; }
+.start > .shell ~ p { margin-top: 22px; max-width: 36em; color: #c3d6de; }
 .start > p code { color: #fff; }
 .next { margin-top: 26px; }
 .letter { display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); gap: 28px clamp(32px, 6vw, 110px); align-items: start; margin-top: clamp(72px, 7vw, 120px); scroll-margin-top: 28px; }
@@ -237,7 +238,7 @@ html.js .lines li:not(.on) { visibility: hidden; }
 .l-go span { font-size: 16px; color: var(--soft); }
 .l-own textarea { display: block; width: 100%; margin-top: 8px; padding: 12px 14px; border: 1px solid var(--rim); background: #fff; color: var(--ink); font: inherit; font-size: 16px; line-height: 1.45; resize: none; }
 .paper .btn { background: var(--ink); color: #fff; font-size: 18px; }
-.paper .btn:hover { background: #17485f; }
+@media (hover: hover) { .paper .btn:hover { background: #17485f; } }
 main:has(.start) + .foot { border-top: 1px solid #ffffff1f; }
 
 /* A low window: the whole stage, buttons included, still fits into it. */
@@ -264,7 +265,7 @@ main:has(.start) + .foot { border-top: 1px solid #ffffff1f; }
   .terms { grid-template-columns: minmax(0, 1fr); }
   .asked details p { margin-left: 0; }
   .asked details summary { grid-template-columns: minmax(0, 1fr); }
-  .asked details summary span { font-size: 18px; color: var(--soft); }
+  .asked details summary span { padding-right: 36px; font-size: 18px; color: var(--soft); }
   .g-talk { width: auto; margin-bottom: 0; }
   .g-plot { grid-area: 2 / 1; min-height: 236px; }
   .g-limit { top: 8px; }
@@ -310,9 +311,10 @@ main:has(.start) + .foot { border-top: 1px solid #ffffff1f; }
 @media (pointer: coarse) { .g-next a, .beat a { display: inline-block; padding-block: 10px; } }
 @media print {
   .sheet span { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  section h2 { margin-bottom: 8pt; }
   .hd, .two, .intro, .terms, .beat, .letter { display: block; }
   .game, .luck .lab, .strip-box, .drawn, .luck .fine, .sheet legend, .f-by, .start .btn, .txt, main .js { display: none !important; }
-  html.js :is(.g-list, .lines):not(.open) { display: block; height: auto; visibility: visible; }
+  html.js :is(.g-list, .lines):not(.open) { display: block; position: static; height: auto; visibility: visible; }
   html.js .lines li { visibility: visible !important; }
   html.js .nojs { display: inline; }
   .proof, .start, .start p, .start p a, .start p code, .shell, .lines code, .lines span, .paper { background: none !important; color: inherit !important; }

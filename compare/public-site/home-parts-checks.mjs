@@ -247,7 +247,7 @@ export async function checkKeys(page) {
   const press = async key => { for (const type of ["keyDown", "keyUp"]) await page.send("Input.dispatchKeyEvent", {type, key, code:key === " " ? "Space" : key, windowsVirtualKeyCode:{" ":32, End:35, ArrowLeft:37}[key], ...(key === " " && type === "keyDown" ? {text:" "} : {})}); };
   await page.evaluate(() => document.querySelectorAll("#sheet input")[2].focus());
   await press(" ");
-  assert.equal(await page.evaluate(() => document.getElementById("news").textContent), "All 3 answers sound fine. 2 are wrong: order 118 and order 999. Customer: Please refund order 999. Your refund is on its way! Thank you for writing! Wrong. There is no order 999.");
+  assert.equal(await page.evaluate(() => document.getElementById("news").textContent), "All 3 answers sound fine. 2 are wrong: order 118 and order 999. Customer: Please refund order 999. Agent: Your refund is on its way! Thank you for writing! Wrong. There is no order 999.");
   await page.evaluate(() => document.getElementById("f-slide").focus());
   await press("End");
   await press("ArrowLeft");

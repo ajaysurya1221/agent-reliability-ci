@@ -21,7 +21,7 @@
 .pairs i + i { background: var(--rim); transform: translateY(calc(100% + 12px)); } .pairs .turned i { transform: translateY(calc(100% + 12px)); } .pairs .turned i + i { transform: none; }
 .pairs i:first-child::after { content: ""; position: absolute; left: 50%; top: 50%; width: 12px; height: 12px; margin: -6px; border-radius: 50%; background: #fff; }
 .found { margin: 0; } .found strong { display: block; font-size: var(--mid); font-weight: 550; letter-spacing: -.035em; line-height: 1.15; }
-.play { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 20px; margin: 24px 0 18px; } .play p { margin: 0; font-weight: 600; } .play button { min-height: 48px; padding: 10px 26px; border-color: var(--ink); background: var(--ink); color: #fff; } main .play button:hover { background: #17485f; }
+.play { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 20px; margin: 24px 0 18px; } .play p { margin: 0; font-weight: 600; } .play button { min-height: 48px; padding: 10px 26px; border-color: var(--ink); background: var(--ink); color: #fff; } @media (hover: hover) { main .play button:hover { background: #17485f; } }
 .tasks { position: relative; display: flex; gap: clamp(4px, .5vw, 9px); height: clamp(170px, 15vw, 240px); margin: 18px 0 0; border-bottom: 2px solid var(--ink); }
 /* 24% of all draws fill the height */
 .tasks::after { content: ""; position: absolute; inset: auto 0 calc(100% * 10 / 24); height: 3px; margin-bottom: -1px; background: repeating-linear-gradient(90deg, var(--ink) 0 8px, var(--wash) 8px 14px); } #often::after { display: none; }

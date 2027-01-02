@@ -47,7 +47,7 @@ export const kept = ({marks}) => marks.filter(mark => mark.yes).length;
 export const broken = ({marks}) => names(marks, "yes");
 export const where = ({marks}) => apart(marks, "yes", "found");
 // What we found when we looked at a wrong answer. bench/random_cases/live/README.md has the whole story.
-const FOUND = {"mapbox-gpt-6-luna-worse-8": "We found no other cause than bad luck. ARCI draws the tasks at random. The new version fails 4 of the 29 tasks every time, and the old one never does. In 57 draws, one of these 4 came up once, and about 8 times were to be expected. When a program played this comparison 3,000 more times, ARCI said ship 10 times."};
+const FOUND = {"mapbox-gpt-6-luna-worse-8": "We found no other cause than bad luck. ARCI draws the tasks at random. The new version fails 4 of the 29 tasks every time, and the old one never does. In 57 draws, these 4 tasks came up just once in all. About 8 times would have been normal. When a program played this comparison 3,000 more times, ARCI said ship 10 times."};
 // Every wrong answer by its name. Tests of one comparison with the same mistake share a line.
 const KIND = {change:"the makers’ change", later:"the makers’ later work", close:"made a little worse by us", commit:"one sentence less", wording:"the new wording alone", tools:"seven new tools"};
 function named(answers) {
