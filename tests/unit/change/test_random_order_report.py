@@ -669,7 +669,7 @@ def test_the_action_publishes_the_verified_report(
         ({"MARGIN": "2/40"}, "--margin: rational must be in lowest terms", False),
         (
             {"MAX_ROUNDS": "6", "MARGIN": "1/50"},
-            "--max-rounds 6 with --margin 1/50 cannot reach PASS on 20 tasks if both versions "
+            "--max-rounds 6 with --margin 1/50 can miss PASS on 20 tasks if both versions "
             "always agree. Use more rounds (at most 40), a larger margin or more tasks (at most "
             "400)",
             True,

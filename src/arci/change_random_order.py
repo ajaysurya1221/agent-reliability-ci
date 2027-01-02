@@ -185,7 +185,7 @@ class RandomOrderRule(Model):
             all_lost_block_round=self._first(Verdict.BLOCK, (1, 0), order),
             all_won_pass_round=self._first(Verdict.PASS, (0, 1), order),
             never_differs_pass_round=self._first(Verdict.PASS, (1, 1), order)
-            if self._can_pass()
+            if self.can_pass()
             else None,
         )
 
@@ -202,7 +202,8 @@ class RandomOrderRule(Model):
                 return r if reached is verdict else None
         return None
 
-    def _can_pass(self) -> bool:
+    def can_pass(self) -> bool:
+        """Whether a version that never differs gets PASS in both fixed orders of check_plan."""
         return all(self._first(Verdict.PASS, (1, 1), order) for order in _CHECKED_ORDERS)
 
     def check_plan(self) -> None:
@@ -212,7 +213,7 @@ class RandomOrderRule(Model):
         the order, and the limit of the rule needs an order that nobody picked. So it plays two
         fixed orders. With a margin at the edge, PASS can still be out of reach in the drawn order.
         """
-        if not self._can_pass():
+        if not self.can_pass():
             raise SuitePlanError("budget cannot establish PASS for a candidate that never differs")
 
 
@@ -470,13 +471,20 @@ def plan_examples(rule: RandomOrderRule, floors: Mapping[str, int | None]) -> li
             return f"no {verdict} within {rule.max_rounds} rounds"
         return f"{verdict} at round {found}"
 
+    drawn = "examples for the order that ARCI drew. A verdict can come earlier or later."
+    if rule.can_pass():
+        both = f"{end(Verdict.PASS, 'never_differs_pass_round')}. These are three {drawn}"
+    else:  # refused. floors() has no round then, but in the drawn order there may be one
+        both = (
+            f"some orders give no PASS within {rule.max_rounds} rounds. "
+            f"The two lines before this one are {drawn}"
+        )
     return [
         "If the old version always passes and the new one always fails: "
         f"{end(Verdict.BLOCK, 'all_lost_block_round')}.",
         "If the old version always fails and the new one always passes: "
         f"{end(Verdict.PASS, 'all_won_pass_round')}.",
-        f"If both versions always pass: {end(Verdict.PASS, 'never_differs_pass_round')}. These are "
-        "three examples for the order that ARCI drew. A verdict can come earlier or later.",
+        f"If both versions always pass: {both}",
     ]
 
 

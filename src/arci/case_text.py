@@ -83,6 +83,7 @@ def plan_lines(rule: RandomCasesRule) -> list[str]:
         f"If both versions always give the same results, PASS comes after about {quickest} pairs, "
         f"so {2 * quickest} runs of one task."
     )
+    few = sum(rule.old_runs) < _TELLING * len(rule.tasks)
     usual = rule.forecast()
     if usual:
         same = "If nothing got worse, but tasks vary as the old results suggest,"
@@ -98,11 +99,16 @@ def plan_lines(rule: RandomCasesRule) -> list[str]:
                 f"{usual.played} made-up campaigns ended in PASS. Use a larger "
                 f"margin{more}."
             )
-        if sum(rule.old_runs) < _TELLING * len(rule.tasks):
+        if few:
             lines.append(
                 "The old results are few, so they do not show how much each task varies. If many "
                 "tasks sometimes pass and sometimes fail, it can take several times as long."
             )
+    if few:
+        lines.append(
+            "More results of the old version can shorten the campaign. If you have some, give them "
+            "to --old-results."
+        )
     verdict, pairs = rule.example(lambda case: (rule.usual(case), 0))
     if verdict is Verdict.BLOCK:
         lines.append(f"If the new version fails every task, BLOCK comes after about {pairs} pairs.")

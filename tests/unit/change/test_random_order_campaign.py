@@ -495,14 +495,14 @@ def test_refused_before_any_launch(
         (
             5,
             ["--max-rounds", "6"],
-            "--max-rounds 6 with --margin 1/10 cannot reach PASS on 5 tasks if both versions "
+            "--max-rounds 6 with --margin 1/10 can miss PASS on 5 tasks if both versions "
             "always agree. Use more rounds (at most 40), a larger margin or more tasks (at most "
             "400)",
         ),
         (  # neither more rounds nor more tasks are possible here
             400,
             ["--margin", "1/5000"],
-            "--max-rounds 40 with --margin 1/5000 cannot reach PASS on 400 tasks if both versions "
+            "--max-rounds 40 with --margin 1/5000 can miss PASS on 400 tasks if both versions "
             "always agree. Use a larger margin",
         ),
     ],
@@ -516,7 +516,12 @@ def test_refused_after_discovery(
     assert message in lines
     if n < 401:
         assert lines[1].startswith("Random-order rule (arci-change/10): margin ")
-        assert lines[5].startswith("If both versions always pass: no PASS within ")
+        rounds = 6 if "6" in options else 40
+        assert lines[5] == (
+            f"If both versions always pass: some orders give no PASS within {rounds} rounds. The "
+            "two lines before this one are examples for the order that ARCI drew. A verdict can "
+            "come earlier or later."
+        )
         assert "In this order" not in "\n".join(lines)  # the refusal says what helps
     assert calls(root) == [[0, "baseline"]]
     assert not (root / "rule.yaml").exists() and not (root / "plan.json").exists()
