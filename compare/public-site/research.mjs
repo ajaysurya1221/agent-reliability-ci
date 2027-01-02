@@ -111,7 +111,7 @@ ${header("/research/")}
 <section class="opening" aria-labelledby="opening-title">
 <h2 id="opening-title">39 decisions on a real agent. <span>Not one was wrong.</span></h2>
 ${picture}
-<p class="opening-note"><i class="ring" aria-hidden="true"></i>The other 12 times, ARCI said “can’t tell yet”. In at least five of them, the new version lost more than our limit. One project, four models: a good sign, not proof. <a href="#real-changes">See the study</a></p>
+<p class="opening-note"><i class="ring" aria-hidden="true"></i>We checked ARCI’s answers in 51 comparisons of decafclaw, an open source agent, with a limit of 5 points. ARCI said ship 33 times and stop 6 times, and 30 more runs of every task agreed each time. The other 12 times, ARCI said “can’t tell yet”. In at least five of them, the new version lost more than our limit. One project, four models: a good sign, not proof. <a href="#real-changes">See the study</a></p>
 </section>
 ${rules({conditions: more("When does the 1 in 40 hold?", `<p>It holds under conditions that ARCI cannot check for you. Choose the rule, the tasks and the grading first. Use fresh runs that do not affect each other, keep every round in order, and record broken runs as errors. Do not start a test again until it gives the answer you like: each new test adds its own chance of a wrong one.</p>
 <p>The default rule needs more: each task must keep its chance to pass during the whole test, and it must not matter which version runs first. The two rules below allow good and bad minutes. But if nearly everything fails for a while, a real loss can stay hidden with them, too.</p>

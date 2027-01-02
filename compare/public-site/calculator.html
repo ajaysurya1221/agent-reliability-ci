@@ -1,11 +1,11 @@
 <main id="main" tabindex="-1">
 <div class="band">
- <h1>How many runs do I need to catch a drop?</h1>
- <div class="deck"><p class="lede">Each round runs every task on both versions. Say how large your test is and which drop you want to catch. The answer is the number of rounds to plan for.</p>
+ <h1>How many eval runs do I need?</h1>
+ <div class="deck"><p class="lede">It depends on how many tasks you have, how often luck changes their result, and how small a drop you want to catch. {{SHORT}} One round runs every task once on the old and once on the new version.</p>
  <small>This page plans ARCI’s optional rule with two limits. It says stop when the drop is clearly above 2 points and ship when it is clearly below 5. <a href="/plan/">Plan for the default rule</a></small></div>
 </div>
-<noscript><p class="note">Without JavaScript this page shows one example: 96 tasks. The command below works for every size.</p></noscript>
-<p class="note" id="bootFail" hidden>The calculator could not start in this browser, so this page shows one example: 96 tasks. The command below works for every size.</p>
+<noscript><p class="note">Without JavaScript the calculator shows one example: 96 tasks. The table below it has three more sizes, and the command works for every size.</p></noscript>
+<p class="note" id="bootFail" hidden>If the calculator does not start in your browser, it shows one example: 96 tasks. The table below it has three more sizes, and the command works for every size.</p>
 <section id="calculator" aria-label="Calculator" tabindex="-1">
  <p class="note" id="linkNote" role="status" hidden></p>
  <div class="quick">
@@ -25,6 +25,16 @@
   <article id="display" class="quick-out" data-render aria-labelledby="result">{{ANSWER}}</article>
   <div class="quick-note"><p>This is a forecast, not a measurement and not a guarantee. We played each plan 20,000 times with made-up results. In them every task has the same chances, and all runs are independent. Real tests can do better or worse.</p></div>
  </div>
+</section>
+<section class="part" id="sizes" aria-labelledby="sizesTitle">
+ <h2 id="sizesTitle">Rounds to plan for, by the size of your test</h2>
+ <div><div class="scroll"><table>
+  <thead><tr><th scope="col">Tasks in your test</th><th scope="col">To catch a drop of 5 points</th><th scope="col">To catch a drop of 10 points</th></tr></thead>
+  <tbody>
+{{SIZES}}
+  </tbody>
+ </table></div>
+ <p>With so many rounds at most, ARCI stopped at least 80 of 100 made-up new versions that were worse by that much, and shipped at least 95 of 100 that were the same. In these tests, 10 of 100 tasks change their result by themselves, and ARCI uses its optional rule with two limits. {{COST}}</p></div>
 </section>
 <section id="compare" aria-labelledby="compareTitle">
  <h2 id="compareTitle">Compare 3, 5, 10, 20 and 30 rounds</h2>

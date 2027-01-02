@@ -76,6 +76,8 @@ export function header(path) {
 const columns = [
   ["Guides", [
     ["/guides/ai-agent-regression-testing/", "Test an AI agent after a change"],
+    ["/guides/test-a-new-llm/", "Test a new model first"],
+    ["/guides/flaky-llm-evals/", "Flaky evals: a drop or luck?"],
     ["/guides/compare-llm-evals/", "Compare two sets of test results"],
     ["/guides/compare-deepeval-results/", "Compare DeepEval results"],
     ["/guides/llm-switching-costs/", "What switching models costs"]
@@ -88,6 +90,7 @@ const columns = [
     ["/research/", "All research"],
     ["/trust/", "How far can you trust ARCI?"],
     ["/research/live-test/", "ARCI in a live test"],
+    ["/research/real-test/", "What broke with a smaller model"],
     ["/research/random-launch-order/", "When a bad minute hits one version"],
     ["/research/random-case-draw/", "Fewer runs: one task at a time"],
     ["/research/missing-grades/", "When missing grades undo a win"],
@@ -104,7 +107,7 @@ export function footer(path) {
   const tools = Object.hasOwn(views, path);
   return `<footer class="foot">
   <div>${link("/", logo, tools, ' class="brand"')}
-    <p class="by">ARCI (Agent Reliability CI) is a free, open source tool. It tests whether a change made your AI agent worse.</p>
+    <p class="by">ARCI (Agent Reliability CI) is a free, open source tool for AI agent regression testing. It tests whether a change to the prompt, the model or the code made your AI agent worse.</p>
     <p class="by">Maintained by <a href="${maintainer.url}" target="_blank" rel="noopener noreferrer">${maintainer.name}</a><br><!--email_off--><a href="mailto:ajaysuryasenthilrajan@gmail.com">Email</a><!--/email_off--> and <a href="https://www.linkedin.com/in/ajay-surya-senthilrajan/" target="_blank" rel="noopener noreferrer">LinkedIn</a><br><a href="${coffee}" target="_blank" rel="noopener noreferrer">Buy me a coffee</a></p></div>
 ${columns.map(([title, links]) => `  <div${title === "Guides" ? ' id="guides"' : ""}><h2>${title}</h2><ul>
     ${links.map(([href, text]) => "<li>" + link(href, text, tools) + "</li>").join("\n    ")}
@@ -114,7 +117,7 @@ ${columns.map(([title, links]) => `  <div${title === "Guides" ? ' id="guides"' :
 }
 
 // A page with its own text, style and script, inside the shared frame.
-export function page({route, title, description, main, css, script = ""}) {
+export function page({route, title, description, main, css, script = "", type = "website"}) {
   const first = "\ndocument.documentElement.className = 'js';\n" + early.trimStart();
   // The script goes out without the lines that hold just a note, and without indents.
   const own = script && "\n" + script.replace(/^\s*\/\/.*\n/gm, "").replace(/\n\s+/g, "\n");
@@ -135,7 +138,7 @@ export function page({route, title, description, main, css, script = ""}) {
 <meta property="og:url" content="${origin + route}">
 <meta property="og:title" content="${title}">
 <meta property="og:description" content="${description}">
-<meta property="og:type" content="website">
+<meta property="og:type" content="${type}">
 <meta property="og:site_name" content="ARCI">
 <meta property="og:image" content="${origin}/social-card.png">
 <meta property="og:image:width" content="1200">

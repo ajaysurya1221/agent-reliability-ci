@@ -21,8 +21,8 @@ export const guide = "/guides/compare-deepeval-results/";
 // Keep the checked guide shell (policy, navigation, typography and footer).
 // Replace the search preview and article together, without copying the shell.
 export function deepEvalGuide(template, origin, article) {
-  const title = "Compare DeepEval Runs with pytest and JUnit XML | ARCI";
-  const description = "Download two DeepEval reports, match tests by ID and inspect failures locally. Learn when a saved result needs a fresh regression check in CI.";
+  const title = "Compare two DeepEval runs locally, without an account | ARCI";
+  const description = "Save a pytest JUnit XML report for each version and compare them on your own computer. See which tests passed before and fail now. No account, no upload.";
   const url = origin + guide;
   const head = `<title>${title}</title>
 <meta name="description" content="${description}">

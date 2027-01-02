@@ -22,6 +22,7 @@ import * as security from "./security.mjs";
 import {code, withCopy, wrapped} from "./copy.mjs";
 import {deepEvalGuide, guide, reports} from "./deepeval.mjs";
 import {pairedGuide, planningExample} from "./paired-guide.mjs";
+import {more, moreGuide} from "./guides/more.mjs";
 import {version} from "../build.mjs";
 import {promptfooFixture} from "../onboarding.mjs";
 import {auditData} from "./audit-data.mjs";
@@ -67,7 +68,7 @@ const styled = (html, ...sheets) => html.replace(/<style>[\s\S]*?<\/style>/, () 
 
 pages.set("/", homePage());
 pages.set(setup.route, setup.setupPage());
-pages.set(realTest.route, realTest.realTestPage());
+pages.set(realTest.route, realTest.realTestPage(undefined, day(realTest.route, "first")));
 pages.set(trust.route, trust.trustPage());
 
 // The three analysis routes use the same executable and local data handling.
@@ -102,11 +103,11 @@ for (const [key, path] of Object.entries(tools)) pages.set(path, toolPage(origin
 for (const [name, text] of Object.entries(exampleFiles)) files.set(tools.overview + name, text);
 
 // Guides and the case study: keep the reviewed article, replace what is around it.
-// In these templates "/" was the address of the Compare tool.
+// In these templates "/" was the address of the Compare tool. "/#luck" is a real part of the home page, for the newer guides.
 function article(html, path) {
   return withCopy(change(styled(html, "prose.css", "article.css"), "style-src 'unsafe-inline';", "style-src 'unsafe-inline'; font-src data:;")
     .replace(/<link rel="icon"[^>]*>/, '<link rel="icon" href="/favicon.png">')
-    .replace(/href="\/(?="|#)/g, 'href="/compare/').replaceAll('class="cta"', 'class="btn"')
+    .replace(/href="\/(?="|#(?!luck"))/g, 'href="/compare/').replaceAll('class="cta"', 'class="btn"')
     .replace(/(<a class="btn"[^>]*>[^<]*?) →<\/a>/g, "$1</a>") // a button says enough without a typed arrow
     .replace(/<pre><code>([\s\S]*?)<\/code><\/pre>/g, (_, text) => code(text))
     // a wide table scrolls in its box, with the keyboard too
@@ -147,6 +148,10 @@ const answers = `<p>With the default rule, ARCI gives one of three answers, or a
   ["Can’t tell yet", "The check ended without enough evidence for either decision.", "INCONCLUSIVE"], ["Error", "Inspect the run and its inputs before you read any score.", "ERROR"]]
   .map(([name, text, word], exit) => `<tr><th scope="row"><b>${name}</b> ${text}</th><td><code class="nw">${word}</code></td><td>${exit}</td></tr>`).join("\n")}</tbody></table></div>`;
 const lede = (html, text) => html.replace(/<p class="lede">[\s\S]*?<\/p>/, () => '<p class="lede">' + text + "</p>");
+// The question behind "which of the two runs is better?" comes first in that guide.
+const significant = `<h2>Is the difference statistically significant?</h2>
+<p>That asks whether the difference is larger than luck alone usually makes. ARCI, our free and open source tool, can answer that. Its command <code>arci compare</code> takes the average change over your tests and a 95% confidence interval around it. If the whole interval is above zero, the answer is “better”. If it is all below zero, “worse”. If it reaches zero, “can’t tell yet”, which the program prints as <code>cannot tell</code>. With fewer than six tests that is always the answer. The 95% holds for tests that do not affect each other, in files that hide no failed run, and for a comparison you planned before you saw the results.</p>
+<p>A missing grade counts both ways, as a pass and as a fail. That matters: <a href="${missing.route}">missing grades could undo 1&nbsp;in&nbsp;9 clear wins</a> between public Terminal-Bench submissions, or 1&nbsp;in&nbsp;15 without the three with the most gaps.</p>`;
 const extra = {
   "ai-agent-regression-testing": `<h2 id="branch">Compare a whole branch with main</h2>
 <p>Did you change code, or a prompt in its own file? Then you need no second version of anything. ARCI copies your files and the version where your branch left <code>main</code>, and runs the same command in both. This needs ARCI 3.14.0 or newer.</p>
@@ -166,24 +171,37 @@ const extra = {
 <h2>Did both versions run the same tasks?</h2>
 <p>Check submission coverage before comparing scores. In the <a href="${study}">OpenHands study on SWE-bench Verified</a>, each run resolved 371 of the issues submitted in both. The 37 extra came from issues with no earlier submission. For a fresh paired check, keep the registered task list intact.</p>
 <h2>Why not run the tests once and compare the scores?</h2>
-<p>Because luck alone moves the score. In 17 comparisons of our <a href="/research/#real-changes">study of real changes</a>, the new version was as good as the old one or better over 30 runs of each. A single run of each version still showed a lower score in 24% of the tries.</p>
+<p>Because luck alone moves the score. In 17 comparisons of our <a href="/research/#real-changes">study of real changes</a>, the new version was as good as the old one or better over 30 runs of each. A single run of each version still showed a lower score in 24% of the tries. <a href="/guides/flaky-llm-evals/">How big a drop luck can make</a></p>
 <h2>Can I look after each round?</h2>
 <p>With ARCI’s anytime-valid check you can inspect each completed paired round and stop at the first answer. Fix the tasks, margin and error limits before collecting results and keep the same test running. Do not start again after “can’t tell yet” until you get the answer you want. Every new test adds its own chance of a wrong answer. If you may need more rounds, plan them from the start and <a href="${github}/blob/main/docs/recipes/check-change.md#pause-and-continue-a-campaign">pause on the way</a>. That keeps the error limits, but it does not work with <code>--against</code>.</p>
 <p>When two versions usually agree, only a few tasks may distinguish them. See <a href="${research}">how that affects decisions near the margin</a> in a separate simulation study.</p>`,
   "llm-switching-costs": `<h2>Is the cheaper model worse?</h2>
-<p>Sometimes. We asked one open source agent the same questions with different models and counted how often it picked the right tool. From Claude Sonnet 5.6 to Haiku 5.5 it lost 4.9 points (95% range 4.2 to 5.5). From GPT-6.1 Terra to GPT-6 Luna it gained 2.3 to 7.3 points, in three versions of the agent. From Haiku to Luna it lost 2.9 to 12.7 points, in 13 versions. This holds only for that agent and that test, so <a href="/setup/">test your own</a>. <a href="/research/#real-changes">See the study</a></p>
+<p>Sometimes. In 17 switches of one open source agent, the new model passed more tasks 3 times and fewer 14 times. This holds only for that agent and that test, so <a href="/guides/test-a-new-llm/">test the new model in your own agent first</a>. In another test, you can <a href="/research/real-test/">see what broke when an agent moved to a smaller model</a>.</p>
 <h2>What if the pass rate stays flat?</h2>
 <p>Price the failures by workflow. If the old model misses one low-cost request and the replacement misses a refund worth $100 instead, an unchanged success count can still hide a loss. In the <a href="/compare/#memo">synthetic support example</a>, account recovery fails every time despite equal totals.</p>`,
   "compare-llm-evals": `${planningExample}
 <h2>Can I reproduce this with public data?</h2>
-<p>In two OpenHands runs, 37 more issues were resolved overall. On shared submissions the net change was zero. <a href="${study}">Inspect the two groups</a> or download <a href="${study}coverage.csv" download>all 500 rows (CSV)</a>.</p>
-<h2>Is the difference statistically significant?</h2>
-<p>That asks whether the difference is larger than luck alone usually makes. <code>arci compare</code> takes the average change over your tests and a 95% confidence interval around it. If the whole interval is above zero, the answer is “better”. If it is all below zero, “worse”. If it reaches zero, “can’t tell yet”, which the program prints as <code>cannot tell</code>. With fewer than six tests that is always the answer. The 95% holds for tests that do not affect each other, in files that hide no failed run, and for a comparison you planned before you saw the results.</p>
-<p>A missing grade counts both ways, as a pass and as a fail. That matters: <a href="${missing.route}">missing grades could undo 1&nbsp;in&nbsp;9 clear wins</a> between public Terminal-Bench submissions, or 1&nbsp;in&nbsp;15 without the three with the most gaps.</p>`
+<p>In two OpenHands runs, 37 more issues were resolved overall. On shared submissions the net change was zero. <a href="${study}">Inspect the two groups</a> or download <a href="${study}coverage.csv" download>all 500 rows (CSV)</a>.</p>`
 };
+// The preview in a search and the heading: the question of the reader, in the reader's words.
+const previews = {
+  "ai-agent-regression-testing":["How to regression test an AI agent in GitHub Actions",
+    "Changed a prompt, a model or code? Run your tests on the old and the new version in GitHub Actions. The check passes when the new one is clearly good enough.",
+    "How to regression test an AI agent in GitHub Actions"],
+  "llm-switching-costs":["Will a cheaper LLM save money? Count the failures",
+    "A lower price per request can hide a higher bill for failures. An example with 100,000 support requests shows when a cheaper LLM costs more.",
+    "Will a cheaper LLM save money?"],
+  "compare-llm-evals":["Compare two LLM eval runs: is the difference real?",
+    "Two eval runs, two scores. See if the difference is more than luck, which tasks changed and which grades are missing. Your files stay on your computer.",
+    "How to compare two LLM eval runs"]
+};
+function preview(html, [title, description, heading]) {
+  const old = [html.match(/<title>(.*?)<\/title>/)[1], html.match(/<meta name="description" content="([^"]*)"/)[1]];
+  return html.replaceAll(old[0], title + " | ARCI").replaceAll(old[1], description).replace(/<h1>[\s\S]*?<\/h1>/, "<h1>" + heading + "</h1>");
+}
 for (const [name, section] of Object.entries(extra)) {
   const route = "/guides/" + name + "/";
-  let html = pinned(route.slice(1) + "index.html", read("templates/" + name + ".html")).replaceAll(" — ARCI", " | ARCI");
+  let html = preview(pinned(route.slice(1) + "index.html", read("templates/" + name + ".html")), previews[name]);
   if (name === "llm-switching-costs") {
     html = html.replaceAll("₹", "$"); // the examples are in dollars, as on the tool page
     html = change(html, "Move the slider from zero to 172 and watch the monthly total cross $740,000 while the overall success rate stays fixed.",
@@ -211,11 +229,12 @@ for (const [name, section] of Object.entries(extra)) {
       html = change(html, `    ${arm}: ${run} ${test}\n`, `    ${arm}: >-\n      ${run}\n      ${test}\n`);
     }
   }
-  if (route === ciGuide) html = lede(html, "ARCI is a free, open source tool for this. Decide how far the average pass rate may fall. ARCI runs the old and the new prompt on the same tasks, round after round. It stops when the evidence is clear, or at the limit you set before you start.");
+  if (route === ciGuide) html = lede(html, "Changed a prompt, a model or a tool text? Run the same tasks on the old and the new version several times, and let the check fail unless the new one is clearly good enough. This guide does that with pytest and GitHub Actions. ARCI, a free and open source tool, runs both versions, round after round. It stops when the evidence is clear, or at the limit you set before you start.");
   if (name === "compare-llm-evals") {
     html = change(html, "jobs</a> to JSONL before opening them.", "jobs</a> to JSONL before opening them. Read the converter’s warnings first: an answer that Promptfoo’s judge never graded becomes a fail.");
     pages.set(guide, article(deepEvalGuide(html, origin, read("deepeval.html")), guide));
     for (const [arm, xml] of Object.entries(reports)) files.set(guide + arm + ".xml", xml);
+    for (const route of Object.keys(more)) pages.set(route, article(moreGuide(html, origin, route), route));
     picture(guide + "deepeval.png", "deepeval.png");
 
     // Derive the worked example from the two exact downloads, after the
@@ -229,7 +248,7 @@ for (const [name, section] of Object.entries(extra)) {
       return {...task, id:task.id.split(" ")[0]};
     });
     assert.equal(new Set(tasks.map(t => t.id)).size, 4);
-    html = lede(html, "Put the two runs side by side, task by task and attempt by attempt. See what used to pass and now fails, what now passes, and which grades are missing. Two equal averages can hide all three.");
+    html = lede(html, "Two runs often give two different scores, even when nothing was changed. So ask first if the difference is more than luck. Then look at which tasks changed and which grades are missing. Two equal averages can hide all of that.");
     html = change(html, "select <strong>Compare my results</strong>. Choose <strong>Two JSONL runs</strong>.", "choose <strong>Open your results</strong>.");
     html = change(html, "<strong>Two JSONL files.</strong>", "<strong>JSONL, CSV, SWE-bench, skill-creator and claude plugin eval.</strong>");
     html = change(html, "using the fields in the example below. Files stay in this tab, up to 8 MiB each.", "for the answer. For pass or fail with the same runs on both sides, you also see every task. The example below shows the fields of a JSONL file. Files stay in this tab.");
@@ -245,6 +264,7 @@ for (const [name, section] of Object.entries(extra)) {
     html = change(html, '<th scope="col">Baseline</th><th scope="col">Candidate</th><th scope="col">Change</th>', '<th scope="col">Old version</th><th scope="col">New version</th><th scope="col">Change</th>');
     html = change(html, "Change measures the candidate pass rate minus the baseline rate", "Change is the pass rate of the new version minus the rate of the old one");
     html = pairedGuide(html, attempts(tasks, "Three rounds per task, in order", 3));
+    html = change(html, "<h2>What files can I compare?</h2>", significant + "\n<h2>What files can I compare?</h2>");
   }
   pages.set(route, article(change(html, '<a class="cta"', section + '\n<a class="cta"'), route));
 }
@@ -415,8 +435,8 @@ for (const [path, source] of pages) {
   titles.add(titleWords);
   descriptions.add(description);
 
-  let meta = path === "/" ? "" : '<meta name="robots" content="max-image-preview:large">\n';
-  if (path === research) meta += `<meta property="og:title" content="${title}">
+  let meta = path === "/" ? "" : '<meta name="robots" content="max-image-preview:large">\n', early = "";
+  if (path === research) early = `<meta property="og:title" content="${title}">
 <meta property="og:description" content="${description}">
 <meta property="og:url" content="${url}">
 <meta property="og:type" content="article">
@@ -445,7 +465,7 @@ for (const [path, source] of pages) {
     page.dateModified = changed;
     if (first) page.datePublished = first;
     if (path === study) page.author = maintainer;
-    if ([missing.route, launchOrder.route, caseDraw.route, liveTest.route].includes(path) || path.startsWith("/guides/")) page.author = project;
+    if ([missing.route, launchOrder.route, caseDraw.route, liveTest.route, realTest.route, research].includes(path) || path.startsWith("/guides/")) page.author = project;
     if (path === study) page.isBasedOn = studyPage.basedOn;
     if (path === launchOrder.route) page.isBasedOn = launchOrder.result;
     if (path === caseDraw.route) page.isBasedOn = caseDraw.result;
@@ -466,7 +486,9 @@ for (const [path, source] of pages) {
     }
     meta += '<script type="application/ld+json">' + JSON.stringify(page).replaceAll("<","\\u003c") + "</script>\n";
   }
-  const html = change(source, "</head>", meta + "</head>");
+  // These tags stand before the long style sheet, because a program that makes a link preview may read just the start of a page.
+  const html = change(early ? change(source, "<style>", early + "<style>") : source, "</head>", meta + "</head>");
+  assert(Buffer.byteLength(html.slice(0, html.indexOf('property="og:title"'))) < 10_000, "The preview tags come late on " + path);
   checkPage(html);
   if (liveResult) assert(!/no live test/i.test(html), path + " says that there was no live test");
   assert(!/noindex|nofollow|Private research preview|CLAIMS-REVIEW/i.test(html.split("</head>")[0]));
@@ -479,7 +501,7 @@ for (const [path, source] of pages) {
   for (const tag of ["google-site-verification", "msvalidate.01"]) assert.equal(html.includes(`name="${tag}"`), path === "/", tag);
   files.set(path + "index.html", html);
 }
-assert.equal(pages.size, 21);
+assert.equal(pages.size, 23);
 const icon = '<link rel="icon" href="/favicon.png', touch = '<link rel="apple-touch-icon" href="/apple-touch-icon.png">';
 for (const [file, contents] of files) {
   if (!file.endsWith(".html")) continue;

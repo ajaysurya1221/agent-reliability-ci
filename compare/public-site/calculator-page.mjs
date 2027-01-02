@@ -8,7 +8,7 @@ import {change} from "./tool.mjs";
 import {version} from "../build.mjs";
 
 export const route = "/plan/calculator/";
-const title = "How many runs do I need to catch a drop? | ARCI";
+const title = "How many eval runs do I need? | ARCI";
 const description = "How many eval runs does your AI agent need? Estimate the sample size that catches a drop in pass rate, and how often an unchanged version ships.";
 // A control that would do nothing is hidden, and the five maximums also stand in a table.
 const plain = (start = "") => [...["[data-copy]", "[data-apply]", ".modes", ".cost", "#restorePlan", "#echo"].map(part => `${start}${part} { display: none !important; }`), `${start}#dataTable[hidden] { display: block !important; }`].join(" ");
@@ -40,6 +40,12 @@ export function calculatorPage(source) {
   }))))`), "The calculator needs words for a new case");
   const example = run("parts(defaults, null)");
   assert.equal(example.printed, "");
+  // The short answer for the people and the machines that read and do not choose: one plan for each size of a test.
+  const plan = (tasks, loss) => run(`(({met, pick}) => met && pick.cap)(recommend({tasks:${tasks}, differ:10, loss:${loss}, target:80}))`);
+  assert.deepEqual([plan(96, 10), plan(96, 5), plan(50, 5)], [10, 30, false], "The short answer on the calculator page has changed");
+  const sizes = allowed.tasks.map(tasks => `<tr><th scope="row">${tasks}</th>${[5, 10].map(loss => `<td>${plan(tasks, loss) ? plan(tasks, loss) + " rounds" : "30 rounds are too few"}</td>`).join("")}</tr>`).join("\n");
+  const short = `With 96 tasks, and 10 in 100 that luck can change, plan for up to ${plan(96, 10)} rounds to catch a drop of 10 points, or ${plan(96, 5)} to catch 5.`;
+  const cost = `The plan for 96 tasks and 5 points is at most ${(96 * (2 * plan(96, 5) + 1)).toLocaleString("en-US")} task runs: 96 × (2 × ${plan(96, 5)} + 1).`;
   let main = read("calculator.html");
   for (const [key, html] of Object.entries({
     FIELDS:[
@@ -48,7 +54,7 @@ export function calculatorPage(source) {
       field(allowed, defaults, "loss", "Drop to catch, in points", "", `\n     <p id="lossHint" data-render>${example.lossHint}</p>`),
       field(allowed, defaults, "target", `<span id="targetGoal" data-render>${example.targetGoal}</span>`)
     ].join("\n    "),
-    ANSWER:example.display, CHART:example.chart, TABLE:example.dataTable, COMMAND:example.cmd,
+    SHORT:short, SIZES:sizes, COST:cost, ANSWER:example.display, CHART:example.chart, TABLE:example.dataTable, COMMAND:example.cmd,
     SUMS:example.sums, DOUBT:example.doubt, BRIEF:example.echoText, VERSION:version
   })) main = change(main, `{{${key}}}`, html);
   assert(!main.includes("{{"));
@@ -56,7 +62,7 @@ export function calculatorPage(source) {
   const page = math + read("calculator-words.js") + read("calculator.js");
   let head = source.slice(0, source.indexOf("<style>"));
   head = change(head, "sha256-" + hash(old), "sha256-" + hash(page));
-  head = head.replace(/<title>.*?<\/title>/, `<title>AI agent eval calculator: how many runs do I need? | ARCI</title>`)
+  head = head.replace(/<title>.*?<\/title>/, `<title>How many eval runs do I need? AI agent calculator | ARCI</title>`)
     .replace(/(<meta (?:name="description"|property="og:description"|name="twitter:description") content=")[^"]*/g, (_, start) => start + description)
     .replace(/(<meta (?:property="og:title"|name="twitter:title") content=")[^"]*/g, (_, start) => start + title)
     .replace(/<meta name="color-scheme"[^>]*>\n<meta name="theme-color"[^>]*>\n<meta name="theme-color"[^>]*>/, '<meta name="theme-color" content="#ffffff">')
