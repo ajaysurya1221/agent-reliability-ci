@@ -69,7 +69,7 @@ const ArciSwitch = (() => {
         row.querySelector('[data-field=' + key + ']').value = trials ? passes + '/' + trials : '—';
       }
       row.querySelector('small').textContent = [[trials / comparison.roundCount, ' task'], [trials, ' pair']].map(([n, noun]) =>
-        number(n) + noun + (n === 1 ? '' : 's')).join(' · ');
+        number(n) + noun + (n === 1 ? '' : 's')).join(', ');
       const remove = row.querySelector('button');
       remove.disabled = trials > 0;
       remove.title = trials ? 'Move these tasks before removing the group.' : '';
@@ -85,7 +85,7 @@ const ArciSwitch = (() => {
     prices.append(caption, extra);
     const showOverrides = () => {
       caption.textContent = row.current || row.candidate
-        ? 'Custom request prices · ' + (row.current || 'default') + ' → ' + (row.candidate || 'default')
+        ? 'Custom request prices: ' + (row.current || 'default') + ' → ' + (row.candidate || 'default')
         : 'Set different request prices for this group';
     };
     showOverrides();
@@ -95,7 +95,7 @@ const ArciSwitch = (() => {
       label.append(node('span', title));
       input.dataset.field = key;
       input.autocomplete = 'off';
-      input.setAttribute('aria-label', key === 'name' ? title : 'Group ' + (index + 1) + ' · ' + title);
+      input.setAttribute('aria-label', key === 'name' ? title : 'Group ' + (index + 1) + ': ' + title);
       if (key === 'critical') {
         input.type = 'checkbox';
         input.checked = row.critical;
@@ -121,7 +121,7 @@ const ArciSwitch = (() => {
       };
       parent.append(label);
     }
-    field('name', 'Group ' + (index + 1) + ' · Name');
+    field('name', 'Name of group ' + (index + 1));
     field('volume', 'Requests / month');
     field('failure', 'Cost per failure');
     if (counts()) {
@@ -239,22 +239,28 @@ const ArciSwitch = (() => {
     volume: 'the requests per month', failure: 'the cost per failure', trials: 'the trials', oldRate: 'the current pass rate',
     newRate: 'the new pass rate', oldPass: 'the current passes', newPass: 'the new passes',
   };
-  // Marks each wrong field and returns what the answer still waits for.
+  // Marks each wrong field and returns what the answer still waits for. While no field is wrong, it keeps the first empty one.
+  let empty = null;
   function markFields(faults) {
     const missing = new Set();
     let wrong = '';
+    empty = null;
     const mark = (input, field, group) => {
       const fault = faults.find(item => item.field === field && item.group === group);
       const filled = !!input.value.trim() || input.validity.badInput;
       ArciFields.mark(input, filled && fault?.note);
       if (!fault) return;
       if (filled) wrong ||= fault.error;
-      else missing.add(labels[field] || 'a value');
+      else {
+        missing.add(labels[field] || 'a value');
+        empty ||= input;
+      }
     };
     for (const key of ['current','candidate','overhead','setup','months','deadline']) mark(el(key), key, null);
     rows.forEach((_, i) => {
       for (const input of el('rows').children[i].querySelectorAll('[data-field]:not([type=checkbox], [readonly])')) mark(input, input.dataset.field, i);
     });
+    if (wrong) empty = null;
     const list = [...missing];
     const last = list.pop();
     return wrong || (last ? 'Still needed: ' + (list.length ? list.join(', ') + ' and ' : '') + last + '. Then the answer appears here.' : '');
@@ -292,6 +298,7 @@ const ArciSwitch = (() => {
     else if (!card.classList.contains('sw-wait')) card.style.setProperty('--kept', card.offsetHeight + 'px');
     card.classList.toggle('sw-wait', invalid);
     el('export').hidden = invalid;
+    el('fill').hidden = !invalid || !empty || summary.error !== waiting;
     el('editor').hidden = !!incomplete;
     el('analysis').hidden = invalid;
     el('assign').hidden = !fromRuns() || !!incomplete;
@@ -365,7 +372,7 @@ const ArciSwitch = (() => {
       detail.querySelector('strong').classList.toggle('sw-warn', r.net < 0);
       const info = detail.lastElementChild;
       const tight = r.breakEven > 0 && r.gridLimit < .5;
-      info.replaceChildren(...pieces(SwitchBrief.rates(r) + ' · ' + number(Math.abs(r.extra), Math.abs(r.extra) < 10 ? 2 : 0) +
+      info.replaceChildren(...pieces(SwitchBrief.rates(r) + ', ' + number(Math.abs(r.extra), Math.abs(r.extra) < 10 ? 2 : 0) +
         (r.extra < 0 ? ' fewer' : ' extra') + ' failures per month. ' + threshold(r) +
         (tight ? ' That is less than the smallest limit of the optional rule, 0.5 points.' : '') + ' ' + SwitchBrief.quality(r)));
       info.classList.toggle('sw-warn', r.zero || (r.critical && !r.newPerfect));
@@ -374,8 +381,8 @@ const ArciSwitch = (() => {
 
   function describeSource() {
     manual = counts() || el('source').value === 'blank';
-    text('origin', fromRuns() ? `${local ? 'Private runs' : 'Support A → Support B · fictional costs and traffic'} · ${plural(comparison.taskCount, 'task')} × ${plural(comparison.roundCount, 'round')}` :
-      counts() ? 'Manual counts · local only' : manual ? 'Manual rates · local only' : 'Illustrative assumptions · editable');
+    text('origin', fromRuns() ? `${local ? 'Private runs' : 'Support A → Support B, fictional costs and traffic'}, ${plural(comparison.taskCount, 'task')} × ${plural(comparison.roundCount, 'round')}` :
+      counts() ? 'Manual counts, local only' : manual ? 'Manual rates, local only' : 'Made-up numbers that you can change');
     id('priceDemo').textContent = fromRuns() ? 'Estimate switch costs' : 'Back to your worksheet';
     text('help', fromRuns() ? 'Success counts come from all supplied pairs. Enter the expected monthly volume for each group.' :
       counts() ? 'Use the same complete, graded cases for both systems. Enter trials per system and each success count. Include every failed case.' :
@@ -412,7 +419,7 @@ const ArciSwitch = (() => {
     comparison = data;
     local = privateMode;
     const runs = el('source').querySelector('[value=runs]');
-    runs.textContent = local ? 'My saved runs' : 'Example · Account recovery';
+    runs.textContent = local ? 'My saved runs' : 'Example: account recovery';
     runs.disabled = !data;
     const support = document.body.dataset.start === 'switch' && location.hash !== '#switch-example';
     el('source').value = !data ? 'blank' : support && !local ? 'support' : 'runs';
@@ -495,6 +502,12 @@ const ArciSwitch = (() => {
     el('title').tabIndex = -1;
     el('title').focus({preventScroll:true});
     el('result').scrollIntoView({block:'start'});
+  };
+  el('fill').onclick = () => {
+    const details = empty.closest('details');
+    if (details) details.open = true;
+    empty.focus({preventScroll:true});
+    empty.scrollIntoView({block:'center'});
   };
   el('export').onclick = preview;
   id('enquiry').onchange = draft;

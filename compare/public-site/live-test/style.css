@@ -21,7 +21,7 @@ main #answers { padding-top: clamp(8px, 1.4vw, 28px); }
 .hd div p { max-width: 36em; }
 #next .lead { margin-top: 18px; }
 .nb { white-space: nowrap; }
-.fine { margin-top: 26px; max-width: 46em; font-size: 16px; color: var(--soft); }
+.fine { margin-top: 26px; max-width: 36em; font-size: 16px; color: var(--soft); }
 .fine b { font-weight: 650; color: var(--ink); }
 /* A name or a number is small for a finger, so its link is larger than it looks. */
 .named a { padding-block: 4px; }
@@ -52,7 +52,7 @@ html:not(.js) .js { display: none; }
 .w-act { display: grid; grid-template-columns: auto auto; justify-content: start; align-items: center; gap: 8px 16px; margin: 20px -28px 0 0; }
 .w-pill { grid-column: 1 / -1; justify-self: start; padding: 12px 24px; border-color: var(--ink); font-size: inherit; font-weight: 650; }
 .w-pill[hidden] { display: none; }
-.w-pill:hover { background: var(--ink); color: #fff; }
+@media (hover: hover) { .w-pill:hover { background: var(--ink); color: #fff; } }
 .w-see { position: relative; overflow: hidden; border-radius: 22px; touch-action: pan-y;
   background: linear-gradient(#d9f4ec, #e6f7f1 14%, #fbfdfd 14%, #fbfdfd 86%, #fff0ed 86%, #ffe3de); box-shadow: 0 0 0 1.5px var(--line) inset; }
 .js .w-see { cursor: ew-resize; }

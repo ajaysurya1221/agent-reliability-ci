@@ -44,6 +44,7 @@
 .wrong { --most: 20; } .wrong > p { margin: 22px 0 0; font-weight: 650; }
 .wrong div { grid-template-columns: 11.5em 1fr 4em; margin: 8px 0; } .wrong span { position: relative; overflow: visible; } .wrong i { border-radius: 9px; background: var(--rim); } .wrong div:nth-of-type(odd) i { background: var(--ink); }
 .wrong span::after { content: ""; position: absolute; left: 12.5%; inset-block: -4px; border-left: 2px dashed var(--ink); }
+.wrong span { background: none; box-shadow: none; } /* a track would look like 100% */
 .wrong .limit { margin: 14px 0 0; font-size: 16px; font-weight: 500; color: var(--soft); }
 .copybox { position: relative; } .copybox b { font-weight: inherit; white-space: nowrap; } .copybox span { display: inline-block; width: 100%; box-sizing: border-box; padding-left: 4ch; text-indent: -4ch; } .copybox button { position: absolute; right: 16px; top: 16px; min-height: 44px; background: #fff; border-color: #fff; --ring: #fff; }
 

@@ -84,9 +84,25 @@ const excerpt = (file, start, end) => {
   assert(at > 0 && text.indexOf(end, at) > at, "Expected this part in " + file + ": " + start.trim());
   return text.slice(at, text.indexOf(end, at));
 };
+// What to do next, as links. The plan opens in this tab, where the results stay. Setup opens in a new one.
+const steps = '    fill("opNext", sentences.next.map(opened ? field : plain));\n';
+export const nextLinks = text => change(text, steps, steps + `    for (const item of $("opNext").children) {
+      item.replaceChildren(...item.textContent.split(/(Plan a new comparison|test the change with fresh runs|arci check-change)/).map((part, i) => {
+        if (!(i % 2)) return part;
+        if (part.startsWith("arci")) return make("code", part);
+        const link = make("a", part), plan = part.startsWith("Plan");
+        link.href = plan ? "/plan/" : "/setup/";
+        if (plan) { // the tools share this page, so a plain click changes the view and keeps what the reader typed
+          link.dataset.view = "plan";
+          link.onclick = event => document.querySelector("#menu [data-view=plan]").onclick(event);
+        }
+        else Object.assign(link, {target:"_blank", rel:"noopener noreferrer", title:"Opens in a new tab to keep your results here"});
+        return link;
+      }));
+    }\n`);
 // The answer for saved results: the same hooks that ../app.js and ../share.js carry.
 const opinion = [
-  ["// User-supplied strings go through text nodes.", read("../second-opinion.js") + read("../second-opinion-view.js") + "// User-supplied strings go through text nodes."],
+  ["// User-supplied strings go through text nodes.", read("../second-opinion.js") + nextLinks(read("../second-opinion-view.js")) + "// User-supplied strings go through text nodes."],
   ['local ? ["Baseline", "Candidate"]', 'local ? ["Old version", "New version"]'],
   ['if (!comparison && (key === "overview" || key === "switch")) key = "replay";',
     'if (!comparison && (key === "overview" || key === "switch")) key = opinion ? "overview" : "replay";'],
@@ -152,6 +168,7 @@ function program(template, routes) {
     ...previews(routes),
     ['const paths = {overview:"/", switch:"/switch/", plan:"/plan/", replay:"/#replay"};',
       'const paths = {overview:"/compare/", switch:"/switch/", plan:"/plan/", replay:"/compare/#replay"};'],
+    ['document.querySelectorAll("nav [data-view]")', 'document.querySelectorAll("nav [data-view], .foot li [data-view]")'],
     ['const path = story ? "/#" + key : paths[key];', 'const path = story ? "/compare/#" + key : paths[key];'],
     ['  const url = "https://arci-switch.pages.dev/";\n', '  const url = siteRoot + "compare/";\n'],
     ["  const calculator = 'https://arci-switch.pages.dev/plan/calculator/';\n", "  const calculator = siteRoot + 'plan/calculator/';\n"],
@@ -228,7 +245,7 @@ const markup = [
   ['<button id="two">Two JSONL runs</button>', '<button id="two">Results</button>'],
   ["Two prompts. Different results. The provider never read either prompt.", "What luck alone can change"],
   ['<div class="comparison">', opening + '<div class="comparison">'],
-  [/<h1 id="headline">.*?<\/h1>/, '<h2 id="headline">A worked example: <span>equal totals, 20 changed tasks</span></h2>'],
+  [/<h1 id="headline">.*?<\/h1>/, '<h2 id="headline">A worked example: <span>equal totals, 20&nbsp;changed tasks</span></h2>'],
   [/<p id="intro">.*?<\/p>/, '<p id="intro">An invented support agent ran 89 tasks, five times each. Both versions passed 388 of 445 runs. The total hides what broke. Choose a task to see all its runs.</p>'],
   ["<small>Baseline</small>", "<small>Old version</small>"], ["<small>Candidate</small>", "<small>New version</small>"],
   [/<button class="btn" data-action="import">(?:(?!<\/button>).)*Compare your eval results<\/button>/, '<button class="btn demo-only" data-action="share">Share this example</button>'],
@@ -252,7 +269,7 @@ const markup = [
   ['Clear &amp; return to demo</button></div>', 'Clear &amp; return to demo</button><button class="txt" data-action="share"><span id="shareLabel">Share</span></button></div>'],
   ['href="https://arcievals.com/#memo"', 'href="https://arcievals.com/compare/#memo"'], [">arcievals.com/#memo<", ">arcievals.com/compare/#memo<"],
   // The page opens on this example.
-  ['<option value="runs">Current comparison</option>', '<option value="runs" selected>Example · Account recovery</option>'],
+  ['<option value="runs">Current comparison</option>', '<option value="runs" selected>Example: account recovery</option>'],
   // One name for each example and one for the report.
   [">Support inbox example</button>", ">FAQ and billing example</button>"], ['<p class="s-kicker">Fictional support example</p>', '<p class="s-kicker">Made-up example</p>'],
   ["<b>Monthly cost</b><span>Fictional support example</span>", "<b>Monthly cost</b><span>FAQ and billing example</span>"],

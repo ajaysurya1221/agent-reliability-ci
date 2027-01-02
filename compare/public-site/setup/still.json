@@ -9,7 +9,7 @@
   "inside": "<span data-v=\"tests\">tests/agent</span>"
  },
  "feas": {
-  "inside": "<p>We simulated this test 5,000 times for each case. Each line in the picture is one try, and the numbers are rounds.</p><dl class=\"rows\"><div><dt>Nothing changed</dt><dd><b class=\"ship\">Ship</b> in over 99 of 100 tries, after about 6 rounds or 270 task runs.</dd></div><div><dt>15 points worse</dt><dd><b class=\"stop\">Stop</b> in 36 of 100 tries, no answer in 64.</dd></div><div><dt>30 points worse</dt><dd><b class=\"stop\">Stop</b> in 100 of 100 tries, after about 4 rounds or 190 task runs.</dd></div></dl><p>The closer the drop is to your limit, the more tasks or rounds you need. Real agents vary.</p>"
+  "inside": "<p>We simulated this test 5,000 times for each case. Each line in the picture is one try, and the numbers are rounds.</p><dl class=\"rows\"><div><dt>Nothing changed</dt><dd><b class=\"ship\">Ship</b> in over 99 of 100 tries, after about 6 rounds or 270 task runs.</dd></div><div><dt>15 points worse</dt><dd><b class=\"stop\">Stop</b> in 36 of 100 tries, can’t tell in 64.</dd></div><div><dt>30 points worse</dt><dd><b class=\"stop\">Stop</b> in 100 of 100 tries, after about 4 rounds or 190 task runs.</dd></div></dl><p>The closer the drop is to your limit, the more tasks or rounds you need. Real agents vary.</p>"
  },
  "cost": {
   "inside": "<b>At most 820 task runs:</b> your 20 tasks, 41 times. ARCI runs them once to list them, then twice per round, and stops as soon as the answer is clear. ARCI is free, but your model provider may charge for each run."

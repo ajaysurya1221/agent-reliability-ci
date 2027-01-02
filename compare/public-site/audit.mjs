@@ -112,7 +112,7 @@ ${views.histogram()}
 
 <section id="tasks" class="section">
 <h2>Which tasks explain the difference?</h2><p class="kind">Repeatability</p>
-<p>Each tile shows passes out of five for the <a href="#compare">selected pair</a>. Read A on top and B below. An asterisk marks missing grades. <span data-controls hidden>Select a tile or use the arrow keys for details.</span></p>
+<p>Each tile is one task of the <a href="#compare">selected pair</a>: passes out of five, A on top and B below. An asterisk marks missing grades. <span data-controls hidden>You see the tasks with different scores first. Select a tile or use the arrow keys for details.</span></p>
 <div class="browse legend"><div><span>Passes</span>${[0,1,2,3,4,5].map(x => `<b class="n${x}">${x}</b>`).join("")}</div>
 <label data-controls hidden>Tasks <select id="taskFilter"><option value="all">All 89 tasks</option><option value="changed">Different scores</option><option value="mixed">Both pass and fail within a run</option><option value="errors">Missing grades</option></select></label></div>
 <div id="taskView">${views.tasksView(start,"all",null,false)}</div>
@@ -160,8 +160,8 @@ ${views.histogram()}
 </section>
 
 <section id="methods" class="section">
-<h2>${paperTitle}</h2><p class="kind">Reproduction</p>
-<p>${subtitle}.</p>
+<h2>Data and paper</h2><p class="kind">Reproduction</p>
+<p>${paperTitle}: ${subtitle[0].toLowerCase() + subtitle.slice(1)}.</p>
 <p class="note"><strong>Working paper, maintained by Ajay Surya Senthilrajan.</strong> AI agents performed the analysis, wrote the code, drafted the paper and reviewed the work. The AI reviewer also wrote the earlier report this study corrects. Independent human review is pending. <a href="${issues}">Corrections are welcome</a>.</p>
 <p>This retrospective study cannot isolate model effects or estimate a failure rate for the industry.</p>
 <div class="actions"><a class="btn" href="paper.pdf" download>Download PDF</a><a href="methods.md" download>Paper source (Markdown)</a><a href="results.json" download>Public results (JSON)</a><a href="pairs.csv" download>All pairs (CSV)</a></div>

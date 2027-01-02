@@ -32,8 +32,8 @@ function line([name, rows]) {
   const sides = new Set(rows.map(({loss}) => Math.sign(loss)));
   assert.equal(sides.size, 1, "A switch that went both ways needs other words: " + name);
   const losses = rows.map(({loss}) => Math.abs(loss)).sort((a, b) => a - b), ends = [...new Set([losses[0], losses.at(-1)])].map(n => n.toFixed(1));
-  const said = Object.keys(words).filter(answer => count(rows, answer)).map(answer => words[answer] + " " + (count(rows, answer) === 1 ? "once" : count(rows, answer) + " times"));
-  return `<tr><th scope="row">${name}</th><td>${rows.length}</td><td>${ends.join(" to ")} points ${sides.has(1) ? "lower" : "higher"}</td><td>${said.join(", ").replace(/^./, first => first.toUpperCase())}</td></tr>`;
+  const said = Object.keys(words).filter(answer => count(rows, answer)).map(answer => `<span class="nw"><span class="${answer}">${words[answer]}</span> ${count(rows, answer) === 1 ? "once" : count(rows, answer) + " times"}</span>`);
+  return `<tr><th scope="row"><b>${name.split(" to ").map(model => `<span class="nw">${model}</span>`).join(" to ")}</b>${rows.length} agent version${rows.length === 1 ? "" : "s"}</th><td>${ends.join(" to ")}&nbsp;points ${sides.has(1) ? "lower" : "higher"}</td><td>${said.join(", ").replace(/>([a-z])/, (_, first) => ">" + first.toUpperCase())}</td></tr>`;
 }
 
 export const more = {

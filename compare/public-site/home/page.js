@@ -103,9 +103,14 @@ function layout() {
     o += `<text class="num" id="n${k}" x="${x.toFixed(1)}" y="${y.toFixed(1)}">Exam ${k}</text>`;
   }
   const mid = at(geo.R - (down ? 0 : 74), 0);
+  // On a small phone, the picture is low. There the words keep their distance from the dotted line, whatever its length.
+  const side = (s) => {
+    const [x, y] = at(out, s * rad(wide));
+    return small ? [geo.x - s * Math.max(s * (geo.x - x), (y - geo.y + 19) * Math.tan(rad(B)) + 37), y] : [x, y];
+  };
   o +=
-    word("w1", at(out, rad(wide)), "Ship", "use the new version") +
-    word("w2", at(out, -rad(wide)), "Stop", "keep the old one") +
+    word("w1", side(1), "Ship", "use the new version") +
+    word("w2", side(-1), "Stop", "keep the old one") +
     word("w3", down ? [mid[0], mid[1] + 30] : [mid[0], mid[1] - 26], "Can’t tell yet", "test more");
   $("fan").removeAttribute("viewBox");
   $("fan").innerHTML = o + `<circle id="halo" r="${small ? 18 : 24}"/><path id="trail"/><g id="misses"></g><circle id="origin" cx="${geo.x.toFixed(1)}" cy="${geo.y.toFixed(1)}" r="7" fill="var(--ink)"/><circle id="head" r="${small ? 9 : 11}"/>`;
@@ -185,9 +190,9 @@ function score() {
 const total = (side, k) => exam.tests.slice(0, k).reduce((sum, t) => sum + t[side].filter(Boolean).length, 0);
 function why() {
   const k = exam.tests.length,
-    after = ` That was clear after ${k} ${k === 1 ? "exam" : "exams"}.`;
-  if (exam.answer === "ship") return "Use the new version. It is not worse than we allow." + after;
-  if (exam.answer === "stop") return "Keep the old version, or repair the new one. It is worse than we allow." + after;
+    sum = `After ${k} ${k === 1 ? "exam" : "exams together"}, it got ${total("after", k)} of ${k * TASKS} tasks right, the old one ${total("before", k)}.`;
+  if (exam.answer === "ship") return `Use the new version. ${sum} That is not worse than we allow.`;
+  if (exam.answer === "stop") return "Keep the old version, or repair the new one. " + sum;
   if (kind === 2) return `The new version is right at our limit. We allow ${MOST} exams here, and they cannot settle it. So ARCI does not guess.`;
   return `${MOST} exams did not settle it, so ARCI does not guess. Here, that happens in about 8 of 100 tries.`;
 }

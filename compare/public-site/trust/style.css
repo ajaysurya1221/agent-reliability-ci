@@ -9,7 +9,7 @@ main section { padding-top: clamp(76px, 8.4vw, 148px); }
 h2 + .lead { margin-top: 14px; }
 h2 + .split, .split + .split { margin-top: clamp(36px, 4.4vw, 72px); }
 .split h3, .facts h3 { font-size: var(--h3); font-weight: 600; letter-spacing: -0.028em; margin-bottom: 7px; }
-.split p { max-width: 38em; }
+.split p:not(.hold p) { max-width: 34em; }
 .split .lead { max-width: 30em; }
 /* What needs the script is hidden without it. A hidden copy of the longest text keeps the height. */
 html:not(.js) .act { display: none; }
@@ -49,7 +49,10 @@ legend { padding: 0 0 16px; font-size: var(--h3); font-weight: 600; letter-spaci
   .js #conditions .hold { grid-column: 2; grid-row: 3; }
 }
 .lead + .fine { margin-top: 18px; }
+#mistake .split { row-gap: var(--gap); }
+legend span { display: inline-block; }
 .lead + .fine + .fine { margin-top: 14px; }
+.split > .lead ~ .fine { margin-top: 0; }
 .duel { display: grid; grid-template-columns: 1fr 1fr; gap: 28px clamp(20px, 2.6vw, 48px); margin: clamp(24px, 2.6vw, 42px) 0 clamp(18px, 1.8vw, 28px); }
 .duel b { display: block; margin-top: 12px; font-size: clamp(30px, 3.1vw, 54px); font-weight: 600; letter-spacing: -0.04em; line-height: 1.12; }
 .duel .stop { color: var(--stop); }

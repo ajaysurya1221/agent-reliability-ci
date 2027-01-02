@@ -3,7 +3,7 @@ import {code} from "./copy.mjs";
 
 // Display only. verify-cli.mjs checks these rounded values against the
 // standard single-margin planner. No decision rule runs in this guide.
-export const plannerCommand = "arci plan change --tasks 20 --baseline-rate .95 --candidate-rate .95 --margin 1/20 --max-rounds 9";
+export const plannerCommand = "arci plan change --tasks 20 --margin 1/20 --max-rounds 9 \\\n  --baseline-rate .95 --candidate-rate .95";
 export const planningRows = [
   ["90.5%", "22.91%", "77.09%", "18.14"],
   ["98%", "51.13%", "48.87%", "17.98"],
@@ -51,7 +51,7 @@ export const planningExample = `<h2 id="agreement-example">Both agents pass 95% 
 <p>The difference is how often the two versions <strong>match</strong> on a pair. They can both pass or both fail. If their outcomes are independent, they match 90.5% of the time (0.95² + 0.05²). What if they tend to miss the same cases?</p>
 <div class="scroll">
 <table id="agreement">
-<caption>Projected answers under the standard rule</caption>
+<caption>Projected answers under the default rule</caption>
 <thead><tr><th scope="col">Matches</th><th scope="col">Ship</th><th scope="col">Can’t tell yet</th><th scope="col">Mean launches</th></tr></thead>
 <tbody>${planningRows.map(([match,pass,inc,launches]) =>
   `<tr><th scope="row">${match}</th><td style="--share:${pass}">${pass}</td><td>${inc}</td><td>${launches}</td></tr>`).join("\n")}</tbody>
@@ -61,7 +61,7 @@ export const planningExample = `<h2 id="agreement-example">Both agents pass 95% 
 <p>Each scenario assumes independent pairs across tasks and rounds, stable probabilities and no errors. The cap is <strong>19 whole-suite launches</strong> including one unscored discovery run. Actual checks can stop earlier.</p>
 <h3>Reproduce the projections without calling a model</h3>
 <p>With ARCI 3.17.0 installed, run this once for independent outcomes. Then append <code>--agreement .98</code> and <code>--agreement 1</code> in separate runs.</p>
-${code(plannerCommand.replace(/--\S+ \S+/g, '<span class="nw">$&</span>'), "plan-example").replace("<pre", '<pre class="wrap"')}
+${code(plannerCommand.replace(/--\S+ [^\s\\]+/g, '<span class="nw">$&</span>'), "plan-example")}
 <details id="small-sample">
 <summary>What if all 20 tests pass?</summary>
 <p>A <a href="https://github.com/mlflow/mlflow/issues/27116">discussion of evaluation guardrails in MLflow</a> inspired this separate example. Suppose the old version always passes and the new one passes each independent test with probability 89%. The new version loses 11 points, yet it passes all 20 tests about <strong>9.72%</strong> of the time (0.89²⁰).</p>

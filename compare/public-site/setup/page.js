@@ -245,7 +245,7 @@ function preview(n, m, r, p) {
       // two shares always add up to 100
       left = (a) => (S[say] + S[a] === games && /^\d+$/.test(pct(S[say])) ? 100 - pct(S[say]) : pct(S[a])),
       k = S.rounds < 2.95 ? +Math.max(1, S.rounds).toFixed(1) : Math.round(S.rounds);
-    return `<b class="${say}">${d ? "Stop" : "Ship"}</b> in ${pct(S[say])} of 100 tries${rest.map((a) => `, ${a === other ? other : "no answer"} in ${left(a)}`).join("")}${S[say] / games > 0.5 ? `, after about ${k === 1 ? "1 round" : k + " rounds"} or ${Math.min((2 * r + 1) * n, Number(((2 * S.rounds + 1) * n).toPrecision(2))).toLocaleString("en")} task runs` : ""}.`;
+    return `<b class="${say}">${d ? "Stop" : "Ship"}</b> in ${pct(S[say])} of 100 tries${rest.map((a) => `, ${a === other ? other : "can’t tell"} in ${left(a)}`).join("")}${S[say] / games > 0.5 ? `, after about ${k === 1 ? "1 round" : k + " rounds"} or ${Math.min((2 * r + 1) * n, Number(((2 * S.rounds + 1) * n).toPrecision(2))).toLocaleString("en")} task runs` : ""}.`;
   };
   if (!refused) {
     const worse = (d) => `${d} ${d === 1 ? "point" : "points"} worse`,

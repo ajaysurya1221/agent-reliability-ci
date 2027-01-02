@@ -29,8 +29,8 @@
   const code = text => make("code", text);
   const note = t => t.errors ? plural(t.errors, "incomplete pair") :
     `${t.oldPass}/${comparison.roundCount} → ${t.newPass}/${comparison.roundCount}`;
-  const pairLine = c => [plural(c.pairs, "pair"), plural(c.losses, "loss", "losses"), plural(c.wins, "gain"), plural(c.ties, "tie")].join(" · ") +
-    (c.errors ? ` · ${c.errors.toLocaleString("en")} incomplete` : "");
+  const pairLine = c => plural(c.pairs, "pair") + ": " + [plural(c.losses, "loss", "losses"), plural(c.wins, "gain"), plural(c.ties, "tie")].join(", ") +
+    (c.errors ? `, ${c.errors.toLocaleString("en")} incomplete` : "");
   const coverage = c => {
     if (!c.errors) return c.pairs === 1 ? "The one pair is complete." : `All ${plural(c.pairs, "pair")} are complete.`;
     const gaps = [["old", c.oldMissing, c.oldErrors], ["new", c.newMissing, c.newErrors]].map(([side, missing, errored]) => {
@@ -123,7 +123,7 @@
     $("invNext").disabled = start + limit >= total;
     set("invPage", (start + 1) + "–" + (start + shown.length) + " of " + total);
     $("invRows").replaceChildren();
-    for (const {task, reasons} of shown) {
+    for (const {task, reasons, drop, priority} of shown) {
       const row = $("invRows").insertRow();
       const th = make("th");
       th.scope = "row";
@@ -138,8 +138,8 @@
       }
       const why = row.insertCell();
       why.className = "invWhy";
-      why.append(make("strong", reasons[0]));
-      if (reasons.length > 1) why.append(" · " + reasons.slice(1).join(" · "));
+      why.append(make("strong", reasons[0], drop > 0 || priority === 2 ? "loss" : ""));
+      for (const reason of reasons.slice(1)) why.append(", " + reason[0].toLowerCase() + reason.slice(1));
       const pick = row.insertCell();
       if (!comparison.errors) {
         const label = make("label", null, "invChoice");
@@ -157,6 +157,7 @@
     suggestionPage = 0;
     expanded = false;
     suggestions();
+    $("explore").firstChild.textContent = recommendations.length ? "See what to check next" : counts.changed ? "Explore " + plural(counts.changed, "changed task") : "Explore all tasks";
     const failed = recommendations.filter(item => item.priority === 2).length;
     const text = c.errors ? "Resolve incomplete pairs before planning a recheck. Inspect the missing or errored attempts first." :
       zero ? plural(zero, "task") + " passed at least once before and " + (zero === 1 ? "never passes" : "never pass") + " now." :
@@ -278,7 +279,7 @@
       const tile = btn(marks[key], "tile " + key, () => openTask(t));
       tile.style.setProperty("--delay", ($("map").childElementCount * 4) + "ms");
       tile.tabIndex = $("map").childElementCount ? -1 : 0;
-      const value = `${t.id} · ${titles[key]} · ${note(t)}`;
+      const value = `${t.id}: ${titles[key].toLowerCase()}, ${note(t)}`;
       tile.setAttribute("aria-label", value);
       tile.onmouseenter = () => set("mapHint", value);
       tile.onfocus = () => {
@@ -305,9 +306,8 @@
       $("legend").append(legend);
     }
     set("mapCaption", (c.taskCount > 180 ? "First 180 of " : "") + plural(c.taskCount, "task") +
-      " · " + plural(c.roundCount, "round") + " each");
+      ", " + plural(c.roundCount, "round") + " each");
     set("mapDirection", names[1] + " compared with " + names[0]);
-    $("explore").firstChild.textContent = counts.changed ? "Explore " + plural(counts.changed, "changed task") : "Explore all tasks";
     $("explore").onclick = () => {
       const suggest = recommendations.length > 0;
       $("find").value = "";
@@ -337,7 +337,7 @@
     counts = {worse: 0, better: 0, same: 0, errors: 0, all: c.taskCount};
     for (const t of c.tasks) counts[group(t)]++;
     counts.changed = counts.worse + counts.better;
-    set("source", local ? "Local files · Descriptive comparison" : "Synthetic example · Support");
+    set("source", local ? "Local files, descriptive comparison" : "Synthetic example: a support agent");
     if (local) {
       const title = c.errors ? "Some grades are missing." : percent(c.oldRate, c.pairs) + " → " + percent(c.newRate, c.pairs);
       const message = counts.errors === c.taskCount ? "No task has every grade." : plural(counts.changed, "task score") + " changed.";
@@ -365,7 +365,7 @@
     $("later").disabled = index === record.history.length - 1;
     $("round").selectedIndex = index;
     const panel = $("readout");
-    panel.replaceChildren(make("h3", `Round ${step.round} · ${verdicts[step.verdict]}`), make("p", pairLine(step)));
+    panel.replaceChildren(make("h3", `Round ${step.round}: ${verdicts[step.verdict].toLowerCase()}`), make("p", pairLine(step)));
     const scores = make("div", null, "evidence");
     for (const [key, label, score] of [["better", "ship", step.passWealth], ["worse", "stop", step.blockWealth]]) {
       const cell = make("div", "Evidence for " + label, key);
@@ -386,9 +386,11 @@
     $(id).addEventListener("click", () => { if ($(id).disabled) $(next).focus({preventScroll: true}); });
 
   function renderRecord(r) {
-    set("recordType", r.descriptive ? "Rule chosen after the runs · No error guarantee" : "Imported answer · Not checked");
+    set("recordType", r.descriptive ? "Rule chosen after the runs, so no error guarantee" : "Imported answer, not checked");
     set("recordTitle", `${verdicts[r.verdict]} at round ${r.roundCount}`);
-    $("recordNote").replaceChildren("ARCI wrote ", code(r.verdict), " into this file" +
+    // The example can’t tell on the first page and says ship here, for the same runs. That needs a reason.
+    $("recordNote").replaceChildren((local ? "" : "Compare asks if the new version is better, and it can’t tell yet. This rule asks something easier: is it " +
+      "worse by 10 points or more? Here the answer is no, so it says ship. ") + "ARCI wrote ", code(r.verdict), " into this file" +
       (r.verdict === "ERROR" ? ". " : r.verdict === "INCONCLUSIVE" ? ", which means can’t tell yet. " : `, which means ${verdicts[r.verdict].toLowerCase()}. `) +
       `It used ${r.pairs} of the ${r.suppliedRounds * r.taskCount} pairs of runs: ${plural(r.taskCount, "task")}, ` +
       `${plural(r.suppliedRounds, "round")} in the files, at most ${r.maxRounds} in the rule. ` +
@@ -404,8 +406,8 @@
     ];
     $("explanation").replaceChildren(...paragraphs.map(line => make("p", line)));
     $("recordInfo").replaceChildren(
-      make("p", `${r.schema} · Exit ${r.exitCode} · Margin ${r.margin}` + (r.descriptive ? "" : " · Alpha " + r.alpha)),
-      make("p", "Recorded SHA-256 · " + r.seal),
+      make("p", `${r.schema}, exit ${r.exitCode}, margin ${r.margin}` + (r.descriptive ? "" : ", alpha " + r.alpha)),
+      make("p", "Recorded SHA-256: " + r.seal),
       make("p", "A displayed digest does not authenticate a record. Verify it against trusted input files using the CLI."));
     $("recordInfo").parentNode.open = false;
   }
@@ -517,6 +519,13 @@
 
   let single = false, ticket = 0;
   const inputs = [...document.querySelectorAll("#importer input")];
+  // A box with a file looks different from an empty one, and so does the one whose file cannot be read.
+  function box(input, wrong = false) {
+    input.parentNode.classList.toggle("filled", !!input.files[0]);
+    input.parentNode.classList.toggle("wrong", wrong);
+    if (wrong) input.setAttribute("aria-invalid", "true");
+    else input.removeAttribute("aria-invalid");
+  }
   function clearFiles() {
     ticket++;
     $("openFile").disabled = false;
@@ -524,6 +533,7 @@
     for (const input of inputs) {
       input.value = "";
       input.nextElementSibling.textContent = "Drop or select " + (input.id === "recordFile" ? "JSON" : "a file");
+      box(input);
     }
     ArciOpinion.forget();
   }
@@ -547,6 +557,7 @@
       input.nextElementSibling.textContent = input.files[0]?.name || "Select a file";
       ArciOpinion.forget();
       set("importError", "");
+      for (const each of inputs) box(each);
     };
   }
   // Prevent the browser navigating to a dropped file outside a file input.
@@ -596,6 +607,7 @@
         ? "This is an XML report. Open “Using Promptfoo, Inspect AI, Harbor or pytest?” below and choose pytest. It shows the commands to run first."
         : misplaced(files) || error.message);
       $("importError").classList.toggle("choice", !!error.choice);
+      if (ticket === pending) inputs.forEach((input, i) => box(input, single ? !!input.files[0] : $("importError").textContent.startsWith(["Old version:", "New version:"][i])));
     } finally {
       if (ticket === pending) {
         $("openFile").disabled = false;

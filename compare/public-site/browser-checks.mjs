@@ -255,6 +255,8 @@ async function checkAudit(page) {
   assert(await band(19,"95% to 100% · 0 submissions"));
   await page.click('.distribution [data-band="16"] rect');
   assert(await band(16,peak), "Clicking the histogram should update the slider and readout");
+  assert.equal(await count(),15, "The tasks that changed come first");
+  await set("taskFilter","all");
   assert.equal(await count(),89);
   await set("taskFilter","changed");
   assert.equal(await count(),15);
@@ -579,12 +581,16 @@ async function checkFields(page, origin) {
   assert.match(await text("sw-answer"), /^Hold the switch\s+Account recovery fails with the new model\.[\s\S]+On cost alone, it would save \$6,000 a month\.$/);
   await enter({"#sw-source":"blank"});
   assert.deepEqual([await marked(), await text("sw-title"), /^Still needed: the current price, /.test(await text("sw-advice"))], [[], "No answer yet", true]);
+  // The button leads to the first empty field. A wrong value comes first, so then there is no button.
+  await page.click("#sw-fill");
+  assert.deepEqual(await page.evaluate(() => [document.activeElement.id, document.activeElement.value]), ["sw-current", ""]);
   await enter({"#sw-current":"-1", "#sw-rows [data-field=oldRate]":"101"});
   assert.deepEqual((await marked()).map(([id, shown]) => [id, shown]), [["sw-current", true], ["oldRate", true]]);
+  assert(!(await page.evaluate(() => document.getElementById("sw-fill").checkVisibility())));
   assert.deepEqual(await page.evaluate(() => {
     const name = document.querySelector("#sw-rows [data-field=name]");
     return [name.getAttribute("aria-label"), name.closest("label").firstElementChild.innerText];
-  }), ["Group 1 · Name", "Group 1 · Name"]);
+  }), ["Name of group 1", "Name of group 1"]);
 }
 
 async function checkManualResults(page, origin) {
@@ -619,6 +625,9 @@ async function checkManualResults(page, origin) {
   await checkLeaving(page,true);
   assert.deepEqual(await page.evaluate(() => [...document.querySelectorAll("#main a[href]")]
     .filter(a => a.checkVisibility() && a.target !== "_blank" && !a.dataset.view && a.getAttribute("href")[0] !== "#").map(a => a.textContent)), []);
+  await page.evaluate(() => [...document.querySelectorAll("#opNext a")].find(a => a.textContent === "Plan a new comparison").click());
+  assert(await page.evaluate(() => document.getElementById("plan").checkVisibility()), "The link opens the planner on the same page");
+  await checkLeaving(page,true);
   await choose(page, "switch");
   await enter("trials","");
   await enter("newPass","");
@@ -631,7 +640,7 @@ async function compare(page, visited, innerWidth) {
     const primary = document.querySelector("#overview .comparison .actions button");
     return document.querySelector("h1").textContent === "Is the new version really better?" &&
       open.textContent === "Open your results" && open.getBoundingClientRect().bottom < innerHeight &&
-      primary?.id === "explore" && primary.textContent.includes("20 changed tasks") && !document.querySelector("dialog[open]") &&
+      primary?.id === "explore" && primary.textContent.includes("See what to check next") && !document.querySelector("dialog[open]") &&
       !document.querySelector("main img");
   }), "The page should open on the tool, then the worked example");
   assert.deepEqual(await page.evaluate(() => [".worse", ".better", ".same"].map(kind => document.querySelectorAll("#map .tile" + kind).length)), [11, 9, 69]);
@@ -700,9 +709,10 @@ async function compare(page, visited, innerWidth) {
     assert.deepEqual(await page.evaluate(() => [
       location.pathname + location.search + location.hash,
       document.querySelector("nav [aria-current=page]")?.dataset.view,
+      [...document.querySelectorAll(".foot [aria-current=page]")].map(a => a.dataset.view).join(),
       document.getElementById("local").hidden,
       document.querySelector("h1:not([hidden])") !== null
-    ]), [route, view, false, true]);
+    ]), [route, view, view, false, true]);
     await checkLeaving(page,true);
     visited.set(route, await metadata(page));
   }
@@ -800,7 +810,7 @@ async function checkKeptWork(page, origin) {
   await page.send("Emulation.setEmulatedMedia", {media:"print"});
   assert(await page.evaluate(() => { const box = document.getElementById("rk-report"); return box.checkVisibility() && box.textContent && box.scrollHeight <= box.clientHeight + 1; }));
   await page.send("Emulation.setEmulatedMedia", {media:""});
-  await page.evaluate(() => [...document.querySelectorAll("header nav a")].find(link => link.textContent === "Compare").click());
+  await page.evaluate(() => [...document.querySelectorAll("header nav a")].find(link => link.textContent === "Compare results").click());
   await type({"sw-current":"42", "plan-differ":"8"});
   const work = async () => [await page.evaluate(() => document.querySelectorAll("#invRows input:checked").length), ...await values("sw-current", "plan-differ")];
   const before = await work();
@@ -1175,7 +1185,7 @@ try {
       const github = "https://github.com/ajaysurya1221/agent-reliability-ci";
       assert.deepEqual(await page.evaluate(() => [[...document.querySelectorAll("header nav ul")].map(menu => [...menu.querySelectorAll("a")].map(a => [a.textContent, a.getAttribute("href")])),
         document.querySelector("header .brand").getAttribute("href"), getComputedStyle(document.querySelector("h1")).fontFamily.split(",")[0]]),
-      [[[tool,"/switch/","/plan/"].includes(route) ? [["Evidence",lab], ["Compare",tool], ["Switch","/switch/"], ["Plan","/plan/"], ["GitHub",github]] :
+      [[[tool,"/switch/","/plan/","/plan/calculator/"].includes(route) ? [["How it works","/#how"], ["Evidence",lab], ["Compare results",tool], ["Switch","/switch/"], ["Plan","/plan/"]] :
         [["How it works",route === "/" ? "#how" : "/#how"], ["Evidence",lab], ["Compare results",tool], ["GitHub",github]]], "/", '"Red Hat Display"']);
       if ([tool,"/switch/","/plan/"].includes(route)) {
         await checkLeaving(page);
@@ -1217,11 +1227,11 @@ try {
         // The picture of all 500 issues works with the keyboard and without a script.
         const readout = () => page.evaluate(() => [...document.querySelectorAll(".cov-readout p")].filter(p => p.offsetHeight).map(p => p.innerText.split("\n")[0]));
         assert.equal(await page.evaluate(() => document.querySelectorAll(".cov-matrix i").length), 500);
-        assert.deepEqual(await readout(), ["18 gained · 18 lost"]);
+        assert.deepEqual(await readout(), ["18 gained, 18 lost"]);
         await page.click('.cov-chart input[value="added"]');
-        assert.deepEqual(await readout(), ["37 resolved · 11 unresolved"]);
+        assert.deepEqual(await readout(), ["37 resolved, 11 unresolved"]);
         await page.key("ArrowLeft");
-        assert.deepEqual(await readout(), ["18 gained · 18 lost"]);
+        assert.deepEqual(await readout(), ["18 gained, 18 lost"]);
         await page.click(".study-errors summary");
         assert(await page.evaluate(() => document.querySelector(".study-errors").innerText.includes("144 records")));
         await check(route, width);
@@ -1244,6 +1254,8 @@ try {
       }
       if (route === lab) {
         assert(await page.evaluate(() => !!document.querySelector('main a[href="/research/agent-evaluation-audit/"]')));
+        // A class with the name of the menu button once hid this line on wide screens.
+        assert(await page.evaluate(() => document.querySelector(".findings .more").checkVisibility()), "The line of links to the other parts of the page is missing at " + width);
         await rulesGames(page);
         await check(route, width);
         await recorded(page, origin);

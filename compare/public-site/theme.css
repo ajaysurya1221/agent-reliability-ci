@@ -28,6 +28,8 @@
   color-scheme: only light;     /* a browser that darkens pages by itself would wash out the drawings */
 }
 @media (hover: hover) { :root { --over: var(--mint); } }
+/* For readers who asked their system for more contrast. */
+@media (prefers-contrast: more) { :root { --soft: #0a2230; --line: #748a96; --rim: #0a2230; } }
 * { box-sizing: border-box; margin: 0; }
 html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
 body { font: 500 18px/1.5 var(--sans); color: var(--ink); background: #fff; -webkit-font-smoothing: antialiased; }
@@ -37,6 +39,8 @@ a, button, summary, label { -webkit-tap-highlight-color: #0a223014; }
 h1, h2 { font-weight: 500; letter-spacing: -.04em; line-height: 1.02; word-spacing: .04em; text-wrap: balance; }
 h2 { font-size: var(--h2); letter-spacing: -.032em; line-height: 1.06; }
 h3 { font-size: var(--h3); font-weight: 650; letter-spacing: -.015em; line-height: 1.25; }
+h3, summary { text-wrap: balance; }
+.nw { white-space: nowrap; }
 p, li { text-wrap: pretty; }
 b, strong { font-weight: 700; }
 button, input, select { font: inherit; color: inherit; letter-spacing: inherit; }
@@ -65,11 +69,12 @@ button { cursor: pointer; overflow-wrap: normal; }
 .top li a[aria-current] { text-decoration-thickness: 2.5px; }
 .top nav .pill { padding: 9px 20px; border-radius: 99px; box-shadow: 0 0 0 1.5px var(--ink) inset; transition: background .2s, color .2s; }
 .top nav .pill:is(:hover, [aria-current]) { background: var(--ink); color: #fff; }
-.more { display: none; padding: 9px 0; border: 0; background: none; font-weight: 600; }
+.top .more { display: none; padding: 9px 0; border: 0; background: none; font-weight: 600; }
 
 /* one solid button per screen, the rest are links */
 .btn { display: inline-block; background: var(--ink); color: #fff; font-weight: 650; line-height: 1.25; padding: 17px 28px; border: 0; border-radius: 99px; text-decoration: none; transition: background .2s; }
-.btn:hover { background: #17485f; }
+.btn:active { background: #17485f; }
+@media (hover: hover) { .btn:hover { background: #17485f; } }
 .btn:disabled { opacity: .35; cursor: not-allowed; }
 .txt { text-align: left; font-weight: 600; font-size: inherit; line-height: 1.3; background: none; border: 0; padding: 12px 0; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .26em; }
 .txt:hover { text-decoration-thickness: 2px; }
@@ -82,7 +87,7 @@ main:has(.band) { padding: 0 var(--edge) var(--gap); min-height: calc(100vh - 47
     radial-gradient(circle at var(--x) var(--y), #1a5a7a00 calc(21 * var(--r)), #1a5a7a17 calc(28 * var(--r)), #ffffff00 calc(28.07 * var(--r)), #1a5a7a00 calc(34 * var(--r)), #1a5a7a14 calc(39.6 * var(--r)), #ffffff00 calc(39.67 * var(--r)), #1a5a7a00 calc(44 * var(--r)), #1a5a7a12 calc(48.5 * var(--r)), #ffffff00 calc(48.57 * var(--r)), #1a5a7a00 calc(52 * var(--r)), #1a5a7a10 calc(56 * var(--r)), #ffffff00 calc(56.07 * var(--r)), #1a5a7a00 calc(59 * var(--r)), #1a5a7a0e calc(62.6 * var(--r)), #ffffff00 calc(62.67 * var(--r))),
     conic-gradient(from 0deg at var(--x) var(--y), #29c7ab00 30deg, #29c7ab3d 56deg, #29c7ab00 73deg, #ff7a6600 107deg, #ff7a6638 122deg, #ff9c8000 150deg);
   mask-image: linear-gradient(90deg, #0000 34%, #000 74%), linear-gradient(#0000, #000 34%, #000 74%, #0000); mask-composite: intersect; }
-.band h1 { font-size: var(--h1); max-width: 11em; }
+.band h1 { font-size: var(--h1); max-width: 11em; } @media (max-width: 430px) { .band h1:has(.nw) { font-size: min(var(--h1), 10vw); } } /* a name in one piece fits the line */
 .band :is(.deck p, .lede) { font-size: var(--lead); line-height: 1.45; max-width: 30em; }
 .band .go { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 28px; margin-top: 24px; }
 .band small { display: block; margin-top: 14px; font-size: 16px; color: var(--soft); }
@@ -92,11 +97,12 @@ main:has(.band) { padding: 0 var(--edge) var(--gap); min-height: calc(100vh - 47
 .foot li { font-size: 16px; }
 .foot li a { display: inline-block; padding: 5px 0; line-height: 1.35; }
 .foot a { color: #c3d6de; text-decoration: none; }
-.foot a:hover { color: #fff; text-decoration: underline; }
+.foot a:hover, .foot [aria-current] { color: #fff; }
+.foot a:hover { text-decoration: underline; }
 .foot h2 { font-size: 16px; font-weight: 650; letter-spacing: 0; line-height: 1.25; }
 .foot .brand { font-size: 32px; color: #fff; }
 .foot .logo circle:last-child { fill: var(--mint); }
-.foot .by { margin-top: 14px; font-size: 16px; line-height: 1.6; color: #c3d6de; }
+.foot .by { max-width: 36em; margin-top: 14px; font-size: 16px; line-height: 1.6; color: #c3d6de; }
 .foot .by a { text-decoration: underline; }
 .foot .up { grid-column: 1 / -1; justify-self: start; display: grid; place-items: center; min-height: 44px; font-size: 16px; font-weight: 600; color: #fff; text-decoration: underline; text-underline-offset: .3em; }
 
@@ -116,9 +122,9 @@ main:has(.band) { padding: 0 var(--edge) var(--gap); min-height: calc(100vh - 47
 /* The links open as a sheet below the menu button. */
 @media (max-width: 767px) {
   .top nav { flex-wrap: nowrap; gap: 18px; }
-  .top nav .pill, .more { min-height: 44px; }
+  .top nav .pill, .top .more { min-height: 44px; }
   @supports selector(:popover-open) {
-    .more { display: block; }
+    .top .more { display: block; }
     .top ul:not(:popover-open) { display: none; }
     .top ul:popover-open { position: fixed; inset: 68px 12px auto; display: grid; justify-content: stretch; gap: 0; padding: 10px 24px; border-radius: 22px; background: #fff; box-shadow: 0 0 0 1px var(--line), 0 26px 60px -20px #0a223066; font-size: 20px; }
     .top ul:popover-open li + li { border-top: 1px solid var(--line); }
@@ -128,6 +134,7 @@ main:has(.band) { padding: 0 var(--edge) var(--gap); min-height: calc(100vh - 47
     .top, .top nav, .top ul { flex-wrap: wrap; }
   }
 }
+@media (min-width: 768px) and (max-width: 819px) { .top nav, .top ul { gap: 0 16px; } } /* the five words of the tool menu and the button fit one line */
 @media (max-width: 359px) { .brand { font-size: 24px; } .top nav { gap: 12px; } .top nav .pill { padding-inline: 14px; } }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }

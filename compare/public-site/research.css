@@ -11,12 +11,12 @@
 .detail p + table { margin-top: 20px; }
 /* the page opens on the 51 comparisons, then lists what the studies found */
 .opening { padding-top: clamp(8px, 1vw, 20px); } .opening h2 { font-size: var(--h2); max-width: 16em; } .opening h2 span { display: inline-block; } .opening .field { margin-top: clamp(28px, 2.8vw, 48px); } .opening .field p { margin: 0; max-width: none; }
-.opening-note { margin-top: 14px; } .ring { display: inline-block; width: 15px; height: 15px; margin-right: 9px; vertical-align: -2px; border: 2.5px solid #5b7180; border-radius: 50%; background: #fff; }
+.open-key { margin-top: 18px; font-weight: 600; } .opening-note { margin-top: 14px; } .ring { display: inline-block; width: 15px; height: 15px; margin-right: 9px; vertical-align: -2px; border: 2.5px solid #5b7180; border-radius: 50%; background: #fff; }
 .findings { margin-top: var(--gap); } .findings > h2 { font-size: var(--h2); }
 .findings ol { max-width: none; margin-top: clamp(20px, 2vw, 34px); padding: 0; list-style: none; border-top: 1.5px solid var(--ink); }
 .findings li { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.25fr) 9.5em; gap: 8px clamp(24px, 3.4vw, 64px); align-items: baseline; margin: 0; padding: clamp(18px, 1.7vw, 28px) 0; border-bottom: 1px solid var(--line); }
 .findings h3 { font-size: var(--h3); font-weight: 550; letter-spacing: -.026em; line-height: 1.18; text-wrap: balance; } .findings h3 a { text-decoration-color: var(--rim); }
-.findings li p { margin: 0; } .findings li span { font-size: 16px; font-weight: 600; color: var(--soft); }
+.findings li p { margin: 0; } .findings li > span { font-size: 16px; font-weight: 600; color: var(--soft); }
 .findings .more { margin-top: 22px; }
 main section[id] { scroll-margin-top: 12px; }
 
@@ -61,7 +61,7 @@ main section[id] { scroll-margin-top: 12px; }
 .scrub svg, .pair-nav svg { display: block; width: 17px; height: 17px; margin: auto; fill: none; stroke: currentColor; stroke-width: 2; }
 .scrub input { flex: 1; min-width: 28px; height: 44px; margin: 0; }
 #play { width: 108px; display: flex; justify-content: center; align-items: center; gap: 9px; font-size: 17px; background: var(--ink); border-color: var(--ink); color: #fff; }
-#play:hover { background: #17485f; }
+@media (hover: hover) { #play:hover { background: #17485f; } }
 #play::before { content: ""; width: 11px; height: 13px; background: currentColor; clip-path: polygon(0 0, 100% 50%, 0 100%); }
 #play.playing::before { clip-path: polygon(0 0, 36% 0, 36% 100%, 64% 100%, 64% 0, 100% 0, 100% 100%, 0 100%); }
 .result { display: flex; flex-direction: column; justify-content: center; align-items: start; padding: clamp(24px, 2.6vw, 42px); background: var(--deep); color: #fff; }

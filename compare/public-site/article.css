@@ -7,7 +7,7 @@ article > .band { grid-column: 1 / -1; }
 .band .lede { grid-column: 2; grid-row: 1 / span 2; }
 .band .btn { grid-column: 2; justify-self: start; margin-top: 0; }
 .band .aside { grid-column: 2; font-size: 16px; color: var(--soft); }
-.band:has(.study-author) h1 { font-size: var(--h1); max-width: 12.4em; }
+.band:has(.study-author) h1 { max-width: 12.4em; }
 /* the heading spans three rows, so a long one never pushes the text beside it apart */
 article > h2 { grid-column: 1; grid-row: auto / span 3; margin-top: var(--gap); padding-right: 40px; }
 article > h2 + * { margin-top: calc(var(--gap) + .3em); max-width: none; }
@@ -30,8 +30,11 @@ article > .btn { justify-self: start; margin-top: 40px; }
 .answers :is(th, td) { vertical-align: top; } .answers th:first-child { width: 58%; font-weight: 500; } .answers thead th:first-child { font-weight: 600; } .answers b { display: block; font-size: 19px; }
 .downloads { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 20px; }
 .downloads a { padding: 12px 22px; border: 1.5px solid var(--rim); border-radius: 99px; font-weight: 600; text-decoration: none; }
-.downloads a:hover { background: var(--ink); border-color: var(--ink); color: #fff; }
-#agreement td:nth-child(2) { font-weight: 650; background: linear-gradient(to right, var(--ink) var(--share), var(--line) var(--share)) no-repeat left bottom 7px / 100% 4px; padding-bottom: 18px; }
+.downloads a:active { background: #e4edf0; }
+@media (hover: hover) { .downloads a:hover { background: var(--ink); border-color: var(--ink); color: #fff; } }
+/* model switches: the name, and below it in how many versions of the agent */
+.switches :is(th, td) { vertical-align: top; } .switches thead th { vertical-align: bottom; } .switches tbody th { font-weight: 500; } .switches b { display: block; font-weight: 650; } .switches :is(.ship, .stop) { font-weight: 650; } .switches .ship { color: var(--ship); } .switches .stop { color: var(--stop); }
+#agreement td:nth-child(2) { font-weight: 650; background: linear-gradient(to right, var(--ink) var(--share), var(--line) var(--share)) no-repeat left bottom -11px / 100% 4px content-box border-box; padding-bottom: 18px; }
 
 /* the case study: 500 issues as squares. Filled is resolved, open is not, green is new, a red cross is lost. */
 .study-bars { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 14px 18px; margin: 22px 0; font-weight: 650; font-size: 20px; }
@@ -73,10 +76,11 @@ article > .btn { justify-self: start; margin-top: 40px; }
 @media (max-width: 699px) {
   .cov-columns { grid-template-columns: 1fr; }
   .attempts i { width: 21px; height: 21px; } .attempts .strip { gap: 2px; margin-right: 0; } .attempts b { display: block; }
-  .attempts :is(th, td) { padding-inline: 2px; }
-  :is(#agreement, #excerpt) :is(th, td) { padding-inline: 4px; }
+  .attempts :is(th, td) { padding-inline: 2px; } .switches :is(th, td) { padding-inline: 6px; } .switches tr > :first-child { padding-left: 0; } .switches tr > :last-child { padding-right: 0; }
+  :is(#agreement, #excerpt) :is(th, td) { padding-inline: 4px; } :is(#agreement, #excerpt) tr > :first-child { padding-left: 0; } :is(#agreement, #excerpt) tr > :last-child { padding-right: 0; }
   .downloads a { flex: 1 1 11rem; text-align: center; }
 }
+@media (max-width: 440px) { .switches td .nw { white-space: normal; } }
 @media (max-width: 359px) { .scroll table { font-size: 14px; } .scroll :is(th, td) { padding-inline: 2px; } #agreement { font-size: 15px; } #agreement :is(th, td) { padding-inline: 2px; } }
 @media print { article { display: block; } article > h2 + * { margin-top: 8pt; } .band .lede { margin-top: 10pt; } .cov-chart label { display: none; } .cov-chart { print-color-adjust: exact; } :is(.cov-chart, .study-table) { break-inside: avoid; } }
 @media (forced-colors: active) { .attempts i { border: 1px solid; } .cov-matrix i, .cov-key > span::before, .study-bars i, .study-key span::before { forced-color-adjust: none; } }

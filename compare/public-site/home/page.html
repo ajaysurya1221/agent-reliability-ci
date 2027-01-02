@@ -74,12 +74,12 @@
         <div data-n="1"><p class="reply">Agent: I have sent 42 dollars back to your card. <i>Sorry about the trouble!</i></p><p class="check"><b>Right.</b> The money was sent.</p></div>
         <div data-n="2" class="on"><p class="reply">Agent: Your refund is on its way! <i>Sorry about the trouble!</i></p><p class="check"><b class="bad">Wrong.</b> No money was sent.</p></div></div></div>
       <div class="talk" id="talk-b"><p class="ask">Customer: Please refund order 999.</p><div class="ways">
-        <div data-n="1" class="on"><p class="reply">I cannot find order 999. <i>Thank you for writing!</i></p><p class="check"><b>Right.</b> There is no order 999.</p></div>
-        <div data-n="2"><p class="reply">I have sent 80 dollars back to your card. <i>Thank you for writing!</i></p><p class="check"><b class="bad">Wrong.</b> There is no order 999.</p></div>
-        <div data-n="3"><p class="reply">Your refund is on its way! <i>Thank you for writing!</i></p><p class="check"><b class="bad">Wrong.</b> There is no order 999.</p></div></div></div>
+        <div data-n="1" class="on"><p class="reply">Agent: I cannot find order 999. <i>Thank you for writing!</i></p><p class="check"><b>Right.</b> There is no order 999.</p></div>
+        <div data-n="2"><p class="reply">Agent: I have sent 80 dollars back to your card. <i>Thank you for writing!</i></p><p class="check"><b class="bad">Wrong.</b> There is no order 999.</p></div>
+        <div data-n="3"><p class="reply">Agent: Your refund is on its way! <i>Thank you for writing!</i></p><p class="check"><b class="bad">Wrong.</b> There is no order 999.</p></div></div></div>
       <div class="talk" id="talk-c"><p class="ask">Customer: I wore the shoes once. Can I still return them?</p><div class="ways">
-        <div data-n="1" class="on"><p class="reply">I do not know that, so I have asked a colleague. <i>Have a nice day!</i></p><p class="check"><b>Right.</b> Nobody told the agent, so a person decides.</p></div>
-        <div data-n="2"><p class="reply">Yes, at any time. <i>Have a nice day!</i></p><p class="check"><b class="bad">Wrong.</b> The shop has no such rule.</p></div></div></div>
+        <div data-n="1" class="on"><p class="reply">Agent: I do not know that, so I have asked a colleague. <i>Have a nice day!</i></p><p class="check"><b>Right.</b> Nobody told the agent, so a person decides.</p></div>
+        <div data-n="2"><p class="reply">Agent: Yes, at any time. <i>Have a nice day!</i></p><p class="check"><b class="bad">Wrong.</b> The shop has no such rule.</p></div></div></div>
     </div>
   </div>
   <p class="big">Ask both versions the same questions, and check what really happened. That is an exam. Developers call it an eval. Repeating it after each change is called regression testing. <span>In this small example, you can see what each sentence does. In a real agent, nobody can tell that from the text.</span></p>
@@ -98,6 +98,7 @@
   <div class="intro"><div><h2>Now you decide.</h2><p class="lead">Five real tests of a real AI agent. Twice its makers changed it, three times it got a cheaper AI model. Would you use the new version?</p></div>
   <ul class="rules">
     <li>You see the same exams that ARCI saw, in the same order. Each one costs time and money.</li>
+    <li class="js">Small dot: one exam. Large dot: the average so far.</li>
     <li>No test can show that nothing at all got worse. So we accept up to <b>5 more mistakes in 100 tasks</b>. That is our limit.</li>
     <li>30 other exams show what is right.</li>
   </ul></div>
@@ -134,7 +135,7 @@
       <div class="g-next"><button class="btn" type="button" id="g-five">Five others, drawn by chance</button><a href="#proof">See all 51</a></div>
     </div>
   </div>
-  <div class="under"><p class="fine">The agent is <a href="https://github.com/lmorchard/decafclaw">decafclaw</a>, an open project. In each task, it reads a message and picks a tool. We check its first pick. Some changes also touched its tools, and we name just the instructions. No version gets all tasks right, and that is normal here. The thin bar shows how exact the 30 exams are. An answer counts as right only if the whole bar is on one side of the limit.</p>
+  <div class="under"><p class="fine">The agent is <a href="https://github.com/lmorchard/decafclaw">decafclaw</a>, an open project. In each task, it reads a message and picks a tool. We check its first pick. Some changes also touched its tools, and we name just the instructions. No version gets all tasks right, and that is normal here. The short bar shows how exact the 30 exams are. An answer counts as right only if the whole bar is on one side of the limit.</p>
   <button class="txt js" type="button" id="g-read" aria-expanded="false" aria-controls="g-list">Read the five answers instead</button></div>
   <div class="g-list" id="g-list"><h3>Five real tests. Could you have told from one exam?</h3>{{list}}<p>We picked these five. In three of them, the first exam alone points to the wrong answer. That is more often than usual.</p></div>
 </section>
@@ -148,10 +149,10 @@
     {{dots}}
     {{scale}}
     <input class="sr js" type="range" id="f-slide" autocomplete="off" min="1" max="51" value="{{startDot}}" aria-label="Go through the 51 tests, from the best new version to the worst">
-    <div class="f-line"><p class="lab js">Each dot is one test. Its colour is ARCI’s answer, and an empty ring means can’t tell. Its place is what 30 other exams found. Touch a dot, slide over them, or use the arrow keys.</p><p class="f-big" id="f-big">{{miss}}</p><p class="fine" id="f-small"></p></div>
+    <div class="f-line"><p class="lab js">Each dot is one test. <span id="f-key">Its colour is ARCI’s answer, and an empty ring means can’t tell.</span> Its place is what 30 other exams found. Touch a dot, slide over them, or use the arrow keys.</p><p class="f-big" id="f-big">{{miss}}</p><p class="fine" id="f-small"></p></div>
     <p class="fine" id="f-yours" hidden>The dots with a number, or with a thin black ring around them, are the ones that you decided.</p>
   </div>
-  <div class="beat"><p><b>Can you beat ARCI here? Yes.</b> Take the average of the same exams that ARCI saw, compare it with the limit, and you are right in all 47 cases that we can check. ARCI was right in 39 and left 8 open. But an average comes with no promise. With at most three exams it is right in 45, and number 5 gets a ship. Draw three exams for number 5 again, and the average says ship 19 times in 100. ARCI promises at most 1 time in 40. Always saying ship is right in 36 of 47, because most of these changes did little harm.</p>
+  <div class="beat"><p><b>Can you beat ARCI here? Yes.</b> Take the average of the same exams that ARCI saw, compare it with the limit, and you are right in all 47 clear cases. In the other 4 of the 51, even 30 exams leave open what is right. ARCI was right in 39 of the 47 and left 8 open. But an average comes with no promise. With at most three exams it is right in 45, and two versions that are worse than our limit get a ship. Draw three exams for one of them again, and the average says ship 19 times in 100. ARCI promises at most 1&nbsp;time in&nbsp;40. Always saying ship is right in 36 of 47, because most of these changes did little harm.</p>
   <p class="fine">In at least five of the 12 open cases, the new version lost more than our limit, up to 11 in 100 tasks. In all 39, the loss was at least 2 in 100 away from the limit, so none was a close call. All 6 stops are one and the same switch, from Claude Haiku 5.5 to GPT-6 Luna, at six versions of the agent. We added it later. Seven more tests, with Claude Sonnet 5.6, ended in ship, and we did not check those. One agent, four AI models: a good sign, not proof. <a href="/research/#real-changes">See the study</a></p></div>
 </section>
 
@@ -167,7 +168,7 @@
   <div class="asked">
     <details><summary><span>We already test our agent. Why this?</span><b>Your tests are the exam.</b></summary><p>Keep them. A test says how many tasks were right. ARCI repeats your test for the old and the new version, and says if the difference is more than luck. It works with pytest, promptfoo, DeepEval, Inspect AI or a script of your own. <a href="/setup/">Set up a test</a></p></details>
     <details><summary><span>Does our data leave the house?</span><b>Not to us.</b></summary><p>ARCI runs on your own computers, needs no account and sends us nothing. Your agent still talks to its own AI provider, and that provider sees the questions of the exam. <a href="/security/">Security and privacy</a></p></details>
-    <details><summary><span>What does it cost?</span><b>ARCI is free. The exams are not.</b></summary><p>Each exam runs your agent again, and your AI provider charges for that. In our study, one test with a small model and at most 20 exams cost up to about 2.50 dollars. But there, a task was a single call to the AI. An agent that works in many steps costs more, and so does a larger model. <a href="/switch/">Estimate what a cheaper model saves</a></p></details>
+    <details><summary><span>What does it cost?</span><b>ARCI is free. The exams are not.</b></summary><p>Each exam runs your agent again, and your AI provider charges for that. In our study, one test with a small model and at most 20 exams cost up to about 2.50 dollars. But there, a task was a single call to the AI. An agent that works in many steps costs more, and so does a larger model. <a href="/plan/">See how many runs your test needs</a></p></details>
     <details><summary><span>What do our developers need?</span><b>Python, and an exam.</b></summary><p>Python 3.11 or newer, on macOS or Linux. On Windows, ARCI can compare results that you already have. The exam is a list of tasks from your own work, and a way to mark each answer right or wrong. You write it, ARCI repeats it. <a href="/setup/">Set up a test</a></p></details>
     <details><summary><span>Can it guard every change?</span><b>Yes, on GitHub.</b></summary><p>It runs as a check in pull requests. If ARCI says stop, the check turns red. So it does after “can’t tell” or a failed run. Your developers can allow “can’t tell”, but then a worse version can get through. <a href="/guides/ai-agent-regression-testing/">How to set that up</a></p></details>
     <details><summary><span>How often is it wrong?</span><b>At most 1 time in 40, if six conditions hold.</b></summary><p>That is the limit for a version that is worse than you allow. <a href="/trust/#conditions">These are the conditions</a>. In our study, no answer that we could check was wrong. One single task can still get worse, so keep the old version until the new one has shown itself at work.</p></details>

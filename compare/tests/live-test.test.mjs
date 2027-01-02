@@ -124,7 +124,7 @@ test("one wrong answer in each part is named right below the verdict", () => {
   assert(two.html.includes('<b>Apify with GPT-6 Luna, <span class="nb">tests <a href="#test-apify-gpt-6-luna-same-1" aria-label="Apify with GPT-6 Luna, test 1">1</a> and <a href="#test-apify-gpt-6-luna-same-3" aria-label="Apify with GPT-6 Luna, test 3">3</a>:</span></b> ARCI said stop, but nothing had changed.'));
   assert(two.page.includes("the wrong answer is named at the top of this page"));
   assert(home.includes("84 tests. One wrong answer.") && home.includes("83 right answers, 1 wrong one, no “can’t tell yet” and no error. No test was too close"));
-  assert.equal(extraWrong(result), "We also ran 30 extra tests. Our plan said before the first test that they do not decide. In them, ARCI gave 2 wrong answers.");
+  assert.equal(extraWrong(result), "We also ran 30 extra tests. They do not count for the result, and our plan said so before the first test. In them, ARCI gave 2 wrong answers.");
   assert(home.includes(extraWrong(result)));
   const red = shown({says:{"mapbox claude-haiku-5-5 worse 2":"PASS", "apify gpt-6-luna same 1":"BLOCK"}});
   assert.match(red.html, /class="verdict stop">4 of 5/);
@@ -183,7 +183,7 @@ test("the last extra tests still run", () => {
   const {page, home, result} = shown({repeats, still:"openai", says});
   assert.equal(result.left, 58);
   assert(page.includes("The planned tests are over, and the last extra ones still run. The plan and the five promises") && page.includes("So far, we ran 30 extra tests:") && page.includes("58 more tests are still to come. They repeat comparisons from before.") && page.includes(" for the tests so far, and "));
-  assert(page.includes("In the extra tests so far, ARCI gave 1 wrong answer. The plan said") && home.includes("So far, we also ran 30 extra tests. Our plan said before the first test that they do not decide. In them, ARCI gave one wrong answer."));
+  assert(page.includes("In the extra tests so far, ARCI gave 1 wrong answer. The plan said") && home.includes("So far, we also ran 30 extra tests. They do not count for the result, and our plan said so before the first test. In them, ARCI gave one wrong answer."));
   // One half can be over because its money was used. Then nothing is to come there.
   for (const over of [shown({repeats, says}), shown({says})]) assert(over.result.left === 0 && !/still to come|still run|[Ss]o far/.test(over.page + over.home));
   assert(shown({repeats:"189 of 190 (openai)", still:"openai", halves:["openai"]}).page.includes("1 more test is still to come. It repeats comparisons"));

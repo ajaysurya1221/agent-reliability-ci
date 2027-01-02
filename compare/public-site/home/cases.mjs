@@ -9,15 +9,15 @@ const now = s => `${s.models[0]} became ${s.models[1]}.`, then = s => `Changed o
 const here = " This holds for this agent and this exam only.";
 
 const pick = [
-  ["02c624cc-haiku-to-luna", "A cheaper AI model does the job.",
+  ["02c624cc-haiku-to-luna", "A cheaper AI model takes over.",
     s => `In 30 other exams, ${lost(s.loss)}. The first exam hid that: just ${s.old[0] - s.next[0]} task fewer.`, s => now(s) + here],
   ["02c624cc-luna", "New rules in the instructions. One is: do not say “done” before it is done.",
     s => `In 30 other exams, it made just ${size(s.loss)} more mistakes in 100 tasks. The ${s.old[0] - s.next[0]} tasks fewer were luck: after ${s.rounds} exams, both had ${sum(s.old)} of ${s.rounds * s.tasks} right.`, then],
-  ["9072e8e8-terra-to-luna", "A smaller and cheaper AI model does the job.",
+  ["9072e8e8-terra-to-luna", "A smaller and cheaper AI model takes over.",
     s => `In 30 other exams, ${lost(s.loss)}. Cheaper can be worse, as in number 1, or better. You have to test it.`, s => now(s) + here],
   ["57728d8c", "Shorter instructions, and a checklist is now optional.",
     s => `It is a little worse: in 30 other exams, ${lost(s.loss)}. We accept 5. Ship does not mean “just as good”. It means “not worse than you allow”.`, then],
-  ["38a7a7e8-haiku-to-luna", "A cheaper AI model does the job.",
+  ["38a7a7e8-haiku-to-luna", "A cheaper AI model takes over.",
     s => `In 30 other exams, ${lost(s.loss)}, a little over our limit. ARCI did not find that out. It did not say ship either.`, s => now(s) + here],
 ].map(([run, before, after, small]) => { const s = study.find(row => row.run === run); return {s, before, after:after(s), small:small(s)}; });
 

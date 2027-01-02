@@ -231,7 +231,8 @@ const ArciOpinion = (() => {
     const [word, rest] = split(opened ? field(sentences.answer) : sentences.answer);
     $("opWord").textContent = word;
     panel.classList.toggle("short", word.length < 18);
-    $("opText").textContent = rest;
+    // The two ends of the range stay on one line.
+    $("opText").replaceChildren(...rest.split(/(Range .*?\(95%\)\.?)/).map((part, i) => i % 2 ? make("span", part) : part));
     $("opSecond").textContent = plain(sentences.second || "");
     $("opSecond").hidden = !sentences.second;
     $("opGrade").textContent = plain(sentences.headline);

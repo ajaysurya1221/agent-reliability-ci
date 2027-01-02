@@ -5,9 +5,9 @@
 </div>
 <div class="sw-line sw-source">
   <label>Source <select id="sw-source">
-    <option value="support">Example · Support inbox</option>
-    <option value="invoices">Example · Invoice processing</option>
-    <option value="coding">Example · Code assistance</option>
+    <option value="support">Example: support inbox</option>
+    <option value="invoices">Example: invoice processing</option>
+    <option value="coding">Example: code assistance</option>
     <option value="blank">Enter my own rates</option>
     <option value="counts">Enter success counts</option>
     <option value="runs">Current comparison</option>
@@ -19,7 +19,8 @@
   <div class="sw-total">
     <div id="sw-answer" role="status"><h2 id="sw-title"></h2><p id="sw-why"></p><p id="sw-net"></p><p id="sw-advice"></p></div>
     <p id="sw-driver"></p>
-    <div class="sw-actions"><button class="btn compact" id="sw-export">Preview the report →</button>
+    <div class="sw-actions"><button class="btn compact" id="sw-fill" type="button" hidden>Enter my numbers</button>
+    <button class="btn compact" id="sw-export">Preview the report →</button>
     <button class="txt" id="sw-inspect" hidden>Inspect the required task →</button></div>
   </div>
   <div class="sw-ledger">
@@ -82,7 +83,7 @@
     <div><h3>How much testing can you afford?</h3>
       <p>Choose one group and use its break-even drop to plan a fresh test.</p>
     </div>
-    <button class="btn primary" id="planWorkflow" type="button">Plan a test for this group →</button>
+    <button class="btn primary" id="planWorkflow" type="button">Plan a test for one group →</button>
   </div>
 </div>
 <div class="sw-foot">

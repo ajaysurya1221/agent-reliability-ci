@@ -10,14 +10,14 @@ export const promised = result => kept(result) === 5 ? "All five were kept." : `
 export const wrongCount = n => many(n, "wrong answer", "wrong answers", "no wrong answer").replace(/^1 /, "one ");
 // Also how often ARCI could not tell in the extra tests, for a sentence that goes on.
 export const untold = extra => { const n = extra.filter(answer => answer.verdict === "INCONCLUSIVE").length; return n ? `, and ${n === 1 ? "once" : n + " times"} it could not tell` : ""; };
-export const extraWrong = ({first, every, extra, left}) => every.wrong > first.wrong ? `${left ? "So far, we" : "We"} also ran ${many(extra.length, "extra test", "extra tests")}. Our plan said before the first test that they do not decide. In them, ARCI gave ${wrongCount(every.wrong - first.wrong)}${untold(extra)}.` : "";
+export const extraWrong = ({first, every, extra, left}) => every.wrong > first.wrong ? `${left ? "So far, we" : "We"} also ran ${many(extra.length, "extra test", "extra tests")}. They do not count for the result, and our plan said so before the first test. In them, ARCI gave ${wrongCount(every.wrong - first.wrong)}${untold(extra)}.` : "";
 
 export function liveSection(result) {
   const {first, planned, half} = result, comparisons = new Set(planned.map(({project, model, kind}) => [project, model, kind].join(" "))).size, more = extraWrong(result);
   return `<section class="live" id="live" aria-labelledby="live-title">
   <div class="live-top"><h2 id="live-title">${first.clear} tests. <span>${wrongWords(first.wrong)}</span></h2><p class="live-count">${counted(first)}${more ? ` <b>${more}</b>` : ""}${half ? ` <b>${halfDone}</b>` : ""}</p><p class="lead">We let ARCI judge three AI projects that other people built: ${comparisons} comparisons, each 3 or 4 times, with ${people(result)}. We also gave each version 4 or 8 more exams, to find out what was right. Here, our limit is 10 more mistakes in 100 tasks, not 5 as above. ARCI uses 10 if you set no limit of your own.</p></div>
   ${field(planned, true)}
-  <div class="live-after"><p>Most of these tests were not hard, and ${first.all} are too few to prove that ARCI is wrong at most 1&nbsp;time in&nbsp;40. The plan and our five promises were public before the first test. ${promised(result)} The makers of the three projects took no part. This was ARCI’s newest rule, Random Case Draw, which you switch on with one option. The 39 decisions above come from its default rule.</p><p><a class="btn" href="${route}">See the whole test</a></p></div>
+  <div class="live-after"><p>Most of these tests were not hard, and ${first.all} are too few to prove that ARCI is wrong at most 1&nbsp;time&nbsp;in&nbsp;40. The plan and our five promises were public before the first test. ${promised(result)} The makers of the three projects took no part. This was ARCI’s newest rule, Random Case Draw, which you switch on with one option. The 39 decisions above come from its default rule.</p><p><a class="btn" href="${route}">See the whole test</a></p></div>
 </section>`;
 }
 
