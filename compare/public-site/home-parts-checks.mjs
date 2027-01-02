@@ -211,27 +211,31 @@ export async function checkMotion(page, way) {
   }, part, way, WAYS), [], `With movement, ${way}, ${part}`);
 }
 
+// The buttons whose words cannot be read well in the colours that they have now.
+export function paleButtons() {
+  const light = color => color.match(/[\d.]+/g).slice(0, 3).map(v => (v /= 255) <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4).reduce((sum, v, i) => sum + v * [.2126, .7152, .0722][i], 0);
+  const solid = color => !/^rgba.*, 0\)$/.test(color);
+  const under = e => { while (e && !solid(getComputedStyle(e).backgroundColor)) e = e.parentElement; return e ? getComputedStyle(e).backgroundColor : getComputedStyle(document.documentElement).backgroundColor; };
+  return [...document.querySelectorAll("main button, main .btn, main button *")].filter(e => e.checkVisibility({checkVisibilityCSS:true}) && [...e.childNodes].some(n => n.nodeType === 3 && n.data.trim())).filter(e => {
+    const [a, b] = [light(getComputedStyle(e).color), light(under(e))].sort((x, y) => y - x);
+    return (a + .05) / (b + .05) < 4.5;
+  }).map(e => e.textContent.trim());
+}
+
 // With the reader's own two colours, the words on every button can still be read, before and after an answer.
 export async function checkForced(page, address) {
   page.media["forced-colors"] = "active";
   for (const colorScheme of ["dark", "light"]) {
     await page.emulate({reducedMotion:"reduce", colorScheme});
     await page.goto(address);
-    assert.deepEqual(await page.evaluate(async () => {
-      const light = color => color.match(/[\d.]+/g).slice(0, 3).map(v => (v /= 255) <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4).reduce((sum, v, i) => sum + v * [.2126, .7152, .0722][i], 0);
-      const solid = color => !/^rgba.*, 0\)$/.test(color);
-      const under = e => { while (e && !solid(getComputedStyle(e).backgroundColor)) e = e.parentElement; return e ? getComputedStyle(e).backgroundColor : getComputedStyle(document.documentElement).backgroundColor; };
-      const pale = when => [...document.querySelectorAll("main button, main .btn, main button *")].filter(e => e.checkVisibility({checkVisibilityCSS:true}) && [...e.childNodes].some(n => n.nodeType === 3 && n.data.trim())).filter(e => {
-        const [a, b] = [light(getComputedStyle(e).color), light(under(e))].sort((x, y) => y - x);
-        return (a + .05) / (b + .05) < 4.5;
-      }).map(e => `${when}: ${e.textContent.trim()}`);
-      const faults = pale("open");
+    assert.deepEqual(await page.evaluate(paleButtons), [], `The reader's own colours, ${colorScheme}, at first`);
+    assert.equal(await page.evaluate(async () => {
       await new Promise(done => setTimeout(done, 750)); // the first press is not taken at once
       document.getElementById("g-ship").click();
-      if (document.getElementById("game").dataset.view !== "told") faults.push("no answer in the game");
       document.querySelector('[data-by="once"]').click();
-      return [...faults, ...pale("told")];
-    }), [], `The reader's own colours, ${colorScheme}`);
+      return document.getElementById("game").dataset.view;
+    }), "told", "An answer in the game");
+    assert.deepEqual(await page.evaluate(paleButtons), [], `The reader's own colours, ${colorScheme}, after an answer`);
   }
   delete page.media["forced-colors"];
   delete page.media["prefers-color-scheme"];

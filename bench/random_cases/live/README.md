@@ -43,7 +43,8 @@ The makers of the projects have nothing to do with this test.
 
 ## The marks
 
-The plan fixed them before the first campaign. A campaign is **clear** if the measured loss is more than two
+The plan fixed them before the first campaign, in [its first
+version](https://github.com/ajaysurya1221/agent-reliability-ci/blob/6f2e378e/bench/random_cases/live/PLAN.md). A campaign is **clear** if the measured loss is more than two
 standard errors away from 10 points. Then we know which verdict is right.
 
 | Mark | `anthropic` half alone | **Both halves, part 1: this decides** | With part 2, so far |
@@ -77,7 +78,9 @@ rule had fixed, and each run had the right version and model.
 runs: 10 campaigns ended with a wrong PASS, which is 0.3%. The other 7 live campaigns of this comparison said BLOCK.
 The rule promises at most 2.5%. [why_wrong.py](why_wrong.py) does this count again:
 
-    python -m bench.random_cases.live.why_wrong campaign-mapbox-gpt-6-luna-worse-8
+    .venv/bin/python -m bench.random_cases.live.why_wrong campaign-mapbox-gpt-6-luna-worse-8
+
+It takes one to three minutes.
 
 Every rule that stops before it has seen all there is can be unlucky like this. If a wrong PASS would be expensive for
 you, run the command twice and take the new version if both say PASS, or set a smaller margin.
@@ -158,7 +161,7 @@ In campaigns that had begun, 16 of 46,827 pairs were lost. They count as lost, a
 | 2 January, 06:12 | `openai` | the blocked task again |
 
 [A small program](PLAN.md#added-later-one-task-that-openai-often-blocks) started the runner after the stops at 11:20
-and 01:04. At 06:12 it did not, because of the one refused question. A person looked at the cause, and started the
+and 01:04. At 06:12 it did not, because of the one refused question. We looked at the cause, and started the
 runner again at 06:13.
 
 ## What we changed after the start
@@ -175,6 +178,7 @@ runner again at 06:13.
 | `record.py` | 1 January, 11:57 | leaves out a file that was cut off when an attempt was interrupted, and prints its name |
 | `drive_openai.py` | 1 January, 16:37, when one campaign of part 1 was left | one job with Terra at a time |
 | `PLAN.md` | 2 January, 02:27 and 08:15 | names the last changes, and says that we open the results before the last repeats |
+| `snapshot.py` | 2 January, 08:15, just before we opened the results | new: copies the jobs of the second half that have ended, for this page. So the log of that half leaves out the start of each job that still ran. The final log will have them all |
 | `record.py`, `report.py` | 2 January, after we had opened the results | the report says how many repeats have a result, and which half still runs |
 | `why_wrong.py` | 2 January, after we had opened the results | new: looks at a campaign with a wrong verdict |
 
@@ -182,7 +186,8 @@ runner again at 06:13.
   PASS. Without this campaign, all five marks are still reached, with 83 of 83 clear campaigns right.
 - **Without the other changes:** `report.py` as it was before the first campaign gives the same five marks.
 
-The changes up to 11:57 were public at 12:10 UTC (commit 0cfa4d0a), when both halves still ran and nobody had read
+The changes up to 11:57 were public at 12:10 UTC (commit
+[0cfa4d0a](https://github.com/ajaysurya1221/agent-reliability-ci/commit/0cfa4d0a)), when both halves still ran and nobody had read
 a verdict.
 
 ## What it cost
@@ -210,9 +215,27 @@ At the public prices:
   answers, and that nobody had seen a verdict when the plan changed. The answers are not in this repository, because
   they are large and hold texts of the three projects.
 
+## Check it yourself
+
+You need this repository and [uv](https://docs.astral.sh/uv/), and no key for an AI model. Run this in the main
+folder of the repository:
+
+    uv sync --frozen
+    .venv/bin/python -m bench.random_cases.live.report --out my-report.md
+    diff my-report.md bench/random_cases/live/result/REPORT.md
+
+This works out every number of the report again. It takes about two minutes, and `diff` prints nothing if all
+numbers are the same. The second count does not use ARCI's code. It makes every draw and every verdict again:
+
+    cp bench/random_cases/live/second_count/replay.py.txt replay.py
+    uv run --no-project --python 3.13 replay.py bench/random_cases/live/result/anthropic.json bench/random_cases/live/result/openai.json
+
+`recount.py` starts in the same way and counts the marks.
+
 ## The files
 
 - [PLAN.md](PLAN.md) and [design.py](design.py): what we wanted to do, and the list of all jobs
+- [step_0.py](step_0.py) and [made_up.py](made_up.py): the runs before the test, and the tests with made-up answers
 - [result/](result): the record of every pair and every full run, and the log of both runners
 - [record.py](record.py), [report.py](report.py), [curves.py](curves.py), [why_wrong.py](why_wrong.py): from the raw
   files to the record, the report, the lines on the website and the count about the wrong verdict

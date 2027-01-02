@@ -87,6 +87,7 @@ const columns = [
   ["Research", [
     ["/research/", "All research"],
     ["/trust/", "How far can you trust ARCI?"],
+    ["/research/live-test/", "ARCI in a live test"],
     ["/research/random-launch-order/", "When a bad minute hits one version"],
     ["/research/random-case-draw/", "Fewer runs: one task at a time"],
     ["/research/missing-grades/", "When missing grades undo a win"],

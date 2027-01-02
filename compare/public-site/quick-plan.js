@@ -89,7 +89,9 @@ const ArciQuick = (() => {
   for (const id of Object.keys(fields)) get(id).addEventListener("input", () => {
     // Back, Forward and reload bring back what was typed last. It stays in this tab and its history, and is not kept
     // at all while results of the reader's own files are open (the links then open a new tab).
-    if (!get("go").target) history.replaceState({...history.state, quick: Object.keys(fields).map((id) => get(id).value)}, "");
+    try {
+      if (!get("go").target) history.replaceState({...history.state, quick: Object.keys(fields).map((id) => get(id).value)}, "");
+    } catch {} // Safari refuses after 100 changes in half a minute
     clearTimeout(later);
     const {notes, waiting} = check();
     later = setTimeout(show, Object.keys(notes).length || waiting.length ? 700 : 160);

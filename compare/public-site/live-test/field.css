@@ -1,0 +1,76 @@
+/* The tests of the live test as dots (live-test/field.mjs), on the page about the test and on the home page. */
+.lanes, .lane-key { --who: clamp(200px, 21vw, 340px); }
+.lanes { margin-top: clamp(36px, 4vw, 72px); }
+.lanes i, .lane-key i { font-style: normal; }
+.lane, .lane-ends { display: grid; grid-template-columns: var(--who) minmax(0, 1fr); align-items: center; }
+.lane-ends { position: relative; margin-left: var(--who); padding-bottom: 12px; grid-template-columns: var(--at) minmax(0, 1fr); }
+.lane-ends p:last-child { padding-left: 14px; }
+.lane-ends b { font-size: clamp(20px, 1.7vw, 30px); font-weight: 600; letter-spacing: -.025em; }
+.lane-ends .ship { color: var(--ship); }
+.lane-ends .stop { color: var(--stop); }
+.lane { padding-top: 10px; }
+.lane > p { padding-right: 24px; font-size: 16px; line-height: 1.4; }
+.lane > p b { display: block; font-size: clamp(18px, 1.35vw, 24px); font-weight: 650; letter-spacing: -.015em; line-height: 1.25; }
+.lane > p span { color: var(--soft); }
+.lane-field { position: relative; display: grid; align-items: center; min-height: clamp(104px, 8.6vw, 170px); padding-block: 12px; border-radius: 22px;
+  background: linear-gradient(90deg, #c8efe4, #eefaf6 calc(var(--at) - 1px), #fff3f0 var(--at), #ffd3cc); }
+.lane-field::before { content: ""; position: absolute; left: var(--zero); top: 0; bottom: 0; border-left: 1.5px solid #0a223059; }
+.lane-field::after { content: ""; position: absolute; left: var(--at); top: -10px; bottom: 0; border-left: 2.5px dotted var(--ink); translate: -1px; }
+.lane-field svg { align-self: end; position: relative; display: block; width: 100%; overflow: visible; }
+.lane-field .slim { display: none; }
+.lane-field .ship circle { fill: var(--ship); }
+.lane-field .stop circle { fill: var(--red); }
+.lane-field .open circle { fill: #fff; stroke: #4d6270; stroke-width: 2.5; }
+.lane-field .error circle { fill: #748a96; }
+.lane-field .close { opacity: .36; }
+.lane-field .wrong circle { stroke: var(--ink); stroke-width: 3; }
+.lane-field path { fill: none; stroke: #fff; stroke-linecap: round; }
+.lane-field path:not(.all) { stroke-width: 2.6; }
+.lane-field .ship .all { stroke: var(--ship); }
+.lane-field .stop .all { stroke: var(--red); }
+.lane-scale { position: relative; height: 3.4em; margin: 10px 0 0 var(--who); font-size: 16px; line-height: 1.3; color: var(--soft); }
+.lane-scale span { position: absolute; translate: -50%; text-align: center; white-space: nowrap; }
+.lane-scale b { color: var(--ink); font-weight: 650; }
+.lane-scale .lane-near { display: none; left: 0; translate: none; }
+.lane-scale .lane-near:last-child { left: auto; right: 0; }
+.lane-key { display: flex; flex-wrap: wrap; gap: 8px 26px; margin: 18px 0 0 var(--who); font-size: 16px; }
+.lane-key i { display: inline-block; width: 15px; height: 15px; margin-right: 8px; border-radius: 50%; vertical-align: -2px; background: var(--ship); }
+.lane-key .stop { background: var(--red); }
+.lane-key .open { background: #fff; box-shadow: 0 0 0 2.5px #4d6270 inset; }
+.lane-key .pale { background: linear-gradient(90deg, var(--ship) 50%, var(--red) 50%); opacity: .36; }
+.lane-key svg { width: 18px; height: 18px; margin-right: 7px; vertical-align: -3.5px; }
+.lane-key .error { width: 15px; height: 15px; margin-right: 8px; vertical-align: -2px; fill: #748a96; }
+.lane-key path { fill: none; stroke: #fff; stroke-width: 2.6; stroke-linecap: round; }
+.lane-key .lane-note { flex-basis: 100%; color: var(--soft); }
+@media (max-width: 859px) {
+  .lanes, .lane-key { --who: 0px; }
+  .lane { grid-template-columns: minmax(0, 1fr); padding-top: 22px; }
+  .lane > p { padding: 0 0 9px; }
+  .lane-ends { padding-bottom: 0; }
+  .lane-ends p:last-child { padding-left: 8px; }
+  .lane-ends b { font-size: 17px; letter-spacing: -.01em; }
+  .lane-field::after { top: 0; }
+}
+@media (max-width: 359px) { .lane-ends b { font-size: 15px; } }
+@media (max-width: 599px) {
+  .lane-field { border-radius: 16px; min-height: 84px; }
+  .lane-field .wide, .lane-scale .lane-far, .lane-scale br { display: none; }
+  .lane-field .slim, .lane-scale .lane-near { display: block; }
+  .lane-field .open circle { stroke-width: 1.7; }
+  .lane-field .wrong circle { stroke-width: 2; }
+  .lane-field path:not(.all) { stroke-width: 1.6; }
+  .lane-scale { height: 1.3em; font-size: 14px; }
+}
+@media print { .lane-field, .lane-key i, .lane-key svg { print-color-adjust: exact; } .lane { break-inside: avoid; } }
+/* With a forced palette the picture keeps its own colours, and its words take the reader's. */
+@media (forced-colors: active) { .lane-field, .lane-key i, .lane-key svg { forced-color-adjust: none; --ink: #0a2230; --ship: #007a66; --red: #d8323c; } }
+/* With a script, the dots answer. */
+.lane-field g { transition: opacity .2s; }
+.lane-field .off { opacity: .12; }
+.lane-field .ring { fill: none; stroke: var(--ink); stroke-width: 3; pointer-events: none; }
+.lane-field .ring.air { stroke: #fff; stroke-width: 7; }
+.lane-field .slim .ring { stroke-width: 2; }
+.lane-field .slim .ring.air { stroke-width: 4.4; }
+@media (prefers-reduced-motion: reduce) { .lane-field g { transition: none; } }
+.lane-tip { position: absolute; z-index: 2; translate: -50% -100%; width: max-content; max-width: min(23em, 92%); padding: 9px 14px; border-radius: 12px; background: var(--ink); color: #fff; font-size: 15px; font-weight: 600; line-height: 1.35; pointer-events: none; }
+@media print { .lane-tip, .lane-field .ring { display: none; } .lane-field .off { opacity: 1; } .lane-field .off.close { opacity: .36; } }

@@ -184,7 +184,8 @@ def record(raw: Path, half: str) -> dict[str, Any]:
     done, begun = set(campaigns) | set(full), {name for name, _ in started}
     return {
         "half": half,
-        "running": events[-1]["what"] not in ("stopped", "all done"),
+        "running": events[-1]["what"] != "all done"
+        and events[-1].get("why") not in ("money", "STOP file"),
         "models": list(HALVES[half]),
         "missing": sorted(({job.name for job in part_1(half)} | begun) - done),
         "not_started": sorted({job.name for job in [*added(half), *repeats(half)]} - begun),

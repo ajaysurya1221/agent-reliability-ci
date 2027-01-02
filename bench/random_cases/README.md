@@ -209,7 +209,8 @@ How campaigns of the new rule end if a service goes down for good, with one pair
 ## What it does not show
 
 - **It is no live test.** No number here comes from a campaign that was really run with this rule
-  and with fresh answers of a model.
+  and with fresh answers of a model. [One live test](live/README.md) had such campaigns, with fresh
+  answers of four models on three open-source projects.
 - **A case that runs alone may behave differently.** All recorded results come from launches of the
   whole list. This rule runs one case at a time. If your cases need each other or disturb each
   other, these replays say nothing about that.

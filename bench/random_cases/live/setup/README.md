@@ -2,14 +2,16 @@
 
 These are the programs that ran [the live test](../README.md), as we wrote them. [setup.sha256](../setup.sha256)
 went to the public repository before the first campaign of each half, and it has the checksum of every file
-that the runs used. One of them changed later: `drive_openai.py`.
+that the runs used. One of them changed later: `drive_openai.py`. A line that ends with `/` stands for a folder. For
+`deepagents/plugin`, `deepagents/fake` and `mapbox/fake`, take the `.txt` off the names, and
+`sha256sum * | sha256sum` in the folder gives the same checksum.
 
 | Here | What it does |
 |---|---|
 | `drive.py.txt`, `drive_openai.py.txt` | the runners of the two halves: they start the jobs in the fixed order, keep the log and stay below the limit of money |
 | `drive_openai-until-16-37.py.txt` | the second runner as it was until 16:37 UTC on 1 January 2027. [The plan](../PLAN.md#added-later-two-programs-changed) says what changed and why |
 | `keep_openai.py.txt` | starts the second runner again after a stop, if every run that failed since the last start lost the one task that OpenAI often blocks and no other |
-| `snapshot.py.txt` | copies the jobs of a half that have ended. The record of 2 January 2027, 08:15 UTC, comes from this copy, because the repeats of the second half still ran |
+| `snapshot.py.txt` | copies the jobs of a half that have ended. It leaves out the start line of each job that still runs. The record of 2 January 2027, 08:15 UTC, comes from this copy, because the repeats of the second half still ran |
 | `once.sh` | step 0: all tasks of one version, once |
 | `apify/` | Apify MCP server: a small loop that sends the project's first request and uses its grading function |
 | `deepagents/` | Deep Agents: runs the project's own pytest evals, and turns a failed call of the model into an error |
@@ -34,7 +36,12 @@ tried everything before the first real call.
 ## What is missing
 
 - **The code of the three projects**, their tool texts, and what our programs build from them. The plan has
-  [the commits](../PLAN.md#what-is-compared). `setup.sh`, `capture.sh` and `build_lib.sh` build these files again.
+  [the commits](../PLAN.md#what-is-compared). These programs build the files again:
+  `setup.sh` for Deep Agents, `setup.sh` and `tools/make-variants.py` for Mapbox, and `capture.sh`,
+  `record_tools.mjs`, `make_*.mjs` and `build_lib.sh` for Apify.
+- **Two things that they need:** `env-build/locked.txt` for Deep Agents, and its `setup.sh` has the command that
+  writes it. And the public answers of api.apify.com that we had saved. `record_tools.mjs` with `record` asks for
+  them again, but they can be different today.
 - **`paid.py`**, which reads a key from a private file and starts a command with it. It names that private file.
   `env ANTHROPIC_API_KEY=... COMMAND` does the same.
 - **The notes of each setup.** What they say about the tasks and the differences from the projects' own runs is in the

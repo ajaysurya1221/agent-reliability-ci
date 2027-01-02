@@ -5,7 +5,11 @@ const kept = history.state?.arci,
   SIZE = ["tasks", "rate", "drop", "rounds"],
   PICK = ["tool", "what"],
   values = (ids) => ids.map((id) => $(id).value),
-  keep = () => history.replaceState({arci: {mine: MINE, size: values(SIZE), pick: values(PICK)}}, "");
+  keep = () => {
+    try {
+      history.replaceState({arci: {mine: MINE, size: values(SIZE), pick: values(PICK)}}, "");
+    } catch {} // Safari refuses after 100 changes in half a minute
+  };
 // A link inside the page makes a new entry in the history. It takes the choices along.
 addEventListener("hashchange", keep);
 

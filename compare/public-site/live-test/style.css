@@ -1,0 +1,163 @@
+/* The page about the live test. Shared parts are in ../theme.css. */
+i { font-style: normal; }
+main section { padding-top: clamp(76px, 8.4vw, 148px); }
+main #answers { padding-top: clamp(8px, 1.4vw, 28px); }
+.kind { margin-bottom: 14px; font-size: 16px; font-weight: 600; color: var(--soft); }
+.about { margin-top: 20px; max-width: 32em; font-size: var(--lead); line-height: 1.45; }
+.verdict { margin-top: .36em; font-size: var(--h1); font-weight: 600; letter-spacing: -.045em; line-height: 1.02; text-wrap: balance; }
+.verdict.ship { color: var(--ship); }
+.verdict.stop { color: var(--stop); }
+.band .deck p + p { margin-top: 16px; }
+.band b { font-weight: 650; }
+.mistakes p + p { margin-top: 12px; }
+.mistakes { margin-top: 20px; max-width: 32em; font-size: var(--lead); line-height: 1.45; }
+.hd { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); gap: 22px clamp(32px, 6vw, 110px); align-items: start; }
+.hd h2 { max-width: 15em; }
+.hd h2 span { color: var(--soft); white-space: nowrap; }
+.hd > .lead, .hd > div + div, .hd > h2 + div { padding-top: .35em; }
+.hd h2 + .lead { margin-top: 20px; }
+.lead { font-size: var(--lead); line-height: 1.46; max-width: 30em; }
+.hd div p + p { margin-top: 16px; }
+.hd div p { max-width: 36em; }
+#next .lead { margin-top: 18px; }
+.nb { white-space: nowrap; }
+.fine { margin-top: 26px; max-width: 46em; font-size: 16px; color: var(--soft); }
+.fine b { font-weight: 650; color: var(--ink); }
+/* A name or a number is small for a finger, so its link is larger than it looks. */
+.named a { padding-block: 4px; }
+.named .nb > a { display: inline-block; margin-inline: -10px; padding-inline: 10px; }
+.named { margin-block: 10px 16px; padding-left: 1.1em; font-size: 18px; }
+.named li > span:not(.nb) { display: block; margin-top: 8px; color: var(--soft); }
+/* The filter above the dots, and one test to watch below them. */
+html:not(.js) .js { display: none; }
+.pick { display: flex; flex-wrap: wrap; gap: 8px; }
+.pick button, .w-pill { padding: 8px 17px; border: 1.5px solid var(--rim); border-radius: 99px; background: none; font-size: 16px; font-weight: 600; line-height: 1.35; }
+.pick button { white-space: nowrap; }
+.pick button:hover:not(:disabled) { border-color: var(--ink); }
+.pick button:disabled { color: #748a96; border-style: dashed; cursor: default; }
+.pick [aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: #fff; }
+.w-by { display: flex; flex-wrap: wrap; align-items: center; gap: 12px clamp(28px, 3vw, 56px); margin-top: clamp(32px, 3vw, 52px); }
+.w-by p { font-weight: 650; }
+.pick { align-items: center; }
+.pick span { margin-right: 6px; font-size: 16px; font-weight: 650; }
+.w-by + .lanes { margin-top: clamp(26px, 2.4vw, 40px); }
+.lanes:has(+ #w-slide:focus-visible), .lanes:has(+ .lane-key + #w-slide:focus-visible), .w-see:has(+ #w-draw:focus-visible) { outline: 2.5px solid var(--ink); outline-offset: 10px; border-radius: 14px; }
+.watch { display: grid; grid-template-columns: clamp(200px, 21vw, 340px) minmax(0, 1fr); margin-top: clamp(44px, 4.4vw, 76px); }
+.w-text { padding-right: 28px; }
+.w-by .w-line { flex-basis: 100%; }
+.w-line .w-ask { font-weight: 500; color: var(--soft); }
+#w-words h3 { outline: none; font-weight: 600; letter-spacing: -.028em; text-wrap: balance; }
+#w-words p { margin-top: 8px; }
+#w-words .w-said { margin-top: 16px; font-size: var(--lead); font-weight: 650; line-height: 1.3; }
+.w-act { display: grid; grid-template-columns: auto auto; justify-content: start; align-items: center; gap: 8px 16px; margin: 20px -28px 0 0; }
+.w-pill { grid-column: 1 / -1; justify-self: start; padding: 12px 24px; border-color: var(--ink); font-size: inherit; font-weight: 650; }
+.w-pill[hidden] { display: none; }
+.w-pill:hover { background: var(--ink); color: #fff; }
+.w-see { position: relative; overflow: hidden; border-radius: 22px; touch-action: pan-y;
+  background: linear-gradient(#d9f4ec, #e6f7f1 14%, #fbfdfd 14%, #fbfdfd 86%, #fff0ed 86%, #ffe3de); box-shadow: 0 0 0 1.5px var(--line) inset; }
+.js .w-see { cursor: ew-resize; }
+.w-see::before { content: ""; position: absolute; inset: 14% 0; border-block: 2.5px dotted #0a2230a0; }
+.w-see svg { position: relative; display: block; width: 100%; }
+.w-see .slim { display: none; }
+.w-see b { position: absolute; left: 18px; z-index: 1; font-size: clamp(17px, 1.5vw, 26px); font-weight: 650; line-height: 1.1; letter-spacing: -.02em; }
+.w-see b.ship { top: 7%; translate: 0 -50%; color: var(--ship); }
+.w-see b.stop { bottom: 7%; translate: 0 50%; color: var(--stop); }
+.w-see path { fill: none; stroke: var(--ink); stroke-width: 3.4; stroke-linejoin: round; stroke-linecap: round; }
+.w-see .from { fill: var(--ink); }
+.w-see path:is(.new, .old) { stroke-width: 2.4; }
+.w-see .end circle:first-child { fill: #4d627030; }
+.w-see .end circle:last-child { fill: #4d6270; stroke: #fff; stroke-width: 3; }
+.w-see .end.ship circle:first-child { fill: #007a6638; }
+.w-see .end.ship circle:last-child { fill: var(--ship); }
+.w-see .end.stop circle:first-child { fill: #d8323c38; }
+.w-see .end.stop circle:last-child { fill: var(--red); }
+.w-now { margin-top: 12px; font-weight: 650; text-align: right; font-variant-numeric: tabular-nums; }
+.watch .fine { margin-top: 10px; }
+.watch .fine span { white-space: nowrap; }
+.watch .fine b { font-weight: 650; color: var(--ink); }
+/* The two ticks of the picture: a piece of the line with a tick down or up. */
+.watch .fine i { --tick: linear-gradient(var(--ink), var(--ink)); display: inline-block; width: 17px; height: 17px; margin: 0 7px 0 2px; vertical-align: -3px;
+  background: var(--tick) 50% 50% / 100% 3px no-repeat, var(--tick) 50% 100% / 2.4px 50% no-repeat; }
+.watch .fine .old { background-position: 50% 50%, 50% 0; }
+.notes { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); gap: 24px clamp(32px, 6vw, 110px); margin-top: clamp(40px, 4vw, 64px); }
+.notes p { max-width: 36em; }
+code { font: 600 .88em var(--mono); white-space: nowrap; }
+.go { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 30px; margin-top: 30px; }
+/* Both tables. */
+table { width: 100%; margin-top: clamp(32px, 3.6vw, 60px); border-collapse: collapse; text-align: left; }
+thead th { padding: 0 28px 12px 0; font-size: 16px; font-weight: 600; color: var(--soft); }
+tbody tr { border-top: 1.5px solid var(--line); }
+tbody th, td { padding: 24px clamp(20px, 2.6vw, 44px) 26px 0; font-weight: 500; vertical-align: top; }
+.marks tbody th { width: 52%; }
+.marks tbody th b { display: block; font-size: var(--h3); font-weight: 600; letter-spacing: -.025em; line-height: 1.25; }
+.marks tbody th span { display: block; margin-top: 6px; max-width: 36em; color: var(--soft); }
+.marks td b { font-size: var(--h3); font-weight: 600; letter-spacing: -.025em; line-height: 1.25; }
+.marks td span { display: block; margin-top: 6px; }
+.marks td:not(.all) :is(b, span) { display: block; margin-left: 42px; }
+.marks td svg { float: left; width: 30px; height: 30px; margin: -1px 0 0; padding: 4px; border-radius: 50%; fill: none; stroke: #fff; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; background: var(--ship); }
+.marks .broken svg { background: var(--red); }
+.marks .kept b { color: var(--ship); }
+.marks .broken b { color: var(--stop); }
+.marks .all, .marks .all b { color: var(--soft); }
+.marks .all.broken b { color: var(--stop); }
+.who th a { font-size: var(--h3); font-weight: 600; letter-spacing: -.025em; }
+.who td { width: 22%; }
+.who td:last-child { width: 17%; padding-right: 0; }
+/* Runs per test: one pair of bars for each project. */
+.over { margin-top: clamp(36px, 4vw, 64px); }
+.work { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px clamp(32px, 4.4vw, 80px); margin-top: 22px; }
+.work h3 { padding-bottom: 12px; font-size: 18px; }
+.work p { display: grid; grid-template-columns: 1fr auto; align-items: end; gap: 5px 12px; padding-bottom: 14px; }
+.work i { grid-column: 1 / -1; grid-row: 2; height: 16px; border-radius: 0 8px 8px 0; background: #b9c8cf; }
+.work .new i { background: var(--ink); }
+.work small { display: block; font-size: 16px; line-height: 1.4; color: var(--soft); }
+.work b { font-size: 22px; font-weight: 650; letter-spacing: -.02em; line-height: 1.2; }
+.three { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px clamp(32px, 4.4vw, 80px); margin-top: clamp(32px, 3.6vw, 60px); }
+.three h3 { font-weight: 600; letter-spacing: -.028em; margin-bottom: 8px; }
+.three p { color: var(--soft); }
+@media (max-width: 1023px) { .hd { grid-template-columns: minmax(0, 1fr); } .hd > * { max-width: 40em; } }
+@media (max-width: 859px) {
+  /* The name, the answer and the picture first, so that they fit on a phone. Then the buttons, and the note. */
+  .watch { display: flex; flex-direction: column; }
+  .watch > div:not(.sr) { display: contents; }
+  .w-see { margin-top: 24px; }
+  .w-act { order: 1; margin-right: 0; }
+  .watch .fine { order: 2; margin-top: 20px; }
+  .pick button { min-height: 44px; }
+  .pick span { flex-basis: 100%; margin: 0; }
+  .w-see b { left: 12px; }
+  .three, .work, .notes { grid-template-columns: minmax(0, 1fr); }
+  thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  table, tbody, tr, tbody th, td { display: block; width: auto !important; }
+  tbody tr { padding: 24px 0 26px; }
+  tbody th, td { padding: 0 !important; }
+  td { margin-top: 14px; }
+  .who td::before, .marks .all::before { content: attr(data-name); font-weight: 650; }
+  .who td::before { display: block; }
+  .marks .all, .marks .all b, .marks .all span { display: inline; font-size: 16px; letter-spacing: 0; font-weight: 500; }
+  .marks .all { display: block; }
+  .marks .all b::after { content: ". "; }
+}
+@media (max-width: 699px) { body { font-size: 17px; } }
+@media (max-width: 599px) {
+  .w-see .wide { display: none; }
+  .w-see .slim { display: block; }
+  .w-see path { stroke-width: 2.4; }
+  .w-see path:is(.new, .old) { stroke-width: 1.4; }
+}
+@media (max-width: 599px) {
+  .w-now { text-align: left; }
+}
+@media print {
+  main .js { display: none !important; }
+  .watch { break-inside: avoid; }
+  .w-see, .watch .fine i { print-color-adjust: exact; }
+  .btn { display: none !important; }
+  section { padding: 22pt 0 0; }
+  h2 { font-size: 19pt; }
+  .hd, .three, .notes, .work { display: block; }
+  tr, .three > div { break-inside: avoid; }
+  .marks td svg, .work i { print-color-adjust: exact; }
+}
+@media (forced-colors: active) { .marks td svg, .work i, .w-see, .watch .fine i { forced-color-adjust: none; } .watch .fine i { --ink: CanvasText; } .w-see:has(+ #w-draw:focus-visible) { outline-color: CanvasText; } .w-see { --ink: #0a2230; --ship: #007a66; --red: #d8323c; --stop: #c62a3c; } .marks td svg { --ship: #007a66; --red: #d8323c; }
+  .pick [aria-pressed="true"], .btn.btn { forced-color-adjust: none; background: ButtonText; border-color: ButtonText; color: ButtonFace; } .pick button:disabled { color: GrayText; } }

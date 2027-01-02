@@ -15,6 +15,8 @@ import {csv, researchPage} from "./research.mjs";
 import * as missing from "./missing.mjs";
 import * as launchOrder from "./launch-order/page.mjs";
 import * as caseDraw from "./case-draw/page.mjs";
+import * as liveTest from "./live-test/page.mjs";
+import {record as liveResult} from "./live-test/record.mjs";
 import {calculatorPage, route as calculator} from "./calculator-page.mjs";
 import * as security from "./security.mjs";
 import {code, withCopy, wrapped} from "./copy.mjs";
@@ -298,6 +300,11 @@ pages.set(caseDraw.route, caseDraw.caseDrawPage(day(caseDraw.route, "first")));
 files.set(caseDraw.route + "draws.json", caseDraw.json);
 picture(caseDraw.route + "random-case-draw.png", "random-case-draw.png");
 
+// Only when the live test of this rule has a result.
+if (liveResult) {
+  pages.set(liveTest.route, liveTest.liveTestPage(liveResult, day(liveTest.route, "first")));
+  picture(liveTest.route + "live-test.png", "live-test.png");
+}
 
 pages.set(audit, auditPage(publication.data, day(audit, "first")));
 files.set(audit + "paper.pdf", publication.paper);
@@ -390,7 +397,8 @@ const stale = [...pages].flatMap(([path, html]) => {
   return [];
 });
 assert(bare || !stale.length, "The words of these pages changed. Replace their lines in dates.json:\n" + stale.join("\n"));
-assert.equal(Object.keys(dates).length, pages.size);
+// The page about the live test has its line before it has a result.
+assert.deepEqual(Object.keys(dates).filter(path => !pages.has(path)), liveResult ? [] : [liveTest.route]);
 
 // Pages that are no article: for these, search engines get the type WebPage.
 const plain = [calculator, security.route, setup.route, trust.route];
@@ -437,10 +445,11 @@ for (const [path, source] of pages) {
     page.dateModified = changed;
     if (first) page.datePublished = first;
     if (path === study) page.author = maintainer;
-    if ([missing.route, launchOrder.route, caseDraw.route].includes(path) || path.startsWith("/guides/")) page.author = project;
+    if ([missing.route, launchOrder.route, caseDraw.route, liveTest.route].includes(path) || path.startsWith("/guides/")) page.author = project;
     if (path === study) page.isBasedOn = studyPage.basedOn;
     if (path === launchOrder.route) page.isBasedOn = launchOrder.result;
     if (path === caseDraw.route) page.isBasedOn = caseDraw.result;
+    if (path === liveTest.route) page.isBasedOn = liveTest.links.report;
     if (path === missing.route) page.mainEntity = {"@type":"Dataset", name:"Pairs of Terminal-Bench 2.0 submissions with and without their missing grades",
       description:"For each of 2,016 pairs of public Terminal-Bench 2.0 submissions: passed, failed and missing runs, and the clear winner when missing grades are left out, counted both ways or counted as fails.",
       url, creator:project, license:"https://www.apache.org/licenses/LICENSE-2.0", isBasedOn:missing.dataset,
@@ -459,6 +468,7 @@ for (const [path, source] of pages) {
   }
   const html = change(source, "</head>", meta + "</head>");
   checkPage(html);
+  if (liveResult) assert(!/no live test/i.test(html), path + " says that there was no live test");
   assert(!/noindex|nofollow|Private research preview|CLAIMS-REVIEW/i.test(html.split("</head>")[0]));
   assert(html.includes('property="og:url" content="' + url + '"'));
   assert(html.includes('name="twitter:card" content="summary_large_image"'));
@@ -469,7 +479,7 @@ for (const [path, source] of pages) {
   for (const tag of ["google-site-verification", "msvalidate.01"]) assert.equal(html.includes(`name="${tag}"`), path === "/", tag);
   files.set(path + "index.html", html);
 }
-assert.equal(pages.size, 20);
+assert.equal(pages.size, 21);
 const icon = '<link rel="icon" href="/favicon.png', touch = '<link rel="apple-touch-icon" href="/apple-touch-icon.png">';
 for (const [file, contents] of files) {
   if (!file.endsWith(".html")) continue;
