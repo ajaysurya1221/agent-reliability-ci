@@ -406,7 +406,7 @@ column "No verdict" in the table of losses also counts the campaigns that ended 
 
 ## Added later: two programs changed
 
-Added on 2 January 2027 at 02:45 (UTC). The `anthropic` half was done by then. In the `openai` half, the repeats of
+Added on 2 January 2027 at 02:27 (UTC). The `anthropic` half was done by then. In the `openai` half, the repeats of
 part 2 were still running, and nobody had opened a result. Two programs changed while that half ran. Nothing
 changed in the jobs, their order, the tasks, the versions, the rule or the limits of money. [setup.sha256](setup.sha256)
 stays as it was before the first campaign.
