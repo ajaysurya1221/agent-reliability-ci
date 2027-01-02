@@ -8,7 +8,7 @@ The tiny plugin [yes-or-no](yes-or-no/) has three cases:
 | --- | --- |
 | `prime-number` | `says-yes` and `judged` are ordinary checks. `skill-fired` wants Claude to use the skill, and `marked-with-only` has `arm: with-only`. |
 | `skill-alone` | `skill-fired` and nothing else. |
-| `small-talk` | `skill-not-used` wants Claude to leave the skill alone. It has `arm: both`. |
+| `small-talk` | `greets-back` is an ordinary check. `skill-not-used` wants Claude to leave the skill alone. It has `arm: both`. |
 
 What Claude Code does with `skill-fired` and `marked-with-only`, the same in both versions:
 

@@ -218,7 +218,8 @@ def _plugin(raw: bytes, name: str, grade: Grade | None) -> Side:
     for row, run in zip(result.rows, stored, strict=True):
         # The digest of the case (its prompt, its limits and its graders), and the graders that
         # Claude Code left out of the score. Another choice of arms can change these (record 0056).
-        # If no run of the case finished, only the case itself is known, so it has its own field.
+        # Only a finished run says if a check of mocked calls counted. Without one, only the case
+        # itself is known, so it has its own field.
         task, left_out = result.case_digests[row.task_id], result.left_out[row.task_id]
         check = None if left_out is None else json.dumps([task, *left_out])
         if row.outcome == "error":

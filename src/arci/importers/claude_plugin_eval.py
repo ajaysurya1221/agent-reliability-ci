@@ -118,7 +118,7 @@ def _definitions(case: dict[str, Any]) -> dict[str, dict[str, Any]]:
 def _set_apart(definition: dict[str, Any]) -> bool | None:
     """Whether Claude Code leaves this check out of the score when it also runs without the plugin.
 
-    Such a check can never pass there. ``None`` means that the export does not say.
+    Without the plugin it says nothing about the answer. ``None``: the definition does not say.
     """
     config = definition["config"]
     arm = definition.get("arm", config.get("arm"))

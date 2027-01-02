@@ -8,7 +8,7 @@ authorizes no release.
 
 Claude Code has a check for "Claude used this skill": a grader of the type `tool_used` with
 `tool: Skill`. The normal suite in its own guide has one. ARCI refused each file with such a check,
-unless every run had crashed:
+unless every run of the cases with the check had crashed:
 
 - `arci check-change` ended in ERROR at the first run, with `withOnly contradicts grader
   eligibility`. It asks for `--ablation none`.
@@ -23,7 +23,8 @@ for the model, and all three agree. Four of the files are in
 
 ## The decision
 
-These points replace what 0022 says about with-only graders in "Grader inventory".
+These points replace what 0022 says about with-only graders in "Grader inventory". Point 5 also adds
+an exception to rule 3 in "Outcome of one run".
 
 1. A check can be left out if its `arm` is `with-only`, or if it is a `tool_used` check of the tool
    `Skill` whose `arm` is not `both`. ARCI reads `arm` at the top of the definition and, if it is not
@@ -34,8 +35,10 @@ These points replace what 0022 says about with-only graders in "Grader inventory
 4. **Two arms, and every check of the case can be left out:** they all count, in both arms.
 5. Claude Code leaves out a `regex` check with `target: mock_calls` and an `llm` check with
    `focus: mock_calls` if the plugin itself brings every mocked server, and never with `--mocks off`.
-   The export does not say that, so for these checks ARCI relies on what the file says. It must say
-   the same in all finished runs of the case, in both arms. If no mocked server was active in a run,
+   The definition of the check does not say that, so for these checks ARCI relies on the field `scored`
+   of the results. It must be the same in all finished runs of the case, in both arms. (A run with
+   active mocks also lists its mocked servers under `mocks`, with the kind `shadow` for a server that
+   the plugin brings. ARCI does not read that.) If no mocked server was active in a run,
    Claude Code asks no judge for the `llm` check. It writes a fail without votes, with an explanation
    that starts `no mock stand-ins were active`. ARCI counts it as a fail. Record 0022 wanted three votes
    there, too, so one such case made the whole file unreadable.
@@ -54,9 +57,10 @@ a winner where nothing changed. The same can happen if one version of a plugin b
 server and the other does not.
 
 So the reader also says which checks of each case were left out, and `arci compare` takes that as part
-of "the same check". Runs with another choice are not compared. If a case has no finished run in a file,
-nobody knows which checks would have counted. Then only the case itself (its prompt, its limits and the
-definitions of its checks) must be the same in both files. `check-change` is not touched: it takes files
+of "the same check". Runs with another choice are not compared. For a check of mocked calls in a file
+with two arms, only a finished run shows if it counted (point 5). If no run of such a case finished
+there, only the case itself (its prompt, its limits and the definitions of its checks) must be the same
+in both files. `check-change` is not touched: it takes files
 with one arm, and there every check counts.
 
 The page that compares two files in the browser follows the same rules.
@@ -65,8 +69,14 @@ The page that compares two files in the browser follows the same rules.
 
 ## What changes for users
 
-- Files that ARCI refused are read now. No file that it read before gives another outcome, unless
-  someone edited it by hand.
+- Files that ARCI refused are read now. No run that it read before gets another outcome, unless someone
+  edited the file by hand.
+- One kind of comparison can change. If one file has one arm and the other has two, and in the file with
+  two arms all compared runs of a case with an `arm: with-only` check crashed, `arci compare` no longer
+  compares that case. It can then say `cannot tell` where 3.17.0 named a winner.
+- The option `--mocks` of Claude Code can leave a check of mocked calls nothing to look at. Such a check
+  fails, so a file made with `--mocks off` can look worse than one with mocks. The recipe says to use the
+  same option for both files.
 - In `check-change` a check that Claude used the skill counts like any other check. A change that
   makes Claude skip the skill can now lead to BLOCK.
 
@@ -81,6 +91,7 @@ The page that compares two files in the browser follows the same rules.
   judge that is down. Within a case a check had the same state in every finished run. They are not
   kept here.
 - The command and the page in the browser gave the same answers on these files, on pairs of them and
-  on copies with edits.
+  on copies with edits. The one exception is an edited file with a repeated trace path: the command
+  refuses it, and the page does not look for that, as before.
 - In copies with changed prompts and crashed runs, `arci compare` left out every case whose prompt had
   changed, and no other.

@@ -20,7 +20,8 @@ must be unique there.
 What still catches reuse:
 
 - Each run has a folder of its own, so a run that stands in an export twice still has a repeated
-  `tracePath`, and ARCI still refuses the file.
+  `tracePath`, and ARCI still refuses the file. The page that compares two files in the browser never
+  looked at start times or trace paths, and it still does not.
 - In `check-change`, no start time and no trace path may appear in two launches. Launches run one
   after the other, so this costs nobody anything.
 

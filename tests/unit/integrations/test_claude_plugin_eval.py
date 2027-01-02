@@ -818,7 +818,7 @@ def mocked(*, left_out: bool) -> dict[str, Any]:
 
 @pytest.mark.parametrize("left_out", [False, True])
 def test_checks_of_mocked_calls_are_read_either_way(left_out: bool) -> None:
-    """Whether they count depends on who brings the mocked server, which the export does not say."""
+    """They count or not by who brings the mocked server. The definition does not say that."""
     both = [reader.read(json.dumps(mocked(left_out=left_out)), arm=arm) for arm in ARMS]
     assert [found.rows[0].outcome for found in both] == ["pass", "pass" if left_out else "fail"]
     names = ("marked-with-only", "says-yes", "skill-fired")

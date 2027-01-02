@@ -1004,7 +1004,8 @@ const ArciCompare = (() => {
       apart.set(name, left);
       // The case, and the checks that Claude Code left out of the score. Another choice of arms can
       // change these, and then two grades say nothing about each other.
-      // If no run of the case finished, only the case itself is known.
+      // Only a finished run says if a check of mocked calls counted. Without one, only the case
+      // itself is known.
       checks.set(name, [[...left.values()].includes(null) ? null :
         canonical([definition, [...left.keys()].filter(key => left.get(key)).sort(byCodePoint)]),
         canonical(definition)]);
@@ -1045,8 +1046,8 @@ const ArciCompare = (() => {
       const results = get(one, "graders");
       if (!Array.isArray(results)) refuse("run.graders must be a list");
       for (const name of unsure) {
-        const left = !results.some(result => isObject(result) && get(result, "name") === name &&
-          get(result, "scored") === true);
+        const last = results.filter(result => isObject(result) && get(result, "name") === name).pop();
+        const left = !last || get(last, "scored") !== true;
         if (found.has(name) && found.get(name) !== left) {
           refuse("a check counts in one run of a case and not in another");
         }

@@ -309,6 +309,22 @@ def cases() -> Iterator[Case]:
         for marks, names in (("FFFFFFFF", ()), ("PPPPPPPP", ("t000",)))
     ]
     yield case("plugin eval, a changed case", _json(*changed_case))
+    # 1/3 and 2/3 as files write them: their average is not exactly 1/2, and nothing moved.
+    thirds = [
+        {
+            "name": name,
+            "text": "".join(
+                json.dumps({"task_id": test, "score": score, "round": number}) + "\n"
+                for test in names
+                for number, score in enumerate(scores, 1)
+            ),
+        }
+        for name, scores in (
+            ("old.jsonl", (0.3333333333333333, 0.6666666666666666)),
+            ("new.jsonl", (0.5, 0.5)),
+        )
+    ]
+    yield case("scores with rounded thirds", thirds)
     for version in ("2.1.322", "2.1.358"):
         both = CHECKS + f"{version}-with-without.json"
         yield case(f"plugin eval, a check of the skill, {version}", _real(both))
