@@ -8,15 +8,14 @@ Halves in this report: anthropic and openai.
 
 Part 1 decides. The last two columns count both parts together.
 
-Repeats of part 2 with a result: 102 of 190 (anthropic), 132 of 190 (openai).
-Still running when this page was made: openai.
+Repeats of part 2 with a result: 102 of 190 (anthropic), 190 of 190 (openai).
 
 | Mark | Part 1 | Reached | Both parts | Reached |
 |---|---|---|---|---|
-| Wrong verdicts | 0 of 84 clear campaigns | yes | 1 of 355 clear campaigns | yes |
-| Right verdicts | 84 of 84 clear campaigns | yes | 354 of 355 clear campaigns | yes |
+| Wrong verdicts | 0 of 84 clear campaigns | yes | 1 of 409 clear campaigns | yes |
+| Right verdicts | 84 of 84 clear campaigns | yes | 408 of 409 clear campaigns | yes |
 | Fewer runs | in apify, deepagents, mapbox | yes | in apify, deepagents, mapbox | yes |
-| Clean records | 84 of 84 campaigns | yes | 378 of 378 campaigns | yes |
+| Clean records | 84 of 84 campaigns | yes | 436 of 436 campaigns | yes |
 | One task alone | apart in no project | yes | apart in no project | yes |
 
 ## Wrong verdicts
@@ -50,23 +49,23 @@ The verdicts of both parts, with the repeats.
 | mapbox | claude-haiku-5-5 | tools (part 2) | 88.4% | 89.2% | -0.9 | 1.2 | PASS | 9 | 0 | 0 |
 | apify | claude-sonnet-5-6 | later (part 2) | 97.0% | 97.3% | -0.3 | 0.6 | PASS | 5 | 0 | 0 |
 | apify | claude-sonnet-5-6 | same (part 2) | 97.0% | 97.0% | 0.0 | exact | PASS | 5 | 0 | 0 |
-| apify | gpt-6-luna | change | 90.2% | 89.0% | +1.2 | 0.9 | PASS | 10 | 0 | 0 |
-| apify | gpt-6-luna | worse | 91.7% | 67.3% | +24.4 | 1.1 | BLOCK | 0 | 10 | 0 |
-| apify | gpt-6-luna | same | 89.0% | 89.0% | 0.0 | exact | PASS | 10 | 0 | 0 |
-| deepagents | gpt-6-luna | change | 88.5% | 88.4% | +0.1 | 1.1 | PASS | 11 | 0 | 0 |
-| deepagents | gpt-6-luna | worse | 90.9% | 17.0% | +74.0 | 1.1 | BLOCK | 0 | 11 | 0 |
-| deepagents | gpt-6-luna | same | 90.9% | 90.9% | 0.0 | exact | PASS | 11 | 0 | 0 |
-| mapbox | gpt-6-luna | change | 84.6% | 91.2% | -6.6 | 1.9 | PASS | 10 | 0 | 0 |
-| mapbox | gpt-6-luna | worse | 94.8% | 81.0% | +13.8 | 1.5 | BLOCK | 1 | 7 | 0 |
-| mapbox | gpt-6-luna | same | 94.8% | 94.8% | 0.0 | exact | PASS | 9 | 0 | 0 |
+| apify | gpt-6-luna | change | 90.2% | 89.0% | +1.2 | 0.9 | PASS | 14 | 0 | 0 |
+| apify | gpt-6-luna | worse | 91.7% | 67.3% | +24.4 | 1.1 | BLOCK | 0 | 14 | 0 |
+| apify | gpt-6-luna | same | 89.0% | 89.0% | 0.0 | exact | PASS | 14 | 0 | 0 |
+| deepagents | gpt-6-luna | change | 88.5% | 88.4% | +0.1 | 1.1 | PASS | 14 | 0 | 0 |
+| deepagents | gpt-6-luna | worse | 90.9% | 17.0% | +74.0 | 1.1 | BLOCK | 0 | 14 | 0 |
+| deepagents | gpt-6-luna | same | 90.9% | 90.9% | 0.0 | exact | PASS | 14 | 0 | 0 |
+| mapbox | gpt-6-luna | change | 84.6% | 91.2% | -6.6 | 1.9 | PASS | 14 | 0 | 0 |
+| mapbox | gpt-6-luna | worse | 94.8% | 81.0% | +13.8 | 1.5 | BLOCK | 1 | 13 | 0 |
+| mapbox | gpt-6-luna | same | 94.8% | 94.8% | 0.0 | exact | PASS | 14 | 0 | 0 |
 | apify | gpt-6.1-terra | change | 94.6% | 95.5% | -0.9 | 0.7 | PASS | 13 | 0 | 0 |
 | apify | gpt-6.1-terra | worse | 96.4% | 72.9% | +23.5 | 1.0 | BLOCK | 0 | 13 | 0 |
-| apify | gpt-6-luna | later (part 2) | 89.0% | 91.7% | -2.7 | 0.8 | PASS | 11 | 0 | 0 |
-| apify | gpt-6-luna | close (part 2) | 91.7% | 83.0% | +8.6 | 0.9 | not clear | 0 | 0 | 10 |
-| deepagents | gpt-6-luna | later (part 2) | 88.4% | 90.9% | -2.5 | 0.8 | PASS | 10 | 0 | 0 |
-| deepagents | gpt-6-luna | commit (part 2) | 89.8% | 89.8% | 0.0 | 0.7 | PASS | 11 | 0 | 0 |
-| mapbox | gpt-6-luna | wording (part 2) | 75.4% | 94.8% | -19.4 | 1.8 | PASS | 10 | 0 | 0 |
-| mapbox | gpt-6-luna | tools (part 2) | 95.7% | 94.8% | +0.9 | 1.5 | PASS | 10 | 0 | 0 |
+| apify | gpt-6-luna | later (part 2) | 89.0% | 91.7% | -2.7 | 0.8 | PASS | 14 | 0 | 0 |
+| apify | gpt-6-luna | close (part 2) | 91.7% | 83.0% | +8.6 | 0.9 | not clear | 0 | 0 | 14 |
+| deepagents | gpt-6-luna | later (part 2) | 88.4% | 90.9% | -2.5 | 0.8 | PASS | 14 | 0 | 0 |
+| deepagents | gpt-6-luna | commit (part 2) | 89.8% | 89.8% | 0.0 | 0.7 | PASS | 14 | 0 | 0 |
+| mapbox | gpt-6-luna | wording (part 2) | 75.4% | 94.8% | -19.4 | 1.8 | PASS | 14 | 0 | 0 |
+| mapbox | gpt-6-luna | tools (part 2) | 95.7% | 94.8% | +0.9 | 1.5 | PASS | 14 | 0 | 0 |
 | apify | gpt-6.1-terra | later (part 2) | 95.5% | 96.4% | -0.9 | 0.7 | PASS | 13 | 0 | 0 |
 | apify | gpt-6.1-terra | same (part 2) | 95.5% | 95.5% | 0.0 | exact | PASS | 13 | 0 | 0 |
 
@@ -258,6 +257,10 @@ The verdicts of both parts, with the repeats.
 | 2 | apify | gpt-6-luna | change | 8 | PASS | 110 | 0 | 304 | $0.05 | 4 | yes |
 | 2 | apify | gpt-6-luna | change | 9 | PASS | 118 | 0 | 320 | $0.04 | 4 | yes |
 | 2 | apify | gpt-6-luna | change | 10 | PASS | 125 | 0 | 334 | $0.05 | 5 | yes |
+| 2 | apify | gpt-6-luna | change | 11 | PASS | 48 | 0 | 180 | $0.02 | 2 | yes |
+| 2 | apify | gpt-6-luna | change | 12 | PASS | 27 | 0 | 138 | $0.02 | 2 | yes |
+| 2 | apify | gpt-6-luna | change | 13 | PASS | 47 | 0 | 178 | $0.04 | 2 | yes |
+| 2 | apify | gpt-6-luna | change | 14 | PASS | 95 | 0 | 274 | $0.04 | 4 | yes |
 | 1 | apify | gpt-6-luna | worse | 1 | BLOCK | 67 | 0 | 218 | $0.03 | 4 | yes |
 | 1 | apify | gpt-6-luna | worse | 2 | BLOCK | 252 | 0 | 588 | $0.07 | 13 | yes |
 | 1 | apify | gpt-6-luna | worse | 3 | BLOCK | 69 | 0 | 222 | $0.04 | 5 | yes |
@@ -268,6 +271,10 @@ The verdicts of both parts, with the repeats.
 | 2 | apify | gpt-6-luna | worse | 8 | BLOCK | 34 | 0 | 152 | $0.03 | 2 | yes |
 | 2 | apify | gpt-6-luna | worse | 9 | BLOCK | 52 | 0 | 188 | $0.03 | 2 | yes |
 | 2 | apify | gpt-6-luna | worse | 10 | BLOCK | 75 | 0 | 234 | $0.04 | 3 | yes |
+| 2 | apify | gpt-6-luna | worse | 11 | BLOCK | 38 | 0 | 160 | $0.02 | 2 | yes |
+| 2 | apify | gpt-6-luna | worse | 12 | BLOCK | 146 | 0 | 376 | $0.05 | 7 | yes |
+| 2 | apify | gpt-6-luna | worse | 13 | BLOCK | 87 | 0 | 258 | $0.04 | 4 | yes |
+| 2 | apify | gpt-6-luna | worse | 14 | BLOCK | 73 | 0 | 230 | $0.03 | 4 | yes |
 | 1 | apify | gpt-6-luna | same | 1 | PASS | 34 | 0 | 152 | $0.02 | 2 | yes |
 | 1 | apify | gpt-6-luna | same | 2 | PASS | 52 | 0 | 188 | $0.02 | 3 | yes |
 | 1 | apify | gpt-6-luna | same | 3 | PASS | 77 | 0 | 238 | $0.03 | 3 | yes |
@@ -278,6 +285,10 @@ The verdicts of both parts, with the repeats.
 | 2 | apify | gpt-6-luna | same | 8 | PASS | 60 | 0 | 204 | $0.03 | 2 | yes |
 | 2 | apify | gpt-6-luna | same | 9 | PASS | 70 | 0 | 224 | $0.03 | 3 | yes |
 | 2 | apify | gpt-6-luna | same | 10 | PASS | 51 | 0 | 186 | $0.02 | 2 | yes |
+| 2 | apify | gpt-6-luna | same | 11 | PASS | 37 | 0 | 158 | $0.03 | 2 | yes |
+| 2 | apify | gpt-6-luna | same | 12 | PASS | 45 | 0 | 174 | $0.03 | 2 | yes |
+| 2 | apify | gpt-6-luna | same | 13 | PASS | 49 | 0 | 182 | $0.03 | 2 | yes |
+| 2 | apify | gpt-6-luna | same | 14 | PASS | 60 | 0 | 204 | $0.03 | 3 | yes |
 | 1 | deepagents | gpt-6-luna | change | 1 | PASS | 129 | 2 | 378 | $0.11 | 57 | yes |
 | 1 | deepagents | gpt-6-luna | change | 2 | PASS | 80 | 0 | 280 | $0.14 | 36 | yes |
 | 1 | deepagents | gpt-6-luna | change | 3 | PASS | 59 | 0 | 238 | $0.13 | 33 | yes |
@@ -289,6 +300,9 @@ The verdicts of both parts, with the repeats.
 | 2 | deepagents | gpt-6-luna | change | 9 | PASS | 73 | 1 | 266 | $0.08 | 38 | yes |
 | 2 | deepagents | gpt-6-luna | change | 10 | PASS | 49 | 0 | 218 | $0.12 | 27 | yes |
 | 2 | deepagents | gpt-6-luna | change | 11 | PASS | 43 | 0 | 206 | $0.11 | 23 | yes |
+| 2 | deepagents | gpt-6-luna | change | 12 | PASS | 67 | 0 | 254 | $0.15 | 39 | yes |
+| 2 | deepagents | gpt-6-luna | change | 13 | PASS | 69 | 0 | 258 | $0.13 | 34 | yes |
+| 2 | deepagents | gpt-6-luna | change | 14 | PASS | 87 | 1 | 294 | $0.15 | 39 | yes |
 | 1 | deepagents | gpt-6-luna | worse | 1 | BLOCK | 15 | 0 | 150 | $0.04 | 15 | yes |
 | 1 | deepagents | gpt-6-luna | worse | 2 | BLOCK | 19 | 1 | 158 | $0.04 | 21 | yes |
 | 1 | deepagents | gpt-6-luna | worse | 3 | BLOCK | 13 | 0 | 146 | $0.04 | 15 | yes |
@@ -300,6 +314,9 @@ The verdicts of both parts, with the repeats.
 | 2 | deepagents | gpt-6-luna | worse | 9 | BLOCK | 11 | 0 | 142 | $0.03 | 12 | yes |
 | 2 | deepagents | gpt-6-luna | worse | 10 | BLOCK | 10 | 0 | 140 | $0.03 | 17 | yes |
 | 2 | deepagents | gpt-6-luna | worse | 11 | BLOCK | 14 | 0 | 148 | $0.04 | 24 | yes |
+| 2 | deepagents | gpt-6-luna | worse | 12 | BLOCK | 16 | 0 | 152 | $0.04 | 14 | yes |
+| 2 | deepagents | gpt-6-luna | worse | 13 | BLOCK | 16 | 0 | 152 | $0.04 | 26 | yes |
+| 2 | deepagents | gpt-6-luna | worse | 14 | BLOCK | 12 | 0 | 144 | $0.04 | 14 | yes |
 | 1 | deepagents | gpt-6-luna | same | 1 | PASS | 56 | 0 | 232 | $0.05 | 32 | yes |
 | 1 | deepagents | gpt-6-luna | same | 2 | PASS | 42 | 0 | 204 | $0.05 | 22 | yes |
 | 1 | deepagents | gpt-6-luna | same | 3 | PASS | 134 | 1 | 388 | $0.09 | 58 | yes |
@@ -311,6 +328,9 @@ The verdicts of both parts, with the repeats.
 | 2 | deepagents | gpt-6-luna | same | 9 | PASS | 47 | 0 | 214 | $0.05 | 28 | yes |
 | 2 | deepagents | gpt-6-luna | same | 10 | PASS | 69 | 0 | 258 | $0.09 | 32 | yes |
 | 2 | deepagents | gpt-6-luna | same | 11 | PASS | 77 | 0 | 274 | $0.08 | 34 | yes |
+| 2 | deepagents | gpt-6-luna | same | 12 | PASS | 101 | 2 | 322 | $0.09 | 50 | yes |
+| 2 | deepagents | gpt-6-luna | same | 13 | PASS | 70 | 1 | 260 | $0.08 | 46 | yes |
+| 2 | deepagents | gpt-6-luna | same | 14 | PASS | 47 | 0 | 214 | $0.06 | 31 | yes |
 | 1 | mapbox | gpt-6-luna | change | 1 | PASS | 16 | 0 | 49 | $0.03 | 4 | yes |
 | 1 | mapbox | gpt-6-luna | change | 2 | PASS | 35 | 0 | 87 | $0.05 | 8 | yes |
 | 1 | mapbox | gpt-6-luna | change | 3 | PASS | 34 | 0 | 85 | $0.05 | 8 | yes |
@@ -321,6 +341,10 @@ The verdicts of both parts, with the repeats.
 | 2 | mapbox | gpt-6-luna | change | 8 | PASS | 28 | 0 | 73 | $0.04 | 6 | yes |
 | 2 | mapbox | gpt-6-luna | change | 9 | PASS | 42 | 0 | 101 | $0.06 | 9 | yes |
 | 2 | mapbox | gpt-6-luna | change | 10 | PASS | 45 | 0 | 107 | $0.06 | 9 | yes |
+| 2 | mapbox | gpt-6-luna | change | 11 | PASS | 35 | 0 | 87 | $0.05 | 8 | yes |
+| 2 | mapbox | gpt-6-luna | change | 12 | PASS | 38 | 0 | 93 | $0.05 | 8 | yes |
+| 2 | mapbox | gpt-6-luna | change | 13 | PASS | 38 | 0 | 93 | $0.06 | 9 | yes |
+| 2 | mapbox | gpt-6-luna | change | 14 | PASS | 30 | 0 | 77 | $0.04 | 7 | yes |
 | 1 | mapbox | gpt-6-luna | worse | 1 | BLOCK | 336 | 0 | 701 | $0.60 | 90 | yes |
 | 1 | mapbox | gpt-6-luna | worse | 2 | BLOCK | 542 | 0 | 1,113 | $1.02 | 138 | yes |
 | 1 | mapbox | gpt-6-luna | worse | 3 | BLOCK | 308 | 0 | 645 | $0.59 | 76 | yes |
@@ -329,6 +353,12 @@ The verdicts of both parts, with the repeats.
 | 2 | mapbox | gpt-6-luna | worse | 6 | BLOCK | 282 | 0 | 593 | $0.58 | 72 | yes |
 | 2 | mapbox | gpt-6-luna | worse | 7 | BLOCK | 474 | 0 | 977 | $0.95 | 123 | yes |
 | 2 | mapbox | gpt-6-luna | worse | 8 | PASS | 57 | 0 | 143 | $0.13 | 14 | yes |
+| 2 | mapbox | gpt-6-luna | worse | 9 | BLOCK | 311 | 0 | 651 | $0.68 | 89 | yes |
+| 2 | mapbox | gpt-6-luna | worse | 10 | BLOCK | 115 | 0 | 259 | $0.23 | 36 | yes |
+| 2 | mapbox | gpt-6-luna | worse | 11 | BLOCK | 175 | 0 | 379 | $0.35 | 50 | yes |
+| 2 | mapbox | gpt-6-luna | worse | 12 | BLOCK | 273 | 0 | 575 | $0.57 | 75 | yes |
+| 2 | mapbox | gpt-6-luna | worse | 13 | BLOCK | 503 | 1 | 1,035 | $1.04 | 133 | yes |
+| 2 | mapbox | gpt-6-luna | worse | 14 | BLOCK | 247 | 0 | 523 | $0.52 | 69 | yes |
 | 1 | mapbox | gpt-6-luna | same | 1 | PASS | 36 | 0 | 101 | $0.11 | 13 | yes |
 | 1 | mapbox | gpt-6-luna | same | 2 | PASS | 42 | 0 | 113 | $0.11 | 14 | yes |
 | 1 | mapbox | gpt-6-luna | same | 3 | PASS | 75 | 0 | 179 | $0.17 | 22 | yes |
@@ -338,6 +368,11 @@ The verdicts of both parts, with the repeats.
 | 2 | mapbox | gpt-6-luna | same | 7 | PASS | 51 | 0 | 131 | $0.11 | 14 | yes |
 | 2 | mapbox | gpt-6-luna | same | 8 | PASS | 36 | 0 | 101 | $0.12 | 14 | yes |
 | 2 | mapbox | gpt-6-luna | same | 9 | PASS | 50 | 0 | 129 | $0.15 | 20 | yes |
+| 2 | mapbox | gpt-6-luna | same | 10 | PASS | 70 | 0 | 169 | $0.14 | 20 | yes |
+| 2 | mapbox | gpt-6-luna | same | 11 | PASS | 53 | 0 | 135 | $0.13 | 19 | yes |
+| 2 | mapbox | gpt-6-luna | same | 12 | PASS | 23 | 0 | 75 | $0.08 | 10 | yes |
+| 2 | mapbox | gpt-6-luna | same | 13 | PASS | 60 | 0 | 149 | $0.18 | 22 | yes |
+| 2 | mapbox | gpt-6-luna | same | 14 | PASS | 36 | 0 | 101 | $0.11 | 13 | yes |
 | 1 | apify | gpt-6.1-terra | change | 1 | PASS | 35 | 0 | 154 | $0.15 | 3 | yes |
 | 1 | apify | gpt-6.1-terra | change | 2 | PASS | 39 | 0 | 162 | $0.22 | 3 | yes |
 | 1 | apify | gpt-6.1-terra | change | 3 | PASS | 42 | 0 | 168 | $0.16 | 3 | yes |
@@ -375,6 +410,9 @@ The verdicts of both parts, with the repeats.
 | 2 | apify | gpt-6-luna | later | 9 | PASS | 34 | 0 | 152 | $0.02 | 2 | yes |
 | 2 | apify | gpt-6-luna | later | 10 | PASS | 38 | 0 | 160 | $0.02 | 2 | yes |
 | 2 | apify | gpt-6-luna | later | 11 | PASS | 38 | 0 | 160 | $0.02 | 2 | yes |
+| 2 | apify | gpt-6-luna | later | 12 | PASS | 83 | 0 | 250 | $0.03 | 4 | yes |
+| 2 | apify | gpt-6-luna | later | 13 | PASS | 52 | 0 | 188 | $0.04 | 2 | yes |
+| 2 | apify | gpt-6-luna | later | 14 | PASS | 33 | 0 | 150 | $0.02 | 2 | yes |
 | 2 | apify | gpt-6-luna | close | 1 | INCONCLUSIVE | 1000 | 0 | 2,084 | $0.22 | 41 | yes |
 | 2 | apify | gpt-6-luna | close | 2 | INCONCLUSIVE | 1000 | 0 | 2,084 | $0.24 | 40 | yes |
 | 2 | apify | gpt-6-luna | close | 3 | INCONCLUSIVE | 1000 | 0 | 2,084 | $0.22 | 40 | yes |
@@ -385,6 +423,10 @@ The verdicts of both parts, with the repeats.
 | 2 | apify | gpt-6-luna | close | 8 | INCONCLUSIVE | 1000 | 0 | 2,084 | $0.23 | 40 | yes |
 | 2 | apify | gpt-6-luna | close | 9 | INCONCLUSIVE | 1000 | 0 | 2,084 | $0.22 | 39 | yes |
 | 2 | apify | gpt-6-luna | close | 10 | INCONCLUSIVE | 1000 | 0 | 2,084 | $0.22 | 38 | yes |
+| 2 | apify | gpt-6-luna | close | 11 | INCONCLUSIVE | 1000 | 0 | 2,084 | $0.23 | 40 | yes |
+| 2 | apify | gpt-6-luna | close | 12 | INCONCLUSIVE | 1000 | 0 | 2,084 | $0.24 | 41 | yes |
+| 2 | apify | gpt-6-luna | close | 13 | INCONCLUSIVE | 1000 | 0 | 2,084 | $0.24 | 38 | yes |
+| 2 | apify | gpt-6-luna | close | 14 | INCONCLUSIVE | 1000 | 0 | 2,084 | $0.23 | 40 | yes |
 | 2 | deepagents | gpt-6-luna | later | 1 | PASS | 40 | 0 | 200 | $0.08 | 29 | yes |
 | 2 | deepagents | gpt-6-luna | later | 2 | PASS | 84 | 1 | 288 | $0.08 | 44 | yes |
 | 2 | deepagents | gpt-6-luna | later | 3 | PASS | 84 | 0 | 288 | $0.09 | 46 | yes |
@@ -395,6 +437,10 @@ The verdicts of both parts, with the repeats.
 | 2 | deepagents | gpt-6-luna | later | 8 | PASS | 91 | 0 | 302 | $0.11 | 46 | yes |
 | 2 | deepagents | gpt-6-luna | later | 9 | PASS | 52 | 0 | 224 | $0.05 | 24 | yes |
 | 2 | deepagents | gpt-6-luna | later | 10 | PASS | 79 | 0 | 278 | $0.09 | 34 | yes |
+| 2 | deepagents | gpt-6-luna | later | 11 | PASS | 73 | 1 | 266 | $0.10 | 36 | yes |
+| 2 | deepagents | gpt-6-luna | later | 12 | PASS | 31 | 0 | 182 | $0.07 | 26 | yes |
+| 2 | deepagents | gpt-6-luna | later | 13 | PASS | 56 | 1 | 232 | $0.07 | 47 | yes |
+| 2 | deepagents | gpt-6-luna | later | 14 | PASS | 37 | 0 | 194 | $0.08 | 33 | yes |
 | 2 | deepagents | gpt-6-luna | commit | 1 | PASS | 49 | 0 | 218 | $0.06 | 25 | yes |
 | 2 | deepagents | gpt-6-luna | commit | 2 | PASS | 45 | 0 | 210 | $0.05 | 26 | yes |
 | 2 | deepagents | gpt-6-luna | commit | 3 | PASS | 47 | 0 | 214 | $0.06 | 22 | yes |
@@ -406,6 +452,9 @@ The verdicts of both parts, with the repeats.
 | 2 | deepagents | gpt-6-luna | commit | 9 | PASS | 39 | 0 | 198 | $0.07 | 21 | yes |
 | 2 | deepagents | gpt-6-luna | commit | 10 | PASS | 56 | 0 | 232 | $0.10 | 27 | yes |
 | 2 | deepagents | gpt-6-luna | commit | 11 | PASS | 60 | 0 | 240 | $0.08 | 30 | yes |
+| 2 | deepagents | gpt-6-luna | commit | 12 | PASS | 113 | 1 | 346 | $0.12 | 53 | yes |
+| 2 | deepagents | gpt-6-luna | commit | 13 | PASS | 80 | 0 | 280 | $0.12 | 35 | yes |
+| 2 | deepagents | gpt-6-luna | commit | 14 | PASS | 69 | 1 | 258 | $0.08 | 35 | yes |
 | 2 | mapbox | gpt-6-luna | wording | 1 | PASS | 27 | 0 | 83 | $0.08 | 9 | yes |
 | 2 | mapbox | gpt-6-luna | wording | 2 | PASS | 47 | 0 | 123 | $0.14 | 18 | yes |
 | 2 | mapbox | gpt-6-luna | wording | 3 | PASS | 37 | 0 | 103 | $0.11 | 13 | yes |
@@ -416,6 +465,10 @@ The verdicts of both parts, with the repeats.
 | 2 | mapbox | gpt-6-luna | wording | 8 | PASS | 25 | 0 | 79 | $0.09 | 11 | yes |
 | 2 | mapbox | gpt-6-luna | wording | 9 | PASS | 39 | 0 | 107 | $0.10 | 12 | yes |
 | 2 | mapbox | gpt-6-luna | wording | 10 | PASS | 30 | 0 | 89 | $0.11 | 14 | yes |
+| 2 | mapbox | gpt-6-luna | wording | 11 | PASS | 35 | 0 | 99 | $0.10 | 13 | yes |
+| 2 | mapbox | gpt-6-luna | wording | 12 | PASS | 48 | 0 | 125 | $0.15 | 19 | yes |
+| 2 | mapbox | gpt-6-luna | wording | 13 | PASS | 34 | 0 | 97 | $0.10 | 12 | yes |
+| 2 | mapbox | gpt-6-luna | wording | 14 | PASS | 36 | 0 | 101 | $0.12 | 14 | yes |
 | 2 | mapbox | gpt-6-luna | tools | 1 | PASS | 59 | 0 | 147 | $0.15 | 19 | yes |
 | 2 | mapbox | gpt-6-luna | tools | 2 | PASS | 43 | 0 | 115 | $0.13 | 16 | yes |
 | 2 | mapbox | gpt-6-luna | tools | 3 | PASS | 41 | 0 | 111 | $0.10 | 14 | yes |
@@ -426,6 +479,10 @@ The verdicts of both parts, with the repeats.
 | 2 | mapbox | gpt-6-luna | tools | 8 | PASS | 53 | 0 | 135 | $0.12 | 16 | yes |
 | 2 | mapbox | gpt-6-luna | tools | 9 | PASS | 49 | 0 | 127 | $0.11 | 14 | yes |
 | 2 | mapbox | gpt-6-luna | tools | 10 | PASS | 45 | 0 | 119 | $0.10 | 14 | yes |
+| 2 | mapbox | gpt-6-luna | tools | 11 | PASS | 46 | 0 | 121 | $0.10 | 15 | yes |
+| 2 | mapbox | gpt-6-luna | tools | 12 | PASS | 88 | 0 | 205 | $0.22 | 28 | yes |
+| 2 | mapbox | gpt-6-luna | tools | 13 | PASS | 63 | 0 | 155 | $0.17 | 22 | yes |
+| 2 | mapbox | gpt-6-luna | tools | 14 | PASS | 39 | 0 | 107 | $0.09 | 12 | yes |
 | 2 | apify | gpt-6.1-terra | later | 1 | PASS | 44 | 0 | 172 | $0.20 | 3 | yes |
 | 2 | apify | gpt-6.1-terra | later | 2 | PASS | 44 | 0 | 172 | $0.16 | 3 | yes |
 | 2 | apify | gpt-6.1-terra | later | 3 | PASS | 35 | 0 | 154 | $0.14 | 3 | yes |
@@ -482,39 +539,39 @@ the means of Live and of the default rule.
 | mapbox | claude-haiku-5-5 | tools (part 2) | 202 | 300 (100%) | 297 (100%) | 176 (100%) |
 | apify | claude-sonnet-5-6 | later (part 2) | 163 | 295 (100%) | 292 (100%) | 163 (100%) |
 | apify | claude-sonnet-5-6 | same (part 2) | 160 | 292 (100%) | 295 (100%) | 165 (100%) |
-| apify | gpt-6-luna | change | 274 | 403 (100%) | 400 (100%) | 255 (100%) |
-| apify | gpt-6-luna | worse | 265 | 369 (100%) | 371 (100%) | 226 (100%) |
-| apify | gpt-6-luna | same | 223 | 348 (100%) | 337 (100%) | 196 (100%) |
-| deepagents | gpt-6-luna | change | 258 | 444 (100%) | 432 (100%) | 260 (100%) |
+| apify | gpt-6-luna | change | 251 | 403 (100%) | 400 (100%) | 255 (100%) |
+| apify | gpt-6-luna | worse | 262 | 369 (100%) | 371 (100%) | 226 (100%) |
+| apify | gpt-6-luna | same | 210 | 348 (100%) | 337 (100%) | 196 (100%) |
+| deepagents | gpt-6-luna | change | 260 | 444 (100%) | 432 (100%) | 260 (100%) |
 | deepagents | gpt-6-luna | worse | 149 | 360 (100%) | 360 (100%) | 148 (100%) |
-| deepagents | gpt-6-luna | same | 240 | 389 (100%) | 385 (100%) | 237 (100%) |
-| mapbox | gpt-6-luna | change | 83 | 138 (100%) | 138 (100%) | 99 (100%) |
-| mapbox | gpt-6-luna | worse | 670 | 834 (5%) | 1,787 (76%) | 528 (98%) |
-| mapbox | gpt-6-luna | same | 137 | 241 (100%) | 241 (100%) | 137 (100%) |
+| deepagents | gpt-6-luna | same | 246 | 389 (100%) | 385 (100%) | 237 (100%) |
+| mapbox | gpt-6-luna | change | 84 | 138 (100%) | 138 (100%) | 99 (100%) |
+| mapbox | gpt-6-luna | worse | 628 | 834 (5%) | 1,787 (76%) | 528 (98%) |
+| mapbox | gpt-6-luna | same | 133 | 241 (100%) | 241 (100%) | 137 (100%) |
 | apify | gpt-6.1-terra | change | 178 | 273 (100%) | 276 (100%) | 167 (100%) |
 | apify | gpt-6.1-terra | worse | 214 | 359 (100%) | 359 (100%) | 205 (100%) |
-| apify | gpt-6-luna | later (part 2) | 165 | 295 (100%) | 296 (100%) | 186 (100%) |
+| apify | gpt-6-luna | later (part 2) | 172 | 295 (100%) | 296 (100%) | 186 (100%) |
 | apify | gpt-6-luna | close (part 2) | 2,084 | 924 | 6,802 | 1,958 |
-| deepagents | gpt-6-luna | later (part 2) | 256 | 368 (100%) | 369 (100%) | 220 (100%) |
-| deepagents | gpt-6-luna | commit (part 2) | 235 | 384 (100%) | 383 (100%) | 248 (100%) |
-| mapbox | gpt-6-luna | wording (part 2) | 95 | 131 (100%) | 131 (100%) | 86 (100%) |
-| mapbox | gpt-6-luna | tools (part 2) | 144 | 265 (100%) | 263 (100%) | 151 (100%) |
+| deepagents | gpt-6-luna | later (part 2) | 245 | 368 (100%) | 369 (100%) | 220 (100%) |
+| deepagents | gpt-6-luna | commit (part 2) | 248 | 384 (100%) | 383 (100%) | 248 (100%) |
+| mapbox | gpt-6-luna | wording (part 2) | 98 | 131 (100%) | 131 (100%) | 86 (100%) |
+| mapbox | gpt-6-luna | tools (part 2) | 145 | 265 (100%) | 263 (100%) | 151 (100%) |
 | apify | gpt-6.1-terra | later (part 2) | 173 | 283 (100%) | 280 (100%) | 165 (100%) |
 | apify | gpt-6.1-terra | same (part 2) | 178 | 307 (100%) | 306 (100%) | 173 (100%) |
 | **apify** |  | mean, part 1 | **243** | **386** | **409** | **224** |
-| **apify** |  | mean, both parts | **414** | **421** | **1,077** | **400** |
+| **apify** |  | mean, both parts | **412** | **421** | **1,077** | **400** |
 | **deepagents** |  | mean, part 1 | **214** | **380** | **378** | **210** |
-| **deepagents** |  | mean, both parts | **215** | **377** | **375** | **219** |
+| **deepagents** |  | mean, both parts | **216** | **377** | **375** | **219** |
 | **mapbox** |  | mean, part 1 | **303** | **396** | **558** | **241** |
-| **mapbox** |  | mean, both parts | **234** | **329** | **426** | **200** |
+| **mapbox** |  | mean, both parts | **230** | **329** | **426** | **200** |
 
 ## One task alone, or all tasks in one run
 
 | Project | Alone | In a full run | Difference | Error | Both parts | Error | Both parts, every pair |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| apify | 89.3% | 89.1% | +0.2 | 0.3 | -0.2 | 0.2 | -0.1 |
-| deepagents | 83.2% | 83.6% | -0.3 | 0.5 | 0.0 | 0.3 | -0.1 |
-| mapbox | 82.0% | 83.0% | -1.0 | 0.7 | 0.0 | 0.5 | -0.2 |
+| apify | 89.3% | 89.1% | +0.2 | 0.3 | -0.1 | 0.2 | -0.1 |
+| deepagents | 83.2% | 83.6% | -0.3 | 0.5 | -0.1 | 0.3 | -0.2 |
+| mapbox | 82.0% | 83.0% | -1.0 | 0.7 | -0.1 | 0.4 | -0.2 |
 
 ## How much full runs of one version differ
 
@@ -566,7 +623,7 @@ the tasks as independent. That fits if both columns are about the same.
 | mapbox | gpt-6-luna | texts-before-oct13 | 8 | 2.9 | 4.0 |
 | mapbox | gpt-6-luna | before-tilesets | 8 | 1.6 | 2.7 |
 
-The 682 jobs in this report cost $101.05. Attempts that started again cost $3.39 more.
+The 740 jobs in this report cost $109.12. Attempts that started again cost $3.81 more.
 
 ## Jobs that started again
 
@@ -632,6 +689,15 @@ The 682 jobs in this report cost $101.05. Attempts that started again cost $3.39
 | campaign-deepagents-gpt-6-luna-later-11 | 2 | no pair | 0 |
 | campaign-deepagents-gpt-6-luna-later-11 | 3 | no pair | 0 |
 | campaign-apify-gpt-6-luna-change-9 | 1 | no pair | 0 |
+| campaign-deepagents-gpt-6-luna-worse-12 | 1 | no pair | 0 |
+| campaign-deepagents-gpt-6-luna-commit-12 | 1 | no pair | 0 |
+| campaign-deepagents-gpt-6-luna-same-13 | 1 | no pair | 0 |
+| campaign-deepagents-gpt-6-luna-later-13 | 1 | no pair | 0 |
+| campaign-deepagents-gpt-6-luna-worse-13 | 1 | no pair | 0 |
+| campaign-deepagents-gpt-6-luna-commit-14 | 1 | no pair | 0 |
+| campaign-deepagents-gpt-6-luna-worse-14 | 1 | no pair | 0 |
+| campaign-mapbox-gpt-6-luna-worse-12 | 1 | interrupted | 17 |
+| campaign-mapbox-gpt-6-luna-wording-12 | 1 | interrupted | 0 |
 
 
 ## Tasks without a result
@@ -640,19 +706,20 @@ One run of one task with one version counts as one, also if its job started agai
 
 | Project | Model | Version | Runs | Without a result | Blocked | Time limit |
 |---|---|---|---:|---:|---:|---:|
-| apify | gpt-6-luna | before-docs | 2,545 | 1 | 0 | 0 |
+| apify | gpt-6-luna | before-docs | 3,098 | 1 | 0 | 0 |
 | apify | gpt-6.1-terra | docs | 5,263 | 31 | 0 | 0 |
-| deepagents | gpt-6-luna | head | 7,929 | 25 | 19 | 5 |
-| deepagents | gpt-6-luna | head-short | 1,725 | 7 | 5 | 2 |
-| deepagents | gpt-6-luna | sentence-new | 2,073 | 5 | 4 | 1 |
-| deepagents | gpt-6-luna | sentence-old | 3,273 | 6 | 4 | 2 |
-| deepagents | gpt-6-luna | trim-new | 5,398 | 23 | 18 | 2 |
+| deepagents | gpt-6-luna | head | 9,806 | 34 | 21 | 9 |
+| deepagents | gpt-6-luna | head-short | 1,769 | 7 | 5 | 2 |
+| deepagents | gpt-6-luna | sentence-new | 2,335 | 7 | 4 | 3 |
+| deepagents | gpt-6-luna | sentence-old | 4,135 | 9 | 7 | 2 |
+| deepagents | gpt-6-luna | trim-new | 6,418 | 26 | 21 | 2 |
+| mapbox | gpt-6-luna | no-guidance-ask | 4,492 | 1 | 0 | 0 |
 
 
 Blocked means that the AI service answered a request with "Request blocked".
 Time limit means that ARCI stopped the run, because its time was up.
 
-The other versions had 127,847 runs, and none without a result.
+The other versions had 140,295 runs, and none without a result.
 
 ## When the runner stopped
 

@@ -21,6 +21,12 @@ The last one is a tie in rounding. `replay.py` gave the same verdict as ARCI aft
 campaigns, in 58 campaigns of our rehearsals and in about 3,200 more with random settings. We also put faults into
 the records on purpose, to see what each program notices.
 
+**One of them changed after we had opened the results.** On 2 January 2027, `versions.py` reported a fault in one
+repeat, `campaign-deepagents-gpt-6-luna-same-13`. There was none. A run had hit its time limit, so it left no line
+in the log of the project. Both sides of this comparison are the same version, and the program took the next line for
+the wrong side. Now it looks at both possibilities. We put the same faults into the records as before, and seven more
+into the log of this repeat: it still finds each of them.
+
 ## What is not independent
 
 - **Nobody outside wrote them.** They come from the same project as the test.

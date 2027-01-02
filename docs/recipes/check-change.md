@@ -1671,7 +1671,7 @@ default. You need ARCI 3.17.0 or later.
 a computer [has checked it](../../bench/random_cases/lean/README.md). No outside specialist has checked it
 yet. [One live test](../../bench/random_cases/live/README.md) ran with fresh answers of four models on three
 open-source projects. All 84 planned campaigns gave the right verdict. The test met all 5 marks that we had fixed
-before. In 294 extra campaigns so far, ARCI gave one wrong verdict, and no verdict in 22. This test is too small to show the 2.5%. What we
+before. In 352 extra campaigns, ARCI gave one wrong verdict, and no verdict in 26. This test is too small to show the 2.5%. What we
 know about how often the rule decides near the margin, and after how many runs, comes mostly from
 [replays](../../bench/random_cases/TABLES.md) of recorded and made-up answers.
 

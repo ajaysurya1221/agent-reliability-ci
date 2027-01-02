@@ -164,14 +164,16 @@ class Check:
             ran = [(r[2], r[3]) for r in said[len(first_run) :]]
             if {version for version, _ in first_run} != {versions[0]}:
                 yield "the first run of all tasks was not the old version"
-            at = 0
+            # A run without a result can be missing in the log. If both sides are the same version, the next line can
+            # then belong to either of them. So `at` holds every number of lines that the runs so far can explain.
+            at = {0}
             for one, has in zip(planned, needed):
-                if at < len(ran) and ran[at] == one:
-                    at += 1
-                elif has:
-                    yield f"run {at + 1} after the first run is not {one[0]} with the drawn task"
+                then = {n + 1 for n in at if n < len(ran) and ran[n] == one} | (set() if has else at)
+                if not then:
+                    yield f"run {max(at) + 1} after the first run is not {one[0]} with the drawn task"
                     return
-            if at < len(ran) - 2:  # at most the runs of one pair can be missing in pairs.jsonl
+                at = then
+            if max(at) < len(ran) - 2:  # at most the runs of one pair can be missing in pairs.jsonl
                 yield "the log has more runs than the pairs"
             self.count["pairs with the right versions in the right order, by the log"] += len(planned) // 2
         elif planned and {r[2] for r in by_pair.get("0", [])} != {versions[0]}:
