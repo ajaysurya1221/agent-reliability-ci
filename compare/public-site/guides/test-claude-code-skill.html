@@ -1,0 +1,103 @@
+<h1>Did a change make your Claude&nbsp;Code skill worse?</h1>
+<p class="lede">You made a skill shorter or added a rule, and one try looks fine. In our test, one deleted instruction broke {{broken}} of {{cases}} test cases, and the others passed as before. So run the old and the new version on the same test cases, several times. Claude Code runs the skill, and ARCI compares the two versions.</p>
+
+<h2>Two small edits to one skill</h2>
+<p>Our skill explains the answers of ARCI in plain words. For the first test, we made it shorter and deleted this instruction. <code>INCONCLUSIVE</code> is the word of ARCI for “can’t tell yet”.</p>
+<pre class="wrap edit"><del>- {{deleted}}</del></pre>
+<p>ARCI ran both versions once per round on all {{cases}} test cases. After {{stopRounds}} rounds it said <b class="stop">stop</b>:</p>
+<div class="scroll"><table class="switches">
+<caption>Runs that passed in {{stopRounds}} rounds</caption>
+<thead><tr><th scope="col">Test cases</th><th scope="col">Old version</th><th scope="col">New version</th></tr></thead>
+<tbody>
+<tr><th scope="row"><b>{{Broken}} that need the instruction</b></th><td>{{needOld}} of {{need}}</td><td>{{needNew}} of {{need}}</td></tr>
+<tr><th scope="row"><b>The other {{others}}</b></th><td>{{restOld}} of {{rest}}</td><td>{{restNew}} of {{rest}}</td></tr>
+</tbody></table></div>
+<p>So if you try the new version once, with one of the other questions, it almost always looks fine.</p>
+<p>For the second test, we kept the instruction and added one sentence:</p>
+<pre class="wrap edit"><ins>+ {{added}}</ins></pre>
+<p>After {{openRounds}} rounds, the old version had passed {{openOld}} of {{open}} runs and the new one {{openNew}}. ARCI <b>can’t tell yet</b> if that is good enough.</p>
+<p>These are two tests of one small skill, not a study. We ran them on 30 November 2026 with Claude Haiku and Claude Code 2.1.322, and we allowed a loss of 10 points. <a href="/research/#recording">Replay both tests, round by round</a></p>
+
+<h2>Write at least six test cases</h2>
+<p>Claude Code can test skills itself, in version 2.1.269 and later. Put a folder <code>evals</code> beside your <code>SKILL.md</code>, with one folder for each test case:</p>
+<pre class="wrap">.claude/skills/my-skill/
+  SKILL.md
+  evals/
+    is-it-a-pass/
+      prompt.md
+      graders/
+        not-a-pass.md</pre>
+<p>This shows one test case. With fewer than four, ARCI stops with an error, because 20 rounds are then too few to say ship, even if your edit changed nothing.</p>
+<p>Write what a user asks into <code>prompt.md</code>. It needs nothing else. One of ours asks “{{question}}” and then shows a result with the word <code>INCONCLUSIVE</code>. Each file in <code>graders</code> is one check of the answer, and a test case passes only if all its checks pass. This is <code>not-a-pass.md</code>:</p>
+<pre><code>---
+type: regex
+pattern: "not a pass"
+flags: i
+target: last_message
+---</code></pre>
+<p>It looks for the words “not a pass” in the last answer, and capital letters do not matter. Such a check costs nothing, and the same answer always gets the same grade. Claude Code can also ask a model to grade the answer. That costs extra, and a model can grade the same answer differently the next time. <a href="https://code.claude.com/docs/en/plugin-evals">See all kinds of checks in the Claude Code docs</a>. ARCI does not accept the kind <code>baseline</code>.</p>
+<p>Write test cases for rare questions, too. They are easy to forget when you shorten a skill.</p>
+
+<h2>Compare your edit with the main branch</h2>
+<p>You need macOS or Linux, and Python 3.11 or newer. Your skill must already be on your main branch, because ARCI takes the old version from there. The test cases may be new.</p>
+<p>Edit your skill, give new files to Git with <code>git add</code>, and start this in the top folder of your repository:</p>
+<pre><code>pip install agent-reliability-ci
+arci check-change --against main --format claude-plugin-eval \
+  --margin 1/10 --max-rounds 20 \
+  --tests .claude/skills/my-skill/evals \
+  --command 'claude plugin eval .claude/skills/my-skill
+    --runs 1 --ablation none --threshold 0
+    --model haiku --judge-model haiku
+    --no-publish --trust-plugin --json {out}'</code></pre>
+<p>If pip says “externally managed”, run <code>python3 <span>-m</span> venv .venv &amp;&amp; . .venv/bin/activate</code> first.</p>
+<p>First, ARCI says how many test cases the old version passed. If one failed, you can stop with Ctrl+C and check it. Then ARCI runs both versions on the same test cases, round after round, and you see nothing until the answer comes. It stops when the evidence is clear, or after 20 rounds.</p>
+<p>Did you add a rule and a test case for it? The old version fails that test case, so ARCI counts a gain, and a gain can hide a loss. Take the folder of this test case out of <code>evals</code> for this test.</p>
+<p>Scroll up to the line that starts with <code>VERDICT</code>. A long list of saved files comes after it. Your limit is the number after <code>--margin</code>, here 10 points.</p>
+<div class="scroll"><table class="answers">
+<caption>What each answer means</caption>
+<thead><tr><th scope="col">Answer</th><th scope="col">Printed as</th></tr></thead>
+<tbody>
+<tr><th scope="row"><b>Ship</b> The new version loses less than your limit.</th><td><code class="nw">PASS</code></td></tr>
+<tr><th scope="row"><b>Stop</b> The new version loses more than your limit.</th><td><code class="nw">BLOCK</code></td></tr>
+<tr><th scope="row"><b>Can’t tell yet</b> The runs do not show it clearly.</th><td><code class="nw">INCONCLUSIVE</code></td></tr>
+</tbody></table></div>
+<p>If it says <code>ERROR</code>, there is no answer. For example, a run broke, or a test case needed more than 10 turns or 5 minutes, which are the limits of Claude Code. The next line says more. Repair that and start again.</p>
+<p>After every answer, look for the line <code>Tasks lost in two or more rounds</code>. A task is one of your test cases. This list says how often the new version failed one that the old version passed. If the line is missing, no test case lost twice. Two or three losses can be luck. Losses in almost every round are not, even if the next list says <code>None flagged</code>.</p>
+
+<h2>Make the command fit your skill</h2>
+<p>Put in the folder of your skill, twice. If it belongs to a plugin, put the folder of the plugin after <code>claude plugin eval</code>, and the folder with your test cases after <code>--tests</code>. Leave <code>{out}</code> as it is.</p>
+<ul>
+<li><code>--model</code> is the model that you use the skill with. <code>--judge-model</code> grades answers if one of your checks asks a model. ARCI needs both names.</li>
+<li><code>--margin 1/10</code> is your limit: the new version must lose less than 10 points. From 95% of the runs to 85% is already too much.</li>
+<li><code>--allow-tools</code> is for skills that do more than read and answer. In this test, Claude can’t run commands, change files or open web pages. If your skill needs that, add for example <code>--allow-tools Bash Write</code> to the <code>claude</code> command. On Linux, Bash also needs the programs <code>bubblewrap</code> and <code>socat</code>.</li>
+<li><code>--trust-plugin</code> means that Claude Code does not ask first if you trust the skill. So use it for skills that you would run anyway.</li>
+</ul>
+<p>Is your edit already on your main branch? Then name the commit before it. If your edit is the last commit, write <code>--against HEAD~1</code>. Is your skill not in Git? Keep a copy of the old folder in another place, under the same folder name, and <a href="https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/claude-plugin-eval.md">compare the two folders</a>.</p>
+<p>By itself, <code>claude plugin eval</code> can only compare your skill with no skill at all. That tells you if the skill helps, not if your last edit broke something. Other tools compare two versions, too, such as skill-creator by Anthropic, eval-bench and MLflow. <a href="https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/NEIGHBOURS.md">See what each one does</a></p>
+
+<h2>What it costs, and how long it takes</h2>
+<p>ARCI is free, but the answers of the model are not. Our two tests cost about ${{stopCost}} and ${{openCost}} with Claude Haiku, by Claude Code’s own estimate. One turn through our {{cases}} test cases took about {{seconds}} seconds, so 20 rounds take about {{minutes}} minutes. Every test case then runs 41 times: once at the start and twice in each round.</p>
+<p>To limit the cost, add <code>--max-cost-usd 2</code> to the options of <code>arci</code>. ARCI then starts a new round only if the money left is enough for two more turns at the highest price so far. If a round costs more than that, the total can end above 2 dollars. If the money runs out first, the answer is “can’t tell yet”.</p>
+<p>ARCI waits 10 minutes for one turn through all test cases. If yours take longer, add <code>--timeout-seconds 1800</code> to the options of <code>arci</code>.</p>
+
+<h2>How many test cases and rounds?</h2>
+<p>Say that your edit changed nothing and both versions pass 95% of their runs. Then ARCI should say ship. How often it gets there depends mostly on the number of runs:</p>
+<div class="scroll"><table>
+<caption>Chance of “ship” if nothing got worse, with a limit of 10 points</caption>
+<thead><tr><th scope="col">Test cases</th><th scope="col">Rounds at most</th><th scope="col">Runs at most</th><th scope="col">Chance of “ship”</th></tr></thead>
+<tbody>
+{{table}}
+</tbody></table></div>
+<p>If your skill passes fewer of its runs, you need more of them. At 80%, the last row gives {{at80}} instead of {{at95}}.</p>
+<p>If ARCI does not say ship here, the answer is almost always “can’t tell yet”. If one test case lost in almost every round, repair that first. You cannot continue such a test, so plan a new one with more test cases. They also cover more questions. But <a href="/guides/flaky-llm-evals/">do not repeat the same test</a> until it says ship.</p>
+
+<h2>What this test cannot tell you</h2>
+<p>ARCI can be wrong, too. If the new version is worse than your limit, it says ship at most 1 time in 40, <a href="/trust/#conditions">if six conditions hold</a>.</p>
+<p>The test covers the questions in your test cases and no others.</p>
+<p>ARCI judges the average of all test cases. If one of six breaks completely, 20 rounds almost always end in “can’t tell yet”. If one of 20 breaks, that is a loss of 5 points, and with a limit of 10 ARCI can still say ship. So always read the list <code>Tasks lost in two or more rounds</code>.</p>
+<p>A skill can also fail because Claude never uses it. Claude Code has a check for this: <code>type: tool_used</code> with <code>tool: Skill</code>, often in a file called <code>skill-fired.md</code>. ARCI 3.17.0 stops with an error when it meets this check, and also if Claude Code runs several test cases at once with <code>-j</code>. So leave out both until the next version.</p>
+<p>A new model can change what your skill does, even if you edit nothing. <a href="/guides/test-a-new-llm/">Test a new model in the same way</a>.</p>
+<p>We last checked this command on 2 January 2027, with Claude Code 2.1.358 and fixed answers in place of a model. If ARCI does not know your version of Claude Code, it prints a notice and goes on.</p>
+
+<a class="cta" href="/plan/">Plan your own test</a>
+</article>

@@ -41,7 +41,7 @@ with open(sys.argv[1], "w", newline="") as file:
             outcome = "error"
         rows.writerow([name, outcome])</pre><button class="btn" type="button" data-copy="small">Copy</button></details>
     <details><summary>Working on Windows?</summary><p>There you can compare two result files that you already have, with <code>arci compare</code> or <a href="/compare/">in the browser</a>.</p></details>
-    <details><summary>Did you change a Claude Code plugin or skill?</summary><p>Then <a href="https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/claude-plugin-eval.md">use this recipe</a>. It works with the plugin’s own evals.</p></details>
+    <details><summary>Did you change a Claude Code plugin or skill?</summary><p>Then <a href="/guides/test-claude-code-skill/">follow this guide</a>. It works with the plugin’s own evals.</p></details>
     <details><summary>Does each run cost you a lot?</summary><p>Then look at Random Case Draw. It tests one task at a time and stops when it knows enough. In 100 draws from recorded answers of one project, it needed 339 runs on average, and ARCI’s default rule 483. It is our newest rule. <a href="/research/random-case-draw/">See when it saves runs</a>, and <a href="/research/live-test/">how it did in a live test</a>: all five promises kept, and one wrong answer in the extra tests.</p></details>
     <details><summary>Looking at other tools too?</summary><p>We list what each one does, and when it fits better than ARCI. <a href="https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/NEIGHBOURS.md">See the list</a>.</p></details>
   </div>

@@ -12,13 +12,13 @@ that other people wrote? And does it need fewer runs than ARCI's default rule?
 **The answer: yes to both.** All 84 campaigns that decide the test gave the right verdict. On average, they needed
 23% to 44% fewer runs than the default rule. All five marks of [the plan](PLAN.md) are reached.
 
-**One of the 294 extra campaigns gave a wrong verdict:** a PASS for a version that had lost 13.8 points.
+**One of the 352 extra campaigns gave a wrong verdict:** a PASS for a version that had lost 13.8 points.
 [Below](#the-wrong-verdict) is what happened. The rule allows such an error in up to 1 of 40 campaigns.
 
-**This page is from 2 January 2027, and the test is not quite over.** 58 of the 190 repeats with OpenAI's models
-still run. They cannot change the answer, which comes from part 1 alone. [We wrote that
-down](PLAN.md#added-later-we-open-the-results-before-the-last-repeats) before we opened a result. When the last
-repeat has ended, this page gets its final numbers.
+**These are the final numbers.** We first published this page on 2 January 2027 with the results of 08:15 UTC, when
+58 of the 190 repeats with OpenAI's models still ran. [We had written that
+down](PLAN.md#added-later-we-open-the-results-before-the-last-repeats) before we opened a result. The last repeat
+ended at 16:53 UTC. The 58 repeats brought no further wrong verdict, and the answer comes from part 1 alone.
 
 [The report](result/REPORT.md) has every number, and [the page on
 arcievals.com](https://arcievals.com/research/live-test/) shows each campaign of part 1 as a dot that you can play.
@@ -36,8 +36,8 @@ On 1 and 2 January 2027, four models worked on the tasks of three open-source pr
 - **Part 1 decides.** It has 84 campaigns: 22 comparisons, each done 3 or 4 times. In 6 comparisons nothing was
   changed, in 8 the makers had changed something, and in 8 we made the new version worse. Another 224 full runs of
   all tasks say how big each loss really is.
-- **Part 2 used the rest of the money**, in an order that was fixed before. So far it has 294 more campaigns: 60 of
-  16 new comparisons, and 234 repeats. Another 80 full runs measured the new versions in it.
+- **Part 2 used the rest of the money**, in an order that was fixed before. It has 352 more campaigns: 60 of 16
+  new comparisons, and 292 repeats. Another 80 full runs measured the new versions in it.
 
 The makers of the projects have nothing to do with this test.
 
@@ -47,20 +47,20 @@ The plan fixed them before the first campaign, in [its first
 version](https://github.com/ajaysurya1221/agent-reliability-ci/blob/6f2e378e/bench/random_cases/live/PLAN.md). A campaign is **clear** if the measured loss is more than two
 standard errors away from 10 points. Then we know which verdict is right.
 
-| Mark | `anthropic` half alone | **Both halves, part 1: this decides** | With part 2, so far |
+| Mark | `anthropic` half alone | **Both halves, part 1: this decides** | With part 2 |
 |---|---|---|---|
-| 1. At most 1 wrong verdict in all clear campaigns | 0 of 42: reached | **0 of 84: reached** | 1 of 355: reached |
-| 2. At least 85% of the clear campaigns right | 42 of 42: reached | **84 of 84: reached** | 354 of 355: reached |
+| 1. At most 1 wrong verdict in all clear campaigns | 0 of 42: reached | **0 of 84: reached** | 1 of 409: reached |
+| 2. At least 85% of the clear campaigns right | 42 of 42: reached | **84 of 84: reached** | 408 of 409: reached |
 | 3. Fewer runs than the default rule in at least 2 of 3 projects | in all 3: reached | **in all 3: reached** | in all 3: reached |
-| 4. Every record gives its verdict again | 42 of 42: reached | **84 of 84: reached** | 378 of 378: reached |
+| 4. Every record gives its verdict again | 42 of 42: reached | **84 of 84: reached** | 436 of 436: reached |
 | 5. One task alone passes as often as in a full run | in all 3: reached | **in all 3: reached** | in all 3: reached |
 
 No campaign of part 1 ended without a verdict or in ERROR, and all 84 are clear.
 
 These campaigns were not hard. We made the bad versions worse until they lost at least 15 points in one practice
 run. The comparison `close` of part 2 was hard on purpose: its versions lose 8.3 and 8.6 points, too close to 10 to
-say which verdict is right. There, ARCI used all 1,000 pairs in 22 of 23 campaigns and gave no verdict, and it said
-PASS once.
+say which verdict is right. There,
+ARCI used all 1,000 pairs in 26 of 27 campaigns and gave no verdict, and it said PASS once.
 
 ## The wrong verdict
 
@@ -75,7 +75,7 @@ looked as good as the old one, and ARCI said PASS. The records show no other cau
 rule had fixed, and each run had the right version and model.
 
 **How often does this happen here?** We played this comparison 3,000 more times with the pass rates of the full
-runs: 10 campaigns ended with a wrong PASS, which is 0.3%. The other 7 live campaigns of this comparison said BLOCK.
+runs: 10 campaigns ended with a wrong PASS, which is 0.3%. The other 13 live campaigns of this comparison said BLOCK.
 The rule promises at most 2.5%. [why_wrong.py](why_wrong.py) does this count again:
 
     .venv/bin/python -m bench.random_cases.live.why_wrong campaign-mapbox-gpt-6-luna-worse-8
@@ -99,7 +99,7 @@ project counts the same. The default rule did not run live: it plays 2,000 campa
 - The default rule stops after a fixed number of rounds, also without a verdict. That keeps its runs low in hard
   cases, and there it is right less often. The column with 40 rounds shows what more patience costs.
 - **Near the margin, our rule needs more runs, not fewer.** In `close`, it used 1,935 and 2,084 runs, and the default
-  rule gave up after 924. So with part 2, Apify saves only 2%. Deep Agents and Mapbox save 43% and 29%.
+  rule gave up after 924. So with part 2, Apify saves only 2%. Deep Agents and Mapbox save 43% and 30%.
 - For `same`, both sides of the default rule come from the same recorded runs, so it looks up to about 7% quicker
   than it is.
 - Fewer runs are not always less time. Random Case Draw runs one task after the other, and the default rule can run
@@ -123,32 +123,34 @@ nothing about many tasks at the same time.
 
 [Four more programs](second_count) did the work of `report.py` and `record.py` again. They were written from the
 plan, tried on made-up results, and public at 12:54 UTC on 1 January 2027, before anybody had read a verdict. They
-come from the same project, so this is no check by somebody outside. We ran them before we opened the report:
+come from the same project, so this is no check by somebody outside. We ran them before we opened the report, and
+again on the final record:
 
-- `recount.py`: all 2,522 numbers and words that must be equal are equal. Mark 5 is reached in its other reading of
+- `recount.py`: all 2,812 numbers and words that must be equal are equal. Mark 5 is reached in its other reading of
   the plan too.
-- `replay.py`: all 46,827 draws and all 378 verdicts are the same, in the record and in the raw files.
+- `replay.py`: all 55,087 draws and all 436 verdicts are the same, in the record and in the raw files.
 - `versions.py`: each campaign and each full run used the version and the model of the plan, in the drawn order.
 
 ## What was lost, and what started again
 
-The `anthropic` half lost nothing in 76,384 runs of a task. In the `openai` half, 98 of 79,669 runs gave no result:
+The `anthropic` half lost nothing in 76,384 runs of a task. In the `openai` half, 116 of 101,227 runs gave no result:
 
 | Runs | Where | Why |
 |---:|---|---|
-| 66 | Deep Agents with Luna, always the task `test_task_calls_general_purpose_subagent` | OpenAI blocked the request (50), the answer took longer than 300 seconds (12), or the connection ended (4). This task had 189 runs |
+| 82 | Deep Agents with Luna, always the task `test_task_calls_general_purpose_subagent` | OpenAI blocked the request (58), the answer took longer than 300 seconds (18), or the connection ended (6). This task had 226 runs |
 | 31 | Apify with Terra, 1 January, 16:33 and 16:34 | three campaigns started at once and went over OpenAI's limit of tokens per minute. All were in the first run of all tasks |
-| 1 | Apify with Luna, 2 January, 05:25 | OpenAI refused one question ("Invalid prompt") |
+| 2 | Apify with Luna, 2 January, 05:25, and Deep Agents with Luna, 2 January, 09:19 | OpenAI refused the question ("Invalid prompt") |
+| 1 | Mapbox with Luna, 2 January, 13:57 | OpenAI did not find its own previous answer ("Previous response … not found") |
 
 A full run with a lost task starts again, and so does a campaign that has no first pair yet. Nothing else does. So
-[60 attempts started again](result/REPORT.md#jobs-that-started-again):
+[69 attempts started again](result/REPORT.md#jobs-that-started-again):
 
-- 49 in the `openai` half, because of the lost runs above. None of them had a pair.
-- 11 because the machine was started again twice, 6 in the `anthropic` half and 5 in the `openai` half. Seven of
-  these campaigns had begun, with 3, 5, 7, 16, 16, 53 and 94 pairs. This helps our rule a little: a stop hits long
+- 56 in the `openai` half, because of the lost runs above. None of them had a pair.
+- 13 because the machine was started again three times, 6 in the `anthropic` half and 7 in the `openai` half. Eight of
+  these campaigns had begun, with 3, 5, 7, 16, 16, 17, 53 and 94 pairs. This helps our rule a little: a stop hits long
   campaigns more often, and those are the ones near the margin.
 
-In campaigns that had begun, 16 of 46,827 pairs were lost. They count as lost, and the campaign goes on.
+In campaigns that had begun, 25 of 55,087 pairs were lost. They count as lost, and the campaign goes on.
 
 **Every stop** (UTC):
 
@@ -159,10 +161,11 @@ In campaigns that had begun, 16 of 46,827 pairs were lost. They count as lost, a
 | 2 January, 01:04 | `openai` | the blocked task again |
 | 2 January, 02:24 | `anthropic` | the money was used. 102 of its 190 repeats had run |
 | 2 January, 06:12 | `openai` | the blocked task again |
+| 2 January, 12:31 | `openai` | the machine was started again |
 
 [A small program](PLAN.md#added-later-one-task-that-openai-often-blocks) started the runner after the stops at 11:20
 and 01:04. At 06:12 it did not, because of the one refused question. We looked at the cause, and started the
-runner again at 06:13.
+runner again at 06:13. It ended at 16:53 on 2 January, when all its jobs were done.
 
 ## What we changed after the start
 
@@ -178,9 +181,10 @@ runner again at 06:13.
 | `record.py` | 1 January, 11:57 | leaves out a file that was cut off when an attempt was interrupted, and prints its name |
 | `drive_openai.py` | 1 January, 16:37, when one campaign of part 1 was left | one job with Terra at a time |
 | `PLAN.md` | 2 January, 02:27 and 08:15 | names the last changes, and says that we open the results before the last repeats |
-| `snapshot.py` | 2 January, 08:15, just before we opened the results | new: copies the jobs of the second half that have ended, for this page. So the log of that half leaves out the start of each job that still ran. The final log will have them all |
+| `snapshot.py` | 2 January, 08:15, just before we opened the results | new: copies the jobs of the second half that have ended, for the first version of this page. The final record comes from the finished half, with its whole log |
 | `record.py`, `report.py` | 2 January, after we had opened the results | the report says how many repeats have a result, and which half still runs |
 | `why_wrong.py` | 2 January, after we had opened the results | new: looks at a campaign with a wrong verdict |
+| `versions.py`, a program of the second count | 2 January, after we had opened the results | reported a fault that was none. [What happened](second_count/README.md) |
 
 - **Without the change of 16:37:** one campaign of part 1 ended after it, `campaign-mapbox-gpt-6-luna-same-2`, a right
   PASS. Without this campaign, all five marks are still reached, with 83 of 83 clear campaigns right.
@@ -194,14 +198,14 @@ a verdict.
 
 At the public prices:
 
-| | `anthropic` half | `openai` half, so far |
+| | `anthropic` half | `openai` half |
 |---|---:|---:|
 | Step 0: every version once | $4.23 | $1.39 |
 | Campaigns of part 1 | $13.17 | $5.96 |
-| Campaigns of part 2 | $39.99 | $19.85 |
+| Campaigns of part 2 | $39.99 | $27.92 |
 | Full runs | $17.36 | $4.71 |
-| Attempts that started again | $0.97 | $2.42 |
-| **Sum** | **$75.72** | **$34.33** |
+| Attempts that started again | $0.97 | $2.83 |
+| **Sum** | **$75.72** | **$42.82** |
 
 ## What this test cannot show
 

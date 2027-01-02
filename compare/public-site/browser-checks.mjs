@@ -38,10 +38,10 @@ const study = "/case-studies/evaluation-coverage/";
 const paired = "/guides/compare-llm-evals/";
 const missing = lab + "missing-grades/";
 const security = "/security/";
-const flaky = "/guides/flaky-llm-evals/", newModel = "/guides/test-a-new-llm/";
+const flaky = "/guides/flaky-llm-evals/", newModel = "/guides/test-a-new-llm/", skillGuide = "/guides/test-claude-code-skill/";
 const routes = Object.keys(inventory).filter(name => name.endsWith("index.html"))
   .map(name => name.replace("case-studies/terminal-bench/", "case-studies/evaluation-coverage/"))
-  .map(name => "/" + name.replace(/index\.html$/, "")).concat(tool, evidence, lab, audit, deepEval, missing, launchOrder, caseDraw, liveTest, security, setup, realTest, trust, flaky, newModel);
+  .map(name => "/" + name.replace(/index\.html$/, "")).concat(tool, evidence, lab, audit, deepEval, missing, launchOrder, caseDraw, liveTest, security, setup, realTest, trust, flaky, newModel, skillGuide);
 const html = new Map(routes.map(route => [route, readFileSync(join(root, route, "index.html"))]));
 html.set(audit + "index.html", html.get(audit)); // the audit's offline download link
 html.set("/404.html", readFileSync(join(root, "404.html")));
@@ -72,7 +72,7 @@ for (const [type, paths] of [
 ]) {
   for (const url of paths) assets.set(url,{type,bytes:readFileSync(join(root,url))});
 }
-assert.equal(routes.length, 23);
+assert.equal(routes.length, 24);
 assert(html.get("/").length < 245_000, "The home page is too heavy");
 assert.match(assets.get(license).bytes.toString(),/SIL OPEN FONT LICENSE/i);
 // Do this outside the browser: outbound connections (even fetch('/robots.txt'))
@@ -921,7 +921,7 @@ async function checkBoxes(page, route) {
     return {lost, boxes};
   });
   assert.deepEqual(lost, [], route);
-  const number = {[lab]:1, [audit]:1, [missing]:3, [study]:2, [paired]:3, [deepEval]:2, "/guides/ai-agent-regression-testing/":4, [flaky]:1, [newModel]:1}[route] ?? 0;
+  const number = {[lab]:1, [audit]:1, [missing]:3, [study]:2, [paired]:3, [deepEval]:2, "/guides/ai-agent-regression-testing/":4, [flaky]:1, [newModel]:1, [skillGuide]:2}[route] ?? 0;
   assert.deepEqual(boxes, Array(2 * number).fill(true), route);
 }
 

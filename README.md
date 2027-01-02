@@ -211,12 +211,12 @@ The Gate-2 study tested the opt-in interval rule, which blocks above 2 points, w
 
 Keep promptfoo, Inspect AI and similar tools for scoring your runs. ARCI reads the results in the formats below. [How ARCI compares with its neighbours](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/NEIGHBOURS.md)
 
-Guides: [Regression test an AI agent in GitHub Actions](https://arcievals.com/guides/ai-agent-regression-testing/) · [Compare two LLM eval runs](https://arcievals.com/guides/compare-llm-evals/) · [Flaky LLM evals: a drop or luck?](https://arcievals.com/guides/flaky-llm-evals/) · [Will a cheaper LLM save money?](https://arcievals.com/guides/llm-switching-costs/)
+Guides: [Regression test an AI agent in GitHub Actions](https://arcievals.com/guides/ai-agent-regression-testing/) · [Compare two LLM eval runs](https://arcievals.com/guides/compare-llm-evals/) · [Flaky LLM evals: a drop or luck?](https://arcievals.com/guides/flaky-llm-evals/) · [Will a cheaper LLM save money?](https://arcievals.com/guides/llm-switching-costs/) · [Test a new LLM before you switch](https://arcievals.com/guides/test-a-new-llm/)
 
 | You have | Start here |
 |---|---|
 | A test command for your agent | [`arci check-change`](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/check-change.md) |
-| A Claude Code plugin or skill | [Plugin recipe](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/claude-plugin-eval.md) |
+| A Claude Code plugin or skill | [Test an edit to your skill](https://arcievals.com/guides/test-claude-code-skill/), or read the [plugin recipe](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/claude-plugin-eval.md) |
 | Skill-creator results or a SWE-bench report | [`arci compare`](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/compare.md): did the average really move? |
 | Waza (3.17.0 and later) | [Compare the skill on and off, or two versions](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/waza.md) |
 | DeepEval | [Compare saved DeepEval results](https://arcievals.com/guides/compare-deepeval-results/) or [run fresh checks through pytest JUnit XML](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/deepeval.md) |
@@ -359,7 +359,7 @@ Choose this rule if your runs are expensive or slow, each task can run alone, an
 
 Do not choose it if each task matters to you on its own. ARCI may never draw a task that broke, and then a PASS hides it. If a service that both versions use goes down, ARCI tries to notice that and stops, but [it does not see every outage](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/recipes/check-change.md#if-a-service-fails-during-the-campaign). If a service fails that one of your two versions uses and the other one does not, a PASS or a BLOCK can be wrong.
 
-The 2.5% has [a proof](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/STATISTICS_RANDOM_CASES.md), and a computer (the program Lean) [has checked it](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/bench/random_cases/lean/README.md). No outside specialist has checked it yet. [One live test](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/bench/random_cases/live/README.md) ran with fresh answers of four models on three open-source projects. All 84 planned campaigns gave the right verdict. The test met all 5 marks that we had fixed before. In 294 extra campaigns so far, ARCI gave one wrong verdict, and no verdict in 22. This test is too small to show the 2.5%. What we know about how often the rule decides near your limit comes mostly from replays.
+The 2.5% has [a proof](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/docs/STATISTICS_RANDOM_CASES.md), and a computer (the program Lean) [has checked it](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/bench/random_cases/lean/README.md). No outside specialist has checked it yet. [One live test](https://github.com/ajaysurya1221/agent-reliability-ci/blob/main/bench/random_cases/live/README.md) ran with fresh answers of four models on three open-source projects. All 84 planned campaigns gave the right verdict. The test met all 5 marks that we had fixed before. In 352 extra campaigns, ARCI gave one wrong verdict, and no verdict in 26. This test is too small to show the 2.5%. What we know about how often the rule decides near your limit comes mostly from replays.
 
 </details>
 
