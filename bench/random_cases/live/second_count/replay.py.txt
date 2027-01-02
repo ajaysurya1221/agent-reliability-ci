@@ -1,0 +1,790 @@
+"""Works out every draw and every verdict of Random Case Draw again, from the files of a campaign.
+
+    replay.py PATH ...                      a folder with raw campaigns, or a small record file
+    replay.py --record FILE --raw FOLDER    is the record the same as the raw folder of one half?
+    --show                                  also print the verdicts. Without it, none is printed
+
+What it reads
+  raw     campaign/rule.yaml, rule.sha256, discovery/baseline.xml (the first run of all tasks),
+          pairs.jsonl and the two result files of each pair. To compare: decision.json, and the
+          last VERDICT line of verdict.txt and of ../out.txt and ../report.md.
+  record  the JSON file that record.py makes: one half of the live test, or a list of halves.
+What it prints
+  How many campaigns and pairs there are and how many agree, and the name of each campaign that
+  differs, with the first thing that is different. The exit code is 1 if anything differs.
+
+Where each rule comes from
+  docs/STATISTICS_RANDOM_CASES.md: the random numbers, which ticket belongs to which case, the
+      payment of a pair, the verdict and its order, when new tickets are chosen, the outage check.
+  docs/recipes/check-change.md: the files, what a lost run is, more than 1% lost pairs is ERROR.
+  Only in the source of ARCI, because the document leaves it open. Each place is marked GAP:
+  1  the bytes behind the rule digest (hashing.py)
+  2  the stakes and the numbers of tickets, with every float operation in its order (case_bets.py,
+     case_numbers.py). The formulas here are the same as there, or the bits would differ
+  3  cases with equal numbers share what was worked out for the first of them (case_bets.py).
+     Only the last bits of the floats can depend on that
+  4  q of the outage check, and its rounding (change_random_cases.py)
+Only GAP 2 uses floats. They choose tickets, which are whole numbers. All money and every verdict
+are whole numbers and fractions. The live test uses neither --old-results nor --max-minutes, so
+campaigns with them would be named as different.
+"""
+
+from __future__ import annotations
+
+import argparse
+import contextlib
+import json
+import os
+import re
+import sys
+import xml.etree.ElementTree as ElementTree
+from collections import Counter
+from collections.abc import Iterator, Sequence
+from fractions import Fraction
+from hashlib import sha256
+from math import ceil, factorial, floor, frexp, fsum, ldexp, sqrt
+from operator import mul
+from pathlib import Path
+from typing import Any, NamedTuple
+
+Pair = tuple[int, str, str]  # the case, "o" or "n" for the side that ran first, both results
+Row = tuple[float, float, float]  # share of the cases, chance that the side loses, and wins
+
+# ---- the random numbers (document, "The draw in ARCI") ------------------------------------------
+
+
+def rule_digest(rule: dict[str, Any], tasks: Sequence[str]) -> str:
+    """GAP 1: SHA-256 of the rule as JSON in UTF-8 with sorted keys and no spaces."""
+    whole = {**rule, "tasks": list(tasks)}
+    text = json.dumps(whole, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+    return sha256(text.encode()).hexdigest()
+
+
+def random_number(digest: str, pair: int, attempt: int) -> int:
+    text = b"arci-cases/1" + bytes.fromhex(digest) + pair.to_bytes(4, "big")
+    return int.from_bytes(sha256(text + attempt.to_bytes(4, "big")).digest(), "big")
+
+
+def draw_ticket(digest: str, pair: int, tickets: int) -> int:
+    mask = (1 << (tickets - 1).bit_length()) - 1
+    attempt = 1
+    while (found := random_number(digest, pair, attempt) & mask) >= tickets:
+        attempt += 1
+    return found
+
+
+def first_side(digest: str, pair: int) -> str:
+    return "n" if random_number(digest, pair, 0) & 1 else "o"
+
+
+# ---- the accounts (document, "What a pair pays") ------------------------------------------------
+
+S = 10_000_000
+U = 1 << 56
+WEIGHTS = (91, 7, 2)
+
+
+class Side:
+    """The three accounts of PASS (sign 1) or of BLOCK (sign -1)."""
+
+    def __init__(self, sign: int, stakes: Sequence[int], margin: Fraction) -> None:
+        self.sign, self.stakes = sign, stakes
+        self.price = S - floor(margin * S) if sign == 1 else S + ceil(margin * S)
+        self.balances = [U] * len(stakes)
+
+    def pay(self, x: int | None, cases: int, r: int, R: int, cash: list[tuple[int, int]]) -> None:
+        """x is the new result minus the old one. cash has c(h, i) and C(h) for each account."""
+        X = 0 if x is None else 1 + self.sign * x
+        for h, (b, (c, C)) in enumerate(zip(self.stakes, cash, strict=True)):
+            kept = U * (S - b) * c * R // (S * C * r)
+            won = U * b * X * R // (self.price * cases * r)
+            self.balances[h] = min(U << 30, self.balances[h] * (kept + won) // U)
+
+    @property
+    def wealth(self) -> Fraction:
+        return Fraction(sum(map(mul, WEIGHTS, self.balances)), U * sum(WEIGHTS))
+
+
+# ---- the outage check (document, "Outages") -----------------------------------------------------
+
+
+def at_most_ten(passes: int, runs: int) -> tuple[int, int]:
+    """More than ten old results count as ten, rounded to the nearest pass (GAP 2 and 4)."""
+    if runs <= 10:
+        return passes, runs
+    return floor(Fraction(10 * passes, runs) + Fraction(1, 2)), 10
+
+
+class Suspicion:
+    def __init__(self, old: Sequence[tuple[int, int]]) -> None:
+        self.level = Fraction(1)
+        self.fails = [runs - passes for passes, runs in old]
+        self.runs = [runs for _, runs in old]
+        self.usual = Fraction(1, 2)
+
+    def add(self, case: int, old: int, new: int) -> None:
+        if self.level >= 1 << 20:
+            return
+        if self.level == 1:  # GAP 4: this rate stays as it is while there is a suspicion
+            self.usual = Fraction(sum(self.fails) + 1, sum(self.runs) + 2)
+        if old or new:
+            level = self.level / 4
+        else:  # GAP 4: q is the chance of two fails, from the results of the case and this rate
+            fails, runs = self.fails[case], self.runs[case]
+            q = (fails + self.usual) / (runs + 1) * (fails + 1 + self.usual) / (runs + 2)
+            q = max(q, Fraction(1, 8))
+            level = self.level * (Fraction(1, 4) + 3 / (4 * q))
+        self.level = max(Fraction(1), Fraction(floor(level * 2**32), 2**32))  # GAP 4: rounding
+        self.fails[case] += 2 - old - new
+        self.runs[case] += 2
+
+
+# ---- GAP 2: floats that are the same on every computer ------------------------------------------
+
+LN2_HIGH, LN2_LOW = 0.693147180369123816490, 1.90821492927058770002e-10
+
+
+def exp(x: float) -> float:
+    if x < -708.0:
+        return 0.0
+    k = floor(x / 0.6931471805599453 + 0.5)
+    r = (x - k * LN2_HIGH) - k * LN2_LOW
+    total = 0.0
+    for n in range(13, -1, -1):
+        total = total * r + INVERSE[n]
+    return ldexp(total, k)
+
+
+INVERSE = [1 / factorial(n) for n in range(14)]
+ODD = [2 / n for n in range(23, 1, -2)]
+
+
+def log(x: float) -> float:
+    m, k = frexp(x)
+    if m < 0.7071067811865476:
+        m, k = m * 2.0, k - 1
+    f = m - 1.0
+    s = f / (2.0 + f)
+    z = s * s
+    tail = 0.0
+    for c in ODD:
+        tail = (tail + c) * z
+    half = 0.5 * f * f
+    return k * LN2_HIGH - ((half - (s * (half + tail) + k * LN2_LOW)) - f)
+
+
+def log1p(x: float) -> float:
+    u = 1.0 + x
+    return x if u == 1.0 else log(u) * x / (u - 1.0)
+
+
+def power(x: float, n: int) -> float:
+    result = 1.0
+    for _ in range(n):
+        result *= x
+    return result
+
+
+def between(x: float, low: float, high: float) -> float:
+    return max(low, min(high, x))
+
+
+def dot(a: Sequence[float], b: Sequence[float]) -> float:
+    return fsum(map(mul, a, b))
+
+
+def normal(values: Sequence[float]) -> list[float]:
+    total = fsum(values)
+    return [v / total for v in values]
+
+
+# ---- GAP 2: the stakes and the tickets -----------------------------------------------------------
+
+RATES = [0.00005, *((i + 0.5) / 10 for i in range(10)), 0.99995]  # how often a case may pass
+
+
+def guesses(counts: Counter[tuple[int, int]], m: float) -> list[tuple[list[Any], dict[Any, Any]]]:
+    """Six guesses: nothing changed, broken cases, all a little worse; each with and without trust
+    in the old results. A guess has laws of (old, new) in the order 00 01 10 11, and how likely
+    each law is for a case with these old results."""
+    chance = {(a, n): [power(p, a) * power(1 - p, n - a) for p in RATES] for a, n in counts if n}
+    often = [0.18, *[0.034] * 10, 0.48]  # how often each rate occurs in this suite
+    for _ in range(48):
+        parts = [[0.055] for _ in RATES]
+        for key, likely in chance.items():
+            both = list(map(mul, often, likely))
+            each = counts[key] / fsum(both)
+            for part, v in zip(parts, both, strict=True):
+                part.append(each * v)
+        often = normal([fsum(part) for part in parts])
+
+    def worse(p: float, odds: float) -> float:
+        return p / (p + odds * (1 - p)) if 0.001 < p < 0.999 else p
+
+    low, high = 1.0, 50.0
+    for _ in range(22):
+        odds = (low + high) / 2
+        if fsum(w * (p - worse(p, odds)) for w, p in zip(often, RATES, strict=True)) < 2 * m:
+            low = odds
+        else:
+            high = odds
+    rate = 2 * m / fsum(w * power(p, 7) for w, p in zip(often, RATES, strict=True))
+    broken = [between(rate * power(p, 6), 1e-7, 0.85) for p in RATES]
+
+    nothing = [(j, often[j], p, p) for j, p in enumerate(RATES)]
+    some: list[tuple[int, float, float, float]] = []
+    for j, p in enumerate(RATES):
+        some.append((j, often[j] * (1 - broken[j]), p, p))
+        some.append((j, often[j] * broken[j], p, RATES[0]))
+    little = [(j, often[j], p, worse(p, low)) for j, p in enumerate(RATES)]
+    found = []
+    for shapes in (nothing, some, little):
+        laws = [((1 - p) * (1 - q), (1 - p) * q, p * (1 - q), p * q) for _, _, p, q in shapes]
+        trusted = {
+            key: normal([w * (chance[key][j] if key in chance else 1.0) for j, w, _, _ in shapes])
+            for key in counts
+        }
+        plain = normal([w for _, w, _, _ in shapes])
+        found += [(laws, trusted), (laws, {key: plain for key in counts})]
+    return found
+
+
+def best_stake(rows: Sequence[Row], d: float) -> tuple[float, float]:
+    left, right = 1e-8, 1.0
+    average = target = 0.0
+    for _ in range(17):
+        target = sqrt(left * right)
+        average = shift = 0.0
+        for w, a, b in rows:
+            low, high = 1e-10, 1.0e5
+            g = c = 0.0
+            for _ in range(18):
+                g = sqrt(low * high)
+                c = a / g - b / (g + 2)
+                if log1p(c) + a * log(g / (g + 1)) + b * log1p(1 / (g + 1)) > target:
+                    low = g
+                else:
+                    high = g
+            average += w * g
+            shift += w * ((g + 1) / (1 + c) - g)
+        if shift > d:
+            left = target
+        else:
+            right = target
+    return d / (average + d), target
+
+
+def draw_shares(rows: Sequence[Row], target: float) -> list[float]:
+    sizes = [w for w, _, _ in rows]
+    g = [sqrt(max(1e-12, a + b - (a - b) * (a - b))) for _, a, b in rows]
+    z = target / dot(g, sizes)
+    g = [v * z * (v * z + 0.025) / (v * z + 0.4) for v in g]
+    for _ in range(5):
+        z = target / dot(g, sizes)
+        for i, (_, a, b) in enumerate(rows):
+            x = between(g[i] * z, 1e-10, 1e8)
+            h = log1p(a / x - b / (x + 2)) + a * log(x / (x + 1)) + b * log1p(1 / (x + 1))
+            g[i] = x * exp(0.64 * log(max(1e-18, h)))
+    z = target / dot(g, sizes)
+    found = []
+    for v, (_, a, b) in zip(g, rows, strict=True):
+        x = between(v * z, 1e-10, 1e8)
+        found.append((x + 1) * exp(a * log(x / (x + 1)) + b * log1p(1 / (x + 1))))
+    total = dot(found, sizes)
+    return [v / total for v in found]
+
+
+def cash_shares(rows: Sequence[Row], chances: Sequence[float], target: float) -> list[float]:
+    sizes = [w for w, _, _ in rows]
+    mean = fsum(w * (1 + b - a) for w, a, b in rows)
+    g = []
+    for r, (_, a, b) in zip(chances, rows, strict=True):
+        z = r * (target + mean)
+        g.append(max(1e-10, a * z, (1 - b) * z - 1, z - 1 + a - b))
+    for _ in range(6):
+        slope = above = 0.0
+        steps = []
+        for x, r, (w, a, b) in zip(g, chances, rows, strict=True):
+            h, j, k = 1 / x, 1 / (x + 1), 1 / (x + 2)
+            f = a * h + (1 - a - b) * j + b * k
+            inverse = 1 / (a * h * h + (1 - a - b) * j * j + b * k * k)
+            t, y = inverse / r, x + f * inverse
+            slope += w * t
+            above += w * y
+            steps.append((y, t))
+        level = (above - target) / slope
+        g = [
+            between(y - level * t, max(1e-12, 0.15 * x), min(1.0e10, 5 * x + 0.005))
+            for x, (y, t) in zip(g, steps, strict=True)
+        ]
+    z = target / dot(g, sizes)
+    return [v * z for v in g]
+
+
+def whole(values: Sequence[float]) -> list[int]:
+    return [max(1, int(between(v, 0.0, 1e10) * S + 0.5)) for v in values]
+
+
+class Chooser:
+    """Chooses the stakes once, and the tickets again and again from the results so far."""
+
+    def __init__(self, margin: Fraction, old: Sequence[tuple[int, int]]) -> None:
+        m = between(float(margin), 0.00001, 0.99)
+        counts = Counter(old)
+        made = guesses(counts, m)
+        self.cases = len(old)
+        self.laws = [laws for laws, _ in made]
+        self.score = [log(kind * trust) for kind in (0.5, 0.34, 0.16) for trust in (0.87, 0.13)]
+        # By old passes and runs, and the passes of both versions and the pairs in this campaign:
+        # how likely each law is, and the mean law, for each guess.
+        self.known: dict[tuple[int, ...], tuple[list[list[float]], list[list[float]]]] = {}
+        for key in counts:
+            self.learn((*key, 0, 0, 0), [start[key] for _, start in made])
+        self.state: list[tuple[int, ...]] = [(*key, 0, 0, 0) for key in old]
+
+        laws = [(n / self.cases, self.known[*key, 0, 0, 0][1]) for key, n in counts.items()]
+        high, _ = best_stake([(w, law[0][2], law[0][1]) for w, law in laws], 1 - m)
+        first, growth = best_stake([(w, law[2][1], law[2][2]) for w, law in laws], 1 + m)
+        block = first + 1.7 / (1.7 + self.cases * growth) * max(0.0, high - first)
+        self.stakes: list[list[int]] = []
+        for best in (high, block):
+            b = between(1.055 * best, min(0.65, m), 0.965)
+            parts = (b, 0.46 * b, 0.12 * b)
+            self.stakes.append([int(between(part * S + 0.5, 1, S - 1)) for part in parts])
+        self.targets = [
+            [between(d * ((S - b) / b), 1e-5, 1e5) for b in stakes]
+            for d, stakes in zip((1 - m, 1 + m), self.stakes, strict=True)
+        ]
+
+    def learn(self, key: tuple[int, ...], weights: list[list[float]]) -> None:
+        means = [
+            [dot(w, column) for column in zip(*laws, strict=True)]
+            for w, laws in zip(weights, self.laws, strict=True)
+        ]
+        self.known[key] = weights, means
+
+    def add(self, case: int, old: int, new: int) -> None:
+        result = 2 * old + new
+        weights, means = self.known[self.state[case]]
+        for i, mean in enumerate(means):
+            self.score[i] += log(mean[result])
+        a, n, x, y, pairs = self.state[case]
+        key = self.state[case] = (a, n, x + old, y + new, pairs + 1)
+        if key not in self.known:  # GAP 3: the first case with these numbers is used for all
+            self.learn(
+                key,
+                [
+                    [w * law[result] / mean[result] for w, law in zip(each, laws, strict=True)]
+                    for each, mean, laws in zip(weights, means, self.laws, strict=True)
+                ],
+            )
+
+    def tickets(self) -> tuple[list[list[int]], list[int], list[list[int]]]:
+        """The groups of cases, and for each group its draw tickets and its cash tickets."""
+        groups: dict[tuple[int, ...], list[int]] = {}
+        for case, key in enumerate(self.state):
+            groups.setdefault(key, []).append(case)
+
+        def believed(score: Sequence[float]) -> list[float]:
+            best = max(score)
+            return normal([exp(x - best) for x in score])
+
+        same = fsum(believed(self.score)[:2])
+        ahead, behind = power(same, 3), power(1 - same, 3)
+        lead = ahead / (ahead + behind)
+        rows: list[list[Row]] = []
+        for guess, loses, wins in ((slice(0, 2), 2, 1), (slice(2, 6), 1, 2)):  # PASS, then BLOCK
+            view = believed(self.score[guess])
+            side = []
+            for key, members in groups.items():
+                laws = self.known[key][1][guess]
+                lost, won = (dot(view, [law[at] for law in laws]) for at in (loses, wins))
+                least, rest = 0.00008, 1 - 3 * 0.00008
+                side.append((len(members) / self.cases, least + rest * lost, least + rest * won))
+            rows.append(side)
+        shares = [draw_shares(rows[i], self.targets[i][0]) for i in (0, 1)]
+        chances = [0.01 + 0.99 * (lead * x + (1 - lead) * y) for x, y in zip(*shares, strict=True)]
+        cash = [whole(cash_shares(rows[i], chances, t)) for i in (0, 1) for t in self.targets[i]]
+        return list(groups.values()), whole(chances), cash
+
+
+# ---- a whole campaign ----------------------------------------------------------------------------
+
+
+class Replay(NamedTuple):
+    verdict: str  # "" if the pairs end before the rule has one
+    drawn: int  # so many pairs are what the draw says, counted from the first
+    counted: int  # the pairs up to the verdict
+    lost: int
+    wealths: tuple[Fraction, Fraction]
+
+
+def replay(rule: dict[str, Any], digest: str, pairs: Sequence[Pair]) -> Replay:
+    margin = Fraction(rule["margin"])
+    old = [at_most_ten(*each) for each in zip(rule["old_passes"], rule["old_runs"], strict=True)]
+    cases, most = len(old), rule["max_pairs"]
+    chooser, suspicion = Chooser(margin, old), Suspicion(old)
+    sides = [Side(s, stakes, margin) for s, stakes in zip((1, -1), chooser.stakes, strict=True)]
+    verdict = ""
+    done = drawn = lost = in_a_row = choose_at = 0
+    groups: list[list[int]] = []
+    draw: list[int] = []
+    cash: list[list[int]] = []
+    R, sums = 0, [0]
+
+    def end() -> Replay:
+        return Replay(verdict, drawn, done, lost, (sides[0].wealth, sides[1].wealth))
+
+    while not verdict and done < len(pairs):
+        size = min(rule["pairs_at_once"] if done else 1, most - done)
+        if done >= choose_at:
+            groups, draw, cash = chooser.tickets()
+            R, *sums = (
+                sum(v * len(g) for v, g in zip(row, groups, strict=True)) for row in (draw, *cash)
+            )
+            choose_at = done + (3 if done < 21 else 8)
+        places: list[int] = []  # the group of each case that is drawn
+        for t, (case, first, _) in enumerate(pairs[done : done + size], done + 1):
+            ticket, at = draw_ticket(digest, t, R), 0
+            while ticket >= draw[at] * len(groups[at]):
+                ticket -= draw[at] * len(groups[at])
+                at += 1
+            if (groups[at][ticket // draw[at]], first_side(digest, t)) != (case, first):
+                return end()
+            drawn += 1
+            places.append(at)
+        if len(places) < size:  # the campaign was stopped before this group was whole
+            return end()
+        for at, (case, _, results) in zip(places, pairs[done : done + size], strict=True):
+            usable = "E" not in results
+            a, b = int(results[0] == "P"), int(results[1] == "P")
+            for side, mine in zip(sides, (slice(0, 3), slice(3, 6)), strict=True):
+                spread = [(row[at], C) for row, C in zip(cash[mine], sums[mine], strict=True)]
+                side.pay(b - a if usable else None, cases, draw[at], R, spread)
+            if usable:
+                chooser.add(case, a, b)
+                suspicion.add(case, a, b)
+                in_a_row = in_a_row if in_a_row >= 3 else 0  # three in a row stay three
+            else:
+                lost, in_a_row = lost + 1, in_a_row + 1
+        done += size
+        broken = (done == 1 and lost == 1) or in_a_row >= 3 or lost > rule["max_errored_pairs"]
+        if broken or suspicion.level >= 1 << 20:
+            verdict = "ERROR"
+        elif sides[1].wealth >= 40:
+            verdict = "BLOCK"
+        elif sides[0].wealth >= 40 and suspicion.level <= 16:
+            verdict = "PASS"
+        elif done == most:
+            verdict = "INCONCLUSIVE"
+    return end()
+
+
+# ---- reading the files ---------------------------------------------------------------------------
+
+
+class Campaign(NamedTuple):
+    name: str
+    rule: dict[str, Any]  # without the names of the tasks
+    tasks: list[str]
+    digest: str
+    first_run: str  # P or F for each task
+    pairs: list[Pair]
+    said: str  # the recorded verdict, "" if there is none
+    decided: bool  # there is a decision.json: the verdict comes from the rule and the pairs alone
+    faults: list[str]  # what does not fit inside the files
+    wealths: tuple[str, str] | None = None
+
+
+def junit(path: Path) -> dict[str, str]:
+    """P, F or E (no result) for each test of a result file. pytest can write a test twice: then
+    a fail counts first, and then an error (only the source says so, importers and case_log.py)."""
+    found: dict[str, str] = {}
+    for test in ElementTree.parse(path).iter("testcase"):
+        inside = {child.tag for child in test}
+        letter = "E" if inside & {"error", "skipped"} else "F" if "failure" in inside else "P"
+        name = f"{test.get('classname')}::{test.get('name')}"
+        found[name] = max(letter, found.get(name, "P"), key="PEF".index)
+    return found
+
+
+def rule_yaml(path: Path) -> tuple[dict[str, Any], int]:
+    """The rule without its tasks, and how many tasks it has. Their names come from the first run;
+    the digest shows whether they are the same."""
+    rule: dict[str, Any] = {}
+    key = ""
+    for line in path.read_text(encoding="utf-8").splitlines():
+        if line.startswith("- "):
+            rule[key].append(line[2:])
+        elif found := re.fullmatch(r"(\w+):(?: (.*))?", line):
+            key = found[1]
+            rule[key] = [] if found[2] is None else found[2].strip("'\"")
+    for key in ("max_pairs", "pairs_at_once", "max_errored_pairs"):
+        rule[key] = int(rule[key])
+    for key in ("old_passes", "old_runs"):
+        rule[key] = [int(x) for x in rule[key]]
+    rule["fixed_before_runs"] = rule["fixed_before_runs"] == "true"
+    return rule, len(rule.pop("tasks"))
+
+
+def recorded_verdict(folder: Path) -> tuple[str, bool]:
+    """The verdict, and whether all files say the same. An interrupted campaign has none."""
+    said = []
+    for path in (folder / "verdict.txt", folder / "../out.txt", folder / "../report.md"):
+        if path.exists():
+            found = re.findall(r"^(?:## )?VERDICT: (\w+)", path.read_text(encoding="utf-8"), re.M)
+            # report.md is written only after a verdict. Without one in it, the report refused.
+            said += found[-1:] or (["none"] if path.name == "report.md" else [])
+    if (folder / "decision.json").exists():
+        said.append(json.loads((folder / "decision.json").read_bytes())["verdict"])
+    return (said[-1] if said else "", len(set(said)) < 2)
+
+
+def one_result(folder: Path, side: str, row: dict[str, Any], faults: list[str]) -> str:
+    """P, F or E from the result file itself. The line of the log must say the same."""
+    log, path = row[side], folder / f"pairs/{row['pair']:05}/{side}.xml"
+    mine = "E"
+    if log["exit"] in (0, 1) and not log["timed_out"] and path.exists():
+        raw = path.read_bytes()
+        if sha256(raw).hexdigest() != log["sha256"]:
+            faults.append(f"pair {row['pair']}: the {side} file has another digest")
+        with contextlib.suppress(ElementTree.ParseError):
+            mine = junit(path).get(row["task"], "E")
+    if mine != {"pass": "P", "fail": "F"}.get(log["result"], "E"):
+        faults.append(f"pair {row['pair']}: the {side} file has another result than the log")
+    return mine
+
+
+def read_raw(folder: Path, name: str) -> Campaign:
+    rule, size = rule_yaml(folder / "rule.yaml")
+    first = {k: v for k, v in junit(folder / "discovery/baseline.xml").items() if v != "E"}
+    tasks = sorted(first)
+    digest = (folder / "rule.sha256").read_text().strip()
+    faults = []
+    if len(tasks) != size or rule_digest(rule, tasks) != digest:
+        faults.append("the rule has another digest")
+    number = {task: at for at, task in enumerate(tasks)}
+    raw = (folder / "pairs.jsonl").read_bytes()
+    pairs: list[Pair] = []
+    for line in raw.splitlines(keepends=True):
+        if not line.endswith(b"\n"):
+            break  # it was being written when the machine stopped
+        row = json.loads(line)
+        if row["pair"] != len(pairs) + 1:
+            faults.append(f"pair {len(pairs) + 1} has the number {row['pair']}")
+        old, new = (one_result(folder, side, row, faults) for side in ("baseline", "candidate"))
+        order = {"baseline": "o", "candidate": "n"}[row["first"]]
+        pairs.append((number.get(row["task"], -1), order, old + new))
+    said, one_voice = recorded_verdict(folder)
+    if not one_voice:
+        faults.append("the files name different verdicts")
+    wealths = None
+    if (folder / "decision.json").exists():
+        sealed = json.loads((folder / "decision.json").read_bytes())
+        wealths = sealed["pass_wealth"], sealed["block_wealth"]
+        if sealed["pairs_sha256"] != sha256(raw).hexdigest() or sealed["pairs"] != len(pairs):
+            faults.append("decision.json belongs to other pairs")
+        if sealed["errored_pairs"] != sum("E" in results for _, _, results in pairs):
+            faults.append("decision.json has another number of lost pairs")
+    letters = "".join(first[task] for task in tasks)
+    decided = wealths is not None
+    return Campaign(name, rule, tasks, digest, letters, pairs, said, decided, faults, wealths)
+
+
+def raw_folders(top: Path) -> Iterator[Path]:
+    """Every folder of a campaign below top, also of those that ended before their first pair."""
+    for folder, below, files in os.walk(top):
+        if "discovery" in below or "rule.yaml" in files:
+            below.clear()
+            yield Path(folder)
+        below.sort()
+
+
+def read_record(half: dict[str, Any], name: str) -> Campaign:
+    given = half["campaigns"][name]
+    tasks = half["tasks"][given["suite"]]
+    faults = []
+    # record.py takes the name of the model out of the names of the tasks. Put it in again.
+    model = max((m for m in half["models"] if f"-{m}-" in name), key=len, default="")
+    names = [
+        [t.replace("[MODEL", new) for t in tasks]
+        for new in (f"[{half['half']}:{model}", f"[{model}")
+    ]
+    if given["rule_sha256"] not in [rule_digest(given["rule"], each) for each in names]:
+        faults.append("the rule has another digest")
+    pairs: list[Pair] = []
+    for text in given["pairs"].split():
+        found = re.fullmatch(r"(\d+)([on])([PFE]{2})", text)
+        if not found:
+            raise ValueError(f"{name}: cannot read the pair {text}")
+        pairs.append((int(found[1]), found[2], found[3]))
+    said = "" if given["verdict"] == "none" else given["verdict"]
+    if given["report"] != given["verdict"]:
+        faults.append("the files name different verdicts")
+    if not said:
+        faults.append("the record has no verdict")
+    sha, first = given["rule_sha256"], given["first_run"]
+    decided = given["decided"]
+    return Campaign(name, given["rule"], tasks, sha, first, pairs, said, decided, faults)
+
+
+# ---- comparing -----------------------------------------------------------------------------------
+
+
+def six_digits(value: Fraction) -> str:
+    """As in decision.json: six digits, cut off."""
+    if not value:
+        return "0.00000e+00"
+    power_of_ten = 0
+    while value >= 10:
+        value, power_of_ten = value / 10, power_of_ten + 1
+    while value < 1:
+        value, power_of_ten = value * 10, power_of_ten - 1
+    digits = floor(value * 100_000)
+    return f"{digits // 100_000}.{digits % 100_000:05}e{power_of_ten:+03}"
+
+
+class Checker:
+    def __init__(self, show: bool) -> None:
+        self.show = show
+        self.campaigns = self.agree = self.pairs = self.drawn = self.lost = self.wealths = 0
+        self.no_pair = 0
+        self.open: list[str] = []
+        self.differ: dict[str, str] = {}
+
+    def check(self, c: Campaign) -> None:
+        again = replay(c.rule, c.digest, c.pairs)
+        faults = list(c.faults)
+        ended = again.verdict
+        if ended == "INCONCLUSIVE" and c.said == "ERROR" and not c.decided:
+            ended = ""  # ARCI stopped after the last pair, for a reason that is not in the pairs
+        if set(c.rule["old_runs"]) != {1} or c.first_run != "".join(
+            "FP"[passes] for passes in c.rule["old_passes"]
+        ):
+            faults.append("the old results in the rule are not those of the first run")
+        if again.drawn < len(c.pairs) and not again.verdict:
+            faults.append(f"pair {again.drawn + 1} is not the one that the draw names")
+        elif again.counted < len(c.pairs) and again.verdict:
+            faults.append(f"it goes on after pair {again.counted}, where its verdict came")
+        elif ended != c.said and (
+            ended or c.decided or c.said not in ("", "ERROR")
+        ):
+            faults.append("another verdict")
+        if c.wealths:
+            if c.wealths != tuple(map(six_digits, again.wealths)):
+                faults.append("another wealth")
+            else:
+                self.wealths += 1
+        self.campaigns += 1
+        self.pairs += len(c.pairs)
+        self.drawn += again.drawn
+        self.lost += again.lost
+        if faults:
+            self.differ[c.name] = faults[0]
+        elif ended:
+            self.agree += 1
+        else:
+            self.open.append(c.name)
+        if self.show:
+            mine, said = again.verdict or "none", c.said or "none"
+            wealths = " ".join(map(six_digits, again.wealths))
+            print(f"{mine:12} at pair {again.counted:4}, recorded {said:12} {wealths}  {c.name}")
+
+    def report(self) -> None:
+        print(f"campaigns with pairs: {self.campaigns}, without a first pair: {self.no_pair}")
+        print(f"pairs: {self.pairs}, as the draw names them: {self.drawn}, lost: {self.lost}")
+        print(f"the same verdict at the same pair: {self.agree}")
+        print(f"the same six digits of both wealths (only raw files have them): {self.wealths}")
+        print(f"stopped before the rule had a verdict, all draws right: {len(self.open)}")
+        for name in self.open:
+            print(f"  {name}")
+        print(f"different: {len(self.differ)}")
+        for name, why in self.differ.items():
+            print(f"  {name}: {why}")
+
+
+def check_path(path: Path, checker: Checker) -> None:
+    if path.is_file():
+        data = json.loads(path.read_bytes())
+        for half in data if isinstance(data, list) else [data]:
+            for name in half["campaigns"]:
+                checker.check(read_record(half, name))
+        return
+    for folder in raw_folders(path):
+        pairs = folder / "pairs.jsonl"
+        if pairs.exists() and b"\n" in pairs.read_bytes():
+            name = str(folder.relative_to(path)).removesuffix("/campaign")
+            checker.check(read_raw(folder, name))
+        else:
+            checker.no_pair += 1
+
+
+def compare(record: Path, raw: Path, checker: Checker) -> None:
+    """Every job of the raw folder must be in the record with the same content, and no other."""
+    half = json.loads(record.read_bytes())
+    events = []
+    for line in (raw / "events.jsonl").read_text(encoding="utf-8").splitlines():
+        with contextlib.suppress(ValueError):  # a line was cut off when the machine stopped
+            events.append(json.loads(line))
+    started = {(e["job"], e["try"]) for e in events if e["what"] == "start"}
+    good = {(e["job"], e["try"]) for e in events if e["what"] == "end" and e["result"] == "ok"}
+    recorded = {"campaign": half["campaigns"], "full": half["full"]}
+    for kind, there in recorded.items():
+        jobs = {name for name, _ in good if name.startswith(f"{kind}-")}
+        print(f"{kind} jobs: {len(jobs)} in the raw folder, {len(there)} in the record")
+        for name in sorted(jobs ^ set(there)):
+            checker.differ[name] = "this job is not in both"
+    again = {(e["job"], e["try"]) for e in half["again"]}
+    print(f"tries that do not count: {len(started - good)} and {len(again)}")
+    for name, number in sorted((started - good) ^ again):
+        checker.differ[f"{name}/a{number}"] = "this try is not in both"
+    for e in half["again"]:
+        log = raw / e["job"] / f"a{e['try']}/campaign/pairs.jsonl"
+        if e["pairs"] != (log.read_bytes().count(b"\n") if log.exists() else 0):
+            checker.differ[f"{e['job']}/a{e['try']}"] = "this try has another number of pairs"
+    same = 0
+    for name, number in sorted(good):
+        folder = raw / name / f"a{number}"
+        if name in half["campaigns"]:
+            a, b = read_raw(folder / "campaign", name), read_record(half, name)
+            checker.check(a)
+            parts = ("rule", "digest", "first_run", "pairs", "said", "decided")  # said: the verdict
+            wrong = [part for part in parts if getattr(a, part) != getattr(b, part)] + b.faults
+        elif name in half["full"]:
+            given = half["full"][name]
+            found = junit(folder / "full.xml")
+            model = next(m for m in half["models"] if f"-{m}-" in name)
+            long = re.compile(rf"\[({half['half']}:)?{re.escape(model)}")
+            short = {long.sub("[MODEL", task): letter for task, letter in found.items()}
+            letters = "".join(short.get(task, "?") for task in half["tasks"][given["suite"]])
+            same_results = letters == given["results"] and len(short) == len(letters)
+            wrong = [] if same_results else ["results"]
+        else:
+            continue
+        if wrong:
+            checker.differ[name] = f"record and raw folder: {wrong[0]}"
+        else:
+            same += 1
+    print(f"jobs with the same content: {same}")
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=(__doc__ or "").partition("\n")[0])
+    parser.add_argument("paths", nargs="*", type=Path)
+    parser.add_argument("--record", type=Path)
+    parser.add_argument("--raw", type=Path)
+    parser.add_argument("--show", action="store_true", help="print the verdicts")
+    args = parser.parse_args()
+    if bool(args.record) != bool(args.raw) or bool(args.paths) == bool(args.record):
+        parser.error("give paths, or --record FILE and --raw FOLDER")
+    checker = Checker(args.show)
+    if args.record:
+        compare(args.record, args.raw, checker)
+    for path in args.paths:
+        check_path(path, checker)
+    checker.report()
+    return 1 if checker.differ or not checker.campaigns else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

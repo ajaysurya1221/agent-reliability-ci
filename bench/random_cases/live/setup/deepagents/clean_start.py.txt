@@ -1,0 +1,21 @@
+"""Starts a program with a short list of environment variables, like env -i.  clean_start.py PROGRAM ARGUMENT...
+
+All others (keys of other services, settings of this computer) do not reach the project's code. The values are
+not on the command line, where other programs could read them.
+"""
+
+import os
+import sys
+
+KEEP = {
+    "PATH", "HOME", "LANG", "TMPDIR", "PYTHONPATH", "PYTEST_PLUGINS",
+    "LANGSMITH_TRACING", "LANGSMITH_TRACING_V2", "LANGSMITH_TEST_TRACKING", "LANGSMITH_ENDPOINT",
+}
+if os.environ.get("LIVE_LOCAL") == "1":  # the fake server: its address, and a key that is none
+    KEEP |= {"ANTHROPIC_API_KEY", "ANTHROPIC_BASE_URL", "OPENAI_API_KEY", "OPENAI_BASE_URL"}
+else:  # one key, and the way to the internet
+    KEEP |= {{"anthropic": "ANTHROPIC_API_KEY", "openai": "OPENAI_API_KEY"}[os.environ["LIVE_COMPANY"]]}
+    KEEP |= {"HTTPS_PROXY", "https_proxy", "NO_PROXY", "no_proxy", "SSL_CERT_FILE", "SSL_CERT_DIR"}
+
+environment = {name: value for name, value in os.environ.items() if name in KEEP or name.startswith(("ARCI_CHANGE_", "LIVE_"))}
+os.execve(sys.argv[1], sys.argv[1:], environment)

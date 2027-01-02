@@ -1,0 +1,23 @@
+"""snapshot.py HALF OUT   a copy of one half that holds what has ended so far: links to the folders of all ended jobs, and
+the log of the runner up to now. The start lines of jobs that still run are left out of the log, and printed."""
+import json, subprocess, sys, time
+from pathlib import Path
+L = Path(__file__).parent; half, out = sys.argv[1], Path(sys.argv[2]); raw = L / "real/run" / half
+lines = [l for l in (raw / "events.jsonl").read_text().splitlines(keepends=True) if l.endswith("\n")]
+events = []
+for line in lines:
+    try: events.append((line, json.loads(line)))
+    except ValueError: print("left out a line that is not whole:", line[:80])
+ended = {(e["job"], e["try"]) for _, e in events if e["what"] == "end"}
+last = max(i for i, (_, e) in enumerate(events) if e["what"] == "driver")
+runs = {(e["job"], e["try"]) for i, (_, e) in enumerate(events) if i > last and e["what"] == "start" and (e["job"], e["try"]) not in ended}
+done = events[-1][1]["what"] in ("stopped", "all done")
+runs = set() if done else runs
+out.mkdir(parents=True)
+(out / "events.jsonl").write_text("".join(line for line, e in events if not (e["what"] == "start" and (e["job"], e["try"]) in runs)))
+count = 0
+for _, e in events:
+    if e["what"] != "start" or (e["job"], e["try"]) in runs: continue
+    (out / e["job"]).mkdir(exist_ok=True); target = raw / e["job"] / f"a{e['try']}"; link = out / e["job"] / f"a{e['try']}"
+    if not link.exists(): subprocess.run(["cp", "-al", str(target), str(link)], check=True); count += 1  # links, no second copy
+print(half, time.strftime("%d %b %H:%M:%S UTC", time.gmtime()), "attempts:", count, "still running:", sorted(runs))

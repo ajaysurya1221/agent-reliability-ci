@@ -1,0 +1,91 @@
+"""Prices of the models, and what the calls in usage.jsonl have cost.
+
+  python cost.py [--stop-at DOLLARS] FILE...   adds up; exit 1 if --stop-at is reached, or if a line has no price
+  python cost.py --company MODEL               prints the company of the model; exit 5 if the model is not below
+
+Dollars per million tokens, read on 31 December 2026 from
+  https://platform.claude.com/docs/en/about-claude/pricing      (cache write: 5 minutes, what the project asks for)
+  https://developers.openai.com/api/docs/pricing                (cache write: 30 minutes, the default)
+The second list of prices is for a call whose prompt is longer than `limit` tokens, and then for all its tokens.
+"""
+
+import json
+import re
+import sys
+from collections import defaultdict
+from pathlib import Path
+from typing import NamedTuple
+
+KINDS = ("input", "cache_write", "cache_read", "output")  # a token is counted in only one of them
+
+
+class Model(NamedTuple):
+    company: str
+    prices: tuple  # in the order of KINDS
+    limit: int | None = None
+    long_prices: tuple = ()
+
+
+MODELS = {  # the names as the project wants them (--model)
+    "claude-haiku-5-5": Model("anthropic", (0.10, 0.125, 0.01, 0.50), 100_000, (0.50, 0.625, 0.05, 2.50)),
+    "claude-sonnet-5-6": Model("anthropic", (2.00, 2.50, 0.10, 10.00)),
+    "openai:gpt-6-luna": Model("openai", (0.10, 0.125, 0.01, 0.50), 272_000, (0.20, 0.25, 0.02, 0.75)),
+    "openai:gpt-6.1-terra": Model("openai", (1.00, 1.25, 0.05, 5.00), 272_000, (2.00, 2.50, 0.10, 7.50)),
+}
+
+
+def known(answered: str) -> str | None:
+    """The name above for the name in an answer, which may end with a date. None: no price is known."""
+    bare = re.sub(r"-(\d{8}|\d{4}-\d{2}-\d{2})$", "", answered)
+    return next((name for name in MODELS if name.rpartition(":")[2] == bare), None)
+
+
+def dollars(row: dict) -> float:
+    """One line of usage.jsonl, at the price of the model that answered. KeyError: no price is known."""
+    model = MODELS[known(row["model"])]
+    prompt = row["input"] + row["cache_write"] + row["cache_read"]
+    prices = model.long_prices if model.limit and prompt > model.limit else model.prices
+    twice = 2 if row.get("tier") in ("priority", "fast") else 1  # OpenAI's fast mode; the project does not ask for it
+    return twice * sum(row[kind] * price for kind, price in zip(KINDS, prices)) / 1e6
+
+
+def main() -> int:
+    args = sys.argv[1:]
+    if args[:1] == ["--company"]:
+        if args[1] not in MODELS:
+            print(f"no price is known for the model {args[1]!r}, so it is refused. Known: {', '.join(MODELS)}", file=sys.stderr)
+            return 5
+        print(MODELS[args[1]].company)
+        return 0
+    stop = None
+    if args[:1] == ["--stop-at"]:
+        stop, args = float(args[1]), args[2:]
+    rows = [json.loads(line) for name in args if Path(name).exists() for line in Path(name).open()]
+    failed, unsent, total, by_model = 0, 0, 0.0, defaultdict(list)
+    for row in rows:
+        if "input" in row:
+            by_model[row["model"]].append(row)
+        elif "no call was sent" in row["error"]:
+            unsent += 1
+        else:
+            failed += 1
+    for model, calls in by_model.items():
+        try:
+            money = sum(map(dollars, calls))
+        except KeyError:
+            print(f"{len(calls)} calls were answered by {model!r}, and no price is known for it", file=sys.stderr)
+            return 1
+        total += money
+        sums = " ".join(f"{kind} {sum(row[kind] for row in calls)}" for kind in KINDS)
+        print(f"{model}: {len(calls)} calls, {sums}, ${money:.4f}", file=sys.stderr)
+    print(f"total ${total:.4f}, and {failed} failed calls, whose cost is not known", file=sys.stderr)
+    if unsent:
+        print(f"{unsent} calls were not sent, because the money limit was reached", file=sys.stderr)
+    if stop is not None and total >= stop:
+        print(f"the limit of ${stop} is reached, no new run starts", file=sys.stderr)
+        return 1
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

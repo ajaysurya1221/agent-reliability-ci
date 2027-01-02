@@ -28,7 +28,8 @@
     project](bench/random_cases/lean/README.md) proves the 2.5% for the rule with all its rounding, under the
     conditions of the contract. A script plays the Python program and the rule in Lean on 12,000 single
     pairs and 15,048 made-up campaigns, without a difference. No outside specialist has checked the proof
-    yet. There was no live test with fresh answers of a model. All numbers about how often the rule decides
+    yet. When this version came out, there was no live test with fresh answers of a model. [One came
+    later](bench/random_cases/live/README.md). All other numbers about how often the rule decides
     come from replays of recorded and made-up answers.
 - **New reader for Waza results.** `arci compare`, `arci convert --from waza` and `arci audit --from waza`
   read the JSON file of `waza run`. A file from `--baseline` holds both sides, with and without the skill,

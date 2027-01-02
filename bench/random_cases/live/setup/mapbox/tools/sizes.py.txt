@@ -1,0 +1,78 @@
+"""Sizes of the requests, and what one run of one task costs with each model, from the log of the fake server.
+
+usage: python sizes.py fake.jsonl [version]     the log of a full run with a Claude model, which has both modes
+
+The number of calls and the order of the tools come from the oracle in fake/server.mjs, not from a real model.
+The prices come from adapter/prices.json. No prompt here comes near the size where a higher price starts.
+2.75 characters for a token is an estimate for Claude. OpenAI counts in its own way, so there it is a guess.
+"""
+import collections, json, statistics as st, sys
+from pathlib import Path
+PRICES = json.loads((Path(__file__).parent.parent / "adapter/prices.json").read_text())
+PER_TOKEN = 2.75
+TOOL_PROMPT = 286  # tokens that the API of Anthropic adds when a request has tools (its price page)
+rows = [json.loads(l) for l in open(sys.argv[1])]
+want = sys.argv[2] if len(sys.argv) > 2 else "today"
+runs = collections.defaultdict(list)
+for r in rows:
+    if r["http"] == 200 and r["version"] == want:
+        runs[r["case"], r["mode"]].append(r)
+for k, v in runs.items():
+    n = max(r["call"] for r in v)
+    runs[k] = sorted(v, key=lambda r: r["call"])[: n] if len(v) == n else sorted(v, key=lambda r: (r["time"]))[:n]
+
+def cost(price, run, thinking, cached, more_calls=0):
+    """cached: 'warm' = an earlier run wrote tools and system, 'cold' = this run writes them, 'none' = no cache.
+    'rare' = warm, but cold for the tasks with write_file, because they are drawn too seldom."""
+    if cached == "rare":
+        cached = "cold" if run[0]["case"].startswith("site-") else "warm"
+    IN, WRITE, READ, OUT = (price[k] for k in ("input", "cacheWrite", "cacheRead", "output"))
+    usd = tin = tout = 0
+    before = 0
+    calls = list(run)
+    for _ in range(min(more_calls, 5 - len(calls))):  # the harness stops after five calls
+        calls.insert(-1, calls[-1])
+    for i, r in enumerate(calls):
+        c = r["chars"]
+        fixed = (c["tools"] + c["system"]) / PER_TOKEN + TOOL_PROMPT
+        prompt = fixed + (c["messages"] + c["tools_found"]) / PER_TOKEN + i * thinking
+        out = r["output_chars"] / PER_TOKEN + thinking
+        if cached == "none":
+            usd += prompt * IN
+        else:
+            read = (fixed if cached == "warm" else 0) if i == 0 else before
+            usd += read * READ + (prompt - read) * WRITE
+        usd += out * OUT
+        before = prompt
+        tin += prompt
+        tout += out
+    return usd / 1e6, tin, tout
+
+for mode in ("eager", "deferred"):
+    group = {k: v for k, v in runs.items() if k[1] == mode}
+    calls = [len(v) for v in group.values()]
+    first = [v[0]["chars"] for v in group.values()]
+    print(f"\n{mode}: {len(group)} tasks, calls for each task {st.mean(calls):.2f} (from {min(calls)} to {max(calls)})")
+    for part in ("system", "tools", "tools_not_loaded"):
+        x = [f[part] for f in first]
+        print(f"  {part}: {min(x)} to {max(x)} characters, about {st.mean(x)/PER_TOKEN:.0f} tokens")
+    last = [v[-1]["chars"] for v in group.values()]
+    for part in ("messages", "tools_found"):
+        x = [f[part] for f in last]
+        print(f"  {part} in the last call: {min(x)} to {max(x)} characters, on average {st.mean(x)/PER_TOKEN:.0f} tokens")
+    print(f"  output of all calls of a task without thinking: {st.mean(sum(r['output_chars'] for r in v) for v in group.values())/PER_TOKEN:.0f} tokens on average")
+fixed = collections.Counter((k[1], round((v[0]["chars"]["tools"] + v[0]["chars"]["system"]) / PER_TOKEN + TOOL_PROMPT)) for k, v in runs.items())
+print("\nkinds of the fixed part (mode, tokens, number of tasks):", *(f"{m} {t} ({n})" for (m, t), n in sorted(fixed.items())))
+for model, price in PRICES.items():
+    if model == "//": continue
+    print(f"\n{model}")
+    for name, args in {
+        "low    (cache warm, 100 thinking tokens a call)": dict(thinking=100, cached="warm"),
+        "likely (cache warm except with write_file, 300 thinking tokens a call, one call more)": dict(thinking=300, cached="rare", more_calls=1),
+        "cold   (like likely, but each run writes the cache itself)": dict(thinking=300, cached="cold", more_calls=1),
+        "high   (no cache at all, 1500 thinking tokens a call, two calls more)": dict(thinking=1500, cached="none", more_calls=2),
+    }.items():
+        out = {m: [cost(price, v, **args) for k, v in runs.items() if k[1] == m] for m in price["modes"]}
+        every = [x for v in out.values() for x in v]
+        parts = ", ".join(f"{m} ${st.mean(x[0] for x in v):.5f} ({st.mean(x[1] for x in v):.0f} tokens in, {st.mean(x[2] for x in v):.0f} out)" for m, v in out.items())
+        print(f"  {name}\n     mean ${st.mean(x[0] for x in every):.5f}, dearest task ${max(x[0] for x in every):.5f}; {parts}")

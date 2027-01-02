@@ -1,0 +1,31 @@
+"""Has every task a result?  A task without one is left out of the whole campaign, and ARCI only mentions it.
+
+  first_run.py RESULT.xml CASES   after the first run (run.sh); exit 8 if a task has no result
+  first_run.py plan.json CASES    after the campaign (campaign.sh); exit 8 if the plan has other tasks
+"""
+
+import json
+import sys
+import xml.etree.ElementTree as ET
+from pathlib import Path
+
+path, cases = Path(sys.argv[1]), Path(sys.argv[2])
+wanted = sum(1 for line in cases.read_text(encoding="utf-8").splitlines() if line and not line.startswith("#"))
+if path.suffix == ".json":
+    planned = len(json.loads(path.read_text(encoding="utf-8"))["tasks"]) if path.exists() else 0
+    print(f"tasks in ARCI's plan: {planned} of {wanted}" + ("" if planned == wanted else ". START AGAIN, the campaign is not complete"))
+    sys.exit(0 if planned == wanted else 8)
+tasks = list(ET.parse(path).iter("testcase")) if path.exists() else []
+lost = [task for task in tasks if task.find("skipped") is not None or task.find("error") is not None]
+failed = sum(task.find("failure") is not None for task in tasks)
+done = len(tasks) - len(lost)
+print(f"first run: {done} of {wanted} tasks have a result, {done - failed} passed, {failed} failed")
+if done != wanted:
+    print("The first run is not complete, so the campaign ends here, before the first pair. START AGAIN with a new folder.")
+    print("If the same task has no result again, copy cases.txt without it and set LIVE_CASES to the copy.")
+    for task in lost[:10]:
+        part = task.find("skipped") if task.find("skipped") is not None else task.find("error")
+        print(f"  {task.get('classname')}::{task.get('name')}: {(part.get('message') or '')[:200]}")
+    if len(lost) > 10:
+        print(f"  and {len(lost) - 10} more")
+    sys.exit(8)

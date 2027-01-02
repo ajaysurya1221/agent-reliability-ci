@@ -1,0 +1,51 @@
+<div class="band"><div><p class="kind"><a href="/research/">Research</a>{{day}}</p><h1>We put ARCI to the test.</h1><p class="about">ARCI compares two versions of an AI agent and says “ship” (use the new one), “stop” (keep the old one) or “can’t tell yet” (test more). We let it judge changes to three AI projects: Apify, Deep Agents and Mapbox. Before the first test, we published five promises, such as “at most one wrong answer”.</p><p class="verdict {{colour}}">{{kept}}</p>{{half}}{{broken}}<div class="mistakes">{{mistakes}}</div></div>
+  <div class="deck"><p>Other people built these projects. Apify helps to collect data from websites. Deep Agents plans its work and handles files. Mapbox answers questions about maps.</p><p>The {{all}} tests are {{comparisons}} comparisons, each done 3 or 4 times, with {{people}}. ARCI can decide in more than one way. Here we tested its newest rule, <a href="#rule">Random Case Draw</a>. You have to switch it on. The default rule did not run live here.</p><p>In the same hours, we gave each version 4 or 8 more exams, to measure what was right. An exam is one pass through all tasks. If the new version lost more than 10 in 100 tasks, stop was right, and if it lost less, ship was right. ARCI uses this limit if you set no other.</p><p><b>This test can find big mistakes in ARCI, such as mixing up the old and the new version, but not small ones.</b> One promise of ARCI is not among the five: if the new version is worse than you allow, ARCI says ship at most 1&nbsp;time in&nbsp;40, and a wrong stop is just as rare. {{all}} tests are too few to show that.</p><small>The test began on 1 January 2027. {{began}}The plan and the five promises were public <a href="{{first}}">before the first test</a>.</small></div></div>
+
+<section id="answers" aria-labelledby="answers-title">
+  <div class="hd"><div><h2 id="answers-title">{{all}} tests. <span>One dot for each.</span></h2><p class="lead">{{counted}}{{outside}}</p></div><div><p>The place of a dot shows about how much worse the new version really was. If 90 of 100 tasks worked before and 80 work now, it lost 10 in 100. That is our limit. Green means ARCI said ship, and it belongs on the green side. Red means ARCI said stop, and it belongs on the red side.</p><p>In {{same}} of the {{comparisons}} comparisons nothing was changed, in {{change}} the makers changed something, and in {{worse}} we made the new version worse. Dots in one column are often the same comparison, done again.</p></div></div>
+  {{filter}}
+  {{field}}
+  <input class="sr js" type="range" id="w-slide" min="1" max="{{all}}" value="1" autocomplete="off" aria-label="Go through the tests">
+  {{watch}}
+  <div class="notes"><p><b>How do we know what is right?</b> From the 4 or 8 more exams of each version. If a loss was too close to our limit, no answer counts as right or wrong.{{hardest}}</p><p><b>Most of these tests were not hard.</b> Every stop here was for a version that we had made worse ourselves, until it lost at least 15 in 100 tasks in one practice exam. No change of the makers needed a stop. Close to the limit, ARCI mostly says “can’t tell yet”.</p></div>
+</section>
+
+<section id="promises" aria-labelledby="promises-title">
+  <div class="hd"><h2 id="promises-title">Five promises, made before we looked</h2><p class="lead">Before the first test, we published what ARCI has to achieve. {{decide}}{{beside}}</p></div>
+  {{promises}}
+  <p class="fine">We say that we know what is right only if the loss we measured is further from our limit than chance easily explains: more than two standard errors.</p>
+</section>
+
+<section id="rule" aria-labelledby="rule-title">
+  <div class="hd"><h2 id="rule-title">This was ARCI’s newest rule, not the default rule</h2><div><p class="lead">It is called Random Case Draw. It draws one task at a time and gives it to the old and the new version, until the answer is clear or 1,000 draws are used.</p><p>You switch it on with <code>--rule random-cases</code>. Without that option, ARCI uses its default rule. {{actionLine}} <a href="/research/random-case-draw/">How the rule works</a></p></div></div>
+  <h3 class="over">Runs of one task that a planned test needed, on average</h3>
+  {{work}}
+  <p class="fine">Fewer is better. A program played the default rule 2,000 times on our recorded exams of each comparison. That rule stops after a fixed number of exams. Where it was not right, it could not tell yet.{{near}}{{broke}} Fewer runs are not always less time. Random Case Draw gives out one task after the other, while whole exams can do many tasks at once.</p>
+</section>
+
+<section id="projects" aria-labelledby="projects-title">
+  <div class="hd"><h2 id="projects-title">Three projects that other people built</h2><p class="lead">The tasks and the code that grades them come from the projects. No AI grades anything. The makers took no part.</p></div>
+  <table class="who"><thead><tr><th scope="col">Project</th><th scope="col">What the AI has to do</th><th scope="col">What the makers changed</th><th scope="col">How we made it worse</th><th scope="col">Tasks</th></tr></thead><tbody>
+{{projects}}
+  </tbody></table>
+  <p class="fine">Deep Agents is a project of LangChain. We left out tasks that need a second AI, an account, an extra package or large downloads, and tasks that never see the changed texts. {{ran}}</p>
+</section>
+
+{{extra}}
+
+<section id="limits" aria-labelledby="limits-title">
+  <h2 id="limits-title">What this test cannot show</h2>
+  <div class="three">
+    <div><h3>{{all}} tests cannot prove the 1&nbsp;in&nbsp;40</h3><p>We gave this test a faulty ARCI that allowed ten times as many wrong answers. It still kept the first four promises in <a href="{{plan}}">58 of 60 made-up tests</a>. The 1&nbsp;in&nbsp;40 rests on <a href="{{proof}}">a proof</a>. <a href="{{lean}}">A computer has checked it</a> step by step, and no outside expert has read it yet.</p></div>
+    <div><h3>Your agent may behave differently</h3><p>These are three projects and {{models}}, tested within two days. We picked the projects ourselves. Their tasks are public, and a program can grade them.</p></div>
+    <div><h3>We are not neutral</h3><p>We made ARCI, and we ran this test. So the plan, <a href="{{folder}}">the programs and the records</a> are public. {{believe}}</p></div>
+  </div>
+  {{restarts}}
+  {{later}}
+</section>
+
+<section id="next" aria-labelledby="next-title">
+  <h2 id="next-title">See for yourself</h2>
+  <p class="lead">At public prices, the AI models cost about {{cost}}, and {{each}} cents on average for each planned test. ARCI itself is free. You pay for what your agent uses.</p>
+  <div class="go"><a class="btn" href="/setup/">Set up a test</a> {{results}}<a href="{{report}}">Every number</a> <a href="{{now}}">The plan</a></div>
+</section>

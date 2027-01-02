@@ -7,6 +7,9 @@ each pair, the rule stops with PASS, BLOCK or ERROR, or it goes on. ERROR means 
 is probably down. [Its contract](../../docs/STATISTICS_RANDOM_CASES.md) says what it promises, and
 why.
 
+A live test with fresh answers of real models comes next. [Its plan](live/PLAN.md) was fixed before the
+first campaign.
+
 This folder plays the rule on the settings of [the older replays](../random_order/README.md). There,
 the three older rules of ARCI were played: the standard rule, the case-history rule and the
 random-order rule. It uses the same modules as ARCI itself, and it needs no network and no key.
@@ -206,7 +209,8 @@ How campaigns of the new rule end if a service goes down for good, with one pair
 ## What it does not show
 
 - **It is no live test.** No number here comes from a campaign that was really run with this rule
-  and with fresh answers of a model.
+  and with fresh answers of a model. [One live test](live/README.md) had such campaigns, with fresh
+  answers of four models on three open-source projects.
 - **A case that runs alone may behave differently.** All recorded results come from launches of the
   whole list. This rule runs one case at a time. If your cases need each other or disturb each
   other, these replays say nothing about that.

@@ -2,6 +2,8 @@
 // still.json holds the finished first view, so the page reads the same without JavaScript.
 import assert from "node:assert/strict";
 import {early, footer, github, hash, header, maintainer, read as shared, theme} from "../shell.mjs";
+import {record as liveResult} from "../live-test/record.mjs";
+import {live, withLive} from "../live-test/home.mjs";
 import {five, list} from "./cases.mjs";
 import {field} from "./proof.mjs";
 import {marks} from "./strip.mjs";
@@ -44,13 +46,17 @@ const start = `
 // The first example: after the first exam the new version looks worse, 17 against 20, although nothing was changed. Six
 // exams later the answer is ship. The page says that we picked it.
 const first = 1520;
+// This page weighs exams and needs no more of the rule.
+const whole = read("rule.js"), weighing = whole.slice(whole.indexOf("  // For each stake and answer"), whole.indexOf("  // Enough tests for a steady number"));
+assert(weighing.includes("const steps = ") && weighing.includes("function weigh("));
+const rule = `const Rule = (() => {\n${weighing}  return {weigh};\n})();\n`;
 // The script without the lines that hold just a note, and without indents.
-export const script = "\n" + ["rule.js", "scene.js", "exam.js"].map(read).join("\n").concat("\nconst FIRST = " + first + ";\n\n" + read("page.js") +
-  ["{", "", packed, five, ...["decide.js", "field.js", "strip.js", "sheet.js", "finale.js"].map(read), "}\n"].join("\n"))
+export const script = "\n" + [rule, read("scene.js"), read("exam.js")].join("\n").concat("\nconst FIRST = " + first + ";\n\n" + read("page.js") +
+  ["{", "", packed, five, ...["decide.js", "field.js", "strip.js", "sheet.js", "finale.js"].map(read), "}\n"].join("\n") + live(liveResult).script)
   .replace(/^\s*\/\/.*\n/gm, "").replace(/\n\s+/g, "\n");
 
 // Both versions' 20 tasks in that first exam, as dots.
-const exam = new Function(read("rule.js") + read("exam.js") + "return Exam")().play(0, first);
+const exam = new Function(rule + read("exam.js") + "return Exam")().play(0, first);
 const counts = exam.tests.map(t => [t.before, t.after].map(side => side.filter(Boolean).length).join("/")).join(" ");
 assert.deepEqual([counts, exam.answer], ["20/17 18/18 18/20 18/18 19/20 17/19", "ship"]);
 const rows = `<div class="rows">${[["old", "Old", "before"], ["new", "New", "after"]].map(([id, name, side]) => {
@@ -88,14 +94,14 @@ export function homePage(still) {
   const fill = {
     rows, marks, list, lines, recorded, dots:field.dots, scale:field.scale, startDot:String(field.start), miss:field.miss,
     fanLabel:"Picture: after the first exam, the line points to neither ship nor stop.",
-    title, description, shareTitle, shareText, cardAlt, identity, start, js:script, header:header("/"), footer:footer("/"), css:light(theme + read("field.css") + read("style.css") + read("parts.css")),
+    title, description, shareTitle, shareText, cardAlt, identity, start, js:script, header:header("/"), footer:footer("/"), css:light(theme + read("field.css") + read("style.css") + read("parts.css") + live(liveResult).css),
     policy:"default-src 'none'; script-src " + [start, script].map(s => "'sha256-" + hash(s) + "'").join(" ") +
       "; style-src 'unsafe-inline'; img-src 'self' data:; font-src data:; base-uri 'none'; form-action 'none'; connect-src 'none'; object-src 'none'"
   };
-  const html = finish(read("page.html").replace(/\n +(?=<)/g, "\n"), still) // without indents
+  const html = finish(withLive(read("page.html")).replace(/\n +(?=<)/g, "\n"), still) // without indents
     .replace(/\{\{(\w+)\}\}/g, (_, key) => { assert(Object.hasOwn(fill, key), "No such slot: " + key); return fill[key]; });
   const words = html.replace(/<(style|script)>[\s\S]*?<\/\1>/g, "").replace(/<[^>]+>/g, " ");
   assert.doesNotMatch(words, /margin of|non-inferior|anytime|wealth|paired round|trusted by|guaranteed/i, "A word the page must not use");
-  assert(Buffer.byteLength(html) < 220_000, "The home page is too heavy");
+  assert(Buffer.byteLength(html) < (liveResult ? 245_000 : 220_000), "The home page is too heavy"); // packed for the way, it is less than half
   return html;
 }

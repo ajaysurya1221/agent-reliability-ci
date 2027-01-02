@@ -49,6 +49,7 @@ legend { padding: 0 0 16px; font-size: var(--h3); font-weight: 600; letter-spaci
   .js #conditions .hold { grid-column: 2; grid-row: 3; }
 }
 .lead + .fine { margin-top: 18px; }
+.lead + .fine + .fine { margin-top: 14px; }
 .duel { display: grid; grid-template-columns: 1fr 1fr; gap: 28px clamp(20px, 2.6vw, 48px); margin: clamp(24px, 2.6vw, 42px) 0 clamp(18px, 1.8vw, 28px); }
 .duel b { display: block; margin-top: 12px; font-size: clamp(30px, 3.1vw, 54px); font-weight: 600; letter-spacing: -0.04em; line-height: 1.12; }
 .duel .stop { color: var(--stop); }

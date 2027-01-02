@@ -1,0 +1,234 @@
+"""Compares recount.py with the pages that the other program made from the same record files.
+
+    python compare.py FOLDER            FOLDER has 0.json, 0.md, 1.json, 1.md, ...
+
+Every number that both programs have is compared as the page prints it, after the same rounding. The
+numbers of the default rule come from 2,000 played campaigns there and from exact chances here, so
+for these it prints how many standard errors of 2,000 campaigns they are apart. More than FAR standard
+errors count as a difference. Not compared: mark 4, costs, minutes, "Checked", the replay of Random Case
+Draw, jobs that started again, and the tasks without a result.
+"""
+
+from __future__ import annotations
+
+import math
+import sys
+from collections import Counter
+from pathlib import Path
+from typing import Any
+
+sys.path.insert(0, str(Path(__file__).parent))
+import recount as r  # noqa: E402
+
+THEIR_LONG = 500  # the other program plays only so many campaigns with 40 rounds
+FAR = 4.5  # among 2,000 numbers, chance alone goes so far in about 1 of 75 comparisons
+equal: Counter[str] = Counter()
+numbers: Counter[bool] = Counter()  # how many of the equal ones are numbers, and not words
+differs: list[tuple[str, str, str, str]] = []  # the kind of number, where, here, there
+distances: dict[str, list[tuple[float, str]]] = {
+    kind: [] for kind in ("runs", "right", "40 rounds", "right in 40", "means", "means of 40")
+}
+
+
+def check(kind: str, where: str, mine: object, theirs: str) -> None:
+    if str(mine) == theirs:
+        equal[kind] += 1
+        numbers[any(letter.isdigit() for letter in theirs)] += 1
+    else:
+        differs.append((kind, where, str(mine), theirs))
+
+
+def sections(text: str) -> dict[str, list[list[str]]]:
+    """The rows of each table, by the title of the section. Bold stars and the head are taken out."""
+    found: dict[str, list[list[str]]] = {}
+    title = ""
+    for line in text.splitlines():
+        if line.startswith("## "):
+            title = line[3:]
+        elif line.startswith("|") and not line.startswith("|--"):
+            cells = [cell.strip().replace("*", "").replace("$", "") for cell in line.strip("|").split("|")]
+            found.setdefault(title, []).append(cells)
+    return {title: rows[1:] for title, rows in found.items()}
+
+
+def signed(x: float) -> str:
+    text = f"{100 * x:+.1f}"
+    return "0.0" if text in ("+0.0", "-0.0") else text
+
+
+def percent(x: float) -> str:
+    return f"{100 * x:.1f}%"
+
+
+def number(text: str) -> float:
+    return float(text.replace(",", ""))
+
+
+def distance(kind: str, where: str, mine: float, theirs: str, variance: float) -> None:
+    """In standard errors. The page is rounded to whole numbers, which adds a variance of 1/12."""
+    apart = (number(theirs) - mine) / math.sqrt(variance + 1 / 12)
+    distances[kind].append((apart, where))
+    if abs(apart) > FAR:
+        differs.append((kind, where, f"{mine:.2f}", f"{theirs}, {apart:+.1f} standard errors"))
+
+
+def compare(at: str, records: list[dict[str, Any]], text: str) -> None:
+    page = sections(text)
+    found, runs = r.read(records)
+    one, both = r.marks(found, runs, 1), r.marks(found, runs, 2)
+
+    rows = {row[0]: row[1:] for row in page["The marks"]}
+    for where, m, text, yes in (("part 1", one, 0, 1), ("both parts", both, 2, 3)):
+        here = f"{at} {where}"
+        check("mark 1", here, f"{m.states['wrong']} of {m.clear} clear campaigns", rows["Wrong verdicts"][text])
+        check("mark 2", here, f"{m.states['right']} of {m.clear} clear campaigns", rows["Right verdicts"][text])
+        check("mark 3", here, f"in {', '.join(m.quicker) or 'no project'}", rows["Fewer runs"][text])
+        check("mark 5", here, f"apart in {', '.join(m.apart) or 'no project'}", rows["One task alone"][text])
+        names = {1: "Wrong verdicts", 2: "Right verdicts", 3: "Fewer runs", 5: "One task alone"}
+        for mark, name in names.items():
+            check("reached", f"{here} mark {mark}", "yes" if m.reached[mark] else "no", rows[name][yes])
+
+    losses = page["The losses, from the full runs, and the verdicts"]
+    apart = [
+        [f"campaign-{f.about.project}-{f.about.model}-{f.about.kind}-{c.number}", c.verdict, str(len(c.pairs))]
+        for f in found
+        for c in f.campaigns
+        if not f.loss.measured
+    ]
+    theirs = [row[:3] for row in losses if len(row) == 4 and row[0] != "Campaign"]
+    check("campaigns without a measured loss", at, sorted(apart), str(sorted(theirs)))
+    wrong = [
+        [f"campaign-{f.about.project}-{f.about.model}-{f.about.kind}-{c.number}", c.verdict, str(f.loss.right)]
+        for f in found
+        for c in f.campaigns
+        if c.state == "wrong"
+    ]
+    theirs = [row[:3] for row in page.get("Wrong verdicts", [])]
+    check("names of the wrong verdicts", at, sorted(wrong), str(sorted(theirs)))
+
+    found = [f for f in found if f.loss.measured and f.campaigns]  # the page names the others apart
+    by_name = {(f.about.project, f.about.model, f.about.kind): f for f in found}
+    # a second table with four columns follows here if a comparison has too few full runs
+    table = [row for row in losses if len(row) == 11]
+    check("rows", f"{at} losses", len(by_name), str(len(table)))
+    for project, model, kind, *cells in table:
+        f = by_name[project, model, kind.removesuffix(" (part 2)")]
+        where, loss = f"{at} {project} {model} {kind}", f.loss
+        check("part", where, f.about.part, "2" if kind.endswith("(part 2)") else "1")
+        assert loss.old is not None and loss.new is not None and loss.loss is not None
+        assert loss.error is not None
+        exact = f.about.old == f.about.new
+        verdicts = Counter(c.verdict for c in f.campaigns)
+        mine = [
+            percent(float(loss.old)),
+            percent(float(loss.new)),
+            signed(float(loss.loss)),
+            "exact" if exact else f"{100 * loss.error:.1f}",
+            loss.right or "not clear",
+            verdicts["PASS"],
+            verdicts["BLOCK"],
+            verdicts.total() - verdicts["PASS"] - verdicts["BLOCK"],  # ERROR too
+        ]
+        kinds = ("old share", "new share", "loss", "standard error", "right verdict", *["verdicts"] * 3)
+        for what, here, there in zip(kinds, mine, cells, strict=True):
+            check(what, where, here, there)
+
+    table = page["Every campaign"]
+    campaigns = [(f, c) for f in found for c in f.campaigns]
+    check("rows", f"{at} campaigns", len(campaigns), str(len(table)))
+    known = {(f.about.project, f.about.model, f.about.kind, str(c.number)): c for f, c in campaigns}
+    for part, project, model, kind, no, verdict, pairs, lost, all_runs, *_ in table:
+        c = known.pop((project, model, kind, no))  # so a row that is there twice stops here
+        where = f"{at} campaign {project} {model} {kind} {no}"
+        mine = (c.part, c.verdict, len(c.pairs), c.lost, c.runs)
+        for here, there in zip(mine, (part, verdict, pairs, lost, all_runs), strict=True):
+            check("every campaign", where, here, there.replace(",", ""))
+
+    table = page["Single runs, against the other rules on the recorded full runs"]
+    check("rows", f"{at} runs", len(by_name) + 2 * len(r.PROJECTS), str(len(table)))
+    for project, model, kind, live, default, forty, _ in table:
+        where = f"{at} {project} {model} {kind}"
+        if kind.startswith("mean"):
+            parts = 1 if kind.endswith("part 1") else 2
+            means = one.means if parts == 1 else both.means
+            mean = means[project]
+            assert mean is not None
+            check("live mean of a project", where, f"{mean[0]:,.0f}", live)
+            distance("means", where, mean[1], default, mean[2] ** 2)
+            own = [f.played[1] for f in found if f.about.project == project and f.about.part <= parts]
+            noise = sum(d.deviation**2 for d in own) * (1 / r.PLAYED + 1 / THEIR_LONG) / len(own) ** 2
+            distance("means of 40", where, sum(d.mean for d in own) / len(own), forty, noise)
+            continue
+        f = by_name[project, model, kind.removesuffix(" (part 2)")]
+        assert f.exact is not None
+        check("live runs", where, f"{r.live_mean(f, 2):,.0f}", live)
+        for kind_of, mine, there, count in (
+            ("runs", f.exact, default, r.PLAYED),
+            ("40 rounds", f.played[1], forty, 1 / (1 / r.PLAYED + 1 / THEIR_LONG)),
+        ):
+            mean, _, share = there.partition(" (")
+            distance(kind_of, where, mine.mean, mean, mine.deviation**2 / count)
+            check("brackets there", where, bool(f.loss.right), str(bool(share)))
+            if share:
+                p = min(1.0, mine.right)
+                name = "right" if kind_of == "runs" else "right in 40"
+                distance(name, where, 100 * p, share.rstrip("%)"), 1e4 * p * (1 - p) / count)
+
+    check("rows", f"{at} mark 5", len(r.PROJECTS), str(len(page["One task alone, or all tasks in one run"])))
+    for project, *cells in page["One task alone, or all tasks in one run"]:
+        s, t = one.shares[project], both.shares[project]
+        u = r.one_alone(found, runs, project, 2, "every")
+        assert s and t and u
+        mine = [
+            percent(float(s.alone)),
+            percent(float(s.full)),
+            signed(float(s.difference)),
+            f"{100 * s.error:.1f}",
+            signed(float(t.difference)),
+            f"{100 * t.error:.1f}",
+            signed(float(u.difference)),
+        ]
+        kinds = ["share alone", "share full", "difference", "its error", "difference", "its error", "every pair"]
+        for what, here, there in zip(kinds, mine, cells, strict=True):
+            check(f"mark 5: {what}", f"{at} {project}", here, there)
+
+    table = page["How much full runs of one version differ"]
+    versions = {(f.about.project, f.about.model, v) for f in found for v in (f.about.old, f.about.new)}
+    check("rows", f"{at} versions", len(versions), str(len(table)))
+    for project, model, version, count, whole, single in table:
+        mine = runs[project, model, version]
+        check("full runs", f"{at} {project} {model} {version}", len(mine), count)
+        for variance, there in zip(r.spread(mine), (whole, single), strict=True):
+            where = f"{at} {project} {model} {version}"
+            check("spread of full runs", where, f"{100 * math.sqrt(variance):.1f}", there)
+
+
+def main() -> None:
+    paths = sorted(p for p in Path(sys.argv[1]).glob("*.json") if p.stem.isdigit())
+    for path in paths:
+        compare(path.stem, r.load([str(path)]), path.with_suffix(".md").read_text(encoding="utf-8"))
+    show(len(paths))
+
+
+def show(results: int) -> None:
+    wrong = Counter(kind for kind, *_ in differs)
+    print(f"{results} results. Numbers and words that must be equal: {equal.total()} are, {len(differs)} are not")
+    print(f"Of the equal ones, {numbers[True]} have digits and {numbers[False]} are words only")
+    for kind in dict.fromkeys([*equal, *wrong]):
+        print(f"   {kind:25} {equal[kind]:6} equal {wrong[kind]:4} not")
+    for row in differs:
+        print("   DIFFERS", *row, sep=" | ")
+    print("The default rule, in standard errors of 2,000 played campaigns:")
+    for kind, all_of in distances.items():
+        values = [value for value, _ in all_of]
+        n = len(values)
+        mean = sum(values) / n
+        spread = math.sqrt(sum(v * v for v in values) / n)
+        over = sum(abs(v) > 2 for v in values)
+        worst, where = max(all_of, key=lambda row: abs(row[0]))
+        print(f"   {kind:10} {n:4} numbers: mean {mean:+.2f}, root mean square {spread:.2f},", end=" ")
+        print(f"{over} over 2, the largest {worst:+.2f} ({where})")
+
+
+if __name__ == "__main__":
+    main()

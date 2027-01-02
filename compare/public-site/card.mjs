@@ -16,6 +16,10 @@ import {change} from "./tool.mjs";
 import {dots, key} from "./missing.mjs";
 import * as launchOrder from "./launch-order/page.mjs";
 import * as caseDraw from "./case-draw/page.mjs";
+import {heap} from "./live-test/field.mjs";
+import {wrongWords} from "./live-test/page.mjs";
+import {wrongCount} from "./live-test/home.mjs";
+import {record} from "./live-test/record.mjs";
 import {logo, read, theme} from "./shell.mjs";
 
 const file = path => new URL(path, import.meta.url);
@@ -23,7 +27,7 @@ const cards = {
   home:["../social-card.png", homeCard], icon:["home/favicon.png", icon], touch:["home/apple-touch-icon.png", touchIcon], selection:["selection.png", selectionCard],
   research:["research.png", researchCard], audit:["audit.png", auditCard], deepeval:["deepeval.png", deepevalCard],
   calculator:["calculator.png", calculatorCard], coverage:["coverage.png", coverageCard], missing:["missing-grades.png", missingCard],
-  order:["random-launch-order.png", orderCard], cases:["random-case-draw.png", caseCard]
+  order:["random-launch-order.png", orderCard], cases:["random-case-draw.png", caseCard], live:["live-test.png", liveCard]
 };
 const name = process.argv[3];
 assert(process.argv[2] === "--write" && process.argv.length === 4 && Object.hasOwn(cards, name),
@@ -184,6 +188,17 @@ function caseCard() {
 <footer><span>A column is a task. A dot is a run of the old and one of the new version.</span></footer>`, `
 h1 {font-size:76px; max-width:1040px} section {width:512px} section p {font-weight:600} section p + div {margin:14px 0 16px} section div div {display:flex; height:62px; align-items:flex-end; border-bottom:1.5px solid var(--ink)} section div div + div {align-items:flex-start; border:0}
 section b {flex:1; display:grid; gap:1px; justify-items:center; padding:1px 0} section i {width:8.4px; height:8.4px; border-radius:50%; background:var(--ink)} strong {font-size:34px; font-weight:600; letter-spacing:-.03em} .ship {color:var(--ship)} footer {font-size:25px}`);
+}
+
+// Every planned test of the live test as a dot, on the side of the limit where it belongs.
+function liveCard() {
+  const {first, every, planned} = record, more = every.wrong - first.wrong, {at, svg} = heap(planned, 1072, 9, 3);
+  return frame("A live test on three open-source AI projects", `<h1>${first.clear} tests. ${wrongWords(first.wrong)}</h1>
+<main style="--at:${at.toFixed(2)}%"><p><b class="ship">“Ship” is right here</b><b class="stop">“Stop” is right here</b></p><div>${svg}</div></main>
+<footer><span>${more ? `In the extra tests, ARCI gave ${wrongCount(more)}.` : "The plan and five promises were public before the first test."}</span></footer>`, `
+h1 {font-size:76px} main p {position:relative; height:44px; font-size:30px; font-weight:600; letter-spacing:-.02em} main p b {font-weight:600; position:absolute; left:0} main p .stop {left:calc(var(--at) + 16px); color:var(--stop)} .ship {color:var(--ship)}
+main div {position:relative; padding:22px 0 12px; border-radius:26px; background:linear-gradient(90deg, #c8efe4, #eefaf6 calc(var(--at) - 1px), #fff3f0 var(--at), #ffd3cc)} main div::after {content:""; position:absolute; left:var(--at); top:-44px; bottom:0; border-left:3px dotted var(--ink)}
+main svg {display:block; width:100%} path {fill:none; stroke-linecap:round} .ship .all {stroke:var(--ship)} .stop .all {stroke:var(--red)} circle {fill:#fff; stroke:#4d6270; stroke-width:2.5} footer {font-size:38px; letter-spacing:-.025em; line-height:1.1}`);
 }
 
 const [target, draw] = cards[name];

@@ -1,0 +1,285 @@
+"""What the test adds around the project's own evals. It changes no prompt and no grade.
+
+1. usage.jsonl: one line for each answer of the model with the token numbers that the API returned, before the
+   project's code sees the answer.
+2. A model call that failed for good turns the result of the task into "skipped", which ARCI reads as an error:
+   a lost pair, never a pass or a fail of the task. It leaves a line in usage.jsonl, too. Failed means: the SDK
+   gave up (after its two retries), or an answer with status 200 that cannot be read (cut, a web page, no token
+   numbers), or an answer of another model, or the money limit was reached before the call.
+   A refusal and an answer that was cut at max_tokens are answers of the model, so the task is graded.
+3. net.jsonl: every address that the process connects to. With the fake server, any other address is refused.
+4. Only the tasks of cases.txt run.
+5. An empty system prompt ("system": "") is left out of a request to Anthropic. The trim versions of July send
+   it, later versions of deepagents leave it out themselves. It says nothing to the model, but the API could
+   refuse it. For OpenAI nothing is changed: the maintainers ran these versions with a model of OpenAI.
+"""
+
+from __future__ import annotations
+
+import functools
+import importlib.util
+import json
+import os
+import re
+import socket
+import time
+from contextvars import ContextVar
+from pathlib import Path
+
+import pytest
+
+LISTED = "claude-haiku-5-5"  # cases.txt has the names of the tasks as they are with this model
+HERE = Path(os.environ["LIVE_HERE"])
+LOGS = Path(os.environ["LIVE_LOG_DIR"])
+VERSION = os.environ["LIVE_VERSION"]
+MODEL = os.environ["LIVE_MODEL"]
+LIMIT = float(os.environ["LIVE_BUDGET_USD"])
+LOCAL = os.environ.get("LIVE_LOCAL") == "1"
+_spec = importlib.util.spec_from_file_location("live317_cost", HERE / "cost.py")
+cost = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(cost)
+_now = {"case": "", "calls": 0, "error": "", "spent": 0.0}
+_call: ContextVar[dict | None] = ContextVar("live317_call", default=None)  # subagents call at the same time
+
+
+def log(name: str, row: dict) -> None:
+    line = json.dumps({"time": round(time.time(), 3), "version": VERSION, "case": _now["case"], **row})
+    with open(LOGS / name, "a", encoding="utf-8") as file:
+        file.write(line + "\n")
+
+
+# --- 3. addresses ---------------------------------------------------------------------------------
+_seen: set[str] = set()
+
+
+def _watch(name: str) -> None:
+    real = getattr(socket.socket, name)
+
+    @functools.wraps(real)
+    def connect(self, address):
+        target = str(address[0]) + ":" + str(address[1]) if isinstance(address, tuple) else str(address)
+        local = not isinstance(address, tuple) or str(address[0]) in ("127.0.0.1", "::1", "localhost")
+        if target not in _seen:
+            _seen.add(target)
+            log("net.jsonl", {"to": target, "refused": LOCAL and not local})
+        if LOCAL and not local:
+            raise ConnectionRefusedError(f"dry run: no connection to {target}")
+        return real(self, address)
+
+    setattr(socket.socket, name, connect)
+
+
+_watch("connect")
+_watch("connect_ex")
+
+
+# --- 1. and 2. model calls ------------------------------------------------------------------------
+class NoResult(Exception):
+    """A call that gives nothing to grade."""
+
+
+def _failed(error: BaseException) -> None:
+    text = re.sub(r"sk-[\w*-]+", "sk-...", f"{type(error).__name__} {getattr(error, 'status_code', '')}: {error}")
+    _now["error"] = text[:300]
+    log("usage.jsonl", {"asked": MODEL, "error": _now["error"]})
+
+
+def _anthropic_row(data) -> dict:
+    usage = data.usage
+    return {
+        "model": data.model,
+        "stop_reason": data.stop_reason,
+        "input": usage.input_tokens,  # without the cached ones
+        "cache_write": usage.cache_creation_input_tokens or 0,
+        "cache_read": usage.cache_read_input_tokens or 0,
+        "output": usage.output_tokens,
+    }
+
+
+def _openai_row(data) -> dict:
+    usage, details = data.usage, data.usage.input_tokens_details
+    read, write = details.cached_tokens or 0, getattr(details, "cache_write_tokens", None) or 0
+    why = getattr(data.incomplete_details, "reason", None)
+    return {
+        "model": data.model,
+        "stop_reason": f"{data.status}: {why}" if why else data.status,
+        "input": usage.input_tokens - read - write,  # OpenAI counts the cached ones in input_tokens
+        "cache_write": write,
+        "cache_read": read,
+        "output": usage.output_tokens,  # with the hidden reasoning
+        "reasoning": getattr(usage.output_tokens_details, "reasoning_tokens", None),
+        "tier": data.service_tier,
+    }
+
+
+def _read(answer, row_of) -> None:
+    """Writes the line of one answer. Raises NoResult if there is nothing to grade."""
+    try:
+        row = row_of(answer)
+        good = isinstance(row["model"], str) and all(type(row[kind]) is int and row[kind] >= 0 for kind in cost.KINDS)
+    except AttributeError:
+        good = False
+    if not good:
+        body = answer if isinstance(answer, str) else getattr(answer, "to_dict", lambda **_: answer)(warnings=False)
+        raise NoResult(f"status 200, but no answer with token numbers: {str(body)[:200]!r}")
+    call = _call.get() or {}
+    call["read"] = True
+    _now["calls"] += 1
+    log("usage.jsonl", {"asked": MODEL, **row, "seconds": round(time.monotonic() - call.get("sent", time.monotonic()), 2)})
+    if cost.known(row["model"]) is None:
+        _now["spent"] = float("inf")  # no price, so no more calls
+    else:
+        _now["spent"] += cost.dollars(row)
+    if cost.known(row["model"]) != MODEL:
+        raise NoResult(f"{row['model']} answered, not {MODEL}")
+
+
+def _read_anthropic(data) -> None:
+    _read(data, _anthropic_row)
+    if not isinstance(data.content, list) or not data.stop_reason:
+        raise NoResult("the answer has no content or did not end")
+
+
+def _read_openai(data) -> None:
+    _read(data, _openai_row)
+    if data.error or data.status not in ("completed", "incomplete") or not isinstance(data.output, list):
+        raise NoResult(f"the answer has status {data.status}: {data.error}")
+
+
+def _wrap_model() -> None:
+    if cost.MODELS[MODEL].company == "anthropic":
+        from langchain_anthropic import ChatAnthropic as Chat
+
+        format_output = Chat._format_output
+
+        def _format_output(self, data, *args, **kwargs):
+            _read_anthropic(data)
+            return format_output(self, data, *args, **kwargs)
+
+        Chat._format_output = _format_output
+    else:
+        import langchain_openai.chat_models.base as module
+        from langchain_openai import ChatOpenAI as Chat
+
+        construct = module._construct_lc_result_from_responses_api
+
+        def _construct(response, *args, **kwargs):
+            _read_openai(response)
+            return construct(response, *args, **kwargs)
+
+        module._construct_lc_result_from_responses_api = _construct
+
+    # LangChain first builds the request and then sends it, both in _generate. What goes wrong after the request
+    # was built is a failed call. What goes wrong before that is the fault of the version, so the task is graded.
+    get_payload, generate, agenerate = Chat._get_request_payload, Chat._generate, Chat._agenerate
+
+    def _get_request_payload(self, *args, **kwargs):
+        payload = get_payload(self, *args, **kwargs)
+        if payload.get("system") == "":
+            del payload["system"]
+        call = _call.get()
+        if call is not None:
+            call["sent"] = time.monotonic()
+            if _now["spent"] >= LIMIT:
+                raise NoResult(f"the money limit of ${LIMIT} is reached, no call was sent")
+        return payload
+
+    def _end(call: dict, error: BaseException | None) -> None:
+        if error is None and "read" not in call:
+            error = NoResult("the call left no token numbers")
+            _failed(error)
+            raise error
+        if error is not None and "sent" in call:
+            _failed(error)
+
+    def _generate(self, *args, **kwargs):
+        call: dict = {}
+        token = _call.set(call)
+        try:
+            answer = generate(self, *args, **kwargs)
+        except Exception as error:
+            _end(call, error)
+            raise
+        finally:
+            _call.reset(token)
+        _end(call, None)
+        return answer
+
+    async def _agenerate(self, *args, **kwargs):
+        call: dict = {}
+        token = _call.set(call)
+        try:
+            answer = await agenerate(self, *args, **kwargs)
+        except Exception as error:
+            _end(call, error)
+            raise
+        finally:
+            _call.reset(token)
+        _end(call, None)
+        return answer
+
+    def _stream(self, *args, **kwargs):  # the tasks do not stream. If one ever does, its tokens would not be seen
+        error = NoResult("a streamed call, which this test cannot count")
+        _failed(error)
+        raise error
+
+    Chat._get_request_payload, Chat._generate, Chat._agenerate = _get_request_payload, _generate, _agenerate
+    Chat._stream = Chat._astream = _stream
+
+
+_wrap_model()
+
+
+def _spent_before() -> float:
+    path = LOGS / "usage.jsonl"
+    rows = [json.loads(line) for line in path.open(encoding="utf-8")] if path.exists() else []
+    return sum(cost.dollars(row) for row in rows if "input" in row)  # run.sh has checked that all have a price
+
+
+_now["spent"] = _spent_before()
+
+
+@pytest.hookimpl(wrapper=True, tryfirst=True)
+def pytest_runtest_protocol(item, nextitem):
+    _now.update(case=item.nodeid, calls=0, error="")
+    return (yield)
+
+
+@pytest.hookimpl(wrapper=True, tryfirst=True)
+def pytest_runtest_makereport(item, call):
+    report = yield
+    if report.when == "call":
+        graded = report.outcome
+        if _now["error"]:
+            report.outcome = "skipped"
+            report.longrepr = (str(item.path), 0, f"model call failed, no result: {_now['error']}")
+        log(
+            "runs.jsonl",
+            {
+                "asked": MODEL,
+                "outcome": "error" if _now["error"] else graded,
+                "calls": _now["calls"],
+                "seconds": round(call.duration, 2),
+                "why": "" if graded != "failed" else str(call.excinfo.value).strip()[:600] if call.excinfo else "",
+            },
+        )
+    return report
+
+
+# --- 4. the tasks ---------------------------------------------------------------------------------
+@pytest.hookimpl(tryfirst=True)
+def pytest_collection_modifyitems(config, items):
+    if os.environ.get("LIVE_ALL") == "1":
+        return
+    lines = Path(os.environ["LIVE_CASES"]).read_text(encoding="utf-8").splitlines()
+    wanted = {line for line in lines if line and not line.startswith("#")}
+
+    def name(item) -> str:
+        return item.nodeid.replace(MODEL, LISTED)
+
+    left_out = [item for item in items if name(item) not in wanted]
+    items[:] = [item for item in items if name(item) in wanted]
+    config.hook.pytest_deselected(items=left_out)
+    missing = wanted - {name(item) for item in items}
+    if missing:
+        raise pytest.UsageError(f"{len(missing)} tasks of cases.txt do not exist: {sorted(missing)[:3]}")

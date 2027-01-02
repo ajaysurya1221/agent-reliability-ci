@@ -1668,8 +1668,10 @@ default. You need ARCI 3.17.0 or later.
 
 **What is known so far:** the limit for wrong verdicts [has a proof](../STATISTICS_RANDOM_CASES.md), and
 a computer [has checked it](../../bench/random_cases/lean/README.md). No outside specialist has checked it
-yet. There was no live test with fresh answers of a model either. How often the rule decides, and after how
-many runs, is known only from
+yet. [One live test](../../bench/random_cases/live/README.md) ran with fresh answers of four models on three
+open-source projects. All 84 planned campaigns gave the right verdict. The test met all 5 marks that we had fixed
+before. In 294 extra campaigns so far, ARCI gave one wrong verdict, and no verdict in 22. This test is too small to show the 2.5%. What we
+know about how often the rule decides near the margin, and after how many runs, comes mostly from
 [replays](../../bench/random_cases/TABLES.md) of recorded and made-up answers.
 
 The other rules run your whole suite in every round. This rule runs single tasks. One task, run once with

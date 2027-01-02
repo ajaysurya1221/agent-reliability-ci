@@ -1,0 +1,40 @@
+"""How many pairs would ARCI need? Plays the rule's own code (CaseCampaign) with ASSUMED pass rates. No model call.
+
+The rates come from the published numbers where there are any (README.md), and are assumptions elsewhere.
+"""
+import random, statistics, sys, time
+from arci.change_random_cases import CaseCampaign, build_rule
+def rates(n, weak): return [1.0 - 0.005] * (n - len(weak)) + list(weak)
+WEAK = [0.4, 0.5, 0.8, 0.8, 0.9]  # a few tasks that vary, about 97.5% in all. The maintainers had 97.9% with Haiku 5.5 on 110 tasks (README.md)
+def shift(p, loss):  # the same loss in every task that can lose it
+    return [max(0.0, x - loss) for x in p]
+base = rates(82, WEAK)
+def spread(loss_points):  # some tasks break completely until the average loss is reached
+    k = round(84 * loss_points / 100); return [0.02] * k + (base + [0.995, 0.995])[k:]
+full = base + [0.995, 0.995]
+S = {
+    "(a) 84 tasks, docs guidance added: two tasks go from 0% and 67% to 100%": (base + [0.02, 0.67], full),
+    "(b1) 6 docs tasks, docs guidance taken back: 100% to 0% and to 67%": ([0.98] * 6, [0.98] * 4 + [0.02, 0.67]),
+    "(b1') 84 tasks, docs guidance taken back": (full, base + [0.02, 0.67]),
+    "(b2) 84 tasks, short descriptions, assumed true loss 5 points": (full, spread(5)),
+    "(b2) assumed true loss 10 points (= the margin)": (full, spread(10)),
+    "(b2) assumed true loss 15 points": (full, spread(15)),
+    "(b2) assumed true loss 20 points": (full, spread(20)),
+    "(b2) assumed true loss 30 points": (full, spread(30)),
+    "(b2) assumed true loss 50 points": (full, spread(50)),
+    "(c) 84 tasks, nothing changed": (full, full),
+    "(c) 6 docs tasks, nothing changed": ([0.98] * 6, [0.98] * 6),
+}
+rng = random.Random(317); games = int(sys.argv[1]) if len(sys.argv) > 1 else 40
+for name, (old, new) in S.items():
+    if len(sys.argv) > 2 and not name.startswith(sys.argv[2]): continue
+    t0 = time.time(); ends = []; verdicts = {}
+    for g in range(games):
+        first = {f"t{i:03}": (int(rng.random() < p), 1) for i, p in enumerate(old)}
+        state = CaseCampaign(build_rule("s", first, margin="1/10", draw_seed=f"{rng.getrandbits(256):064x}"))
+        while drawn := state.draw():
+            state.settle([(int(rng.random() < old[d.case]), int(rng.random() < new[d.case])) for d in drawn])
+        ends.append(state.pairs); v = state.verdict.name; verdicts[v] = verdicts.get(v, 0) + 1
+        if time.time() - t0 > 25: break
+    ends.sort(); q = lambda x: ends[min(len(ends) - 1, int(x * len(ends)))]
+    print(f"{name}: {len(old)} tasks, true loss {100 * (sum(old) - sum(new)) / len(old):.1f} points | {len(ends)} games {verdicts} | pairs: median {q(.5)}, 10% to 90%: {q(.1)} to {q(.9)}", flush=True)

@@ -1,0 +1,142 @@
+"""Only for the dry run: tells the fake server which task comes and what a right answer looks like.
+
+The project has no reference answers. But its tests say which tool calls and which final text they expect
+(TrajectoryScorer). This builds a plan from that; reference.py has the plans that need a human.
+It is loaded only when the API address is on this computer.
+"""
+
+from __future__ import annotations
+
+import ast
+import inspect
+import json
+import os
+import re
+import urllib.request
+
+import reference
+from live317_plugin import _now
+
+import tests.evals.utils as utils
+
+BASE = os.environ["LIVE_FAKE_RUN"]
+
+
+def tell(plan: dict) -> None:
+    request = urllib.request.Request(
+        BASE + "/plan", json.dumps(plan).encode(), {"content-type": "application/json"}
+    )
+    opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+    try:
+        opener.open(request, timeout=10).close()
+    except OSError:
+        print("dry run: the fake server does not answer")  # the model call then shows what ARCI sees
+
+
+def build(query: object, files: dict | None, scorer: object) -> dict:
+    """Expected tool calls, step by step, then the expected final text."""
+    success = list(scorer._success) if scorer else []
+    notes = [s for s in success if type(s).__name__ == "_NormalizedSubstringsPresent"]
+    if notes:  # frames and nexus: look at the folder, read all notes, answer with the expected words
+        folder = os.path.commonpath(list(files)) if files else "/"
+        reads = [{"name": "read_file", "args": {"file_path": path}} for path in files or {}]
+        answer = "\n".join(snippet for note in notes for snippet in note.snippets)
+        look = [{"name": "glob", "args": {"pattern": "**/*", "path": folder}}]
+        return {"turns": [{"calls": look}, {"calls": reads}, {"text": answer}]}
+    expected = [e for e in (scorer._expectations if scorer else ()) if type(e).__name__ == "ToolCall"]
+    expected += [s for s in success if type(s).__name__ == "ToolCalled"]
+    contents: dict[str, str] = {}
+    for check in success:
+        kind = type(check).__name__
+        if kind == "FileEquals":
+            contents[check.path] = check.content
+        elif kind == "FileContains":
+            contents[check.path] = contents.get(check.path, "") + check.substring + "\n"
+    turns: dict[int, list] = {}
+    after = max([e.step or 0 for e in expected], default=0)
+    for call in expected:
+        args = dict(call.args_equals or call.args_contains or {})
+        if call.name == "write_file":
+            args.setdefault("content", contents.get(str(args.get("file_path")), "text"))
+        step = call.step
+        if step is None:
+            after += 1
+            step = after
+        turns.setdefault(step, []).append({"name": call.name, "args": args})
+    written = {c["args"].get("file_path") for calls in turns.values() for c in calls if c["name"] in ("write_file", "edit_file")}
+    more = [
+        {"name": "write_file", "args": {"file_path": path, "content": text}}
+        for path, text in contents.items()
+        if path not in written and (files or {}).get(path) is None
+    ]
+    plan = [{"calls": turns[step]} for step in sorted(turns)]
+    if more:
+        plan.append({"calls": more})
+    words = [c.text for c in success if type(c).__name__ == "FinalTextContains"]
+    words += [c.texts[0] for c in success if type(c).__name__ == "FinalTextContainsAny"]
+    text = "\n".join(dict.fromkeys(words)) or "Done."
+    longest = max([c.n for c in success if type(c).__name__ == "FinalTextMinLength"], default=0)
+    if len(text) < longest:
+        text += "\n" + "This sentence only makes the text long enough. " * (longest // 40 + 1)
+    return {"turns": [*plan, {"text": text}]}
+
+
+def plan_for(query: object, files: dict | None, scorer: object) -> dict:
+    name = re.sub(r"\[.*?\]$", "", _now["case"].split("::")[-1])
+    own = reference.PLANS.get(name)
+    plan = own(build(query, files, scorer)) if callable(own) else own or build(query, files, scorer)
+    steps = next((e.n for e in (scorer._expectations if scorer else ()) if type(e).__name__ == "AgentSteps"), None)
+    return {"case": _now["case"], "expected_steps": steps, **plan}
+
+
+_run, _run_async = utils.run_agent, utils.run_agent_async
+
+
+def run_agent(agent, *, query, model, initial_files=None, scorer=None, **more):
+    tell(plan_for(query, initial_files, scorer))
+    return _run(agent, query=query, model=model, initial_files=initial_files, scorer=scorer, **more)
+
+
+async def run_agent_async(agent, *, query, model, initial_files=None, scorer=None, **more):
+    tell(plan_for(query, initial_files, scorer))
+    return await _run_async(agent, query=query, model=model, initial_files=initial_files, scorer=scorer, **more)
+
+
+utils.run_agent, utils.run_agent_async = run_agent, run_agent_async
+
+
+# --- the five talks of BFCL: they do not use run_agent, and their data has the expected calls ------------
+import tests.evals.external_benchmarks as external  # noqa: E402  (after the change above, it imports run_agent)
+
+_run_bfcl = external.run_bfcl_case
+
+
+def expected_calls(case: dict) -> list[dict]:
+    methods = {
+        name: method
+        for instance in external._instantiate_bfcl_apis(case).values()
+        for name, method in inspect.getmembers(instance, predicate=inspect.ismethod)
+        if not name.startswith("_")
+    }
+    talk = []
+    for number, texts in enumerate(case["ground_truth"], start=1):
+        turns = []
+        for text in texts:
+            node = ast.parse(external._fix_bfcl_gt_call(text), mode="eval").body
+            try:
+                values = [ast.literal_eval(arg) for arg in node.args]
+                named = {word.arg: ast.literal_eval(word.value) for word in node.keywords}
+                bound = inspect.signature(methods[node.func.id]).bind(*values, **named)
+            except (KeyError, TypeError):
+                continue  # the project's own replay leaves out calls that do not fit, too
+            turns.append({"calls": [{"name": node.func.id, "args": dict(bound.arguments)}]})
+        talk.append({"question": number, "turns": [*turns, {"text": "Done."}]})
+    return talk
+
+
+def run_bfcl_case(case, model):
+    tell({"case": _now["case"], "turns": expected_calls(case)})
+    return _run_bfcl(case, model)
+
+
+external.run_bfcl_case = run_bfcl_case

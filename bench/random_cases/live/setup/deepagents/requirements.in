@@ -1,0 +1,17 @@
+# what the chosen evals import; every version comes from the project's own uv.lock (env-build/locked.txt)
+langchain
+langchain-core
+langchain-anthropic
+langchain-openai
+langchain-google-genai
+langgraph
+langsmith
+packaging
+wcmatch
+bracex
+quickjs-rs
+bsdiff4
+openevals
+requests
+pytest
+pytest-asyncio

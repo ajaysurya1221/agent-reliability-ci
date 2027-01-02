@@ -1,0 +1,278 @@
+"""A fake model server on 127.0.0.1: Anthropic's Messages API and OpenAI's Responses API. No model, no key.
+
+python fake_server.py PORT LOGDIR
+  POST /t/<run>/plan          the test process says which task comes and what the reference answer is
+  POST /t/<run>/v1/messages   Anthropic: the next step of the plan
+  POST /t/<run>/v1/responses  OpenAI: the same
+  POST /mode                  {"version prefix": MODE} and {"thinking": true}, which puts an empty, signed
+                              thinking block (OpenAI: a reasoning item) before each answer. MODE is
+                                right, wrong, a share of wrong such as 0.6
+                                done      the right tool calls, but only "Done." as the last text
+                                429 500 401 400 drop hang                 the call fails
+                                cut html empty nothing error200 nousage   status 200, but nothing to read
+                                other     another model answers
+                                max refusal                               real answers that say little
+                              With "%5" at the end it happens to 5 of 100 tasks, e.g. "429%5".
+                              With "@2" at the end it happens only at the second call of a question, e.g. "cut@2"
+  GET  /quit                  ends the server
+Every request is one line in LOGDIR/requests.jsonl; the first body of each version, task and step is kept.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import random
+import re
+import sys
+import threading
+import time
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+
+PORT, LOGS = int(sys.argv[1]), Path(sys.argv[2])
+(LOGS / "bodies").mkdir(parents=True, exist_ok=True)
+plans: dict[str, dict] = {}
+modes: dict[str, object] = {}
+lock = threading.Lock()
+WRONG = "I am not sure about that."
+ERRORS = {
+    "429": (429, "rate_limit_error", "rate_limit_exceeded"), "500": (500, "api_error", "server_error"),
+    "401": (401, "authentication_error", "invalid_api_key"), "400": (400, "invalid_request_error", "invalid_value"),
+}
+
+
+def size(value: object) -> int:
+    return 0 if value is None else len(value if isinstance(value, str) else json.dumps(value, ensure_ascii=False))
+
+
+def without_marks(value: object) -> object:
+    """The same without cache_control, which is no text for the model."""
+    if isinstance(value, dict):
+        return {key: without_marks(part) for key, part in value.items() if key != "cache_control"}
+    return [without_marks(part) for part in value] if isinstance(value, list) else value
+
+
+def is_result(message: dict) -> bool:
+    content = message["content"]
+    return isinstance(content, list) and any(part.get("type") == "tool_result" for part in content)
+
+
+def talk(body: dict) -> tuple[object, list]:
+    """The system prompt and the messages. OpenAI's list of items is put into Anthropic's form."""
+    if "messages" in body:
+        return body.get("system"), body["messages"]
+    system, messages = [], []
+    if body.get("instructions"):
+        system.append(body["instructions"])
+    items = body["input"] if isinstance(body["input"], list) else [{"role": "user", "content": body["input"]}]
+    for item in items:
+        role, kind = item.get("role"), item.get("type")
+        if role in ("system", "developer"):
+            system.append(item["content"])
+        elif role == "user":
+            messages.append({"role": "user", "content": item["content"]})
+        elif kind == "function_call_output":
+            part = {"type": "tool_result", "tool_use_id": item["call_id"], "content": item["output"]}
+            if messages and is_result(messages[-1]):
+                messages[-1]["content"].append(part)
+            else:
+                messages.append({"role": "user", "content": [part]})
+        else:  # reasoning, function_call, or the text of the assistant: one answer may have several items
+            if not messages or messages[-1]["role"] != "assistant":
+                messages.append({"role": "assistant", "content": []})
+            messages[-1]["content"].append(item)
+    return system or None, messages
+
+
+def steps_done(messages: list) -> int:
+    """Answers since the last real question, so a talk with two questions starts anew at the second."""
+    done = 0
+    for message in messages:
+        if message["role"] == "user" and not is_result(message):
+            done = 0
+        elif message["role"] == "assistant":
+            done += 1
+    return done
+
+
+class Handler(BaseHTTPRequestHandler):
+    protocol_version = "HTTP/1.1"
+
+    def log_message(self, *args: object) -> None:
+        pass
+
+    def send(self, status: int, body: bytes, kind: str = "application/json", **headers: str) -> None:
+        self.send_response(status)
+        self.send_header("content-type", kind)
+        self.send_header("content-length", str(len(body)))
+        self.send_header("request-id", "req_fake")
+        for name, value in headers.items():
+            self.send_header(name.replace("_", "-"), value)
+        self.end_headers()
+        self.wfile.write(body)
+
+    def do_GET(self) -> None:
+        self.send(200, b"{}")
+        if self.path == "/quit":
+            threading.Thread(target=self.server.shutdown).start()
+
+    def do_POST(self) -> None:
+        raw = self.rfile.read(int(self.headers.get("content-length", 0)))
+        body = json.loads(raw or b"{}")
+        if self.path == "/mode":
+            modes.clear()
+            modes.update(body)
+            return self.send(200, b"{}")
+        run = self.path.split("/")[2] if self.path.startswith("/t/") else ""
+        path = self.path.split("?")[0]
+        if path.endswith("/plan"):
+            version = run.rpartition("-")[0]
+            mode = modes.get(version, modes.get("*", "right"))
+            if isinstance(mode, float):
+                mode = "wrong" if random.random() < mode else "right"
+            if "%" in str(mode):
+                mode, _, share = str(mode).partition("%")
+                mode = mode if random.random() * 100 < float(share) else "right"
+            plans[run] = {**body, "mode": mode, "version": version}
+            return self.send(200, b"{}")
+        if path.endswith(("/v1/messages", "/v1/responses")):
+            return self.answer(run, body, raw, path.endswith("/v1/responses"))
+        self.send(404, b'{"type":"error","error":{"type":"not_found_error","message":"no such path"}}')
+
+    def answer(self, run: str, body: dict, raw: bytes, openai: bool) -> None:
+        plan = plans.get(run, {"case": "?", "turns": [], "mode": "wrong", "version": run})
+        system, messages = talk(body)
+        tools = body.get("tools") or []
+        clean = {"tools": without_marks(tools), "system": without_marks(system), "messages": without_marks(messages)}
+        inside = plan.get("sub") and any(str(part) in json.dumps(messages[0]) for part in plan["sub"])
+        done = steps_done(messages)
+        mode, _, only = str(plan["mode"]).partition("@")
+        if only and int(only) != done + 1:
+            mode = "right"
+        sizes = {"tools_chars": size(clean["tools"]), "system_chars": size(clean["system"]), "messages_chars": size(clean["messages"])}
+        # Tools and system prompt are written to the cache by the first call of a question and read by the others.
+        kept = round((sizes["tools_chars"] + sizes["system_chars"]) / 3.6)
+        content = self.content(plan, mode, tools, messages, done, bool(inside))
+        usage = {
+            "input": round(sizes["messages_chars"] / 3.6), "cache_write": 0 if done else kept,
+            "cache_read": kept if done else 0, "output": max(1, round(size(content) / 3.6)),
+        }
+        row = {
+            "time": round(time.time(), 3), "run": run, "version": plan["version"], "case": plan["case"], "step": done + 1,
+            "mode": mode, "model": body.get("model"), "bytes": len(raw), "sha": hashlib.sha256(raw).hexdigest()[:16],
+            "tools": len(tools), **sizes, "messages": len(messages),
+            "tools_hash": hashlib.sha256(json.dumps(clean["tools"]).encode()).hexdigest()[:12],
+            "cache_marks": json.dumps(body).count('"cache_control"'),
+            "settings": {key: body[key] for key in body if key not in ("tools", "system", "messages", "input", "metadata")},
+            "beta": self.headers.get("anthropic-beta"), "retry": self.headers.get("x-stainless-retry-count"),
+            "thinking_back": json.dumps(messages).count('"signature"') + json.dumps(messages).count('"reasoning"'),
+            "local_key": "not-a-key" in (self.headers.get("x-api-key"), (self.headers.get("authorization") or "")[7:]),
+            "usage": usage,
+        }
+        with lock:
+            with open(LOGS / "requests.jsonl", "a", encoding="utf-8") as file:
+                file.write(json.dumps(row) + "\n")
+            name = re.sub(r"[^A-Za-z0-9_.-]+", "_", f"{plan['version']}__{plan['case'].split('::')[-1]}__{done + 1}")
+            kept_file = LOGS / "bodies" / f"{name[:180]}.json"
+            if not kept_file.exists():
+                kept_file.write_text(json.dumps(body, indent=1, ensure_ascii=False), encoding="utf-8")
+        if mode in ERRORS:
+            status, kind, code = ERRORS[mode]
+            error = {"type": "error", "error": {"type": kind, "code": code, "message": "fake server: on purpose"}}
+            return self.send(status, json.dumps(error).encode(), retry_after="0")
+        if mode == "hang":
+            time.sleep(3600)
+        if mode == "drop":
+            self.close_connection = True
+            return self.connection.close()
+        if modes.get("thinking"):
+            content.insert(0, {"type": "thinking", "thinking": "", "signature": f"fake-{done}"})
+        number = len(messages)  # the same talk always gets the same answer, also the same ids
+        message = (self.openai if openai else self.anthropic)(body, content, usage, number, mode)
+        if mode == "other":
+            message["model"] = "gpt-6-sol" if openai else "claude-opus-5-6"
+        if mode == "nousage":
+            message["usage"] = None
+        text = json.dumps(message).encode()
+        if mode == "cut":
+            return self.send(200, text[: len(text) // 2])
+        if mode == "html":
+            return self.send(200, b"<html><body>Service busy</body></html>", "text/html")
+        if mode == "empty":
+            return self.send(200, b"{}")
+        if mode == "nothing":
+            return self.send(200, b"")
+        if body.get("stream"):  # the project does not stream, and the plugin refuses it
+            return self.send(400, b'{"type":"error","error":{"type":"invalid_request_error","message":"no streaming here"}}')
+        self.send(200, text)
+
+    def anthropic(self, body: dict, content: list, usage: dict, number: int, mode: str) -> dict:
+        if mode == "error200":
+            return {"type": "error", "error": {"type": "overloaded_error", "message": "fake server: on purpose"}}
+        stop = "tool_use" if content[-1]["type"] == "tool_use" else "end_turn"
+        return {
+            "id": f"msg_fake{number}", "type": "message", "role": "assistant", "model": body.get("model"),
+            "content": [{**part, "id": f"toolu_{number}_{place}"} if part["type"] == "tool_use" else part for place, part in enumerate(content)],
+            "stop_reason": {"max": "max_tokens", "refusal": "refusal"}.get(mode, stop), "stop_sequence": None,
+            "usage": {
+                "input_tokens": usage["input"], "output_tokens": usage["output"],
+                "cache_creation_input_tokens": usage["cache_write"], "cache_read_input_tokens": usage["cache_read"],
+            },
+        }
+
+    def openai(self, body: dict, content: list, usage: dict, number: int, mode: str) -> dict:
+        output = []
+        for place, part in enumerate(content):
+            mark = f"{number}_{place}"
+            if part["type"] == "thinking":
+                output.append({"type": "reasoning", "id": f"rs_{mark}", "summary": []})
+            elif part["type"] == "text":
+                text = {"type": "output_text", "text": part["text"], "annotations": [], "logprobs": []}
+                if mode == "refusal":
+                    text = {"type": "refusal", "refusal": "I cannot help with that."}
+                output.append({"type": "message", "id": f"msg_{mark}", "role": "assistant", "status": "completed", "content": [text]})
+            else:
+                output.append({
+                    "type": "function_call", "id": f"fc_{mark}", "call_id": f"call_{mark}", "name": part["name"],
+                    "arguments": json.dumps(part["input"]), "status": "completed",
+                })
+        total = usage["input"] + usage["cache_write"] + usage["cache_read"]
+        answer = {
+            "id": f"resp_fake{number}", "object": "response", "created_at": 1798700000, "model": body.get("model"),
+            "status": "completed", "error": None, "incomplete_details": None, "output": output, "service_tier": "default",
+            "parallel_tool_calls": True, "tool_choice": "auto", "tools": body.get("tools") or [], "metadata": {},
+            "instructions": body.get("instructions"), "temperature": 1.0, "top_p": 1.0, "store": True,
+            "usage": {
+                "input_tokens": total, "output_tokens": usage["output"], "total_tokens": total + usage["output"],
+                "input_tokens_details": {"cached_tokens": usage["cache_read"], "cache_write_tokens": usage["cache_write"]},
+                "output_tokens_details": {"reasoning_tokens": 0},
+            },
+        }
+        if mode == "max":
+            answer.update(status="incomplete", incomplete_details={"reason": "max_output_tokens"})
+        if mode == "error200":
+            answer.update(status="failed", output=[], usage=None, error={"code": "server_error", "message": "fake server: on purpose"})
+        return answer
+
+    def content(self, plan: dict, mode: str, tools: list, messages: list, done: int, inside: bool) -> list:
+        if mode in ("wrong", "max", "refusal"):
+            return [{"type": "text", "text": WRONG}]
+        if inside:
+            return [{"type": "text", "text": plan.get("sub_text", "The answer is ready.")}]
+        turns = plan["turns"]
+        questions = sum(1 for message in messages if message["role"] == "user" and not is_result(message))
+        if turns and isinstance(turns[0], dict) and "question" in turns[0]:
+            turns = next((t["turns"] for t in turns if t["question"] == questions), [])
+        turn = turns[done] if done < len(turns) else {"text": "Done."}
+        text = "Done." if mode == "done" and not turn.get("calls") else turn.get("text")
+        content: list = [{"type": "text", "text": text}] if text else []
+        known = {tool.get("name") for tool in tools}
+        for call in turn.get("calls", []):
+            if call["name"] not in known:
+                return [{"type": "text", "text": f"The tool {call['name']} does not exist."}]
+            content.append({"type": "tool_use", "id": "", "name": call["name"], "input": call["args"]})
+        return content or [{"type": "text", "text": "Done."}]
+
+
+ThreadingHTTPServer(("127.0.0.1", PORT), Handler).serve_forever()

@@ -1,0 +1,60 @@
+"""Compare recorded requests of the fake server (dry-run.sh with FAKE_BODIES=FOLDER).
+
+usage: python compare-requests.py FOLDER_A VERSION_A FOLDER_B VERSION_B
+
+today against no-guidance: after the sentences of make-variants.py and the server instructions are taken out of
+the request of `today`, both requests must be equal, letter for letter. Every other pair must be equal as it is.
+Only the made-up ids of the fake server and the name of the model are left out of the comparison.
+"""
+import importlib.util, json, re, sys
+from collections import Counter
+from pathlib import Path
+
+spec = importlib.util.spec_from_file_location("variants", Path(__file__).with_name("make-variants.py"))
+variants = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(variants)
+INSTRUCTIONS = re.compile(r'\n\n<mcp_server_instructions server="mapbox">\n.*?\n</mcp_server_instructions>', re.S)
+OLDER = ["PREFERRED MAP TOOL", "ALWAYS use this tool", "FIRST and ONLY", "FINAL step", "\N{ROUND PUSHPIN}", "WARNING: Only use", "map preview"]
+used = Counter()
+
+
+def load(folder, version):
+    found = {}
+    for path in sorted(Path(folder).glob(f"{version}__*.json")):
+        _, case, mode, call, _ = path.stem.split("__")
+        body = json.loads(path.read_text())
+        body.pop("model")
+        text = json.dumps(body, ensure_ascii=False, sort_keys=True)
+        text = re.sub(r"\b((?:srv)?toolu|call|resp|msg|fc|rs)_(?:right_|wrong_)?f\d+x\d+", r"\1_ID", text)
+        found[case, mode, call] = json.loads(text)
+    return found
+
+
+def without_guidance(value):
+    if isinstance(value, str):
+        for sentence in variants.GONE:
+            used[sentence[:60]] += value.count(sentence)
+            value = value.replace(sentence, "")
+        used["server instructions"] += len(INSTRUCTIONS.findall(value))
+        return INSTRUCTIONS.sub("", value)
+    if isinstance(value, list):
+        return [without_guidance(v) for v in value]
+    if isinstance(value, dict):
+        return {k: without_guidance(v) for k, v in value.items()}
+    return value
+
+
+folder_a, version_a, folder_b, version_b = sys.argv[1:]
+a, b = load(folder_a, version_a), load(folder_b, version_b)
+taken = {version_a, version_b} == {"today", "no-guidance"}
+if version_a == "no-guidance" and taken:
+    a, b = b, a
+different = [k for k in a.keys() & b.keys() if (without_guidance(a[k]) if taken else a[k]) != b[k]]
+print(f"{len(a)} and {len(b)} requests, {len(a.keys() ^ b.keys())} without a partner, {len(different)} different", different[:5])
+if taken:
+    for sentence, n in used.items():
+        print(f"  taken out {n:4} times: {sentence}")
+    text = json.dumps(list(b.values()), ensure_ascii=False)
+    print("  older orders in no-guidance:", {s: text.count(s) for s in OLDER if text.count(s)} or "none")
+    print("  sentences left in no-guidance:", sum(text.count(json.dumps(s, ensure_ascii=False)[1:-1]) for s in variants.GONE))
+sys.exit(bool(different or not a or a.keys() ^ b.keys()))

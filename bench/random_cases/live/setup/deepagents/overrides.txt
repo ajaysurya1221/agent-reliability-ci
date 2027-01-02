@@ -1,0 +1,2 @@
+# the same override as [tool.uv] override-dependencies in libs/evals/pyproject.toml
+openai>=2.44.0,<3.0.0

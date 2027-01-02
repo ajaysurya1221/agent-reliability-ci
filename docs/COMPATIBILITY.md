@@ -164,7 +164,8 @@ Release record: [0055](design/0055-v3.17.0-release.md).
 `arci check-change` has a new rule, `--rule random-cases`. It is opt-in and never the default. Without it,
 every command of `arci check-change` writes the same files and the same bytes as before. The limit for
 wrong verdicts has a proof, and [a computer has checked it](../bench/random_cases/lean/README.md). No
-outside specialist has checked it yet, and there was no live test with fresh answers. See [record
+outside specialist has checked it yet. When this version came out, there was no live test with fresh
+answers. [One came later](../bench/random_cases/live/README.md). See [record
 0054](design/0054-random-cases-rule.md).
 
 - The rule has its own formats: the rule file `arci-change/11`, the decision record

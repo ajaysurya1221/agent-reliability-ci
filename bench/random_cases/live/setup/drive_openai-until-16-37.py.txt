@@ -1,0 +1,272 @@
+"""drive.py HALF LIMIT_USD [AT_ONCE]   runs the jobs of one half of the live test, in the fixed order.
+
+Each job has its own folder real/run/HALF/NAME/aN (N = attempt). events.jsonl has one line per start and end.
+They start in the fixed order, each as soon as the money allows the most that it can cost. Only in part 2, a job that
+the rest of the money cannot pay any more is left out.
+The runner stops, and no new job starts, when: a file STOP exists; three jobs in a row had no result or ended in ERROR;
+one job had no result for the third time; a call was answered by a model without a price.
+Started again after a stop, it goes on. First it looks at each attempt without an end: a result that was reached
+counts, and everything else was interrupted and starts again in a new folder. Jobs go on if only the runner is
+stopped. A second runner cannot start, and no
+runner can start while a job of an earlier one is alive, because each job holds the lock too.
+It prints nothing. events.jsonl has names, times and money, and says ERROR, but never PASS or BLOCK.
+"""
+
+import fcntl, json, os, re, subprocess, sys, time
+import xml.etree.ElementTree as ElementTree
+from pathlib import Path
+
+L = Path("/live")
+WT = L.parent / "rc-live"
+sys.path[:0] = [str(WT), str(WT / "src")]
+sys.dont_write_bytecode = True
+from bench.random_cases.live.design import TASKS, added, jobs, part_1, repeats
+
+half, limit = sys.argv[1], float(sys.argv[2])
+at_once = int(sys.argv[3]) if len(sys.argv) > 3 else 5
+FAKE = os.environ.get("REHEARSAL", "")  # a project: one job of each kind against its fake server, no key
+RUN = L / (f"rehearsal/{FAKE}" if FAKE else "real/run") / half
+RUN.mkdir(parents=True, exist_ok=True)
+EVENTS = RUN / "events.jsonl"
+HAIKU, SONNET, LUNA, TERRA = "claude-haiku-5-5", "claude-sonnet-5-6", "gpt-6-luna", "gpt-6.1-terra"
+# dollars per million tokens: input, cache write, cache read, output
+PRICE = {HAIKU: (0.10, 0.125, 0.01, 0.50), SONNET: (2, 2.5, 0.10, 10), LUNA: (0.10, 0.125, 0.01, 0.50), TERRA: (1, 1.25, 0.05, 5)}
+MINE = {"anthropic": (HAIKU, SONNET), "openai": (LUNA, TERRA)}[half]
+# The most one campaign may cost: above what 1,000 pairs should cost, so that this limit never decides a campaign.
+CAP = {
+    ("apify", HAIKU): 2.5, ("apify", SONNET): 16, ("deepagents", HAIKU): 5, ("mapbox", HAIKU): 6,
+    ("apify", LUNA): 3, ("apify", TERRA): 12, ("deepagents", LUNA): 4, ("mapbox", LUNA): 7,
+}  # the limits for OpenAI come from the step 0 of that half
+GUESS = {HAIKU: 0.013, LUNA: 0.013, SONNET: 0.26, TERRA: 0.13}  # the most a call can cost that we know nothing about
+
+
+def rows(path):
+    for line in open(path, encoding="utf-8"):
+        try:
+            yield json.loads(line)
+        except ValueError:
+            pass  # a line that is being written
+
+
+# ---- money -------------------------------------------------------------------------------------
+
+NOT_SENT = ("ECONNREFUSED", "ENOTFOUND", "EAI_AGAIN", "UND_ERR_CONNECT_TIMEOUT")
+NO_PRICE = set()  # models that answered and are not in PRICE
+
+
+def known(name):
+    """The name in PRICE for the name in an answer, which may end with a date."""
+    return re.sub(r"[-@](\d{8}|\d{4}-\d{2}-\d{2})$", "", (name or "").split(":")[-1])
+
+
+def price_of(row):
+    model = known(row["model"])
+    if model not in PRICE:
+        NO_PRICE.add(row["model"])
+        model = SONNET  # the dearest one
+    if model not in MINE:
+        return 0.0
+    tokens = [row[kind] or 0 for kind in ("input", "cache_write", "cache_read", "output")]
+    times = 5 if model == HAIKU and sum(tokens[:3]) > 100_000 else 1
+    return times * sum(n * usd for n, usd in zip(tokens, PRICE[model])) / 1e6
+
+
+def cost(path):
+    """Dollars in one usage log of any of the three setups, for the models of this half."""
+    total, unsure = 0.0, {}
+    for at, row in enumerate(rows(path)):
+        if "usd" in row:  # Apify works out the price itself
+            if known(row.get("served_by") or row["model"]) not in PRICE:
+                NO_PRICE.add(row.get("served_by") or row["model"])
+            total += row["usd"] if known(row["model"]) not in PRICE or known(row["model"]) in MINE else 0
+        elif row.get("event") == "start":  # Mapbox has one line before and one after each call
+            unsure[row["id"]] = row["asked"]
+        elif row.get("output") is not None:
+            unsure.pop(row.get("id"), None)
+            total += price_of(row)
+        elif row.get("event") == "end":
+            if row.get("http", 0) > 200 or row.get("error") in NOT_SENT:  # it cost nothing
+                unsure.pop(row["id"], None)
+        elif not re.match(r"\w+ [45]\d\d:|.*no call was sent", str(row.get("error"))):
+            unsure[at] = row.get("asked")  # Deep Agents: a call that broke off, and was not refused
+    return total + sum(GUESS[known(asked)] for asked in unsure.values() if known(asked) in MINE)
+
+
+LOGS = {}  # path: size and cost, so that a log is read again only when it has grown
+
+
+def price(path):
+    size = path.stat().st_size
+    if LOGS.get(path, (None,))[0] != size:
+        LOGS[path] = (size, cost(path))
+    return LOGS[path][1]
+
+
+def so_far(folder):
+    """What one attempt has cost. These are all places where the three setups log their calls."""
+    names = ("usage.jsonl", "log/usage.jsonl", "full-usage.jsonl", "full-log/usage.jsonl")
+    return sum(price(folder / name) for name in names if (folder / name).exists())
+
+
+STEP_0 = [p for pattern in ("**/*usage.jsonl", "**/apify-one-*.jsonl", "**/mapbox-one.jsonl") for p in (L / "real/step0").glob(pattern)]
+
+
+def spent():
+    return sum(map(price, STEP_0)) + sum(so_far(folder) for folder in RUN.glob("*/a*"))
+
+
+def share(job):
+    """About the part of Luna's tokens a minute that a job uses. Terra has a limit of its own."""
+    return {"mapbox": 0.45, "apify": 0.3, "deepagents": 0.15}[job.project] if job.model == LUNA else 0
+
+
+def most(job):
+    return CAP[job.project, job.model] if job.what == "campaign" else 1 if job.model in (HAIKU, LUNA) else 2
+
+
+# ---- jobs --------------------------------------------------------------------------------------
+
+
+def command(job, d):
+    """The command, its environment and the folder in which it starts."""
+    company = [] if FAKE else ["python3", "-I", str(L / "paid.py"), half]
+    cap, log = str(most(job)), str(d / "usage.jsonl")
+    model = ("openai:" if job.project == "deepagents" and half == "openai" else "") + job.model
+    if job.what == "full":
+        return [str(L / "once.sh"), job.project, job.old, model, str(d / "full")], {"CAP": cap}, L
+    start, out = [*company, "./campaign.sh"], str(d / "campaign")
+    if job.project == "apify":
+        return [*start, job.old, job.new, model, out], {"APIFY_EVAL_USAGE": log, "APIFY_EVAL_MAX_USD": cap}, L / "apify"
+    if job.project == "deepagents":
+        return [*start, model, job.old, job.new, out], {"LIVE_APPROVED": "yes", "LIVE_BUDGET_USD": cap, "LIVE_LOG_DIR": str(d / "log")}, L / "deepagents"
+    real = {"ANTHROPIC_BASE_URL": "https://api.anthropic.com", "OPENAI_BASE_URL": "https://api.openai.com/v1", "LIVE_ALLOW_PAID": "yes"}
+    return [*start, model, job.old, job.new, out], {**({} if FAKE else real), "LIVE_MAX_USD": cap, "LIVE_USAGE_LOG": log}, L / "mapbox"
+
+
+def whole(job, d):
+    """Has the full run a pass or a fail for every task?"""
+    try:
+        cases = list(ElementTree.parse(d / "full.xml").iter("testcase"))
+    except (OSError, ElementTree.ParseError):
+        return False
+    wanted = 34 if job.old.startswith("oct13") else TASKS[job.project]
+    if job.project == "mapbox" and half == "openai":
+        wanted //= 2
+    return len(cases) == wanted and not any(c.find("error") is not None or c.find("skipped") is not None for c in cases)
+
+
+def finish(job, d):
+    """What the attempt was: ok, or the reason why it has to start again. A campaign with a verdict never does."""
+    if job.what == "full":
+        return "ok" if whole(job, d) else "incomplete"
+    pairs, said = d / "campaign/pairs.jsonl", d / "campaign/verdict.txt"
+    if not said.exists() or "VERDICT:" not in said.read_text():
+        return "no verdict"  # ARCI itself was stopped
+    if not pairs.exists() or not pairs.stat().st_size:
+        return "no pair"
+    python = str(L.parent / "livecheck/user/v/bin/python")
+    report = subprocess.run([python, "-m", "arci", "change-report", str(d / "campaign")], capture_output=True, text=True, env={"PYTHONPATH": str(L / "released"), "PATH": os.environ["PATH"]})
+    (d / "report.md").write_text(report.stdout + report.stderr)
+    (d / "report.exit").write_text(str(report.returncode))
+    return "ok"
+
+
+def is_error(job, d):
+    """Did the campaign end in ERROR? It counts as it is, but three in a row stop the runner."""
+    return job.what == "campaign" and "VERDICT: ERROR" in (d / "campaign/verdict.txt").read_text()
+
+
+# ---- the run -----------------------------------------------------------------------------------
+
+
+def event(**what):
+    with open(EVENTS, "a") as file:
+        file.write(json.dumps({"at": round(time.time(), 1), **what}) + "\n")
+
+
+def end(job, number, d, interrupted=False):
+    result = finish(job, d)
+    if interrupted and result != "ok":
+        result = "interrupted"
+    error = result == "ok" and is_error(job, d)
+    event(what="end", job=job.name, **{"try": number}, error=error, result=result, usd=round(so_far(d), 4))
+    return result, error
+
+
+def stop(why, code):
+    event(what="stopped", why=why, spent=round(spent(), 4), left=len(todo))
+    sys.exit(code)
+
+
+lock = open(RUN / "lock", "w")
+try:
+    fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+except OSError:
+    sys.exit("another runner is alive, or a job that it started")
+if EVENTS.exists() and not EVENTS.read_bytes().endswith(b"\n"):  # the machine stopped while a line was written
+    with open(EVENTS, "a") as file:
+        file.write("\n")
+plan = {job.name: job for job in jobs(half)}
+part_2 = {job.name for job in [*added(half), *repeats(half)]}
+log = list(rows(EVENTS)) if EVENTS.exists() else []
+ended = {(e["job"], e["try"]): e for e in log if e["what"] == "end"}
+done = {name for (name, _), e in ended.items() if e["result"] == "ok"}
+starts = [(e["job"], e["try"]) for e in log if e["what"] == "start"]
+tries = {name: max(number for job, number in starts if job == name) for name, _ in starts}
+for name, number in starts:
+    if (name, number) not in ended and name not in done:
+        if end(plan[name], number, RUN / name / f"a{number}", interrupted=True)[0] == "ok":
+            done.add(name)
+todo = [job for job in plan.values() if job.name not in done]
+if FAKE:
+    todo = list({(j.what, j.kind): j for j in todo if j.project == FAKE and j.model == MINE[0]}.values())
+running, failed, in_a_row, why = {}, {}, 0, ""
+event(what="driver", left=len(todo), at_once=at_once, limit=limit, spent=round(spent(), 4))
+while todo or running:
+    for name, (job, process, number, d) in list(running.items()):
+        code = process.poll()
+        if code is None:
+            continue
+        del running[name]
+        (d / "exit").write_text(str(code))
+        result, error = end(job, number, d)
+        in_a_row = in_a_row + 1 if error or result != "ok" else 0
+        if in_a_row == 3 and not why:
+            why = "three jobs in a row without a result or with ERROR"
+        if result != "ok":
+            failed[name] = failed.get(name, 0) + 1
+            todo.insert(0, job)
+    purse = limit - spent()
+    why = why or (  # once there is a reason, it stays, also if the jobs that still run end well
+        "STOP file" if (L / "STOP").exists()
+        else f"no result for the third time: {max(failed, key=failed.get)}" if max(failed.values(), default=0) >= 3
+        else f"no price for {sorted(NO_PRICE)}" if NO_PRICE
+        else ""
+    )
+    if why and not running:
+        stop(why, 1)
+    while todo and not why and len(running) < at_once:
+        # OpenAI takes at most 2 million tokens a minute for Luna. So a job waits until its share is free, and other
+        # jobs pass it. But part 2 starts nothing as long as a job of part 1 waits.
+        used = sum(share(job) for job, *_ in running.values())
+        may = [j for j in ([j for j in todo if j.name not in part_2] or todo) if used + share(j) <= 1]
+        if not may:
+            break
+        reserved = sum(max(0.0, most(job) - so_far(d)) for job, _, _, d in running.values())
+        job = next((j for j in may if most(j) <= purse), None) if may[0].name in part_2 else may[0]
+        if job is None or most(job) > purse - reserved:
+            if not running:
+                stop("money", 0 if may[0].name in part_2 else 2)
+            break  # wait until they end
+        number = tries[job.name] = tries.get(job.name, 0) + 1
+        d = RUN / job.name / f"a{number}"
+        event(what="start", job=job.name, **{"try": number})
+        d.mkdir(parents=True)  # the start line comes first, so a folder without one cannot exist
+        todo.remove(job)
+        start, extra, where = command(job, d)
+        extra |= {"PAR": "1", "LIVE_CONCURRENCY": "1"}  # tasks at the same time in a run of all tasks
+        with open(d / "out.txt", "w") as out:
+            process = subprocess.Popen(start, cwd=where, env={**os.environ, **extra}, stdout=out, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL, pass_fds=(lock.fileno(),), start_new_session=True)
+        running[job.name] = (job, process, number, d)
+    time.sleep(3)
+event(what="all done", spent=round(spent(), 4))

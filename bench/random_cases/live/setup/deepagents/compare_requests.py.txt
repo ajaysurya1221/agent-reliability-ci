@@ -1,0 +1,48 @@
+"""What differs in the requests of two versions, from the bodies that the fake server kept.
+python compare_requests.py LOGS/fake OLD NEW MODEL [-v]      MODEL is a part of the model's name, such as luna"""
+import difflib, json, sys
+from collections import Counter
+from pathlib import Path
+
+folder, old, new, model = Path(sys.argv[1]) / "bodies", sys.argv[2], sys.argv[3], sys.argv[4]
+
+
+def schema(tool):  # Anthropic: input_schema, OpenAI: parameters
+    return tool.get("input_schema", tool.get("parameters"))
+
+
+def talk(body):  # OpenAI has the system prompt and the messages in one list
+    if "messages" in body:
+        return body.get("system"), body["messages"]
+    system = [item for item in body["input"] if item.get("role") in ("system", "developer")]
+    return system or None, [item for item in body["input"] if item not in system]
+
+
+def load(version):
+    return {p.name.split("__", 1)[1]: json.loads(p.read_text()) for p in sorted(folder.glob(f"{version}__*{model}*__1.json"))}
+
+
+a, b = load(old), load(new)
+print(len(a), "first requests of", old, "|", len(b), "of", new, "| same names:", a.keys() == b.keys())
+where, texts = Counter(), {}
+for name in a.keys() & b.keys():
+    x, y = a[name], b[name]
+    (system_x, talk_x), (system_y, talk_y) = talk(x), talk(y)
+    where["system"] += system_x != system_y
+    where["messages"] += talk_x != talk_y
+    where["settings"] += {k: v for k, v in x.items() if k not in ("tools", "system", "messages", "input")} != {k: v for k, v in y.items() if k not in ("tools", "system", "messages", "input")}
+    where["tool names or order"] += [t["name"] for t in x["tools"]] != [t["name"] for t in y["tools"]]
+    for t, u in zip(x["tools"], y["tools"]):
+        if schema(t) != schema(u):
+            where[f"schema of {t['name']}"] += 1
+            texts[f"schema of {t['name']}"] = (json.dumps(schema(t), indent=1), json.dumps(schema(u), indent=1))
+        if t["description"] != u["description"]:
+            where[f"description of {t['name']}"] += 1
+            texts[f"description of {t['name']}"] = (t["description"], u["description"])
+    if system_x != system_y:
+        texts.setdefault("system", (json.dumps(system_x, indent=1), json.dumps(system_y, indent=1)))
+print({k: v for k, v in where.items() if v})
+for name, (s, t) in texts.items():
+    print(f"--- {name}: {len(s)} -> {len(t)} characters")
+    if "-v" in sys.argv:
+        print("\n".join(line[:400] for line in difflib.unified_diff(s.splitlines(), t.splitlines(), lineterm="", n=0)))

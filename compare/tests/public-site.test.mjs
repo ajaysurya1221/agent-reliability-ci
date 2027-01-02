@@ -19,7 +19,7 @@ test("the home page pins both scripts, asks no server for anything and stays sma
   assert.doesNotMatch(policy, /https?:|\*/);
   assert.doesNotMatch(html, /<script[^>]+src=|<link[^>]+stylesheet|@import|url\((?!["']?(?:data:|#))|<iframe|<img/i);
   assert.doesNotMatch(html.replace(/<!--\/?email_off-->/g, ""), /<!--/, "No notes to the owner on the public page");
-  assert(Buffer.byteLength(html) < 220_000);
+  assert(Buffer.byteLength(html) < 245_000);
   assert(html.includes("<title>" + title + "</title>") && title === "AI agent regression testing | ARCI");
 });
 
@@ -39,11 +39,11 @@ test("old links to the tool leave the home page before it is drawn and its own l
   assert.equal(open("", 1), "/compare/?");
   assert.equal(open("memo", 1), "/compare/?#memo");
   assert.equal(open("how", 1), "js");
-  for (const name of ["run","setup","how","proof","limits","luck","decide","approve","not-a-developer","guides","owner","main","constructor","switchboard","//example.com"]) assert.equal(open(name), "js");
+  for (const name of ["run","setup","how","proof","live","limits","luck","decide","approve","not-a-developer","guides","owner","main","constructor","switchboard","//example.com"]) assert.equal(open(name), "js");
 });
 
 test("every page can reach every other page, and tools protect the links that leave them", () => {
-  const paths = ["/","/setup/","/trust/","/compare/","/switch/","/plan/","/plan/calculator/","/research/","/research/random-launch-order/","/research/missing-grades/","/research/agent-evaluation-audit/","/case-studies/evaluation-coverage/",
+  const paths = ["/","/setup/","/trust/","/compare/","/switch/","/plan/","/plan/calculator/","/research/","/research/live-test/","/research/random-launch-order/","/research/missing-grades/","/research/agent-evaluation-audit/","/case-studies/evaluation-coverage/",
     "/guides/ai-agent-regression-testing/","/guides/compare-llm-evals/","/guides/compare-deepeval-results/","/guides/llm-switching-costs/"];
   // The simulation study is a note for researchers. The research page links to it, the footer does not.
   const note = "/evidence/low-disagreement/";

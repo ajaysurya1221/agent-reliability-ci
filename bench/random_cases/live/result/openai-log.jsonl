@@ -1,0 +1,829 @@
+{"at": 1798790258.2, "what": "driver", "left": 414, "at_once": 5, "limit": 65.0, "spent": 1.3874}
+{"at": 1798790258.2, "what": "start", "job": "full-mapbox-gpt-6-luna-oct13-old-5", "try": 1}
+{"at": 1798790258.2, "what": "start", "job": "full-apify-gpt-6-luna-docs-2", "try": 1}
+{"at": 1798790258.2, "what": "start", "job": "full-deepagents-gpt-6-luna-head-short-4", "try": 1}
+{"at": 1798790258.2, "what": "start", "job": "full-apify-gpt-6.1-terra-head-3", "try": 1}
+{"at": 1798790258.2, "what": "start", "job": "full-apify-gpt-6.1-terra-head-4", "try": 1}
+{"at": 1798790327.3, "what": "end", "job": "full-mapbox-gpt-6-luna-oct13-old-5", "try": 1, "error": false, "result": "ok", "usd": 0.0103}
+{"at": 1798790327.3, "what": "start", "job": "campaign-mapbox-gpt-6-luna-worse-4", "try": 1}
+{"at": 1798790336.3, "what": "end", "job": "full-apify-gpt-6-luna-docs-2", "try": 1, "error": false, "result": "ok", "usd": 0.0233}
+{"at": 1798790336.3, "what": "start", "job": "full-deepagents-gpt-6-luna-head-4", "try": 1}
+{"at": 1798790384.3, "what": "end", "job": "full-apify-gpt-6.1-terra-head-3", "try": 1, "error": false, "result": "ok", "usd": 0.1753}
+{"at": 1798790384.3, "what": "start", "job": "campaign-deepagents-gpt-6-luna-same-3", "try": 1}
+{"at": 1798790387.3, "what": "end", "job": "full-apify-gpt-6.1-terra-head-4", "try": 1, "error": false, "result": "ok", "usd": 0.1571}
+{"at": 1798790387.3, "what": "start", "job": "campaign-apify-gpt-6.1-terra-change-2", "try": 1}
+{"at": 1798790562.0, "what": "end", "job": "campaign-apify-gpt-6.1-terra-change-2", "try": 1, "error": false, "result": "ok", "usd": 0.2225}
+{"at": 1798790562.0, "what": "start", "job": "full-apify-gpt-6.1-terra-before-docs-1", "try": 1}
+{"at": 1798790700.3, "what": "end", "job": "full-apify-gpt-6.1-terra-before-docs-1", "try": 1, "error": false, "result": "ok", "usd": 0.0785}
+{"at": 1798790700.3, "what": "start", "job": "full-apify-gpt-6.1-terra-before-docs-3", "try": 1}
+{"at": 1798790829.6, "what": "end", "job": "full-apify-gpt-6.1-terra-before-docs-3", "try": 1, "error": false, "result": "ok", "usd": 0.0761}
+{"at": 1798790829.6, "what": "start", "job": "full-apify-gpt-6.1-terra-docs-2", "try": 1}
+{"at": 1798790859.7, "what": "end", "job": "full-deepagents-gpt-6-luna-head-short-4", "try": 1, "error": false, "result": "incomplete", "usd": 0.0417}
+{"at": 1798790859.7, "what": "start", "job": "full-deepagents-gpt-6-luna-head-short-4", "try": 2}
+{"at": 1798790931.8, "what": "end", "job": "full-deepagents-gpt-6-luna-head-4", "try": 1, "error": false, "result": "incomplete", "usd": 0.0412}
+{"at": 1798790931.9, "what": "start", "job": "full-deepagents-gpt-6-luna-head-4", "try": 2}
+{"at": 1798790958.9, "what": "end", "job": "full-apify-gpt-6.1-terra-docs-2", "try": 1, "error": false, "result": "ok", "usd": 0.0779}
+{"at": 1798790958.9, "what": "start", "job": "full-apify-gpt-6.1-terra-head-ask-3", "try": 1}
+{"at": 1798790992.0, "what": "end", "job": "campaign-deepagents-gpt-6-luna-same-3", "try": 1, "error": false, "result": "no pair", "usd": 0.0297}
+{"at": 1798790992.0, "what": "start", "job": "campaign-deepagents-gpt-6-luna-same-3", "try": 2}
+{"at": 1798791094.2, "what": "end", "job": "full-apify-gpt-6.1-terra-head-ask-3", "try": 1, "error": false, "result": "ok", "usd": 0.1272}
+{"at": 1798791094.2, "what": "start", "job": "full-apify-gpt-6.1-terra-head-1", "try": 1}
+{"at": 1798791220.5, "what": "end", "job": "full-apify-gpt-6.1-terra-head-1", "try": 1, "error": false, "result": "ok", "usd": 0.0763}
+{"at": 1798791220.5, "what": "start", "job": "full-apify-gpt-6.1-terra-head-ask-1", "try": 1}
+{"at": 1798791361.8, "what": "end", "job": "full-apify-gpt-6.1-terra-head-ask-1", "try": 1, "error": false, "result": "ok", "usd": 0.0631}
+{"at": 1798791361.8, "what": "start", "job": "full-apify-gpt-6.1-terra-docs-4", "try": 1}
+{"at": 1798791443.0, "what": "end", "job": "full-deepagents-gpt-6-luna-head-short-4", "try": 2, "error": false, "result": "ok", "usd": 0.0304}
+{"at": 1798791443.0, "what": "start", "job": "campaign-deepagents-gpt-6-luna-same-2", "try": 1}
+{"at": 1798791485.1, "what": "end", "job": "full-apify-gpt-6.1-terra-docs-4", "try": 1, "error": false, "result": "ok", "usd": 0.0769}
+{"at": 1798791485.1, "what": "start", "job": "full-apify-gpt-6.1-terra-head-ask-4", "try": 1}
+{"at": 1798791623.6, "what": "end", "job": "full-apify-gpt-6.1-terra-head-ask-4", "try": 1, "error": false, "result": "ok", "usd": 0.0624}
+{"at": 1798791623.6, "what": "start", "job": "full-apify-gpt-6.1-terra-head-ask-2", "try": 1}
+{"at": 1798791765.2, "what": "end", "job": "full-apify-gpt-6.1-terra-head-ask-2", "try": 1, "error": false, "result": "ok", "usd": 0.0642}
+{"at": 1798791765.2, "what": "start", "job": "full-apify-gpt-6.1-terra-docs-3", "try": 1}
+{"at": 1798791828.6, "what": "end", "job": "full-deepagents-gpt-6-luna-head-4", "try": 2, "error": false, "result": "ok", "usd": 0.0303}
+{"at": 1798791828.6, "what": "start", "job": "full-deepagents-gpt-6-luna-trim-new-8", "try": 1}
+{"at": 1798791891.9, "what": "end", "job": "full-apify-gpt-6.1-terra-docs-3", "try": 1, "error": false, "result": "ok", "usd": 0.0775}
+{"at": 1798791891.9, "what": "start", "job": "campaign-apify-gpt-6.1-terra-worse-3", "try": 1}
+{"at": 1798792054.9, "what": "end", "job": "campaign-deepagents-gpt-6-luna-same-2", "try": 1, "error": false, "result": "no pair", "usd": 0.03}
+{"at": 1798792054.9, "what": "start", "job": "campaign-deepagents-gpt-6-luna-same-2", "try": 2}
+{"at": 1798792345.4, "what": "end", "job": "campaign-apify-gpt-6.1-terra-worse-3", "try": 1, "error": false, "result": "ok", "usd": 0.2653}
+{"at": 1798792345.5, "what": "start", "job": "full-apify-gpt-6.1-terra-before-docs-4", "try": 1}
+{"at": 1798792478.4, "what": "end", "job": "full-apify-gpt-6.1-terra-before-docs-4", "try": 1, "error": false, "result": "ok", "usd": 0.0785}
+{"at": 1798792478.4, "what": "start", "job": "full-apify-gpt-6.1-terra-docs-1", "try": 1}
+{"at": 1798792481.4, "what": "end", "job": "full-deepagents-gpt-6-luna-trim-new-8", "try": 1, "error": false, "result": "incomplete", "usd": 0.0612}
+{"at": 1798792481.4, "what": "start", "job": "full-deepagents-gpt-6-luna-trim-new-8", "try": 2}
+{"at": 1798792605.4, "what": "end", "job": "full-apify-gpt-6.1-terra-docs-1", "try": 1, "error": false, "result": "ok", "usd": 0.0779}
+{"at": 1798792605.5, "what": "start", "job": "campaign-apify-gpt-6.1-terra-worse-2", "try": 1}
+{"at": 1798792796.7, "what": "end", "job": "campaign-apify-gpt-6.1-terra-worse-2", "try": 1, "error": false, "result": "ok", "usd": 0.1394}
+{"at": 1798792796.7, "what": "start", "job": "campaign-apify-gpt-6.1-terra-worse-1", "try": 1}
+{"at": 1798793102.1, "what": "end", "job": "campaign-apify-gpt-6.1-terra-worse-1", "try": 1, "error": false, "result": "ok", "usd": 0.1989}
+{"at": 1798793102.1, "what": "start", "job": "campaign-apify-gpt-6.1-terra-change-1", "try": 1}
+{"at": 1798793266.2, "what": "end", "job": "campaign-apify-gpt-6.1-terra-change-1", "try": 1, "error": false, "result": "ok", "usd": 0.1459}
+{"at": 1798793266.2, "what": "start", "job": "full-apify-gpt-6.1-terra-head-2", "try": 1}
+{"at": 1798793345.6, "what": "end", "job": "campaign-deepagents-gpt-6-luna-same-2", "try": 2, "error": false, "result": "ok", "usd": 0.0474}
+{"at": 1798793345.6, "what": "start", "job": "campaign-deepagents-gpt-6-luna-change-3", "try": 1}
+{"at": 1798793385.1, "what": "end", "job": "full-apify-gpt-6.1-terra-head-2", "try": 1, "error": false, "result": "ok", "usd": 0.077}
+{"at": 1798793385.1, "what": "start", "job": "campaign-apify-gpt-6.1-terra-change-3", "try": 1}
+{"at": 1798793406.3, "what": "end", "job": "full-deepagents-gpt-6-luna-trim-new-8", "try": 2, "error": false, "result": "ok", "usd": 0.03}
+{"at": 1798793406.3, "what": "start", "job": "campaign-deepagents-gpt-6-luna-worse-3", "try": 1}
+{"at": 1798793579.8, "what": "end", "job": "campaign-apify-gpt-6.1-terra-change-3", "try": 1, "error": false, "result": "ok", "usd": 0.1575}
+{"at": 1798793579.8, "what": "start", "job": "full-apify-gpt-6.1-terra-before-docs-2", "try": 1}
+{"at": 1798793706.6, "what": "end", "job": "full-apify-gpt-6.1-terra-before-docs-2", "try": 1, "error": false, "result": "ok", "usd": 0.0782}
+{"at": 1798794280.4, "what": "end", "job": "campaign-deepagents-gpt-6-luna-worse-3", "try": 1, "error": false, "result": "ok", "usd": 0.0377}
+{"at": 1798794280.4, "what": "start", "job": "full-deepagents-gpt-6-luna-trim-old-3", "try": 1}
+{"at": 1798794474.8, "what": "end", "job": "campaign-deepagents-gpt-6-luna-same-3", "try": 2, "error": false, "result": "ok", "usd": 0.0869}
+{"at": 1798794474.8, "what": "start", "job": "full-deepagents-gpt-6-luna-head-short-1", "try": 1}
+{"at": 1798794907.8, "what": "end", "job": "full-deepagents-gpt-6-luna-trim-old-3", "try": 1, "error": false, "result": "ok", "usd": 0.0364}
+{"at": 1798794907.9, "what": "start", "job": "full-deepagents-gpt-6-luna-trim-new-1", "try": 1}
+{"at": 1798795071.5, "what": "end", "job": "full-deepagents-gpt-6-luna-head-short-1", "try": 1, "error": false, "result": "ok", "usd": 0.0411}
+{"at": 1798795071.5, "what": "start", "job": "campaign-deepagents-gpt-6-luna-same-4", "try": 1}
+{"at": 1798795324.2, "what": "end", "job": "campaign-deepagents-gpt-6-luna-change-3", "try": 1, "error": false, "result": "ok", "usd": 0.1284}
+{"at": 1798795324.3, "what": "start", "job": "full-deepagents-gpt-6-luna-head-5", "try": 1}
+{"at": 1798795548.0, "what": "end", "job": "full-deepagents-gpt-6-luna-trim-new-1", "try": 1, "error": false, "result": "ok", "usd": 0.0477}
+{"at": 1798795548.1, "what": "start", "job": "full-deepagents-gpt-6-luna-head-2", "try": 1}
+{"at": 1798795678.1, "what": "end", "job": "campaign-deepagents-gpt-6-luna-same-4", "try": 1, "error": false, "result": "no pair", "usd": 0.0297}
+{"at": 1798795678.2, "what": "start", "job": "campaign-deepagents-gpt-6-luna-same-4", "try": 2}
+{"at": 1798795923.6, "what": "end", "job": "full-deepagents-gpt-6-luna-head-5", "try": 1, "error": false, "result": "ok", "usd": 0.0295}
+{"at": 1798795923.6, "what": "start", "job": "campaign-deepagents-gpt-6-luna-worse-2", "try": 1}
+{"at": 1798796169.5, "what": "end", "job": "full-deepagents-gpt-6-luna-head-2", "try": 1, "error": false, "result": "incomplete", "usd": 0.0303}
+{"at": 1798796169.5, "what": "start", "job": "full-deepagents-gpt-6-luna-head-2", "try": 2}
+{"at": 1798796736.2, "what": "end", "job": "full-deepagents-gpt-6-luna-head-2", "try": 2, "error": false, "result": "ok", "usd": 0.028}
+{"at": 1798796736.2, "what": "start", "job": "full-deepagents-gpt-6-luna-trim-old-2", "try": 1}
+{"at": 1798796910.8, "what": "end", "job": "campaign-mapbox-gpt-6-luna-worse-4", "try": 1, "error": false, "result": "ok", "usd": 0.7316}
+{"at": 1798796910.8, "what": "start", "job": "full-mapbox-gpt-6-luna-oct13-new-6", "try": 1}
+{"at": 1798796977.2, "what": "end", "job": "full-mapbox-gpt-6-luna-oct13-new-6", "try": 1, "error": false, "result": "ok", "usd": 0.0103}
+{"at": 1798796977.2, "what": "start", "job": "full-mapbox-gpt-6-luna-oct13-old-3", "try": 1}
+{"at": 1798797049.7, "what": "end", "job": "full-mapbox-gpt-6-luna-oct13-old-3", "try": 1, "error": false, "result": "ok", "usd": 0.0106}
+{"at": 1798797049.7, "what": "start", "job": "campaign-mapbox-gpt-6-luna-worse-1", "try": 1}
+{"at": 1798797187.2, "what": "end", "job": "campaign-deepagents-gpt-6-luna-worse-2", "try": 1, "error": false, "result": "ok", "usd": 0.0378}
+{"at": 1798797187.2, "what": "start", "job": "campaign-deepagents-gpt-6-luna-change-4", "try": 1}
+{"at": 1798797368.5, "what": "end", "job": "full-deepagents-gpt-6-luna-trim-old-2", "try": 1, "error": false, "result": "ok", "usd": 0.0852}
+{"at": 1798797368.5, "what": "start", "job": "full-deepagents-gpt-6-luna-head-3", "try": 1}
+{"at": 1798797375.0, "what": "end", "job": "campaign-deepagents-gpt-6-luna-same-4", "try": 2, "error": false, "result": "ok", "usd": 0.049}
+{"at": 1798797375.0, "what": "start", "job": "full-deepagents-gpt-6-luna-head-short-7", "try": 1}
+{"at": 1798797968.7, "what": "end", "job": "full-deepagents-gpt-6-luna-head-short-7", "try": 1, "error": false, "result": "ok", "usd": 0.0385}
+{"at": 1798797968.8, "what": "start", "job": "full-deepagents-gpt-6-luna-trim-new-2", "try": 1}
+{"at": 1798798573.1, "what": "end", "job": "full-deepagents-gpt-6-luna-head-3", "try": 1, "error": false, "result": "ok", "usd": 0.0294}
+{"at": 1798798573.1, "what": "start", "job": "full-deepagents-gpt-6-luna-trim-new-3", "try": 1}
+{"at": 1798798618.4, "what": "end", "job": "full-deepagents-gpt-6-luna-trim-new-2", "try": 1, "error": false, "result": "ok", "usd": 0.0558}
+{"at": 1798798618.4, "what": "start", "job": "full-deepagents-gpt-6-luna-trim-new-4", "try": 1}
+{"at": 1798798682.3, "what": "end", "job": "campaign-deepagents-gpt-6-luna-change-4", "try": 1, "error": false, "result": "ok", "usd": 0.0617}
+{"at": 1798798682.3, "what": "start", "job": "full-deepagents-gpt-6-luna-trim-old-1", "try": 1}
+{"at": 1798799204.5, "what": "end", "job": "full-deepagents-gpt-6-luna-trim-new-3", "try": 1, "error": false, "result": "incomplete", "usd": 0.0293}
+{"at": 1798799204.6, "what": "start", "job": "full-deepagents-gpt-6-luna-trim-new-3", "try": 2}
+{"at": 1798799277.3, "what": "end", "job": "full-deepagents-gpt-6-luna-trim-old-1", "try": 1, "error": false, "result": "ok", "usd": 0.0345}
+{"at": 1798799277.3, "what": "start", "job": "full-deepagents-gpt-6-luna-trim-old-5", "try": 1}
+{"at": 1798799531.1, "what": "end", "job": "full-deepagents-gpt-6-luna-trim-new-4", "try": 1, "error": false, "result": "ok", "usd": 0.0285}
+{"at": 1798799531.1, "what": "start", "job": "full-deepagents-gpt-6-luna-head-6", "try": 1}
+{"at": 1798799869.9, "what": "end", "job": "full-deepagents-gpt-6-luna-trim-old-5", "try": 1, "error": false, "result": "ok", "usd": 0.0353}
+{"at": 1798799869.9, "what": "start", "job": "full-deepagents-gpt-6-luna-head-8", "try": 1}
+{"at": 1798800084.6, "what": "end", "job": "full-deepagents-gpt-6-luna-trim-new-3", "try": 2, "error": false, "result": "incomplete", "usd": 0.0266}
+{"at": 1798800084.6, "what": "start", "job": "full-deepagents-gpt-6-luna-trim-new-3", "try": 3}
+{"at": 1798800692.5, "what": "end", "job": "full-deepagents-gpt-6-luna-trim-new-3", "try": 3, "error": false, "result": "incomplete", "usd": 0.0283}
+{"at": 1798800713.7, "what": "end", "job": "full-deepagents-gpt-6-luna-head-6", "try": 1, "error": false, "result": "ok", "usd": 0.041}
+{"at": 1798800759.1, "what": "end", "job": "full-deepagents-gpt-6-luna-head-8", "try": 1, "error": false, "result": "ok", "usd": 0.0313}
+{"at": 1798802450.6, "what": "end", "job": "campaign-mapbox-gpt-6-luna-worse-1", "try": 1, "error": false, "result": "ok", "usd": 0.6042}
+{"at": 1798802450.6, "what": "stopped", "why": "no result for the third time: full-deepagents-gpt-6-luna-trim-new-3", "spent": 6.7811, "left": 362}
+{"at": 1798802456.7, "what": "driver", "left": 362, "at_once": 5, "limit": 65.0, "spent": 6.7811}
+{"at": 1798802456.7, "what": "start", "job": "campaign-apify-gpt-6-luna-worse-3", "try": 1}
+{"at": 1798802456.7, "what": "start", "job": "full-mapbox-gpt-6-luna-no-guidance-ask-2", "try": 1}
+{"at": 1798802456.7, "what": "start", "job": "full-deepagents-gpt-6-luna-trim-new-3", "try": 4}
+{"at": 1798802658.3, "what": "end", "job": "full-mapbox-gpt-6-luna-no-guidance-ask-2", "try": 1, "error": false, "result": "ok", "usd": 0.0296}
+{"at": 1798802658.3, "what": "start", "job": "full-mapbox-gpt-6-luna-oct13-old-1", "try": 1}
+{"at": 1798802718.5, "what": "end", "job": "full-mapbox-gpt-6-luna-oct13-old-1", "try": 1, "error": false, "result": "ok", "usd": 0.0098}
+{"at": 1798802718.5, "what": "start", "job": "full-mapbox-gpt-6-luna-oct13-old-6", "try": 1}
+{"at": 1798802782.6, "what": "end", "job": "campaign-apify-gpt-6-luna-worse-3", "try": 1, "error": false, "result": "ok", "usd": 0.0436}
+{"at": 1798802782.6, "what": "start", "job": "full-apify-gpt-6-luna-docs-7", "try": 1}
+{"at": 1798802785.6, "what": "end", "job": "full-mapbox-gpt-6-luna-oct13-old-6", "try": 1, "error": false, "result": "ok", "usd": 0.0086}
+{"at": 1798802785.6, "what": "start", "job": "campaign-mapbox-gpt-6-luna-change-4", "try": 1}
+{"at": 1798802857.9, "what": "end", "job": "full-apify-gpt-6-luna-docs-7", "try": 1, "error": false, "result": "ok", "usd": 0.0156}
+{"at": 1798802858.0, "what": "start", "job": "full-apify-gpt-6-luna-docs-3", "try": 1}
+{"at": 1798802936.3, "what": "end", "job": "full-apify-gpt-6-luna-docs-3", "try": 1, "error": false, "result": "ok", "usd": 0.0103}
+{"at": 1798802936.3, "what": "start", "job": "full-apify-gpt-6-luna-docs-5", "try": 1}
+{"at": 1798803011.6, "what": "end", "job": "full-apify-gpt-6-luna-docs-5", "try": 1, "error": false, "result": "ok", "usd": 0.0103}
+{"at": 1798803011.6, "what": "start", "job": "full-apify-gpt-6-luna-before-docs-6", "try": 1}
+{"at": 1798803086.9, "what": "end", "job": "full-apify-gpt-6-luna-before-docs-6", "try": 1, "error": false, "result": "ok", "usd": 0.0114}
+{"at": 1798803087.0, "what": "start", "job": "full-apify-gpt-6-luna-before-docs-8", "try": 1}
+{"at": 1798803099.0, "what": "end", "job": "full-deepagents-gpt-6-luna-trim-new-3", "try": 4, "error": false, "result": "incomplete", "usd": 0.0599}
+{"at": 1798803099.0, "what": "start", "job": "full-deepagents-gpt-6-luna-trim-new-3", "try": 5}
+{"at": 1798803162.2, "what": "end", "job": "full-apify-gpt-6-luna-before-docs-8", "try": 1, "error": false, "result": "ok", "usd": 0.0102}
+{"at": 1798803162.2, "what": "start", "job": "full-apify-gpt-6-luna-head-ask-2", "try": 1}
+{"at": 1798803261.5, "what": "end", "job": "full-apify-gpt-6-luna-head-ask-2", "try": 1, "error": false, "result": "ok", "usd": 0.0112}
+{"at": 1798803261.5, "what": "start", "job": "campaign-apify-gpt-6-luna-change-1", "try": 1}
+{"at": 1798803301.2, "what": "end", "job": "campaign-mapbox-gpt-6-luna-change-4", "try": 1, "error": false, "result": "ok", "usd": 0.0471}
+{"at": 1798803301.2, "what": "start", "job": "full-mapbox-gpt-6-luna-no-guidance-ask-4", "try": 1}
+{"at": 1798803368.1, "what": "end", "job": "campaign-apify-gpt-6-luna-change-1", "try": 1, "error": false, "result": "ok", "usd": 0.0192}
+{"at": 1798803368.1, "what": "start", "job": "campaign-apify-gpt-6-luna-change-2", "try": 1}
+{"at": 1798803482.5, "what": "end", "job": "full-mapbox-gpt-6-luna-no-guidance-ask-4", "try": 1, "error": false, "result": "ok", "usd": 0.0277}
+{"at": 1798803482.5, "what": "start", "job": "full-mapbox-gpt-6-luna-oct13-old-4", "try": 1}
+{"at": 1798803554.7, "what": "end", "job": "full-mapbox-gpt-6-luna-oct13-old-4", "try": 1, "error": false, "result": "ok", "usd": 0.0093}
+{"at": 1798803554.7, "what": "start", "job": "full-mapbox-gpt-6-luna-today-7", "try": 1}
+{"at": 1798803708.3, "what": "end", "job": "full-deepagents-gpt-6-luna-trim-new-3", "try": 5, "error": false, "result": "incomplete", "usd": 0.0281}
+{"at": 1798803708.3, "what": "start", "job": "full-deepagents-gpt-6-luna-trim-new-3", "try": 6}
+{"at": 1798803732.4, "what": "end", "job": "full-mapbox-gpt-6-luna-today-7", "try": 1, "error": false, "result": "ok", "usd": 0.0286}
+{"at": 1798803732.4, "what": "start", "job": "full-mapbox-gpt-6-luna-today-6", "try": 1}
+{"at": 1798803744.9, "what": "end", "job": "campaign-apify-gpt-6-luna-change-2", "try": 1, "error": false, "result": "ok", "usd": 0.0486}
+{"at": 1798803745.0, "what": "start", "job": "full-apify-gpt-6-luna-head-ask-6", "try": 1}
+{"at": 1798803841.2, "what": "end", "job": "full-apify-gpt-6-luna-head-ask-6", "try": 1, "error": false, "result": "ok", "usd": 0.0084}
+{"at": 1798803841.2, "what": "start", "job": "full-apify-gpt-6-luna-before-docs-4", "try": 1}
+{"at": 1798803913.4, "what": "end", "job": "full-apify-gpt-6-luna-before-docs-4", "try": 1, "error": false, "result": "ok", "usd": 0.0101}
+{"at": 1798803913.4, "what": "start", "job": "campaign-apify-gpt-6-luna-worse-4", "try": 1}
+{"at": 1798803916.4, "what": "end", "job": "full-mapbox-gpt-6-luna-today-6", "try": 1, "error": false, "result": "ok", "usd": 0.0295}
+{"at": 1798803916.4, "what": "start", "job": "campaign-mapbox-gpt-6-luna-change-3", "try": 1}
+{"at": 1798804148.8, "what": "end", "job": "campaign-apify-gpt-6-luna-worse-4", "try": 1, "error": false, "result": "ok", "usd": 0.0292}
+{"at": 1798804148.8, "what": "start", "job": "campaign-apify-gpt-6-luna-change-3", "try": 1}
+{"at": 1798804320.9, "what": "end", "job": "campaign-apify-gpt-6-luna-change-3", "try": 1, "error": false, "result": "ok", "usd": 0.0273}
+{"at": 1798804320.9, "what": "start", "job": "full-apify-gpt-6-luna-head-ask-8", "try": 1}
+{"at": 1798804345.0, "what": "end", "job": "full-deepagents-gpt-6-luna-trim-new-3", "try": 6, "error": false, "result": "ok", "usd": 0.0305}
+{"at": 1798804345.0, "what": "start", "job": "full-deepagents-gpt-6-luna-trim-new-6", "try": 1}
+{"at": 1798804399.5, "what": "end", "job": "campaign-mapbox-gpt-6-luna-change-3", "try": 1, "error": false, "result": "ok", "usd": 0.046}
+{"at": 1798804399.5, "what": "start", "job": "full-mapbox-gpt-6-luna-oct13-old-7", "try": 1}
+{"at": 1798804417.6, "what": "end", "job": "full-apify-gpt-6-luna-head-ask-8", "try": 1, "error": false, "result": "ok", "usd": 0.0085}
+{"at": 1798804417.6, "what": "start", "job": "full-apify-gpt-6-luna-head-ask-5", "try": 1}
+{"at": 1798804465.7, "what": "end", "job": "full-mapbox-gpt-6-luna-oct13-old-7", "try": 1, "error": false, "result": "ok", "usd": 0.0089}
+{"at": 1798804465.7, "what": "start", "job": "full-mapbox-gpt-6-luna-today-4", "try": 1}
+{"at": 1798804510.9, "what": "end", "job": "full-apify-gpt-6-luna-head-ask-5", "try": 1, "error": false, "result": "ok", "usd": 0.0084}
+{"at": 1798804510.9, "what": "start", "job": "full-apify-gpt-6-luna-head-7", "try": 1}
+{"at": 1798804586.1, "what": "end", "job": "full-apify-gpt-6-luna-head-7", "try": 1, "error": false, "result": "ok", "usd": 0.0101}
+{"at": 1798804586.1, "what": "start", "job": "full-apify-gpt-6-luna-head-6", "try": 1}
+{"at": 1798804634.2, "what": "end", "job": "full-mapbox-gpt-6-luna-today-4", "try": 1, "error": false, "result": "ok", "usd": 0.0284}
+{"at": 1798804634.2, "what": "start", "job": "full-mapbox-gpt-6-luna-today-3", "try": 1}
+{"at": 1798804658.3, "what": "end", "job": "full-apify-gpt-6-luna-head-6", "try": 1, "error": false, "result": "ok", "usd": 0.0102}
+{"at": 1798804658.3, "what": "start", "job": "full-apify-gpt-6-luna-head-ask-3", "try": 1}
+{"at": 1798804748.6, "what": "end", "job": "full-apify-gpt-6-luna-head-ask-3", "try": 1, "error": false, "result": "ok", "usd": 0.0086}
+{"at": 1798804748.6, "what": "start", "job": "campaign-apify-gpt-6-luna-same-2", "try": 1}
+{"at": 1798804826.9, "what": "end", "job": "full-mapbox-gpt-6-luna-today-3", "try": 1, "error": false, "result": "ok", "usd": 0.0291}
+{"at": 1798804826.9, "what": "start", "job": "full-mapbox-gpt-6-luna-today-1", "try": 1}
+{"at": 1798804905.5, "what": "end", "job": "campaign-apify-gpt-6-luna-same-2", "try": 1, "error": false, "result": "ok", "usd": 0.024}
+{"at": 1798804905.5, "what": "start", "job": "campaign-apify-gpt-6-luna-same-4", "try": 1}
+{"at": 1798805004.8, "what": "end", "job": "full-mapbox-gpt-6-luna-today-1", "try": 1, "error": false, "result": "ok", "usd": 0.0269}
+{"at": 1798805004.8, "what": "start", "job": "full-mapbox-gpt-6-luna-today-8", "try": 1}
+{"at": 1798805200.7, "what": "end", "job": "full-mapbox-gpt-6-luna-today-8", "try": 1, "error": false, "result": "ok", "usd": 0.0306}
+{"at": 1798805200.7, "what": "start", "job": "full-mapbox-gpt-6-luna-today-2", "try": 1}
+{"at": 1798805252.0, "what": "end", "job": "full-deepagents-gpt-6-luna-trim-new-6", "try": 1, "error": false, "result": "ok", "usd": 0.0287}
+{"at": 1798805252.0, "what": "start", "job": "campaign-deepagents-gpt-6-luna-change-2", "try": 1}
+{"at": 1798805334.1, "what": "end", "job": "campaign-apify-gpt-6-luna-same-4", "try": 1, "error": false, "result": "ok", "usd": 0.0399}
+{"at": 1798805334.1, "what": "start", "job": "full-apify-gpt-6-luna-docs-4", "try": 1}
+{"at": 1798805379.3, "what": "end", "job": "full-mapbox-gpt-6-luna-today-2", "try": 1, "error": false, "result": "ok", "usd": 0.0306}
+{"at": 1798805379.3, "what": "start", "job": "campaign-mapbox-gpt-6-luna-same-3", "try": 1}
+{"at": 1798805406.4, "what": "end", "job": "full-apify-gpt-6-luna-docs-4", "try": 1, "error": false, "result": "ok", "usd": 0.0103}
+{"at": 1798805406.4, "what": "start", "job": "full-apify-gpt-6-luna-head-2", "try": 1}
+{"at": 1798805481.8, "what": "end", "job": "full-apify-gpt-6-luna-head-2", "try": 1, "error": false, "result": "ok", "usd": 0.0105}
+{"at": 1798805481.8, "what": "start", "job": "full-apify-gpt-6-luna-head-5", "try": 1}
+{"at": 1798805551.0, "what": "end", "job": "full-apify-gpt-6-luna-head-5", "try": 1, "error": false, "result": "ok", "usd": 0.0102}
+{"at": 1798805551.0, "what": "start", "job": "full-apify-gpt-6-luna-before-docs-7", "try": 1}
+{"at": 1798805629.3, "what": "end", "job": "full-apify-gpt-6-luna-before-docs-7", "try": 1, "error": false, "result": "ok", "usd": 0.0102}
+{"at": 1798805629.3, "what": "start", "job": "full-apify-gpt-6-luna-docs-8", "try": 1}
+{"at": 1798805704.5, "what": "end", "job": "full-apify-gpt-6-luna-docs-8", "try": 1, "error": false, "result": "ok", "usd": 0.0104}
+{"at": 1798805704.5, "what": "start", "job": "full-deepagents-gpt-6-luna-head-short-6", "try": 1}
+{"at": 1798805704.5, "what": "start", "job": "full-deepagents-gpt-6-luna-head-short-8", "try": 1}
+{"at": 1798806269.1, "what": "end", "job": "full-deepagents-gpt-6-luna-head-short-6", "try": 1, "error": false, "result": "incomplete", "usd": 0.0388}
+{"at": 1798806269.2, "what": "start", "job": "full-deepagents-gpt-6-luna-head-short-6", "try": 2}
+{"at": 1798806302.4, "what": "end", "job": "full-deepagents-gpt-6-luna-head-short-8", "try": 1, "error": false, "result": "incomplete", "usd": 0.0326}
+{"at": 1798806302.4, "what": "start", "job": "full-deepagents-gpt-6-luna-head-short-8", "try": 2}
+{"at": 1798806722.3, "what": "end", "job": "campaign-mapbox-gpt-6-luna-same-3", "try": 1, "error": false, "result": "ok", "usd": 0.1655}
+{"at": 1798806722.4, "what": "start", "job": "full-mapbox-gpt-6-luna-oct13-new-1", "try": 1}
+{"at": 1798806794.7, "what": "end", "job": "full-mapbox-gpt-6-luna-oct13-new-1", "try": 1, "error": false, "result": "ok", "usd": 0.0105}
+{"at": 1798806794.7, "what": "start", "job": "full-mapbox-gpt-6-luna-no-guidance-ask-3", "try": 1}
+{"at": 1798806888.2, "what": "end", "job": "full-deepagents-gpt-6-luna-head-short-8", "try": 2, "error": false, "result": "ok", "usd": 0.0296}
+{"at": 1798806888.3, "what": "start", "job": "full-deepagents-gpt-6-luna-head-7", "try": 1}
+{"at": 1798806978.6, "what": "end", "job": "full-mapbox-gpt-6-luna-no-guidance-ask-3", "try": 1, "error": false, "result": "ok", "usd": 0.0337}
+{"at": 1798806978.7, "what": "start", "job": "campaign-mapbox-gpt-6-luna-worse-3", "try": 1}
+{"at": 1798807428.7, "what": "end", "job": "campaign-deepagents-gpt-6-luna-change-2", "try": 1, "error": false, "result": "ok", "usd": 0.1431}
+{"at": 1798807428.8, "what": "start", "job": "campaign-deepagents-gpt-6-luna-worse-4", "try": 1}
+{"at": 1798807461.9, "what": "end", "job": "full-deepagents-gpt-6-luna-head-short-6", "try": 2, "error": false, "result": "ok", "usd": 0.0302}
+{"at": 1798807461.9, "what": "start", "job": "full-deepagents-gpt-6-luna-trim-new-5", "try": 1}
+{"at": 1798807495.0, "what": "end", "job": "full-deepagents-gpt-6-luna-head-7", "try": 1, "error": false, "result": "ok", "usd": 0.0431}
+{"at": 1798807495.0, "what": "start", "job": "campaign-deepagents-gpt-6-luna-same-1", "try": 1}
+{"at": 1798808136.4, "what": "end", "job": "campaign-mapbox-gpt-6-luna-worse-3", "try": 1, "error": false, "result": "interrupted", "usd": 0.1632}
+{"at": 1798808136.5, "what": "end", "job": "campaign-deepagents-gpt-6-luna-worse-4", "try": 1, "error": false, "result": "interrupted", "usd": 0.0324}
+{"at": 1798808136.5, "what": "end", "job": "full-deepagents-gpt-6-luna-trim-new-5", "try": 1, "error": false, "result": "interrupted", "usd": 0.0221}
+{"at": 1798808136.5, "what": "end", "job": "campaign-deepagents-gpt-6-luna-same-1", "try": 1, "error": false, "result": "interrupted", "usd": 0.0286}
+{"at": 1798808142.0, "what": "driver", "left": 313, "at_once": 5, "limit": 65.0, "spent": 8.5088}
+{"at": 1798808142.0, "what": "start", "job": "campaign-mapbox-gpt-6-luna-worse-3", "try": 2}
+{"at": 1798808142.0, "what": "start", "job": "full-mapbox-gpt-6-luna-no-guidance-ask-8", "try": 1}
+{"at": 1798808331.4, "what": "end", "job": "full-mapbox-gpt-6-luna-no-guidance-ask-8", "try": 1, "error": false, "result": "ok", "usd": 0.0308}
+{"at": 1798808331.4, "what": "start", "job": "campaign-mapbox-gpt-6-luna-worse-2", "try": 1}
+{"at": 1798812710.1, "what": "end", "job": "campaign-mapbox-gpt-6-luna-worse-3", "try": 2, "error": false, "result": "ok", "usd": 0.5851}
+{"at": 1798812710.2, "what": "start", "job": "full-mapbox-gpt-6-luna-oct13-new-7", "try": 1}
+{"at": 1798812779.6, "what": "end", "job": "full-mapbox-gpt-6-luna-oct13-new-7", "try": 1, "error": false, "result": "ok", "usd": 0.0102}
+{"at": 1798812779.6, "what": "start", "job": "full-mapbox-gpt-6-luna-oct13-new-5", "try": 1}
+{"at": 1798812852.0, "what": "end", "job": "full-mapbox-gpt-6-luna-oct13-new-5", "try": 1, "error": false, "result": "ok", "usd": 0.0095}
+{"at": 1798812852.0, "what": "start", "job": "campaign-mapbox-gpt-6-luna-same-1", "try": 1}
+{"at": 1798813649.2, "what": "end", "job": "campaign-mapbox-gpt-6-luna-same-1", "try": 1, "error": false, "result": "ok", "usd": 0.1118}
+{"at": 1798813649.2, "what": "start", "job": "full-mapbox-gpt-6-luna-no-guidance-ask-1", "try": 1}
+{"at": 1798813830.4, "what": "end", "job": "full-mapbox-gpt-6-luna-no-guidance-ask-1", "try": 1, "error": false, "result": "ok", "usd": 0.0284}
+{"at": 1798813830.4, "what": "start", "job": "full-mapbox-gpt-6-luna-no-guidance-ask-6", "try": 1}
+{"at": 1798813990.2, "what": "end", "job": "full-mapbox-gpt-6-luna-no-guidance-ask-6", "try": 1, "error": false, "result": "ok", "usd": 0.0267}
+{"at": 1798813990.2, "what": "start", "job": "campaign-mapbox-gpt-6-luna-change-2", "try": 1}
+{"at": 1798814444.3, "what": "end", "job": "campaign-mapbox-gpt-6-luna-change-2", "try": 1, "error": false, "result": "ok", "usd": 0.0476}
+{"at": 1798814444.3, "what": "start", "job": "campaign-mapbox-gpt-6-luna-change-1", "try": 1}
+{"at": 1798814689.5, "what": "end", "job": "campaign-mapbox-gpt-6-luna-change-1", "try": 1, "error": false, "result": "ok", "usd": 0.0263}
+{"at": 1798814689.5, "what": "start", "job": "campaign-deepagents-gpt-6-luna-worse-4", "try": 2}
+{"at": 1798814689.5, "what": "start", "job": "full-apify-gpt-6-luna-before-docs-2", "try": 1}
+{"at": 1798814765.0, "what": "end", "job": "full-apify-gpt-6-luna-before-docs-2", "try": 1, "error": false, "result": "ok", "usd": 0.0233}
+{"at": 1798814765.0, "what": "start", "job": "full-deepagents-gpt-6-luna-trim-new-5", "try": 2}
+{"at": 1798814765.0, "what": "start", "job": "campaign-deepagents-gpt-6-luna-same-1", "try": 2}
+{"at": 1798815336.9, "what": "end", "job": "campaign-deepagents-gpt-6-luna-same-1", "try": 2, "error": false, "result": "no pair", "usd": 0.0305}
+{"at": 1798815336.9, "what": "start", "job": "campaign-deepagents-gpt-6-luna-same-1", "try": 3}
+{"at": 1798815604.3, "what": "end", "job": "campaign-deepagents-gpt-6-luna-worse-4", "try": 2, "error": false, "result": "no pair", "usd": 0.0402}
+{"at": 1798815604.4, "what": "start", "job": "campaign-deepagents-gpt-6-luna-worse-4", "try": 3}
+{"at": 1798815677.7, "what": "end", "job": "full-deepagents-gpt-6-luna-trim-new-5", "try": 2, "error": false, "result": "ok", "usd": 0.0588}
+{"at": 1798815677.8, "what": "start", "job": "full-deepagents-gpt-6-luna-trim-new-7", "try": 1}
+{"at": 1798816625.8, "what": "end", "job": "campaign-mapbox-gpt-6-luna-worse-2", "try": 1, "error": false, "result": "ok", "usd": 1.0209}
+{"at": 1798816625.8, "what": "start", "job": "full-apify-gpt-6-luna-before-docs-3", "try": 1}
+{"at": 1798816625.8, "what": "start", "job": "campaign-deepagents-gpt-6-luna-worse-1", "try": 1}
+{"at": 1798816828.7, "what": "end", "job": "full-apify-gpt-6-luna-before-docs-3", "try": 1, "error": false, "result": "ok", "usd": 0.0231}
+{"at": 1798816828.7, "what": "start", "job": "full-apify-gpt-6-luna-head-4", "try": 1}
+{"at": 1798816838.3, "what": "end", "job": "campaign-deepagents-gpt-6-luna-worse-4", "try": 3, "error": false, "result": "ok", "usd": 0.0382}
+{"at": 1798816838.3, "what": "start", "job": "full-deepagents-gpt-6-luna-head-short-3", "try": 1}
+{"at": 1798816907.9, "what": "end", "job": "full-apify-gpt-6-luna-head-4", "try": 1, "error": false, "result": "ok", "usd": 0.0158}
+{"at": 1798816907.9, "what": "start", "job": "full-apify-gpt-6-luna-before-docs-5", "try": 1}
+{"at": 1798816983.6, "what": "end", "job": "full-apify-gpt-6-luna-before-docs-5", "try": 1, "error": false, "result": "ok", "usd": 0.0101}
+{"at": 1798816983.6, "what": "start", "job": "campaign-apify-gpt-6-luna-change-4", "try": 1}
+{"at": 1798817184.6, "what": "end", "job": "campaign-apify-gpt-6-luna-change-4", "try": 1, "error": false, "result": "ok", "usd": 0.0266}
+{"at": 1798817184.6, "what": "start", "job": "full-apify-gpt-6-luna-head-8", "try": 1}
+{"at": 1798817214.9, "what": "end", "job": "full-deepagents-gpt-6-luna-trim-new-7", "try": 1, "error": false, "result": "incomplete", "usd": 0.0417}
+{"at": 1798817214.9, "what": "start", "job": "full-deepagents-gpt-6-luna-trim-new-7", "try": 2}
+{"at": 1798817263.4, "what": "end", "job": "full-apify-gpt-6-luna-head-8", "try": 1, "error": false, "result": "ok", "usd": 0.0101}
+{"at": 1798817263.4, "what": "start", "job": "campaign-apify-gpt-6-luna-worse-1", "try": 1}
+{"at": 1798817276.1, "what": "end", "job": "campaign-deepagents-gpt-6-luna-same-1", "try": 3, "error": false, "result": "ok", "usd": 0.0502}
+{"at": 1798817276.1, "what": "start", "job": "full-deepagents-gpt-6-luna-trim-old-6", "try": 1}
+{"at": 1798817510.1, "what": "end", "job": "campaign-apify-gpt-6-luna-worse-1", "try": 1, "error": false, "result": "ok", "usd": 0.03}
+{"at": 1798817510.2, "what": "start", "job": "full-apify-gpt-6-luna-before-docs-1", "try": 1}
+{"at": 1798817538.0, "what": "end", "job": "campaign-deepagents-gpt-6-luna-worse-1", "try": 1, "error": false, "result": "ok", "usd": 0.0369}
+{"at": 1798817538.0, "what": "start", "job": "campaign-deepagents-gpt-6-luna-change-1", "try": 1}
+{"at": 1798817586.4, "what": "end", "job": "full-apify-gpt-6-luna-before-docs-1", "try": 1, "error": false, "result": "ok", "usd": 0.0101}
+{"at": 1798817586.4, "what": "start", "job": "campaign-apify-gpt-6-luna-worse-2", "try": 1}
+{"at": 1798817840.9, "what": "end", "job": "full-deepagents-gpt-6-luna-trim-new-7", "try": 2, "error": false, "result": "incomplete", "usd": 0.0302}
+{"at": 1798817841.0, "what": "start", "job": "full-deepagents-gpt-6-luna-trim-new-7", "try": 3}
+{"at": 1798817904.4, "what": "end", "job": "full-deepagents-gpt-6-luna-trim-old-6", "try": 1, "error": false, "result": "ok", "usd": 0.0862}
+{"at": 1798817904.4, "what": "start", "job": "full-deepagents-gpt-6-luna-head-short-2", "try": 1}
+{"at": 1798818341.6, "what": "end", "job": "campaign-apify-gpt-6-luna-worse-2", "try": 1, "error": false, "result": "ok", "usd": 0.0709}
+{"at": 1798818341.7, "what": "start", "job": "full-deepagents-gpt-6-luna-head-short-5", "try": 1}
+{"at": 1798818353.8, "what": "end", "job": "full-deepagents-gpt-6-luna-head-short-3", "try": 1, "error": false, "result": "incomplete", "usd": 0.0389}
+{"at": 1798818353.8, "what": "start", "job": "full-deepagents-gpt-6-luna-head-short-3", "try": 2}
+{"at": 1798818462.8, "what": "end", "job": "full-deepagents-gpt-6-luna-trim-new-7", "try": 3, "error": false, "result": "ok", "usd": 0.0306}
+{"at": 1798818462.8, "what": "start", "job": "full-deepagents-gpt-6-luna-trim-old-7", "try": 1}
+{"at": 1798818465.8, "what": "end", "job": "full-deepagents-gpt-6-luna-head-short-2", "try": 1, "error": false, "result": "ok", "usd": 0.0294}
+{"at": 1798818465.8, "what": "start", "job": "full-deepagents-gpt-6-luna-trim-old-4", "try": 1}
+{"at": 1798818949.6, "what": "end", "job": "full-deepagents-gpt-6-luna-head-short-3", "try": 2, "error": false, "result": "ok", "usd": 0.0296}
+{"at": 1798818949.6, "what": "start", "job": "full-apify-gpt-6-luna-head-ask-1", "try": 1}
+{"at": 1798819043.5, "what": "end", "job": "full-apify-gpt-6-luna-head-ask-1", "try": 1, "error": false, "result": "ok", "usd": 0.0091}
+{"at": 1798819043.5, "what": "start", "job": "campaign-apify-gpt-6-luna-same-1", "try": 1}
+{"at": 1798819073.8, "what": "end", "job": "full-deepagents-gpt-6-luna-trim-old-7", "try": 1, "error": false, "result": "ok", "usd": 0.0357}
+{"at": 1798819073.8, "what": "start", "job": "full-deepagents-gpt-6-luna-head-1", "try": 1}
+{"at": 1798819101.1, "what": "end", "job": "full-deepagents-gpt-6-luna-trim-old-4", "try": 1, "error": false, "result": "ok", "usd": 0.0371}
+{"at": 1798819101.2, "what": "start", "job": "full-deepagents-gpt-6-luna-trim-old-8", "try": 1}
+{"at": 1798819156.3, "what": "end", "job": "campaign-apify-gpt-6-luna-same-1", "try": 1, "error": false, "result": "ok", "usd": 0.02}
+{"at": 1798819156.3, "what": "start", "job": "full-apify-gpt-6-luna-head-ask-7", "try": 1}
+{"at": 1798819237.9, "what": "end", "job": "full-deepagents-gpt-6-luna-head-short-5", "try": 1, "error": false, "result": "incomplete", "usd": 0.0294}
+{"at": 1798819237.9, "what": "start", "job": "full-deepagents-gpt-6-luna-head-short-5", "try": 2}
+{"at": 1798819253.0, "what": "end", "job": "full-apify-gpt-6-luna-head-ask-7", "try": 1, "error": false, "result": "ok", "usd": 0.0087}
+{"at": 1798819253.0, "what": "start", "job": "full-apify-gpt-6-luna-head-1", "try": 1}
+{"at": 1798819331.5, "what": "end", "job": "full-apify-gpt-6-luna-head-1", "try": 1, "error": false, "result": "ok", "usd": 0.0102}
+{"at": 1798819331.5, "what": "start", "job": "full-apify-gpt-6-luna-head-3", "try": 1}
+{"at": 1798819413.1, "what": "end", "job": "full-apify-gpt-6-luna-head-3", "try": 1, "error": false, "result": "ok", "usd": 0.0102}
+{"at": 1798819413.1, "what": "start", "job": "full-apify-gpt-6-luna-head-ask-4", "try": 1}
+{"at": 1798819512.8, "what": "end", "job": "full-apify-gpt-6-luna-head-ask-4", "try": 1, "error": false, "result": "ok", "usd": 0.0083}
+{"at": 1798819512.8, "what": "start", "job": "full-apify-gpt-6-luna-docs-1", "try": 1}
+{"at": 1798819591.5, "what": "end", "job": "full-apify-gpt-6-luna-docs-1", "try": 1, "error": false, "result": "ok", "usd": 0.01}
+{"at": 1798819591.5, "what": "start", "job": "campaign-apify-gpt-6-luna-same-3", "try": 1}
+{"at": 1798819667.1, "what": "end", "job": "full-deepagents-gpt-6-luna-head-1", "try": 1, "error": false, "result": "ok", "usd": 0.0402}
+{"at": 1798819733.6, "what": "end", "job": "full-deepagents-gpt-6-luna-trim-old-8", "try": 1, "error": false, "result": "ok", "usd": 0.0371}
+{"at": 1798819733.7, "what": "start", "job": "full-apify-gpt-6-luna-docs-6", "try": 1}
+{"at": 1798819785.5, "what": "end", "job": "campaign-apify-gpt-6-luna-same-3", "try": 1, "error": false, "result": "ok", "usd": 0.0283}
+{"at": 1798819809.6, "what": "end", "job": "full-apify-gpt-6-luna-docs-6", "try": 1, "error": false, "result": "ok", "usd": 0.0103}
+{"at": 1798819809.7, "what": "start", "job": "full-mapbox-gpt-6-luna-oct13-new-3", "try": 1}
+{"at": 1798819860.9, "what": "end", "job": "full-mapbox-gpt-6-luna-oct13-new-3", "try": 1, "error": false, "result": "ok", "usd": 0.0103}
+{"at": 1798819860.9, "what": "start", "job": "full-mapbox-gpt-6-luna-oct13-old-8", "try": 1}
+{"at": 1798819924.2, "what": "end", "job": "full-mapbox-gpt-6-luna-oct13-old-8", "try": 1, "error": false, "result": "ok", "usd": 0.0105}
+{"at": 1798819924.2, "what": "start", "job": "full-mapbox-gpt-6-luna-oct13-old-2", "try": 1}
+{"at": 1798819987.6, "what": "end", "job": "full-mapbox-gpt-6-luna-oct13-old-2", "try": 1, "error": false, "result": "ok", "usd": 0.009}
+{"at": 1798819987.6, "what": "start", "job": "campaign-mapbox-gpt-6-luna-same-4", "try": 1}
+{"at": 1798820455.2, "what": "end", "job": "full-deepagents-gpt-6-luna-head-short-5", "try": 2, "error": false, "result": "ok", "usd": 0.0296}
+{"at": 1798820666.6, "what": "end", "job": "campaign-mapbox-gpt-6-luna-same-4", "try": 1, "error": false, "result": "ok", "usd": 0.0982}
+{"at": 1798820666.6, "what": "start", "job": "full-mapbox-gpt-6-luna-oct13-new-4", "try": 1}
+{"at": 1798820720.8, "what": "end", "job": "full-mapbox-gpt-6-luna-oct13-new-4", "try": 1, "error": false, "result": "ok", "usd": 0.0088}
+{"at": 1798820720.9, "what": "start", "job": "full-mapbox-gpt-6-luna-no-guidance-ask-7", "try": 1}
+{"at": 1798820880.6, "what": "end", "job": "full-mapbox-gpt-6-luna-no-guidance-ask-7", "try": 1, "error": false, "result": "ok", "usd": 0.0331}
+{"at": 1798820880.6, "what": "start", "job": "full-mapbox-gpt-6-luna-no-guidance-ask-5", "try": 1}
+{"at": 1798820965.3, "what": "end", "job": "campaign-deepagents-gpt-6-luna-change-1", "try": 1, "error": false, "result": "ok", "usd": 0.1125}
+{"at": 1798820965.3, "what": "start", "job": "full-mapbox-gpt-6-luna-today-5", "try": 1}
+{"at": 1798821058.6, "what": "end", "job": "full-mapbox-gpt-6-luna-no-guidance-ask-5", "try": 1, "error": false, "result": "ok", "usd": 0.0293}
+{"at": 1798821058.6, "what": "start", "job": "campaign-mapbox-gpt-6-luna-same-2", "try": 1}
+{"at": 1798821142.8, "what": "end", "job": "full-mapbox-gpt-6-luna-today-5", "try": 1, "error": false, "result": "ok", "usd": 0.0307}
+{"at": 1798821142.8, "what": "start", "job": "full-mapbox-gpt-6-luna-oct13-new-8", "try": 1}
+{"at": 1798821203.0, "what": "end", "job": "full-mapbox-gpt-6-luna-oct13-new-8", "try": 1, "error": false, "result": "ok", "usd": 0.0084}
+{"at": 1798821203.0, "what": "start", "job": "full-mapbox-gpt-6-luna-oct13-new-2", "try": 1}
+{"at": 1798821203.0, "what": "start", "job": "campaign-apify-gpt-6.1-terra-same-3", "try": 1}
+{"at": 1798821203.0, "what": "start", "job": "campaign-apify-gpt-6.1-terra-same-2", "try": 1}
+{"at": 1798821203.0, "what": "start", "job": "campaign-apify-gpt-6.1-terra-later-1", "try": 1}
+{"at": 1798821239.1, "what": "end", "job": "campaign-apify-gpt-6.1-terra-same-3", "try": 1, "error": false, "result": "no pair", "usd": 0.1612}
+{"at": 1798821239.1, "what": "start", "job": "campaign-apify-gpt-6.1-terra-same-3", "try": 2}
+{"at": 1798821242.1, "what": "end", "job": "campaign-apify-gpt-6.1-terra-same-2", "try": 1, "error": false, "result": "no pair", "usd": 0.14}
+{"at": 1798821242.1, "what": "end", "job": "campaign-apify-gpt-6.1-terra-later-1", "try": 1, "error": false, "result": "no pair", "usd": 0.1587}
+{"at": 1798821269.2, "what": "end", "job": "full-mapbox-gpt-6-luna-oct13-new-2", "try": 1, "error": false, "result": "ok", "usd": 0.0086}
+{"at": 1798821278.2, "what": "end", "job": "campaign-apify-gpt-6.1-terra-same-3", "try": 2, "error": false, "result": "no pair", "usd": 0.077}
+{"at": 1798821462.8, "what": "end", "job": "campaign-mapbox-gpt-6-luna-same-2", "try": 1, "error": false, "result": "interrupted", "usd": 0.0615}
+{"at": 1798821466.7, "what": "driver", "left": 261, "at_once": 5, "limit": 65.0, "spent": 12.4497}
+{"at": 1798821466.7, "what": "start", "job": "campaign-mapbox-gpt-6-luna-same-2", "try": 2}
+{"at": 1798821466.7, "what": "start", "job": "full-apify-gpt-6-luna-head-cut-3", "try": 1}
+{"at": 1798821466.7, "what": "start", "job": "full-deepagents-gpt-6-luna-sentence-old-7", "try": 1}
+{"at": 1798821466.7, "what": "start", "job": "campaign-apify-gpt-6.1-terra-same-3", "try": 3}
+{"at": 1798821536.0, "what": "end", "job": "full-apify-gpt-6-luna-head-cut-3", "try": 1, "error": false, "result": "ok", "usd": 0.0135}
+{"at": 1798821536.0, "what": "start", "job": "campaign-apify-gpt-6-luna-close-2", "try": 1}
+{"at": 1798821675.2, "what": "end", "job": "campaign-apify-gpt-6.1-terra-same-3", "try": 3, "error": false, "result": "ok", "usd": 0.1595}
+{"at": 1798821675.2, "what": "start", "job": "campaign-apify-gpt-6.1-terra-same-2", "try": 2}
+{"at": 1798821935.4, "what": "end", "job": "campaign-apify-gpt-6.1-terra-same-2", "try": 2, "error": false, "result": "ok", "usd": 0.1588}
+{"at": 1798821935.4, "what": "start", "job": "campaign-apify-gpt-6.1-terra-later-1", "try": 2}
+{"at": 1798822059.2, "what": "end", "job": "full-deepagents-gpt-6-luna-sentence-old-7", "try": 1, "error": false, "result": "ok", "usd": 0.0631}
+{"at": 1798822059.2, "what": "start", "job": "campaign-deepagents-gpt-6-luna-commit-3", "try": 1}
+{"at": 1798822129.2, "what": "end", "job": "campaign-apify-gpt-6.1-terra-later-1", "try": 2, "error": false, "result": "ok", "usd": 0.2006}
+{"at": 1798822129.3, "what": "start", "job": "campaign-apify-gpt-6.1-terra-same-1", "try": 1}
+{"at": 1798822311.1, "what": "end", "job": "campaign-mapbox-gpt-6-luna-same-2", "try": 2, "error": false, "result": "ok", "usd": 0.1134}
+{"at": 1798822311.1, "what": "start", "job": "campaign-apify-gpt-6-luna-close-4", "try": 1}
+{"at": 1798822311.1, "what": "start", "job": "full-deepagents-gpt-6-luna-sentence-old-6", "try": 1}
+{"at": 1798822441.6, "what": "end", "job": "campaign-apify-gpt-6.1-terra-same-1", "try": 1, "error": false, "result": "ok", "usd": 0.2195}
+{"at": 1798822441.6, "what": "start", "job": "campaign-apify-gpt-6.1-terra-later-3", "try": 1}
+{"at": 1798822611.3, "what": "end", "job": "campaign-apify-gpt-6.1-terra-later-3", "try": 1, "error": false, "result": "ok", "usd": 0.1449}
+{"at": 1798822611.3, "what": "start", "job": "campaign-apify-gpt-6.1-terra-later-2", "try": 1}
+{"at": 1798822799.5, "what": "end", "job": "campaign-apify-gpt-6.1-terra-later-2", "try": 1, "error": false, "result": "ok", "usd": 0.1637}
+{"at": 1798822799.6, "what": "start", "job": "campaign-apify-gpt-6.1-terra-later-4", "try": 1}
+{"at": 1798822920.7, "what": "end", "job": "full-deepagents-gpt-6-luna-sentence-old-6", "try": 1, "error": false, "result": "incomplete", "usd": 0.0308}
+{"at": 1798822920.7, "what": "start", "job": "full-deepagents-gpt-6-luna-sentence-old-6", "try": 2}
+{"at": 1798822981.7, "what": "end", "job": "campaign-apify-gpt-6.1-terra-later-4", "try": 1, "error": false, "result": "ok", "usd": 0.1488}
+{"at": 1798822981.7, "what": "start", "job": "campaign-apify-gpt-6.1-terra-same-4", "try": 1}
+{"at": 1798823182.5, "what": "end", "job": "campaign-apify-gpt-6.1-terra-same-4", "try": 1, "error": false, "result": "ok", "usd": 0.161}
+{"at": 1798823182.5, "what": "start", "job": "campaign-apify-gpt-6.1-terra-worse-4", "try": 1}
+{"at": 1798823352.9, "what": "end", "job": "campaign-apify-gpt-6.1-terra-worse-4", "try": 1, "error": false, "result": "ok", "usd": 0.1842}
+{"at": 1798823353.0, "what": "start", "job": "campaign-apify-gpt-6.1-terra-change-4", "try": 1}
+{"at": 1798823399.0, "what": "end", "job": "campaign-deepagents-gpt-6-luna-commit-3", "try": 1, "error": false, "result": "ok", "usd": 0.0573}
+{"at": 1798823399.1, "what": "start", "job": "full-deepagents-gpt-6-luna-sentence-new-1", "try": 1}
+{"at": 1798823547.7, "what": "end", "job": "full-deepagents-gpt-6-luna-sentence-old-6", "try": 2, "error": false, "result": "ok", "usd": 0.0307}
+{"at": 1798823547.7, "what": "start", "job": "full-deepagents-gpt-6-luna-sentence-new-5", "try": 1}
+{"at": 1798823587.7, "what": "end", "job": "campaign-apify-gpt-6.1-terra-change-4", "try": 1, "error": false, "result": "ok", "usd": 0.188}
+{"at": 1798823587.8, "what": "start", "job": "campaign-apify-gpt-6.1-terra-worse-5", "try": 1}
+{"at": 1798823782.5, "what": "end", "job": "campaign-apify-gpt-6.1-terra-worse-5", "try": 1, "error": false, "result": "ok", "usd": 0.1444}
+{"at": 1798823782.6, "what": "start", "job": "campaign-apify-gpt-6.1-terra-later-5", "try": 1}
+{"at": 1798823938.7, "what": "end", "job": "campaign-apify-gpt-6-luna-close-2", "try": 1, "error": false, "result": "ok", "usd": 0.2376}
+{"at": 1798823938.7, "what": "start", "job": "full-apify-gpt-6-luna-head-cut-6", "try": 1}
+{"at": 1798823951.3, "what": "end", "job": "campaign-apify-gpt-6.1-terra-later-5", "try": 1, "error": false, "result": "ok", "usd": 0.1494}
+{"at": 1798823951.3, "what": "start", "job": "campaign-apify-gpt-6.1-terra-change-5", "try": 1}
+{"at": 1798824017.8, "what": "end", "job": "full-apify-gpt-6-luna-head-cut-6", "try": 1, "error": false, "result": "ok", "usd": 0.0074}
+{"at": 1798824017.8, "what": "start", "job": "full-apify-gpt-6-luna-head-cut-2", "try": 1}
+{"at": 1798824023.8, "what": "end", "job": "full-deepagents-gpt-6-luna-sentence-new-1", "try": 1, "error": false, "result": "ok", "usd": 0.0532}
+{"at": 1798824023.8, "what": "start", "job": "campaign-deepagents-gpt-6-luna-later-1", "try": 1}
+{"at": 1798824093.4, "what": "end", "job": "full-apify-gpt-6-luna-head-cut-2", "try": 1, "error": false, "result": "ok", "usd": 0.0074}
+{"at": 1798824093.4, "what": "start", "job": "full-apify-gpt-6-luna-head-cut-5", "try": 1}
+{"at": 1798824151.4, "what": "end", "job": "campaign-apify-gpt-6.1-terra-change-5", "try": 1, "error": false, "result": "ok", "usd": 0.1576}
+{"at": 1798824151.4, "what": "start", "job": "campaign-apify-gpt-6.1-terra-same-5", "try": 1}
+{"at": 1798824160.5, "what": "end", "job": "full-deepagents-gpt-6-luna-sentence-new-5", "try": 1, "error": false, "result": "incomplete", "usd": 0.0296}
+{"at": 1798824160.5, "what": "start", "job": "full-deepagents-gpt-6-luna-sentence-new-5", "try": 2}
+{"at": 1798824172.6, "what": "end", "job": "full-apify-gpt-6-luna-head-cut-5", "try": 1, "error": false, "result": "ok", "usd": 0.0076}
+{"at": 1798824172.6, "what": "start", "job": "full-apify-gpt-6-luna-head-cut-1", "try": 1}
+{"at": 1798824248.3, "what": "end", "job": "full-apify-gpt-6-luna-head-cut-1", "try": 1, "error": false, "result": "ok", "usd": 0.0075}
+{"at": 1798824248.3, "what": "start", "job": "full-deepagents-gpt-6-luna-sentence-new-2", "try": 1}
+{"at": 1798824378.9, "what": "end", "job": "campaign-apify-gpt-6.1-terra-same-5", "try": 1, "error": false, "result": "ok", "usd": 0.1734}
+{"at": 1798824378.9, "what": "start", "job": "campaign-deepagents-gpt-6-luna-later-2", "try": 1}
+{"at": 1798824662.3, "what": "end", "job": "campaign-apify-gpt-6-luna-close-4", "try": 1, "error": false, "result": "ok", "usd": 0.2226}
+{"at": 1798824662.3, "what": "start", "job": "campaign-deepagents-gpt-6-luna-commit-2", "try": 1}
+{"at": 1798824819.3, "what": "end", "job": "full-deepagents-gpt-6-luna-sentence-new-2", "try": 1, "error": false, "result": "incomplete", "usd": 0.0293}
+{"at": 1798824819.3, "what": "start", "job": "full-deepagents-gpt-6-luna-sentence-new-2", "try": 2}
+{"at": 1798825034.1, "what": "end", "job": "full-deepagents-gpt-6-luna-sentence-new-5", "try": 2, "error": false, "result": "ok", "usd": 0.0297}
+{"at": 1798825034.1, "what": "start", "job": "full-deepagents-gpt-6-luna-sentence-old-1", "try": 1}
+{"at": 1798825294.8, "what": "end", "job": "campaign-deepagents-gpt-6-luna-commit-2", "try": 1, "error": false, "result": "no pair", "usd": 0.0304}
+{"at": 1798825294.8, "what": "start", "job": "campaign-deepagents-gpt-6-luna-commit-2", "try": 2}
+{"at": 1798825403.7, "what": "end", "job": "full-deepagents-gpt-6-luna-sentence-new-2", "try": 2, "error": false, "result": "ok", "usd": 0.0277}
+{"at": 1798825403.7, "what": "start", "job": "full-deepagents-gpt-6-luna-sentence-new-6", "try": 1}
+{"at": 1798825564.0, "what": "end", "job": "campaign-deepagents-gpt-6-luna-later-2", "try": 1, "error": false, "result": "no pair", "usd": 0.0289}
+{"at": 1798825564.0, "what": "start", "job": "campaign-deepagents-gpt-6-luna-later-2", "try": 2}
+{"at": 1798825660.9, "what": "end", "job": "full-deepagents-gpt-6-luna-sentence-old-1", "try": 1, "error": false, "result": "ok", "usd": 0.0304}
+{"at": 1798825660.9, "what": "start", "job": "full-apify-gpt-6-luna-head-cut-7", "try": 1}
+{"at": 1798825739.7, "what": "end", "job": "full-apify-gpt-6-luna-head-cut-7", "try": 1, "error": false, "result": "ok", "usd": 0.0074}
+{"at": 1798825739.7, "what": "start", "job": "campaign-deepagents-gpt-6-luna-later-3", "try": 1}
+{"at": 1798825770.4, "what": "end", "job": "campaign-deepagents-gpt-6-luna-later-1", "try": 1, "error": false, "result": "ok", "usd": 0.0813}
+{"at": 1798825770.4, "what": "start", "job": "full-deepagents-gpt-6-luna-sentence-old-3", "try": 1}
+{"at": 1798826018.5, "what": "end", "job": "full-deepagents-gpt-6-luna-sentence-new-6", "try": 1, "error": false, "result": "ok", "usd": 0.0305}
+{"at": 1798826018.5, "what": "start", "job": "campaign-deepagents-gpt-6-luna-commit-1", "try": 1}
+{"at": 1798826713.9, "what": "end", "job": "full-deepagents-gpt-6-luna-sentence-old-3", "try": 1, "error": false, "result": "ok", "usd": 0.0313}
+{"at": 1798826713.9, "what": "start", "job": "full-apify-gpt-6-luna-head-cut-4", "try": 1}
+{"at": 1798826795.6, "what": "end", "job": "full-apify-gpt-6-luna-head-cut-4", "try": 1, "error": false, "result": "ok", "usd": 0.0074}
+{"at": 1798826795.6, "what": "start", "job": "full-apify-gpt-6-luna-head-cut-8", "try": 1}
+{"at": 1798826853.6, "what": "end", "job": "campaign-deepagents-gpt-6-luna-commit-2", "try": 2, "error": false, "result": "ok", "usd": 0.0472}
+{"at": 1798826853.6, "what": "start", "job": "full-deepagents-gpt-6-luna-sentence-new-8", "try": 1}
+{"at": 1798826874.8, "what": "end", "job": "full-apify-gpt-6-luna-head-cut-8", "try": 1, "error": false, "result": "ok", "usd": 0.0075}
+{"at": 1798826874.8, "what": "start", "job": "campaign-apify-gpt-6-luna-later-2", "try": 1}
+{"at": 1798827008.3, "what": "end", "job": "campaign-apify-gpt-6-luna-later-2", "try": 1, "error": false, "result": "ok", "usd": 0.0373}
+{"at": 1798827008.3, "what": "start", "job": "full-deepagents-gpt-6-luna-sentence-new-3", "try": 1}
+{"at": 1798827244.2, "what": "end", "job": "campaign-deepagents-gpt-6-luna-later-3", "try": 1, "error": false, "result": "no pair", "usd": 0.041}
+{"at": 1798827244.2, "what": "start", "job": "campaign-deepagents-gpt-6-luna-later-3", "try": 2}
+{"at": 1798827449.6, "what": "end", "job": "full-deepagents-gpt-6-luna-sentence-new-8", "try": 1, "error": false, "result": "ok", "usd": 0.0303}
+{"at": 1798827449.6, "what": "start", "job": "full-deepagents-gpt-6-luna-sentence-old-2", "try": 1}
+{"at": 1798827534.6, "what": "end", "job": "campaign-deepagents-gpt-6-luna-commit-1", "try": 1, "error": false, "result": "ok", "usd": 0.0567}
+{"at": 1798827534.6, "what": "start", "job": "full-deepagents-gpt-6-luna-sentence-old-8", "try": 1}
+{"at": 1798827604.0, "what": "end", "job": "full-deepagents-gpt-6-luna-sentence-new-3", "try": 1, "error": false, "result": "ok", "usd": 0.0301}
+{"at": 1798827604.0, "what": "start", "job": "campaign-apify-gpt-6-luna-close-1", "try": 1}
+{"at": 1798828108.9, "what": "end", "job": "full-deepagents-gpt-6-luna-sentence-old-8", "try": 1, "error": false, "result": "ok", "usd": 0.0289}
+{"at": 1798828108.9, "what": "start", "job": "full-deepagents-gpt-6-luna-sentence-old-5", "try": 1}
+{"at": 1798828178.9, "what": "end", "job": "campaign-deepagents-gpt-6-luna-later-2", "try": 2, "error": false, "result": "ok", "usd": 0.0781}
+{"at": 1798828178.9, "what": "start", "job": "campaign-deepagents-gpt-6-luna-later-4", "try": 1}
+{"at": 1798828372.4, "what": "end", "job": "full-deepagents-gpt-6-luna-sentence-old-2", "try": 1, "error": false, "result": "ok", "usd": 0.0312}
+{"at": 1798828372.4, "what": "start", "job": "campaign-deepagents-gpt-6-luna-commit-4", "try": 1}
+{"at": 1798829005.7, "what": "end", "job": "full-deepagents-gpt-6-luna-sentence-old-5", "try": 1, "error": false, "result": "ok", "usd": 0.029}
+{"at": 1798829005.7, "what": "start", "job": "full-deepagents-gpt-6-luna-sentence-old-4", "try": 1}
+{"at": 1798829118.6, "what": "end", "job": "campaign-deepagents-gpt-6-luna-later-4", "try": 1, "error": false, "result": "no pair", "usd": 0.0309}
+{"at": 1798829118.7, "what": "start", "job": "campaign-deepagents-gpt-6-luna-later-4", "try": 2}
+{"at": 1798829654.5, "what": "end", "job": "full-deepagents-gpt-6-luna-sentence-old-4", "try": 1, "error": false, "result": "ok", "usd": 0.0319}
+{"at": 1798829654.5, "what": "start", "job": "full-deepagents-gpt-6-luna-sentence-new-4", "try": 1}
+{"at": 1798830017.0, "what": "end", "job": "campaign-deepagents-gpt-6-luna-later-3", "try": 2, "error": false, "result": "ok", "usd": 0.0862}
+{"at": 1798830017.0, "what": "start", "job": "full-deepagents-gpt-6-luna-sentence-new-7", "try": 1}
+{"at": 1798830088.5, "what": "end", "job": "campaign-apify-gpt-6-luna-close-1", "try": 1, "error": false, "result": "ok", "usd": 0.2224}
+{"at": 1798830088.5, "what": "start", "job": "campaign-apify-gpt-6-luna-later-1", "try": 1}
+{"at": 1798830158.6, "what": "end", "job": "campaign-deepagents-gpt-6-luna-commit-4", "try": 1, "error": false, "result": "ok", "usd": 0.0711}
+{"at": 1798830158.7, "what": "start", "job": "campaign-deepagents-gpt-6-luna-later-5", "try": 1}
+{"at": 1798830216.6, "what": "end", "job": "campaign-apify-gpt-6-luna-later-1", "try": 1, "error": false, "result": "ok", "usd": 0.028}
+{"at": 1798830216.6, "what": "start", "job": "campaign-apify-gpt-6-luna-close-3", "try": 1}
+{"at": 1798830249.8, "what": "end", "job": "full-deepagents-gpt-6-luna-sentence-new-4", "try": 1, "error": false, "result": "incomplete", "usd": 0.0509}
+{"at": 1798830249.8, "what": "start", "job": "full-deepagents-gpt-6-luna-sentence-new-4", "try": 2}
+{"at": 1798830818.2, "what": "end", "job": "full-deepagents-gpt-6-luna-sentence-new-4", "try": 2, "error": false, "result": "incomplete", "usd": 0.0284}
+{"at": 1798830818.2, "what": "start", "job": "full-deepagents-gpt-6-luna-sentence-new-4", "try": 3}
+{"at": 1798831170.2, "what": "end", "job": "campaign-deepagents-gpt-6-luna-later-4", "try": 2, "error": false, "result": "ok", "usd": 0.0491}
+{"at": 1798831170.2, "what": "start", "job": "campaign-deepagents-gpt-6-luna-same-5", "try": 1}
+{"at": 1798831206.5, "what": "end", "job": "full-deepagents-gpt-6-luna-sentence-new-7", "try": 1, "error": false, "result": "ok", "usd": 0.0289}
+{"at": 1798831206.6, "what": "start", "job": "campaign-deepagents-gpt-6-luna-commit-5", "try": 1}
+{"at": 1798831403.3, "what": "end", "job": "full-deepagents-gpt-6-luna-sentence-new-4", "try": 3, "error": false, "result": "ok", "usd": 0.0305}
+{"at": 1798831403.3, "what": "start", "job": "campaign-deepagents-gpt-6-luna-change-5", "try": 1}
+{"at": 1798831793.8, "what": "end", "job": "campaign-deepagents-gpt-6-luna-commit-5", "try": 1, "error": false, "result": "no pair", "usd": 0.0541}
+{"at": 1798831793.9, "what": "start", "job": "campaign-deepagents-gpt-6-luna-commit-5", "try": 2}
+{"at": 1798832255.6, "what": "end", "job": "campaign-deepagents-gpt-6-luna-later-5", "try": 1, "error": false, "result": "ok", "usd": 0.0578}
+{"at": 1798832255.6, "what": "start", "job": "campaign-deepagents-gpt-6-luna-worse-5", "try": 1}
+{"at": 1798832585.2, "what": "end", "job": "campaign-apify-gpt-6-luna-close-3", "try": 1, "error": false, "result": "ok", "usd": 0.221}
+{"at": 1798832585.2, "what": "start", "job": "campaign-apify-gpt-6-luna-later-4", "try": 1}
+{"at": 1798832685.7, "what": "end", "job": "campaign-apify-gpt-6-luna-later-4", "try": 1, "error": false, "result": "ok", "usd": 0.0254}
+{"at": 1798832685.7, "what": "start", "job": "campaign-apify-gpt-6-luna-later-3", "try": 1}
+{"at": 1798832822.2, "what": "end", "job": "campaign-deepagents-gpt-6-luna-worse-5", "try": 1, "error": false, "result": "no pair", "usd": 0.0288}
+{"at": 1798832822.2, "what": "start", "job": "campaign-deepagents-gpt-6-luna-worse-5", "try": 2}
+{"at": 1798832831.9, "what": "end", "job": "campaign-apify-gpt-6-luna-later-3", "try": 1, "error": false, "result": "ok", "usd": 0.023}
+{"at": 1798832831.9, "what": "start", "job": "campaign-apify-gpt-6-luna-close-5", "try": 1}
+{"at": 1798833129.9, "what": "end", "job": "campaign-deepagents-gpt-6-luna-change-5", "try": 1, "error": false, "result": "ok", "usd": 0.1196}
+{"at": 1798833130.0, "what": "start", "job": "campaign-deepagents-gpt-6-luna-change-6", "try": 1}
+{"at": 1798833333.6, "what": "end", "job": "campaign-deepagents-gpt-6-luna-same-5", "try": 1, "error": false, "result": "ok", "usd": 0.0648}
+{"at": 1798833333.6, "what": "start", "job": "campaign-deepagents-gpt-6-luna-worse-6", "try": 1}
+{"at": 1798833582.5, "what": "end", "job": "campaign-deepagents-gpt-6-luna-worse-5", "try": 2, "error": false, "result": "ok", "usd": 0.0359}
+{"at": 1798833582.6, "what": "start", "job": "campaign-deepagents-gpt-6-luna-later-6", "try": 1}
+{"at": 1798833965.3, "what": "end", "job": "campaign-deepagents-gpt-6-luna-commit-5", "try": 2, "error": false, "result": "ok", "usd": 0.0872}
+{"at": 1798833965.3, "what": "start", "job": "campaign-deepagents-gpt-6-luna-commit-6", "try": 1}
+{"at": 1798834262.7, "what": "end", "job": "campaign-deepagents-gpt-6-luna-worse-6", "try": 1, "error": false, "result": "ok", "usd": 0.0447}
+{"at": 1798834262.7, "what": "start", "job": "campaign-deepagents-gpt-6-luna-same-6", "try": 1}
+{"at": 1798835238.2, "what": "end", "job": "campaign-apify-gpt-6-luna-close-5", "try": 1, "error": false, "result": "ok", "usd": 0.224}
+{"at": 1798835238.3, "what": "start", "job": "campaign-apify-gpt-6-luna-change-5", "try": 1}
+{"at": 1798835324.0, "what": "end", "job": "campaign-deepagents-gpt-6-luna-change-6", "try": 1, "error": false, "result": "ok", "usd": 0.0827}
+{"at": 1798835324.0, "what": "start", "job": "campaign-apify-gpt-6.1-terra-later-6", "try": 1}
+{"at": 1798835376.0, "what": "end", "job": "campaign-apify-gpt-6-luna-change-5", "try": 1, "error": false, "result": "ok", "usd": 0.0295}
+{"at": 1798835376.0, "what": "start", "job": "campaign-mapbox-gpt-6-luna-wording-3", "try": 1}
+{"at": 1798835519.1, "what": "end", "job": "campaign-apify-gpt-6.1-terra-later-6", "try": 1, "error": false, "result": "ok", "usd": 0.3435}
+{"at": 1798835519.1, "what": "start", "job": "campaign-apify-gpt-6.1-terra-same-6", "try": 1}
+{"at": 1798835638.0, "what": "end", "job": "campaign-deepagents-gpt-6-luna-commit-6", "try": 1, "error": false, "result": "ok", "usd": 0.075}
+{"at": 1798835638.1, "what": "start", "job": "campaign-deepagents-gpt-6-luna-later-7", "try": 1}
+{"at": 1798835705.3, "what": "end", "job": "campaign-apify-gpt-6.1-terra-same-6", "try": 1, "error": false, "result": "ok", "usd": 0.1509}
+{"at": 1798835705.4, "what": "start", "job": "campaign-apify-gpt-6.1-terra-change-6", "try": 1}
+{"at": 1798835812.2, "what": "end", "job": "campaign-deepagents-gpt-6-luna-later-6", "try": 1, "error": false, "result": "ok", "usd": 0.0823}
+{"at": 1798835812.3, "what": "start", "job": "campaign-deepagents-gpt-6-luna-same-7", "try": 1}
+{"at": 1798835985.4, "what": "end", "job": "campaign-apify-gpt-6.1-terra-change-6", "try": 1, "error": false, "result": "ok", "usd": 0.2153}
+{"at": 1798835985.4, "what": "start", "job": "campaign-apify-gpt-6.1-terra-worse-6", "try": 1}
+{"at": 1798836170.6, "what": "end", "job": "campaign-mapbox-gpt-6-luna-wording-3", "try": 1, "error": false, "result": "ok", "usd": 0.1135}
+{"at": 1798836170.6, "what": "start", "job": "full-mapbox-gpt-6-luna-texts-before-oct13-3", "try": 1}
+{"at": 1798836346.9, "what": "end", "job": "campaign-apify-gpt-6.1-terra-worse-6", "try": 1, "error": false, "result": "ok", "usd": 0.2995}
+{"at": 1798836346.9, "what": "start", "job": "campaign-apify-gpt-6.1-terra-change-7", "try": 1}
+{"at": 1798836356.0, "what": "end", "job": "full-mapbox-gpt-6-luna-texts-before-oct13-3", "try": 1, "error": false, "result": "ok", "usd": 0.0307}
+{"at": 1798836356.0, "what": "start", "job": "campaign-mapbox-gpt-6-luna-wording-2", "try": 1}
+{"at": 1798836489.7, "what": "end", "job": "campaign-apify-gpt-6.1-terra-change-7", "try": 1, "error": false, "result": "ok", "usd": 0.1274}
+{"at": 1798836489.8, "what": "start", "job": "campaign-apify-gpt-6.1-terra-same-7", "try": 1}
+{"at": 1798836496.4, "what": "end", "job": "campaign-deepagents-gpt-6-luna-same-6", "try": 1, "error": false, "result": "ok", "usd": 0.0842}
+{"at": 1798836496.4, "what": "start", "job": "campaign-deepagents-gpt-6-luna-worse-7", "try": 1}
+{"at": 1798836748.0, "what": "end", "job": "campaign-apify-gpt-6.1-terra-same-7", "try": 1, "error": false, "result": "ok", "usd": 0.1935}
+{"at": 1798836748.0, "what": "start", "job": "campaign-apify-gpt-6.1-terra-later-7", "try": 1}
+{"at": 1798836918.3, "what": "end", "job": "campaign-apify-gpt-6.1-terra-later-7", "try": 1, "error": false, "result": "ok", "usd": 0.1423}
+{"at": 1798836918.4, "what": "start", "job": "campaign-apify-gpt-6.1-terra-worse-7", "try": 1}
+{"at": 1798837246.4, "what": "end", "job": "campaign-apify-gpt-6.1-terra-worse-7", "try": 1, "error": false, "result": "ok", "usd": 0.2177}
+{"at": 1798837246.5, "what": "start", "job": "campaign-apify-gpt-6.1-terra-change-8", "try": 1}
+{"at": 1798837389.4, "what": "end", "job": "campaign-deepagents-gpt-6-luna-worse-7", "try": 1, "error": false, "result": "ok", "usd": 0.0426}
+{"at": 1798837389.4, "what": "start", "job": "campaign-deepagents-gpt-6-luna-commit-7", "try": 1}
+{"at": 1798837441.6, "what": "end", "job": "campaign-apify-gpt-6.1-terra-change-8", "try": 1, "error": false, "result": "ok", "usd": 0.1531}
+{"at": 1798837441.6, "what": "start", "job": "campaign-apify-gpt-6.1-terra-later-8", "try": 1}
+{"at": 1798837445.1, "what": "end", "job": "campaign-mapbox-gpt-6-luna-wording-2", "try": 1, "error": false, "result": "ok", "usd": 0.1438}
+{"at": 1798837445.1, "what": "start", "job": "full-mapbox-gpt-6-luna-before-tilesets-1", "try": 1}
+{"at": 1798837572.7, "what": "end", "job": "campaign-deepagents-gpt-6-luna-same-7", "try": 1, "error": false, "result": "ok", "usd": 0.0501}
+{"at": 1798837572.7, "what": "start", "job": "campaign-deepagents-gpt-6-luna-change-7", "try": 1}
+{"at": 1798837618.5, "what": "end", "job": "campaign-apify-gpt-6.1-terra-later-8", "try": 1, "error": false, "result": "ok", "usd": 0.1524}
+{"at": 1798837618.5, "what": "start", "job": "campaign-apify-gpt-6.1-terra-same-8", "try": 1}
+{"at": 1798837627.6, "what": "end", "job": "full-mapbox-gpt-6-luna-before-tilesets-1", "try": 1, "error": false, "result": "ok", "usd": 0.0323}
+{"at": 1798837627.6, "what": "start", "job": "full-mapbox-gpt-6-luna-texts-before-oct13-2", "try": 1}
+{"at": 1798837652.3, "what": "end", "job": "campaign-deepagents-gpt-6-luna-later-7", "try": 1, "error": false, "result": "ok", "usd": 0.0682}
+{"at": 1798837652.3, "what": "start", "job": "campaign-deepagents-gpt-6-luna-same-8", "try": 1}
+{"at": 1798837803.8, "what": "end", "job": "campaign-apify-gpt-6.1-terra-same-8", "try": 1, "error": false, "result": "ok", "usd": 0.1543}
+{"at": 1798837803.8, "what": "start", "job": "campaign-apify-gpt-6.1-terra-worse-8", "try": 1}
+{"at": 1798837815.9, "what": "end", "job": "full-mapbox-gpt-6-luna-texts-before-oct13-2", "try": 1, "error": false, "result": "ok", "usd": 0.0327}
+{"at": 1798837815.9, "what": "start", "job": "campaign-mapbox-gpt-6-luna-tools-4", "try": 1}
+{"at": 1798838091.6, "what": "end", "job": "campaign-apify-gpt-6.1-terra-worse-8", "try": 1, "error": false, "result": "ok", "usd": 0.1988}
+{"at": 1798838091.6, "what": "start", "job": "campaign-apify-gpt-6.1-terra-later-9", "try": 1}
+{"at": 1798838374.3, "what": "end", "job": "campaign-apify-gpt-6.1-terra-later-9", "try": 1, "error": false, "result": "ok", "usd": 0.208}
+{"at": 1798838374.3, "what": "start", "job": "campaign-apify-gpt-6.1-terra-worse-9", "try": 1}
+{"at": 1798838496.0, "what": "end", "job": "campaign-mapbox-gpt-6-luna-tools-4", "try": 1, "error": false, "result": "ok", "usd": 0.0803}
+{"at": 1798838496.1, "what": "start", "job": "campaign-mapbox-gpt-6-luna-tools-3", "try": 1}
+{"at": 1798838572.3, "what": "end", "job": "campaign-apify-gpt-6.1-terra-worse-9", "try": 1, "error": false, "result": "ok", "usd": 0.1594}
+{"at": 1798838572.3, "what": "start", "job": "campaign-apify-gpt-6.1-terra-change-9", "try": 1}
+{"at": 1798838766.8, "what": "end", "job": "campaign-apify-gpt-6.1-terra-change-9", "try": 1, "error": false, "result": "ok", "usd": 0.1574}
+{"at": 1798838766.9, "what": "start", "job": "campaign-apify-gpt-6.1-terra-same-9", "try": 1}
+{"at": 1798838952.6, "what": "end", "job": "campaign-apify-gpt-6.1-terra-same-9", "try": 1, "error": false, "result": "ok", "usd": 0.1564}
+{"at": 1798838952.6, "what": "start", "job": "campaign-apify-gpt-6.1-terra-change-10", "try": 1}
+{"at": 1798839123.3, "what": "end", "job": "campaign-deepagents-gpt-6-luna-same-8", "try": 1, "error": false, "result": "ok", "usd": 0.0514}
+{"at": 1798839123.3, "what": "start", "job": "campaign-deepagents-gpt-6-luna-worse-8", "try": 1}
+{"at": 1798839184.5, "what": "end", "job": "campaign-apify-gpt-6.1-terra-change-10", "try": 1, "error": false, "result": "ok", "usd": 0.1785}
+{"at": 1798839184.6, "what": "start", "job": "campaign-apify-gpt-6.1-terra-same-10", "try": 1}
+{"at": 1798839330.6, "what": "end", "job": "campaign-mapbox-gpt-6-luna-tools-3", "try": 1, "error": false, "result": "ok", "usd": 0.1046}
+{"at": 1798839330.6, "what": "start", "job": "full-mapbox-gpt-6-luna-texts-before-oct13-8", "try": 1}
+{"at": 1798839346.2, "what": "end", "job": "campaign-apify-gpt-6.1-terra-same-10", "try": 1, "error": false, "result": "ok", "usd": 0.1447}
+{"at": 1798839346.2, "what": "start", "job": "campaign-apify-gpt-6.1-terra-worse-10", "try": 1}
+{"at": 1798839479.9, "what": "end", "job": "campaign-deepagents-gpt-6-luna-commit-7", "try": 1, "error": false, "result": "ok", "usd": 0.1141}
+{"at": 1798839479.9, "what": "start", "job": "campaign-deepagents-gpt-6-luna-change-8", "try": 1}
+{"at": 1798839507.1, "what": "end", "job": "full-mapbox-gpt-6-luna-texts-before-oct13-8", "try": 1, "error": false, "result": "ok", "usd": 0.0307}
+{"at": 1798839507.2, "what": "start", "job": "full-mapbox-gpt-6-luna-texts-before-oct13-7", "try": 1}
+{"at": 1798839643.8, "what": "end", "job": "campaign-apify-gpt-6.1-terra-worse-10", "try": 1, "error": false, "result": "ok", "usd": 0.21}
+{"at": 1798839643.8, "what": "start", "job": "campaign-apify-gpt-6.1-terra-later-10", "try": 1}
+{"at": 1798839689.2, "what": "end", "job": "full-mapbox-gpt-6-luna-texts-before-oct13-7", "try": 1, "error": false, "result": "ok", "usd": 0.0311}
+{"at": 1798839689.2, "what": "start", "job": "full-mapbox-gpt-6-luna-before-tilesets-3", "try": 1}
+{"at": 1798839813.8, "what": "end", "job": "campaign-apify-gpt-6.1-terra-later-10", "try": 1, "error": false, "result": "ok", "usd": 0.1546}
+{"at": 1798839813.8, "what": "start", "job": "campaign-apify-gpt-6.1-terra-change-11", "try": 1}
+{"at": 1798839853.1, "what": "end", "job": "full-mapbox-gpt-6-luna-before-tilesets-3", "try": 1, "error": false, "result": "ok", "usd": 0.0262}
+{"at": 1798839853.1, "what": "start", "job": "full-mapbox-gpt-6-luna-before-tilesets-8", "try": 1}
+{"at": 1798839999.1, "what": "end", "job": "campaign-deepagents-gpt-6-luna-change-7", "try": 1, "error": false, "result": "ok", "usd": 0.1537}
+{"at": 1798839999.1, "what": "start", "job": "campaign-deepagents-gpt-6-luna-later-8", "try": 1}
+{"at": 1798840017.2, "what": "end", "job": "full-mapbox-gpt-6-luna-before-tilesets-8", "try": 1, "error": false, "result": "ok", "usd": 0.0264}
+{"at": 1798840017.2, "what": "start", "job": "full-mapbox-gpt-6-luna-before-tilesets-2", "try": 1}
+{"at": 1798840054.0, "what": "end", "job": "campaign-apify-gpt-6.1-terra-change-11", "try": 1, "error": false, "result": "ok", "usd": 0.183}
+{"at": 1798840054.1, "what": "start", "job": "campaign-apify-gpt-6.1-terra-worse-11", "try": 1}
+{"at": 1798840178.0, "what": "end", "job": "full-mapbox-gpt-6-luna-before-tilesets-2", "try": 1, "error": false, "result": "ok", "usd": 0.0255}
+{"at": 1798840178.0, "what": "start", "job": "campaign-mapbox-gpt-6-luna-wording-1", "try": 1}
+{"at": 1798840302.4, "what": "end", "job": "campaign-apify-gpt-6.1-terra-worse-11", "try": 1, "error": false, "result": "ok", "usd": 0.1861}
+{"at": 1798840302.4, "what": "start", "job": "campaign-apify-gpt-6.1-terra-later-11", "try": 1}
+{"at": 1798840493.9, "what": "end", "job": "campaign-apify-gpt-6.1-terra-later-11", "try": 1, "error": false, "result": "ok", "usd": 0.1623}
+{"at": 1798840493.9, "what": "start", "job": "campaign-apify-gpt-6.1-terra-same-11", "try": 1}
+{"at": 1798840694.2, "what": "end", "job": "campaign-apify-gpt-6.1-terra-same-11", "try": 1, "error": false, "result": "ok", "usd": 0.1608}
+{"at": 1798840694.3, "what": "start", "job": "campaign-apify-gpt-6.1-terra-worse-12", "try": 1}
+{"at": 1798840737.2, "what": "end", "job": "campaign-mapbox-gpt-6-luna-wording-1", "try": 1, "error": false, "result": "ok", "usd": 0.0818}
+{"at": 1798840737.2, "what": "start", "job": "full-mapbox-gpt-6-luna-texts-before-oct13-1", "try": 1}
+{"at": 1798840910.3, "what": "end", "job": "campaign-deepagents-gpt-6-luna-worse-8", "try": 1, "error": false, "result": "ok", "usd": 0.0389}
+{"at": 1798840910.3, "what": "end", "job": "full-mapbox-gpt-6-luna-texts-before-oct13-1", "try": 1, "error": false, "result": "ok", "usd": 0.0293}
+{"at": 1798840910.3, "what": "start", "job": "full-mapbox-gpt-6-luna-texts-before-oct13-6", "try": 1}
+{"at": 1798840910.3, "what": "start", "job": "campaign-deepagents-gpt-6-luna-commit-8", "try": 1}
+{"at": 1798840968.4, "what": "end", "job": "campaign-apify-gpt-6.1-terra-worse-12", "try": 1, "error": false, "result": "ok", "usd": 0.1882}
+{"at": 1798840968.5, "what": "start", "job": "campaign-apify-gpt-6.1-terra-change-12", "try": 1}
+{"at": 1798841086.5, "what": "end", "job": "full-mapbox-gpt-6-luna-texts-before-oct13-6", "try": 1, "error": false, "result": "ok", "usd": 0.0304}
+{"at": 1798841086.5, "what": "start", "job": "full-mapbox-gpt-6-luna-before-tilesets-4", "try": 1}
+{"at": 1798841159.6, "what": "end", "job": "campaign-apify-gpt-6.1-terra-change-12", "try": 1, "error": false, "result": "ok", "usd": 0.1556}
+{"at": 1798841159.6, "what": "start", "job": "campaign-apify-gpt-6.1-terra-later-12", "try": 1}
+{"at": 1798841238.3, "what": "end", "job": "full-mapbox-gpt-6-luna-before-tilesets-4", "try": 1, "error": false, "result": "ok", "usd": 0.0254}
+{"at": 1798841238.3, "what": "start", "job": "full-mapbox-gpt-6-luna-texts-before-oct13-4", "try": 1}
+{"at": 1798841302.4, "what": "end", "job": "campaign-deepagents-gpt-6-luna-change-8", "try": 1, "error": false, "result": "ok", "usd": 0.0973}
+{"at": 1798841302.4, "what": "start", "job": "campaign-deepagents-gpt-6-luna-change-9", "try": 1}
+{"at": 1798841387.5, "what": "end", "job": "campaign-apify-gpt-6.1-terra-later-12", "try": 1, "error": false, "result": "ok", "usd": 0.1817}
+{"at": 1798841387.5, "what": "start", "job": "campaign-apify-gpt-6.1-terra-same-12", "try": 1}
+{"at": 1798841420.8, "what": "end", "job": "full-mapbox-gpt-6-luna-texts-before-oct13-4", "try": 1, "error": false, "result": "ok", "usd": 0.0309}
+{"at": 1798841420.8, "what": "start", "job": "full-mapbox-gpt-6-luna-before-tilesets-5", "try": 1}
+{"at": 1798841590.1, "what": "end", "job": "full-mapbox-gpt-6-luna-before-tilesets-5", "try": 1, "error": false, "result": "ok", "usd": 0.0266}
+{"at": 1798841590.1, "what": "start", "job": "campaign-mapbox-gpt-6-luna-tools-1", "try": 1}
+{"at": 1798841608.7, "what": "end", "job": "campaign-apify-gpt-6.1-terra-same-12", "try": 1, "error": false, "result": "ok", "usd": 0.1758}
+{"at": 1798841608.8, "what": "start", "job": "campaign-apify-gpt-6.1-terra-later-13", "try": 1}
+{"at": 1798841793.9, "what": "end", "job": "campaign-apify-gpt-6.1-terra-later-13", "try": 1, "error": false, "result": "ok", "usd": 0.1545}
+{"at": 1798841793.9, "what": "start", "job": "campaign-apify-gpt-6.1-terra-change-13", "try": 1}
+{"at": 1798842073.6, "what": "end", "job": "campaign-apify-gpt-6.1-terra-change-13", "try": 1, "error": false, "result": "ok", "usd": 0.2058}
+{"at": 1798842073.7, "what": "start", "job": "campaign-apify-gpt-6.1-terra-same-13", "try": 1}
+{"at": 1798842217.2, "what": "end", "job": "campaign-apify-gpt-6.1-terra-same-13", "try": 1, "error": false, "result": "ok", "usd": 0.1349}
+{"at": 1798842217.2, "what": "start", "job": "campaign-apify-gpt-6.1-terra-worse-13", "try": 1}
+{"at": 1798842469.3, "what": "end", "job": "campaign-apify-gpt-6.1-terra-worse-13", "try": 1, "error": false, "result": "ok", "usd": 0.1826}
+{"at": 1798842727.6, "what": "end", "job": "campaign-mapbox-gpt-6-luna-tools-1", "try": 1, "error": false, "result": "ok", "usd": 0.1465}
+{"at": 1798842727.6, "what": "start", "job": "campaign-mapbox-gpt-6-luna-wording-4", "try": 1}
+{"at": 1798842758.4, "what": "end", "job": "campaign-deepagents-gpt-6-luna-later-8", "try": 1, "error": false, "result": "ok", "usd": 0.1055}
+{"at": 1798842758.4, "what": "start", "job": "campaign-deepagents-gpt-6-luna-worse-9", "try": 1}
+{"at": 1798843336.7, "what": "end", "job": "campaign-deepagents-gpt-6-luna-worse-9", "try": 1, "error": false, "result": "no pair", "usd": 0.0356}
+{"at": 1798843336.7, "what": "start", "job": "campaign-deepagents-gpt-6-luna-worse-9", "try": 2}
+{"at": 1798843513.2, "what": "end", "job": "campaign-mapbox-gpt-6-luna-wording-4", "try": 1, "error": false, "result": "ok", "usd": 0.1051}
+{"at": 1798843513.3, "what": "start", "job": "full-mapbox-gpt-6-luna-before-tilesets-6", "try": 1}
+{"at": 1798843613.8, "what": "end", "job": "campaign-deepagents-gpt-6-luna-change-9", "try": 1, "error": false, "result": "ok", "usd": 0.0784}
+{"at": 1798843613.8, "what": "start", "job": "campaign-deepagents-gpt-6-luna-commit-9", "try": 1}
+{"at": 1798843671.3, "what": "end", "job": "full-mapbox-gpt-6-luna-before-tilesets-6", "try": 1, "error": false, "result": "ok", "usd": 0.0254}
+{"at": 1798843671.3, "what": "start", "job": "campaign-mapbox-gpt-6-luna-tools-2", "try": 1}
+{"at": 1798844065.7, "what": "end", "job": "campaign-deepagents-gpt-6-luna-worse-9", "try": 2, "error": false, "result": "ok", "usd": 0.0341}
+{"at": 1798844065.7, "what": "start", "job": "campaign-deepagents-gpt-6-luna-later-9", "try": 1}
+{"at": 1798844629.6, "what": "end", "job": "campaign-mapbox-gpt-6-luna-tools-2", "try": 1, "error": false, "result": "ok", "usd": 0.1261}
+{"at": 1798844629.6, "what": "start", "job": "full-mapbox-gpt-6-luna-texts-before-oct13-5", "try": 1}
+{"at": 1798844808.4, "what": "end", "job": "full-mapbox-gpt-6-luna-texts-before-oct13-5", "try": 1, "error": false, "result": "ok", "usd": 0.0308}
+{"at": 1798844808.4, "what": "start", "job": "full-mapbox-gpt-6-luna-before-tilesets-7", "try": 1}
+{"at": 1798844851.4, "what": "end", "job": "campaign-deepagents-gpt-6-luna-commit-8", "try": 1, "error": false, "result": "ok", "usd": 0.143}
+{"at": 1798844851.4, "what": "start", "job": "campaign-deepagents-gpt-6-luna-same-9", "try": 1}
+{"at": 1798844882.1, "what": "end", "job": "campaign-deepagents-gpt-6-luna-commit-9", "try": 1, "error": false, "result": "ok", "usd": 0.0727}
+{"at": 1798844882.1, "what": "start", "job": "campaign-deepagents-gpt-6-luna-later-10", "try": 1}
+{"at": 1798844984.8, "what": "end", "job": "full-mapbox-gpt-6-luna-before-tilesets-7", "try": 1, "error": false, "result": "ok", "usd": 0.0272}
+{"at": 1798844984.8, "what": "start", "job": "campaign-apify-gpt-6-luna-worse-5", "try": 1}
+{"at": 1798844984.8, "what": "start", "job": "campaign-deepagents-gpt-6-luna-worse-10", "try": 1}
+{"at": 1798845130.3, "what": "end", "job": "campaign-apify-gpt-6-luna-worse-5", "try": 1, "error": false, "result": "ok", "usd": 0.0386}
+{"at": 1798845130.3, "what": "start", "job": "campaign-apify-gpt-6-luna-same-5", "try": 1}
+{"at": 1798845342.3, "what": "end", "job": "campaign-apify-gpt-6-luna-same-5", "try": 1, "error": false, "result": "ok", "usd": 0.0389}
+{"at": 1798845342.3, "what": "start", "job": "campaign-apify-gpt-6-luna-later-5", "try": 1}
+{"at": 1798845457.5, "what": "end", "job": "campaign-apify-gpt-6-luna-later-5", "try": 1, "error": false, "result": "ok", "usd": 0.0212}
+{"at": 1798845457.6, "what": "start", "job": "campaign-apify-gpt-6-luna-change-6", "try": 1}
+{"at": 1798845512.0, "what": "end", "job": "campaign-deepagents-gpt-6-luna-later-9", "try": 1, "error": false, "result": "no pair", "usd": 0.048}
+{"at": 1798845512.0, "what": "start", "job": "campaign-deepagents-gpt-6-luna-later-9", "try": 2}
+{"at": 1798845615.1, "what": "end", "job": "campaign-apify-gpt-6-luna-change-6", "try": 1, "error": false, "result": "ok", "usd": 0.028}
+{"at": 1798845615.2, "what": "start", "job": "campaign-apify-gpt-6-luna-same-6", "try": 1}
+{"at": 1798845718.6, "what": "end", "job": "campaign-apify-gpt-6-luna-same-6", "try": 1, "error": false, "result": "ok", "usd": 0.0204}
+{"at": 1798845718.7, "what": "start", "job": "campaign-apify-gpt-6-luna-worse-6", "try": 1}
+{"at": 1798845807.1, "what": "end", "job": "campaign-apify-gpt-6-luna-worse-6", "try": 1, "error": false, "result": "ok", "usd": 0.0176}
+{"at": 1798845807.1, "what": "start", "job": "campaign-apify-gpt-6-luna-later-6", "try": 1}
+{"at": 1798845840.5, "what": "end", "job": "campaign-deepagents-gpt-6-luna-worse-10", "try": 1, "error": false, "result": "no pair", "usd": 0.0291}
+{"at": 1798845840.5, "what": "start", "job": "campaign-deepagents-gpt-6-luna-worse-10", "try": 2}
+{"at": 1798845925.9, "what": "end", "job": "campaign-apify-gpt-6-luna-later-6", "try": 1, "error": false, "result": "ok", "usd": 0.0212}
+{"at": 1798845925.9, "what": "start", "job": "campaign-apify-gpt-6-luna-close-6", "try": 1}
+{"at": 1798846408.7, "what": "end", "job": "campaign-deepagents-gpt-6-luna-worse-10", "try": 2, "error": false, "result": "no pair", "usd": 0.0295}
+{"at": 1798846408.8, "what": "start", "job": "campaign-deepagents-gpt-6-luna-worse-10", "try": 3}
+{"at": 1798846509.6, "what": "end", "job": "campaign-deepagents-gpt-6-luna-same-9", "try": 1, "error": false, "result": "ok", "usd": 0.0525}
+{"at": 1798846509.6, "what": "start", "job": "campaign-deepagents-gpt-6-luna-change-10", "try": 1}
+{"at": 1798846947.5, "what": "end", "job": "campaign-deepagents-gpt-6-luna-later-10", "try": 1, "error": false, "result": "ok", "usd": 0.0853}
+{"at": 1798846947.5, "what": "start", "job": "campaign-deepagents-gpt-6-luna-commit-10", "try": 1}
+{"at": 1798846981.4, "what": "end", "job": "campaign-deepagents-gpt-6-luna-later-9", "try": 2, "error": false, "result": "ok", "usd": 0.0483}
+{"at": 1798846981.4, "what": "start", "job": "campaign-deepagents-gpt-6-luna-same-10", "try": 1}
+{"at": 1798847447.0, "what": "end", "job": "campaign-deepagents-gpt-6-luna-worse-10", "try": 3, "error": false, "result": "ok", "usd": 0.0344}
+{"at": 1798847447.1, "what": "start", "job": "campaign-deepagents-gpt-6-luna-commit-11", "try": 1}
+{"at": 1798847574.9, "what": "end", "job": "campaign-deepagents-gpt-6-luna-same-10", "try": 1, "error": false, "result": "no pair", "usd": 0.0292}
+{"at": 1798847575.0, "what": "start", "job": "campaign-deepagents-gpt-6-luna-same-10", "try": 2}
+{"at": 1798848111.2, "what": "end", "job": "campaign-deepagents-gpt-6-luna-change-10", "try": 1, "error": false, "result": "ok", "usd": 0.116}
+{"at": 1798848111.2, "what": "start", "job": "campaign-deepagents-gpt-6-luna-worse-11", "try": 1}
+{"at": 1798848175.1, "what": "end", "job": "campaign-deepagents-gpt-6-luna-same-10", "try": 2, "error": false, "result": "no pair", "usd": 0.0305}
+{"at": 1798848175.2, "what": "start", "job": "campaign-deepagents-gpt-6-luna-same-10", "try": 3}
+{"at": 1798848261.6, "what": "end", "job": "campaign-apify-gpt-6-luna-close-6", "try": 1, "error": false, "result": "ok", "usd": 0.2306}
+{"at": 1798848261.6, "what": "start", "job": "campaign-apify-gpt-6-luna-same-7", "try": 1}
+{"at": 1798848492.4, "what": "end", "job": "campaign-apify-gpt-6-luna-same-7", "try": 1, "error": false, "result": "ok", "usd": 0.0392}
+{"at": 1798848492.5, "what": "start", "job": "campaign-apify-gpt-6-luna-later-7", "try": 1}
+{"at": 1798848571.8, "what": "end", "job": "campaign-deepagents-gpt-6-luna-commit-10", "try": 1, "error": false, "result": "ok", "usd": 0.1049}
+{"at": 1798848571.8, "what": "start", "job": "campaign-deepagents-gpt-6-luna-same-11", "try": 1}
+{"at": 1798848593.5, "what": "end", "job": "campaign-apify-gpt-6-luna-later-7", "try": 1, "error": false, "result": "ok", "usd": 0.0186}
+{"at": 1798848593.5, "what": "start", "job": "campaign-apify-gpt-6-luna-change-7", "try": 1}
+{"at": 1798848942.4, "what": "end", "job": "campaign-apify-gpt-6-luna-change-7", "try": 1, "error": false, "result": "ok", "usd": 0.0486}
+{"at": 1798848942.4, "what": "start", "job": "campaign-apify-gpt-6-luna-worse-7", "try": 1}
+{"at": 1798849003.0, "what": "end", "job": "campaign-deepagents-gpt-6-luna-worse-11", "try": 1, "error": false, "result": "no pair", "usd": 0.0301}
+{"at": 1798849003.0, "what": "start", "job": "campaign-deepagents-gpt-6-luna-worse-11", "try": 2}
+{"at": 1798849203.0, "what": "end", "job": "campaign-deepagents-gpt-6-luna-same-11", "try": 1, "error": false, "result": "no pair", "usd": 0.0303}
+{"at": 1798849203.0, "what": "start", "job": "campaign-deepagents-gpt-6-luna-same-11", "try": 2}
+{"at": 1798849239.7, "what": "end", "job": "campaign-deepagents-gpt-6-luna-commit-11", "try": 1, "error": false, "result": "ok", "usd": 0.0773}
+{"at": 1798849239.8, "what": "start", "job": "campaign-deepagents-gpt-6-luna-change-11", "try": 1}
+{"at": 1798849482.4, "what": "end", "job": "campaign-apify-gpt-6-luna-worse-7", "try": 1, "error": false, "result": "ok", "usd": 0.0606}
+{"at": 1798849482.4, "what": "start", "job": "campaign-apify-gpt-6-luna-close-7", "try": 1}
+{"at": 1798849682.1, "what": "end", "job": "campaign-deepagents-gpt-6-luna-same-10", "try": 3, "error": false, "result": "no pair", "usd": 0.0429}
+{"at": 1798850413.0, "what": "end", "job": "campaign-deepagents-gpt-6-luna-worse-11", "try": 2, "error": false, "result": "ok", "usd": 0.0371}
+{"at": 1798850428.2, "what": "end", "job": "campaign-deepagents-gpt-6-luna-same-11", "try": 2, "error": false, "result": "no pair", "usd": 0.0304}
+{"at": 1798850634.9, "what": "end", "job": "campaign-deepagents-gpt-6-luna-change-11", "try": 1, "error": false, "result": "ok", "usd": 0.1134}
+{"at": 1798851852.3, "what": "end", "job": "campaign-apify-gpt-6-luna-close-7", "try": 1, "error": false, "result": "ok", "usd": 0.2231}
+{"at": 1798851852.4, "what": "stopped", "why": "no result for the third time: campaign-deepagents-gpt-6-luna-same-10", "spent": 28.4491, "left": 103}
+{"at": 1798851862.8, "what": "driver", "left": 103, "at_once": 5, "limit": 65.0, "spent": 28.4491}
+{"at": 1798851862.8, "what": "start", "job": "campaign-mapbox-gpt-6-luna-wording-5", "try": 1}
+{"at": 1798851862.8, "what": "start", "job": "campaign-mapbox-gpt-6-luna-tools-5", "try": 1}
+{"at": 1798852401.6, "what": "end", "job": "campaign-mapbox-gpt-6-luna-wording-5", "try": 1, "error": false, "result": "ok", "usd": 0.082}
+{"at": 1798852401.6, "what": "start", "job": "campaign-mapbox-gpt-6-luna-worse-5", "try": 1}
+{"at": 1798852907.6, "what": "end", "job": "campaign-mapbox-gpt-6-luna-tools-5", "try": 1, "error": false, "result": "ok", "usd": 0.135}
+{"at": 1798852907.6, "what": "start", "job": "campaign-mapbox-gpt-6-luna-same-5", "try": 1}
+{"at": 1798854735.3, "what": "end", "job": "campaign-mapbox-gpt-6-luna-same-5", "try": 1, "error": false, "result": "ok", "usd": 0.2321}
+{"at": 1798854735.3, "what": "start", "job": "campaign-mapbox-gpt-6-luna-change-5", "try": 1}
+{"at": 1798854954.1, "what": "end", "job": "campaign-mapbox-gpt-6-luna-worse-5", "try": 1, "error": false, "result": "ok", "usd": 0.3433}
+{"at": 1798854954.1, "what": "start", "job": "campaign-mapbox-gpt-6-luna-change-6", "try": 1}
+{"at": 1798855072.6, "what": "end", "job": "campaign-mapbox-gpt-6-luna-change-5", "try": 1, "error": false, "result": "ok", "usd": 0.0403}
+{"at": 1798855072.6, "what": "start", "job": "campaign-mapbox-gpt-6-luna-wording-6", "try": 1}
+{"at": 1798855457.2, "what": "end", "job": "campaign-mapbox-gpt-6-luna-change-6", "try": 1, "error": false, "result": "ok", "usd": 0.0551}
+{"at": 1798855457.2, "what": "start", "job": "campaign-mapbox-gpt-6-luna-tools-6", "try": 1}
+{"at": 1798855651.3, "what": "end", "job": "campaign-mapbox-gpt-6-luna-wording-6", "try": 1, "error": false, "result": "ok", "usd": 0.0872}
+{"at": 1798855651.3, "what": "start", "job": "campaign-mapbox-gpt-6-luna-worse-6", "try": 1}
+{"at": 1798857799.9, "what": "end", "job": "campaign-mapbox-gpt-6-luna-tools-6", "try": 1, "error": false, "result": "ok", "usd": 0.2913}
+{"at": 1798857799.9, "what": "start", "job": "campaign-mapbox-gpt-6-luna-same-6", "try": 1}
+{"at": 1798858755.5, "what": "end", "job": "campaign-mapbox-gpt-6-luna-same-6", "try": 1, "error": false, "result": "ok", "usd": 0.1279}
+{"at": 1798858755.5, "what": "start", "job": "campaign-mapbox-gpt-6-luna-tools-7", "try": 1}
+{"at": 1798859842.3, "what": "end", "job": "campaign-mapbox-gpt-6-luna-tools-7", "try": 1, "error": false, "result": "ok", "usd": 0.1349}
+{"at": 1798859842.3, "what": "start", "job": "campaign-mapbox-gpt-6-luna-change-7", "try": 1}
+{"at": 1798859967.5, "what": "end", "job": "campaign-mapbox-gpt-6-luna-worse-6", "try": 1, "error": false, "result": "ok", "usd": 0.5755}
+{"at": 1798859967.5, "what": "start", "job": "campaign-mapbox-gpt-6-luna-same-7", "try": 1}
+{"at": 1798860297.7, "what": "end", "job": "campaign-mapbox-gpt-6-luna-change-7", "try": 1, "error": false, "result": "ok", "usd": 0.054}
+{"at": 1798860297.8, "what": "start", "job": "campaign-mapbox-gpt-6-luna-wording-7", "try": 1}
+{"at": 1798860797.6, "what": "end", "job": "campaign-mapbox-gpt-6-luna-same-7", "try": 1, "error": false, "result": "ok", "usd": 0.1095}
+{"at": 1798860797.6, "what": "start", "job": "campaign-mapbox-gpt-6-luna-worse-7", "try": 1}
+{"at": 1798861137.0, "what": "end", "job": "campaign-mapbox-gpt-6-luna-wording-7", "try": 1, "error": false, "result": "ok", "usd": 0.1136}
+{"at": 1798861137.1, "what": "start", "job": "campaign-mapbox-gpt-6-luna-same-8", "try": 1}
+{"at": 1798861996.3, "what": "end", "job": "campaign-mapbox-gpt-6-luna-same-8", "try": 1, "error": false, "result": "ok", "usd": 0.1165}
+{"at": 1798861996.3, "what": "start", "job": "campaign-apify-gpt-6-luna-change-8", "try": 1}
+{"at": 1798861996.3, "what": "start", "job": "campaign-deepagents-gpt-6-luna-same-10", "try": 4}
+{"at": 1798862245.1, "what": "end", "job": "campaign-apify-gpt-6-luna-change-8", "try": 1, "error": false, "result": "ok", "usd": 0.0503}
+{"at": 1798862245.2, "what": "start", "job": "campaign-apify-gpt-6-luna-worse-8", "try": 1}
+{"at": 1798862348.6, "what": "end", "job": "campaign-apify-gpt-6-luna-worse-8", "try": 1, "error": false, "result": "ok", "usd": 0.0263}
+{"at": 1798862348.7, "what": "start", "job": "campaign-apify-gpt-6-luna-close-8", "try": 1}
+{"at": 1798863922.8, "what": "end", "job": "campaign-deepagents-gpt-6-luna-same-10", "try": 4, "error": false, "result": "ok", "usd": 0.089}
+{"at": 1798863922.8, "what": "start", "job": "campaign-deepagents-gpt-6-luna-same-11", "try": 3}
+{"at": 1798864728.0, "what": "end", "job": "campaign-apify-gpt-6-luna-close-8", "try": 1, "error": false, "result": "ok", "usd": 0.2293}
+{"at": 1798864728.0, "what": "start", "job": "campaign-apify-gpt-6-luna-same-8", "try": 1}
+{"at": 1798864874.2, "what": "end", "job": "campaign-apify-gpt-6-luna-same-8", "try": 1, "error": false, "result": "ok", "usd": 0.0299}
+{"at": 1798864874.3, "what": "start", "job": "campaign-apify-gpt-6-luna-later-8", "try": 1}
+{"at": 1798864953.6, "what": "end", "job": "campaign-apify-gpt-6-luna-later-8", "try": 1, "error": false, "result": "ok", "usd": 0.0166}
+{"at": 1798864953.6, "what": "start", "job": "campaign-apify-gpt-6-luna-same-9", "try": 1}
+{"at": 1798865124.3, "what": "end", "job": "campaign-apify-gpt-6-luna-same-9", "try": 1, "error": false, "result": "ok", "usd": 0.0271}
+{"at": 1798865124.3, "what": "start", "job": "campaign-apify-gpt-6-luna-later-9", "try": 1}
+{"at": 1798865212.9, "what": "end", "job": "campaign-apify-gpt-6-luna-later-9", "try": 1, "error": false, "result": "ok", "usd": 0.018}
+{"at": 1798865212.9, "what": "start", "job": "campaign-apify-gpt-6-luna-close-9", "try": 1}
+{"at": 1798865938.0, "what": "end", "job": "campaign-deepagents-gpt-6-luna-same-11", "try": 3, "error": false, "result": "ok", "usd": 0.081}
+{"at": 1798865938.0, "what": "start", "job": "campaign-deepagents-gpt-6-luna-later-11", "try": 1}
+{"at": 1798866901.2, "what": "end", "job": "campaign-deepagents-gpt-6-luna-later-11", "try": 1, "error": false, "result": "no pair", "usd": 0.0613}
+{"at": 1798866901.2, "what": "start", "job": "campaign-deepagents-gpt-6-luna-later-11", "try": 2}
+{"at": 1798867517.3, "what": "end", "job": "campaign-deepagents-gpt-6-luna-later-11", "try": 2, "error": false, "result": "no pair", "usd": 0.0298}
+{"at": 1798867517.4, "what": "start", "job": "campaign-deepagents-gpt-6-luna-later-11", "try": 3}
+{"at": 1798867543.1, "what": "end", "job": "campaign-apify-gpt-6-luna-close-9", "try": 1, "error": false, "result": "ok", "usd": 0.2192}
+{"at": 1798867543.2, "what": "start", "job": "campaign-apify-gpt-6-luna-change-9", "try": 1}
+{"at": 1798867561.4, "what": "end", "job": "campaign-apify-gpt-6-luna-change-9", "try": 1, "error": false, "result": "no pair", "usd": 0.0157}
+{"at": 1798867561.4, "what": "start", "job": "campaign-apify-gpt-6-luna-change-9", "try": 2}
+{"at": 1798867833.3, "what": "end", "job": "campaign-apify-gpt-6-luna-change-9", "try": 2, "error": false, "result": "ok", "usd": 0.0403}
+{"at": 1798867833.3, "what": "start", "job": "campaign-apify-gpt-6-luna-worse-9", "try": 1}
+{"at": 1798867985.8, "what": "end", "job": "campaign-apify-gpt-6-luna-worse-9", "try": 1, "error": false, "result": "ok", "usd": 0.0266}
+{"at": 1798867985.9, "what": "start", "job": "campaign-apify-gpt-6-luna-later-10", "try": 1}
+{"at": 1798868089.8, "what": "end", "job": "campaign-apify-gpt-6-luna-later-10", "try": 1, "error": false, "result": "ok", "usd": 0.0195}
+{"at": 1798868089.9, "what": "start", "job": "campaign-apify-gpt-6-luna-close-10", "try": 1}
+{"at": 1798868123.2, "what": "end", "job": "campaign-deepagents-gpt-6-luna-later-11", "try": 3, "error": false, "result": "no pair", "usd": 0.0288}
+{"at": 1798868163.6, "what": "end", "job": "campaign-mapbox-gpt-6-luna-worse-7", "try": 1, "error": false, "result": "ok", "usd": 0.95}
+{"at": 1798870349.8, "what": "end", "job": "campaign-apify-gpt-6-luna-close-10", "try": 1, "error": false, "result": "ok", "usd": 0.2212}
+{"at": 1798870349.9, "what": "stopped", "why": "no result for the third time: campaign-deepagents-gpt-6-luna-later-11", "spent": 33.1276, "left": 73}
+{"at": 1798870412.5, "what": "driver", "left": 73, "at_once": 5, "limit": 65.0, "spent": 33.1276}
+{"at": 1798870412.5, "what": "start", "job": "campaign-mapbox-gpt-6-luna-change-8", "try": 1}
+{"at": 1798870412.5, "what": "start", "job": "campaign-mapbox-gpt-6-luna-worse-8", "try": 1}
+{"at": 1798870760.7, "what": "end", "job": "campaign-mapbox-gpt-6-luna-change-8", "try": 1, "error": false, "result": "ok", "usd": 0.0411}
+{"at": 1798870760.8, "what": "start", "job": "campaign-mapbox-gpt-6-luna-tools-8", "try": 1}
+{"at": 1798871221.4, "what": "end", "job": "campaign-mapbox-gpt-6-luna-worse-8", "try": 1, "error": false, "result": "ok", "usd": 0.126}
+{"at": 1798871221.4, "what": "start", "job": "campaign-mapbox-gpt-6-luna-wording-8", "try": 1}
+{"at": 1798871711.9, "what": "end", "job": "campaign-mapbox-gpt-6-luna-tools-8", "try": 1, "error": false, "result": "ok", "usd": 0.1241}
+{"at": 1798871712.0, "what": "start", "job": "campaign-mapbox-gpt-6-luna-same-9", "try": 1}
+{"at": 1798871857.4, "what": "end", "job": "campaign-mapbox-gpt-6-luna-wording-8", "try": 1, "error": false, "result": "ok", "usd": 0.091}
+{"at": 1798871857.5, "what": "start", "job": "campaign-mapbox-gpt-6-luna-wording-9", "try": 1}
+{"at": 1798872599.1, "what": "end", "job": "campaign-mapbox-gpt-6-luna-wording-9", "try": 1, "error": false, "result": "ok", "usd": 0.1025}
+{"at": 1798872599.2, "what": "start", "job": "campaign-mapbox-gpt-6-luna-tools-9", "try": 1}
+{"at": 1798872890.3, "what": "end", "job": "campaign-mapbox-gpt-6-luna-same-9", "try": 1, "error": false, "result": "ok", "usd": 0.1527}
+{"at": 1798873448.2, "what": "end", "job": "campaign-mapbox-gpt-6-luna-tools-9", "try": 1, "error": false, "result": "ok", "usd": 0.1092}
+{"at": 1798873448.3, "what": "start", "job": "campaign-mapbox-gpt-6-luna-change-9", "try": 1}
+{"at": 1798873972.9, "what": "end", "job": "campaign-mapbox-gpt-6-luna-change-9", "try": 1, "error": false, "result": "ok", "usd": 0.0569}
+{"at": 1798873972.9, "what": "start", "job": "campaign-mapbox-gpt-6-luna-wording-10", "try": 1}
+{"at": 1798874788.4, "what": "end", "job": "campaign-mapbox-gpt-6-luna-wording-10", "try": 1, "error": false, "result": "ok", "usd": 0.1088}
+{"at": 1798874788.4, "what": "start", "job": "campaign-mapbox-gpt-6-luna-tools-10", "try": 1}
+{"at": 1798875625.2, "what": "end", "job": "campaign-mapbox-gpt-6-luna-tools-10", "try": 1, "error": false, "result": "ok", "usd": 0.1031}
+{"at": 1798875625.2, "what": "start", "job": "campaign-mapbox-gpt-6-luna-change-10", "try": 1}
+{"at": 1798876168.5, "what": "end", "job": "campaign-mapbox-gpt-6-luna-change-10", "try": 1, "error": false, "result": "ok", "usd": 0.0571}
+{"at": 1798876168.6, "what": "start", "job": "campaign-apify-gpt-6-luna-change-10", "try": 1}
+{"at": 1798876454.2, "what": "end", "job": "campaign-apify-gpt-6-luna-change-10", "try": 1, "error": false, "result": "ok", "usd": 0.0548}
+{"at": 1798876454.2, "what": "start", "job": "campaign-apify-gpt-6-luna-same-10", "try": 1}
+{"at": 1798876582.2, "what": "end", "job": "campaign-apify-gpt-6-luna-same-10", "try": 1, "error": false, "result": "ok", "usd": 0.0221}
+{"at": 1798876582.2, "what": "start", "job": "campaign-apify-gpt-6-luna-worse-10", "try": 1}
+{"at": 1798876786.2, "what": "end", "job": "campaign-apify-gpt-6-luna-worse-10", "try": 1, "error": false, "result": "ok", "usd": 0.0375}
+{"at": 1798876786.2, "what": "start", "job": "campaign-apify-gpt-6-luna-later-11", "try": 1}
+{"at": 1798876905.3, "what": "end", "job": "campaign-apify-gpt-6-luna-later-11", "try": 1, "error": false, "result": "ok", "usd": 0.0197}

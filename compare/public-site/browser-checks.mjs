@@ -12,6 +12,8 @@ import {launchChrome} from "./driver.mjs";
 import {drawnView, views} from "./first-view.mjs";
 import {checkHome, checkOldAddresses, checkPaper, checkStatic} from "./home-checks.mjs";
 import {checkRealTest} from "./real-test-checks.mjs";
+import {checkLiveHome, checkLiveTest} from "./live-test-checks.mjs";
+import {route as liveTest} from "./live-test/page.mjs";
 import {route as realTest} from "./real-test/page.mjs";
 import {checkSetup} from "./setup-checks.mjs";
 import {route as setup} from "./setup/page.mjs";
@@ -38,7 +40,7 @@ const missing = lab + "missing-grades/";
 const security = "/security/";
 const routes = Object.keys(inventory).filter(name => name.endsWith("index.html"))
   .map(name => name.replace("case-studies/terminal-bench/", "case-studies/evaluation-coverage/"))
-  .map(name => "/" + name.replace(/index\.html$/, "")).concat(tool, evidence, lab, audit, deepEval, missing, launchOrder, caseDraw, security, setup, realTest, trust);
+  .map(name => "/" + name.replace(/index\.html$/, "")).concat(tool, evidence, lab, audit, deepEval, missing, launchOrder, caseDraw, liveTest, security, setup, realTest, trust);
 const html = new Map(routes.map(route => [route, readFileSync(join(root, route, "index.html"))]));
 html.set(audit + "index.html", html.get(audit)); // the audit's offline download link
 html.set("/404.html", readFileSync(join(root, "404.html")));
@@ -69,8 +71,8 @@ for (const [type, paths] of [
 ]) {
   for (const url of paths) assets.set(url,{type,bytes:readFileSync(join(root,url))});
 }
-assert.equal(routes.length, 20);
-assert(html.get("/").length < 220_000, "The home page is too heavy");
+assert.equal(routes.length, 21);
+assert(html.get("/").length < 245_000, "The home page is too heavy");
 assert.match(assets.get(license).bytes.toString(),/SIL OPEN FONT LICENSE/i);
 // Do this outside the browser: outbound connections (even fetch('/robots.txt'))
 // are intentionally blocked by the document's CSP.
@@ -1147,7 +1149,9 @@ try {
           .map(url => [url.pathname,url.hash]), site);
         for (const [path,hash] of local) {
           assert(html.has(path) || assets.has(path), "Missing " + path + " linked on " + route);
-          if (hash && hash !== "#top" && html.has(path)) assert(html.get(path).includes('id="' + decodeURIComponent(hash.slice(1)).split("=")[0] + '"'), // #own=20,95,10,20 brings numbers along, and browsers know #top without an element
+          // #own=20,95,10,20 brings numbers along, #test-... opens a test from the page's own list, and browsers know #top without an element.
+          const aim = decodeURIComponent(hash.slice(1)).split("=")[0];
+          if (hash && hash !== "#top" && html.has(path)) assert(html.get(path).includes(hash.startsWith("#test-") ? `"id":"${hash.slice(6)}"` : `id="${aim}"`),
             "Missing " + path + hash + " linked on " + route);
         }
       }
@@ -1188,6 +1192,10 @@ try {
       if (route === setup) await checkSetup(page, origin, width);
       if (route === realTest) await checkRealTest(page, origin, width);
       if (route === trust) await checkTrust(page, origin, width);
+      if (route === liveTest) {
+        await checkLiveTest(page, origin, width);
+        await checkLiveHome(page, origin);
+      }
       if (route === study) {
         assert(await page.evaluate(source => {
           const article = document.querySelector("article");

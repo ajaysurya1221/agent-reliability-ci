@@ -1,0 +1,552 @@
+"""Counts marks 1, 2, 3 and 5 of the live test of Random Case Draw again, with a program of its own.
+
+    python recount.py FILE [FILE]       the record files of one or both halves, or one file with a list
+
+It reads only the small record files (anthropic.json, openai.json). It prints each mark for part 1 of the
+first half, for part 1 of both halves and for both parts, and then the tables behind them: the measured
+losses, every campaign, the runs, the share alone and in a full run, and how much full runs differ.
+Mark 4 is not counted here. So the verdict of each campaign is taken from the record as it stands: this
+program does not work it out from the pairs, and it does not read the names of the tasks. It also cannot
+see a mistake that was made when the record files were written. Another program has to check these three.
+
+It stops if a record cannot be right: an unknown verdict, a pair that is not a number, a side and two of
+P, F and E, a run with another number of tasks than the list, a campaign or a full run that is not in the
+plan, or the same half twice.
+
+Where the rules come from:
+- PLAN.md: the comparisons, the number of campaigns of part 1, the measured loss, both standard errors,
+  "clear", the five marks, what an ERROR costs, the limits of rounds, and which pairs count for mark 5.
+- STATISTICS_SUITE.md, "Wealth and decision rule": the default rule of `arci check-change`.
+  STATISTICS_OUTCOMES.md says that results from other tools are decided by the same rule.
+
+Mark 5 is shown in two readings, because PLAN.md leaves two things open: what happens to a pair that lost
+a result, and where the variance of a task comes from.
+- "pooled": a task counts with its first pair in which both runs have a result, and its variance comes
+  from the single runs and the full runs together. The plan does not say this. The variance was found by
+  trying which reading gives the numbers of the other program, and the pairs by reading its text. This
+  reading decides here, because PLAN.md says that the other program was public before the first campaign.
+- "literal": only the very first pair of a task counts, with each result that it has, and the variance
+  comes from the full runs alone. This was the first reading of the plan, before any comparison.
+
+All shares and standard errors are exact fractions until they are printed. The mean runs of the default
+rule are worked out exactly from all possible campaigns, and next to it 2,000 campaigns are played.
+"""
+
+from __future__ import annotations
+
+import json
+import math
+import re
+import sys
+from collections import Counter, defaultdict
+from dataclasses import dataclass
+from fractions import Fraction
+from functools import cache
+from pathlib import Path
+from random import Random
+from typing import Any
+
+MARGIN = Fraction(1, 10)
+MOST_PAIRS = 1000
+PLAYED = 2000
+MANY_ROUNDS = 40
+ROUNDS = {84: 5, 120: 4, 58: 7, 34: 12, 29: 14, 17: 24}  # the limits of the default rule, by tasks
+PROJECTS = ("apify", "deepagents", "mapbox")
+VERDICTS = ("PASS", "BLOCK", "INCONCLUSIVE", "ERROR", "none")  # "none": the file had no verdict
+STATES = ("right", "wrong", "no verdict", "ERROR", "too close", "not measured")
+
+
+@dataclass(frozen=True)
+class Comparison:
+    part: int
+    project: str
+    model: str
+    kind: str
+    old: str
+    new: str
+
+
+def planned(half: str) -> list[Comparison]:
+    """The comparisons of both parts, from the tables in PLAN.md."""
+    small, large, large_worse = {
+        "anthropic": ("claude-haiku-5-5", "claude-sonnet-5-6", "head-ask-all"),
+        "openai": ("gpt-6-luna", "gpt-6.1-terra", "head-ask"),
+    }[half]
+    return [
+        Comparison(1, "apify", small, "change", "before-docs", "docs"),
+        Comparison(1, "apify", small, "worse", "head", "head-ask"),
+        Comparison(1, "apify", small, "same", "docs", "docs"),
+        Comparison(1, "deepagents", small, "change", "trim-old", "trim-new"),
+        Comparison(1, "deepagents", small, "worse", "head", "head-short"),
+        Comparison(1, "deepagents", small, "same", "head", "head"),
+        Comparison(1, "mapbox", small, "change", "oct13-old", "oct13-new"),
+        Comparison(1, "mapbox", small, "worse", "today", "no-guidance-ask"),
+        Comparison(1, "mapbox", small, "same", "today", "today"),
+        Comparison(1, "apify", large, "change", "before-docs", "docs"),
+        Comparison(1, "apify", large, "worse", "head", large_worse),
+        Comparison(2, "apify", small, "later", "docs", "head"),
+        Comparison(2, "apify", small, "close", "head", "head-cut"),
+        Comparison(2, "deepagents", small, "later", "trim-new", "head"),
+        Comparison(2, "deepagents", small, "commit", "sentence-old", "sentence-new"),
+        Comparison(2, "mapbox", small, "wording", "texts-before-oct13", "today"),
+        Comparison(2, "mapbox", small, "tools", "before-tilesets", "today"),
+        Comparison(2, "apify", large, "later", "docs", "head"),
+        Comparison(2, "apify", large, "same", "docs", "docs"),
+    ]
+
+
+def first_campaigns(model: str) -> int:
+    """So many campaigns of a comparison of part 1 belong to part 1. The others are repeats."""
+    return 3 if model in ("claude-sonnet-5-6", "gpt-6.1-terra") else 4
+
+
+# ---- the loss, and how sure it is ----
+
+
+def share(runs: list[str]) -> Fraction:
+    return Fraction(sum(run.count("P") for run in runs), sum(map(len, runs)))
+
+
+def spread(runs: list[str]) -> tuple[Fraction, Fraction]:
+    """The variance of the share of one full run: from whole runs, and from single tasks."""
+    n, tasks, mean = len(runs), len(runs[0]), share(runs)
+    whole = sum((share([run]) - mean) ** 2 for run in runs) / (n - 1)
+    single = Fraction(0)
+    for results in zip(*runs, strict=True):
+        passed = results.count("P")
+        single += Fraction(passed * (n - passed), n * (n - 1))  # the variance of one task
+    return whole, single / tasks**2
+
+
+@dataclass
+class Loss:
+    old: Fraction | None = None
+    new: Fraction | None = None
+    loss: Fraction | None = None
+    error: float | None = None
+    right: str | None = None  # PASS or BLOCK if the comparison is clear
+    measured: bool = False
+
+
+def measure(c: Comparison, old: list[str], new: list[str]) -> Loss:
+    if len(old) < 2 or len(new) < 2:
+        return Loss()
+    a, b = share(old), share(new)
+    if c.old == c.new:
+        return Loss(a, b, Fraction(0), 0.0, "PASS", True)
+    variance = max(spread(old)) / len(old) + max(spread(new)) / len(new)
+    clear = (a - b - MARGIN) ** 2 > 4 * variance  # more than two standard errors away
+    right = None if not clear else "PASS" if a - b < MARGIN else "BLOCK"
+    return Loss(a, b, a - b, math.sqrt(variance), right, True)
+
+
+def state(verdict: str, loss: Loss) -> str:
+    if not loss.measured:
+        return "not measured"
+    if loss.right is None:
+        return "too close"
+    if verdict in ("PASS", "BLOCK"):
+        return "right" if verdict == loss.right else "wrong"
+    return "ERROR" if verdict == "ERROR" else "no verdict"
+
+
+# ---- the default rule: all tasks with both versions in every round ----
+
+
+def factors(sign: int) -> list[tuple[float, float, float]]:
+    """For each stake, the logarithms of the factor for a lost, an equal and a won task."""
+    found: list[tuple[float, float, float]] = []
+    for stake in (Fraction(1, 4), Fraction(1, 2)):
+        bet = sign * stake / (1 - sign * MARGIN)
+        lost, equal, won = (math.log(1 + bet * (d + MARGIN)) for d in (-1, 0, 1))
+        found.append((lost, equal, won))
+    return found
+
+
+SIDES = (("PASS", factors(1)), ("BLOCK", factors(-1)))
+GOAL = math.log(40)
+
+
+@cache
+def decide(lost: int, won: int, pairs: int) -> str | None:
+    """The verdict at the end of a round, after so many pairs, or None."""
+    for verdict, stakes in SIDES:
+        logs = [lost * a + (pairs - lost - won) * b + won * c for a, b, c in stakes]
+        wealth = max(logs) + math.log(sum(math.exp(x - max(logs)) for x in logs) / 2)
+        if abs(wealth - GOAL) < 1e-9:
+            raise ArithmeticError("too close to the limit for floating-point numbers")
+        if wealth > GOAL:
+            return verdict
+    return None
+
+
+def round_results(old: list[str], new: list[str]) -> list[tuple[int, int]]:
+    """Lost and won tasks for each recorded run of the old version with each one of the new."""
+    return [
+        (sum(x > y for x, y in zip(a, b, strict=True)), sum(x < y for x, y in zip(a, b, strict=True)))
+        for a in old
+        for b in new
+    ]  # as letters, P comes after F
+
+
+@dataclass
+class Default:
+    mean: float  # runs of one task in a campaign, with the first run of all tasks
+    deviation: float
+    right: float  # how often the verdict is the right one
+
+
+def every_campaign(steps: list[tuple[int, int]], tasks: int, cap: int, right: str | None) -> Default:
+    """Follows all possible campaigns with their chances, so nothing is left to luck."""
+    chances = [(step, n / len(steps)) for step, n in Counter(steps).items()]
+    alive = {(0, 0): 1.0}
+    mean = square = good = 0.0
+    for number in range(1, cap + 1):
+        after: defaultdict[tuple[int, int], float] = defaultdict(float)
+        for (lost, won), chance in alive.items():
+            for (more_lost, more_won), part in chances:
+                after[lost + more_lost, won + more_won] += chance * part
+        alive = {}
+        for (lost, won), chance in after.items():
+            verdict = decide(lost, won, number * tasks)
+            if verdict is None and number < cap:
+                alive[lost, won] = chance
+                continue
+            runs = tasks + 2 * tasks * number
+            mean, square = mean + chance * runs, square + chance * runs**2
+            good += chance * (verdict is not None and verdict == right)
+    return Default(mean, math.sqrt(max(0.0, square - mean**2)), good)
+
+
+def play(steps: list[tuple[int, int]], tasks: int, cap: int, right: str | None, name: str) -> list[Default]:
+    """Plays campaigns with random numbers, with the limit of rounds `cap` and with 40 rounds."""
+    random = Random(f"recount; {name}")
+    ends: list[tuple[int, str | None]] = []
+    for _ in range(PLAYED):
+        lost = won = number = 0
+        verdict = None
+        while verdict is None and number < MANY_ROUNDS:
+            more_lost, more_won = random.choice(steps)
+            lost, won, number = lost + more_lost, won + more_won, number + 1
+            verdict = decide(lost, won, number * tasks)
+        ends.append((number, verdict))
+    found: list[Default] = []
+    for most in (cap, MANY_ROUNDS):
+        runs = [tasks + 2 * tasks * min(number, most) for number, _ in ends]
+        mean = sum(runs) / PLAYED
+        variance = sum((x - mean) ** 2 for x in runs) / (PLAYED - 1)
+        good = sum(number <= most and verdict is not None and verdict == right for number, verdict in ends)
+        found.append(Default(mean, math.sqrt(variance), good / PLAYED))
+    return found
+
+
+# ---- everything about one comparison, and the marks ----
+
+
+@dataclass
+class Campaign:
+    number: int
+    part: int
+    verdict: str
+    pairs: list[tuple[int, str, str]]  # the task, and the result of the old and the new version
+    tasks: int
+    state: str
+
+    @property
+    def lost(self) -> int:
+        return sum("E" in (old, new) for _, old, new in self.pairs)
+
+    @property
+    def runs(self) -> int:
+        return self.tasks + 2 * len(self.pairs)
+
+    @property
+    def counted_runs(self) -> int:
+        """For mark 3, an ERROR costs as much as 1,000 pairs."""
+        return self.tasks + 2 * MOST_PAIRS if self.verdict == "ERROR" else self.runs
+
+
+@dataclass
+class Found:
+    about: Comparison
+    half: str
+    loss: Loss
+    campaigns: list[Campaign]
+    exact: Default | None  # the default rule with the limit of the plan
+    played: list[Default]  # the same with random numbers, and with 40 rounds
+
+
+@dataclass
+class Share:
+    alone: Fraction
+    full: Fraction
+    error: float
+    tasks: int
+
+    @property
+    def difference(self) -> Fraction:
+        return self.alone - self.full
+
+    @property
+    def apart(self) -> bool:
+        return abs(float(self.difference)) > 2 * self.error
+
+
+Runs = dict[tuple[str, str, str], list[str]]  # project, model and version: the full runs
+
+
+def check(record: dict[str, Any]) -> None:
+    """Stops if a record cannot be right."""
+    for name, run in record["full"].items():
+        if len(run["results"]) != len(record["tasks"][run["suite"]]):
+            raise ValueError(f"{name} has another number of tasks than the list")
+    for name, campaign in record["campaigns"].items():
+        tasks = len(record["tasks"][campaign["suite"]])
+        if len(campaign["first_run"]) != tasks:
+            raise ValueError(f"{name}: the first run has another number of tasks than the list")
+        if campaign["verdict"] not in VERDICTS:
+            raise ValueError(f"{name}: unknown verdict {campaign['verdict']}")
+        for pair in campaign["pairs"].split():
+            if not re.fullmatch(r"[0-9]+[on][PFE]{2}", pair) or int(pair[:-3]) >= tasks:
+                raise ValueError(f"{name}: cannot read the pair {pair}")
+
+
+def read(records: list[dict[str, Any]]) -> tuple[list[Found], Runs]:
+    runs: Runs = {}
+    campaigns: dict[str, dict[int, dict[str, Any]]] = defaultdict(dict)
+    if len({record["half"] for record in records}) < len(records):
+        raise ValueError("the same half is there twice")
+    for record in records:
+        check(record)
+        versions = {(c.project, c.model, v) for c in planned(record["half"]) for v in (c.old, c.new)}
+        stems = {"full-" + "-".join(version): version for version in versions}
+        for name, run in record["full"].items():
+            if set(run["results"]) - {"P", "F"}:
+                raise ValueError(f"{name} has a task without a result")
+            runs.setdefault(stems[name.rpartition("-")[0]], []).append(run["results"])
+        for name, campaign in record["campaigns"].items():
+            stem, _, number = name.rpartition("-")
+            campaigns[stem][int(number)] = campaign
+    found: list[Found] = []
+    for record in records:
+        for c in planned(record["half"]):
+            old, new = (runs.get((c.project, c.model, v), []) for v in (c.old, c.new))
+            loss = measure(c, old, new)
+            mine: list[Campaign] = []
+            stem = f"campaign-{c.project}-{c.model}-{c.kind}"
+            for number, raw in sorted(campaigns.pop(stem, {}).items()):
+                part = 1 if c.part == 1 and number <= first_campaigns(c.model) else 2
+                pairs = [(int(pair[:-3]), pair[-2], pair[-1]) for pair in raw["pairs"].split()]
+                verdict = raw["verdict"]
+                tasks = len(raw["first_run"])
+                mine.append(Campaign(number, part, verdict, pairs, tasks, state(verdict, loss)))
+            exact, played = None, []
+            if loss.measured:
+                steps, tasks = round_results(old, new), len(old[0])
+                exact = every_campaign(steps, tasks, ROUNDS[tasks], loss.right)
+                played = play(steps, tasks, ROUNDS[tasks], loss.right, stem)
+            found.append(Found(c, record["half"], loss, mine, exact, played))
+    if campaigns:
+        raise ValueError(f"campaigns that are not in the plan: {sorted(campaigns)}")
+    return found, runs
+
+
+def chosen(f: Found, parts: int) -> list[Campaign]:
+    return [campaign for campaign in f.campaigns if campaign.part <= parts]
+
+
+def live_mean(f: Found, parts: int) -> float:
+    runs = [campaign.counted_runs for campaign in chosen(f, parts)]
+    return sum(runs) / len(runs)
+
+
+def project_means(found: list[Found], project: str, parts: int) -> tuple[float, float, float] | None:
+    """Mark 3: the mean runs live and of the default rule (exact), and the error of 2,000 played ones."""
+    rows = [f for f in found if f.about.project == project and f.exact and chosen(f, parts)]
+    if not rows:
+        return None
+    live = sum(live_mean(f, parts) for f in rows) / len(rows)
+    default = sum(f.exact.mean for f in rows if f.exact) / len(rows)
+    noise = math.sqrt(sum(f.exact.deviation**2 / PLAYED for f in rows if f.exact)) / len(rows)
+    return live, default, noise
+
+
+def one_alone(found: list[Found], runs: Runs, project: str, parts: int, way: str) -> Share | None:
+    """Mark 5: each task of each version that was drawn weighs the same.
+
+    The way is "pooled" or "literal", see the top of this file, or "every" for every pair.
+    """
+    alone: defaultdict[tuple[tuple[str, str, str], int], list[bool]] = defaultdict(list)
+    for f in found:
+        c = f.about
+        if c.project != project or not f.loss.measured:
+            continue
+        for campaign in chosen(f, parts):
+            seen: set[int] = set()
+            for task, old, new in campaign.pairs:
+                if task in seen and way != "every" or "E" in (old, new) and way != "literal":
+                    continue
+                seen.add(task)
+                for version, result in ((c.old, old), (c.new, new)):
+                    if result != "E":
+                        alone[(project, c.model, version), task].append(result == "P")
+    if not alone:
+        return None
+    one = full = variance = Fraction(0)
+    for (version, task), results in alone.items():
+        recorded = [run[task] == "P" for run in runs[version]]
+        one += Fraction(sum(results), len(results))
+        full += Fraction(sum(recorded), len(recorded))
+        # the variance of one result of this task, for the difference of two means
+        known = recorded if way == "literal" else recorded + results
+        n, passed = len(known), sum(known)
+        single = Fraction(passed * (n - passed), n * (n - 1))
+        variance += single * (Fraction(1, len(results)) + Fraction(1, len(recorded)))
+    return Share(one / len(alone), full / len(alone), math.sqrt(variance) / len(alone), len(alone))
+
+
+@dataclass
+class Marks:
+    states: Counter[str]
+    verdicts: Counter[str]
+    means: dict[str, tuple[float, float, float] | None]
+    shares: dict[str, Share | None]
+    literal: dict[str, Share | None]
+
+    @property
+    def clear(self) -> int:
+        return sum(self.states[s] for s in ("right", "wrong", "no verdict", "ERROR"))
+
+    @property
+    def quicker(self) -> list[str]:
+        return [p for p, m in self.means.items() if m and m[0] < m[1]]
+
+    @property
+    def apart(self) -> list[str]:
+        return [p for p, s in self.shares.items() if s and s.apart]
+
+    @property
+    def reached(self) -> dict[int, bool]:
+        return {
+            1: self.states["wrong"] <= 1,
+            2: self.clear > 0 and 100 * self.states["right"] >= 85 * self.clear,
+            3: len(self.quicker) >= 2,
+            5: not self.apart and all(self.shares.values()),
+        }
+
+
+def marks(found: list[Found], runs: Runs, parts: int) -> Marks:
+    campaigns = [campaign for f in found for campaign in chosen(f, parts)]
+    return Marks(
+        Counter(campaign.state for campaign in campaigns),
+        Counter(campaign.verdict for campaign in campaigns),
+        {p: project_means(found, p, parts) for p in PROJECTS},
+        {p: one_alone(found, runs, p, parts, "pooled") for p in PROJECTS},
+        {p: one_alone(found, runs, p, parts, "literal") for p in PROJECTS},
+    )
+
+
+# ---- the page ----
+
+
+def points(x: Fraction | float) -> str:
+    return f"{100 * float(x):+.2f}"
+
+
+def show_marks(title: str, m: Marks) -> None:
+    def yes(mark: int) -> str:
+        return "reached" if m.reached[mark] else "NOT reached"
+
+    print(f"\n== {title}: {sum(m.states.values())} campaigns")
+    print("   " + ", ".join(f"{m.states[s]} {s}" for s in STATES if m.states[s]), end="")
+    print("   (verdicts: " + ", ".join(f"{n} {v}" for v, n in sorted(m.verdicts.items())) + ")")
+    print(f"Mark 1, {yes(1)}: {m.states['wrong']} wrong in {m.clear} clear campaigns")
+    print(f"Mark 2, {yes(2)}: {m.states['right']} right in {m.clear} clear campaigns")
+    print(f"Mark 3, {yes(3)}: fewer runs in {', '.join(m.quicker) or 'no project'}")
+    for project, mean in m.means.items():
+        if mean:
+            live, default, noise = mean
+            print(f"   {project:11} live {live:8.1f}   default rule {default:8.1f}", end="")
+            print(f"   (2,000 played campaigns: +-{noise:.1f})")
+    print(f"Mark 5, {yes(5)}: apart in {', '.join(m.apart) or 'no project'}")
+    for way, shares in (("pooled", m.shares), ("literal", m.literal)):
+        for project, s in shares.items():
+            if s:
+                print(f"   {way:7} {project:11} alone {100 * float(s.alone):6.2f}%", end="")
+                print(f"   full {100 * float(s.full):6.2f}%   difference {points(s.difference)}", end="")
+                print(f"   standard error {100 * s.error:.2f}   ({s.tasks} tasks of versions)", end="")
+                print("   APART" if s.apart else "")
+
+
+def show_tables(found: list[Found], runs: Runs) -> None:
+    print("\n== The losses in points, and the states of the campaigns of both parts")
+    for f in found:
+        c, loss = f.about, f.loss
+        name = f"{c.part} {c.project:10} {c.model:17} {c.kind:7}"
+        states = Counter(campaign.state for campaign in f.campaigns)
+        verdicts = Counter(campaign.verdict for campaign in f.campaigns)
+        if loss.old is None or loss.new is None or loss.loss is None or loss.error is None:
+            print(f"{name} fewer than two full runs of a version; {dict(verdicts)}")
+            continue
+        error = "exact" if c.old == c.new else f"{100 * loss.error:5.2f}"
+        print(f"{name} {100 * float(loss.old):6.2f}% to {100 * float(loss.new):6.2f}%", end="")
+        print(f"   loss {points(loss.loss):>6}   standard error {error:5}", end="")
+        print(f"   {loss.right or 'not clear':9}   {dict(verdicts)} {dict(states)}")
+    print("\n== Every campaign: part, number, verdict, state, pairs, lost pairs, runs")
+    for f in found:
+        for x in f.campaigns:
+            name = f"{x.part} {f.about.project:10} {f.about.model:17} {f.about.kind:7} {x.number:2}"
+            print(f"{name} {x.verdict:12} {x.state:12} {len(x.pairs):5} {x.lost:3} {x.runs:6}")
+    print("\n== Runs: live (both parts), default rule (exact), the same played, and with 40 rounds")
+    print("   In brackets: how often the default rule gives the right verdict, if that is clear")
+    for f in found:
+        if f.exact and f.campaigns:
+            name = f"{f.about.part} {f.about.project:10} {f.about.model:17} {f.about.kind:7}"
+            print(f"{name} {live_mean(f, 2):7.1f}", end="")
+            for d in (f.exact, *f.played):
+                right = f"({100 * d.right:5.1f}%)" if f.loss.right else " " * 8
+                print(f"   {d.mean:7.1f} {right}", end="")
+            print()
+    print("\n== One task alone, both parts, with every pair: difference in points")
+    for project in PROJECTS:
+        s = one_alone(found, runs, project, 2, "every")
+        print(f"   {project:11} {points(s.difference) if s else 'no pair'}")
+    print("\n== One standard deviation of the share of a full run in points: whole runs, single tasks")
+    for (project, model, version), mine in runs.items():
+        if len(mine) > 1:
+            whole, single = (100 * math.sqrt(v) for v in spread(mine))
+            print(f"{project:10} {model:17} {version:18} {len(mine)} {whole:5.2f} {single:5.2f}")
+
+
+def load(paths: list[str]) -> list[dict[str, Any]]:
+    records: list[dict[str, Any]] = []
+    for path in paths:
+        raw = json.loads(Path(path).read_text(encoding="utf-8"))
+        records += raw if isinstance(raw, list) else [raw]
+    return sorted(records, key=lambda record: record["half"] != "anthropic")  # the first half first
+
+
+def main() -> None:
+    records = load(sys.argv[1:])
+    found, runs = read(records)
+    for r in records:
+        mine = [f for f in found if f.half == r["half"] and f.about.part == 1]
+        there = sum(len(chosen(f, 1)) for f in mine)
+        versions = {(f.about.project, f.about.model, v) for f in mine for v in (f.about.old, f.about.new)}
+        full = sum(len(runs.get(version, [])) for version in versions)
+        whole = "complete" if (there, full) == (42, 112) else "NOT COMPLETE, so there is no answer yet"
+        print(f"{r['half']}: {len(r['campaigns'])} campaigns, {len(r['full'])} full runs,", end=" ")
+        print(f"{len(r['missing'])} missing jobs, {len(r['again'])} attempts that started again;", end=" ")
+        print(f"part 1 has {there} of 42 campaigns and {full} of 112 full runs: {whole}")
+    for half in dict.fromkeys(r["half"] for r in records):
+        only = [f for f in found if f.half == half]
+        which = "the first half" if half == "anthropic" else "the second half"
+        show_marks(f"Part 1, {which} alone ({half})", marks(only, runs, 1))
+    if len(records) == 2:
+        show_marks("Part 1, both halves: the answer of the test", marks(found, runs, 1))
+    show_marks("Both parts, all halves in these files", marks(found, runs, 2))
+    show_tables(found, runs)
+
+
+if __name__ == "__main__":
+    main()

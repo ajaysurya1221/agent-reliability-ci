@@ -1,0 +1,19 @@
+{
+  "//": "US dollars per million tokens, read on 31 December 2026 from https://platform.claude.com/docs/en/about-claude/pricing and https://developers.openai.com/api/docs/pricing. cacheWrite is the default write: 5 minutes at Anthropic, 30 minutes at OpenAI. 'over' holds for the whole call if its prompt has more than upTo tokens. modes: which tasks this setup runs with the model. A model that is not here is refused.",
+  "claude-haiku-5-5": {
+    "company": "anthropic", "modes": ["eager", "deferred"],
+    "input": 0.10, "cacheWrite": 0.125, "cacheRead": 0.01, "output": 0.50,
+    "upTo": 100000,
+    "over": { "input": 0.50, "cacheWrite": 0.625, "cacheRead": 0.05, "output": 2.50 }
+  },
+  "claude-sonnet-5-6": {
+    "company": "anthropic", "modes": ["eager", "deferred"],
+    "input": 2.00, "cacheWrite": 2.50, "cacheRead": 0.10, "output": 10.00
+  },
+  "gpt-6-luna": {
+    "company": "openai", "modes": ["eager"],
+    "input": 0.10, "cacheWrite": 0.125, "cacheRead": 0.01, "output": 0.50,
+    "upTo": 272000,
+    "over": { "input": 0.20, "cacheWrite": 0.25, "cacheRead": 0.02, "output": 0.75 }
+  }
+}

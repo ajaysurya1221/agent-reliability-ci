@@ -68,7 +68,9 @@ def test_a_campaign_ends_with_the_right_verdict(
     code: int,
     tmp_path: Path,
     capsys: pytest.CaptureFixture[str],
+    monkeypatch: pytest.MonkeyPatch,
 ) -> None:
+    monkeypatch.setattr("arci.change_random_cases.secrets.token_hex", same_seed)
     out = tmp_path / "campaign"
     assert main(arguments(out, new, "--pairs-at-once", at_once, fmt=fmt)) == code
     text = capsys.readouterr().out
@@ -173,8 +175,15 @@ def test_a_time_budget_ends_without_a_verdict(
     assert main(["change-report", str(out)]) == 2
 
 
-def test_all_pairs_used_is_inconclusive(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
-    """Half of the tasks are broken and the margin is a half: nothing to decide."""
+def test_all_pairs_used_is_inconclusive(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Half of the tasks are broken and the margin is a half: nothing to decide.
+
+    A loss right at the margin may still end in PASS, by chance in about 1 of 375 campaigns. So the
+    draws are fixed.
+    """
+    monkeypatch.setattr("arci.change_random_cases.secrets.token_hex", same_seed)
     out = tmp_path / "campaign"
     args = arguments(out, "new", "--max-pairs", "25", "--pairs-at-once", "4")
     args[args.index("--margin") + 1] = "1/2"

@@ -1,0 +1,668 @@
+{"at": 1798787513.7, "what": "driver", "left": 414, "at_once": 5, "limit": 78.0, "spent": 4.2267}
+{"at": 1798787513.7, "what": "start", "job": "full-deepagents-claude-haiku-5-5-head-short-7", "try": 1}
+{"at": 1798787513.7, "what": "start", "job": "campaign-deepagents-claude-haiku-5-5-change-2", "try": 1}
+{"at": 1798787513.7, "what": "start", "job": "full-mapbox-claude-haiku-5-5-oct13-new-1", "try": 1}
+{"at": 1798787513.7, "what": "start", "job": "campaign-deepagents-claude-haiku-5-5-worse-1", "try": 1}
+{"at": 1798787513.7, "what": "start", "job": "full-mapbox-claude-haiku-5-5-oct13-new-3", "try": 1}
+{"at": 1798787537.7, "what": "end", "job": "full-mapbox-claude-haiku-5-5-oct13-new-1", "try": 1, "error": false, "result": "ok", "usd": 0.0481}
+{"at": 1798787537.7, "what": "end", "job": "full-mapbox-claude-haiku-5-5-oct13-new-3", "try": 1, "error": false, "result": "ok", "usd": 0.0497}
+{"at": 1798787537.7, "what": "start", "job": "campaign-deepagents-claude-haiku-5-5-change-1", "try": 1}
+{"at": 1798787537.7, "what": "start", "job": "campaign-deepagents-claude-haiku-5-5-worse-4", "try": 1}
+{"at": 1798787829.4, "what": "end", "job": "full-deepagents-claude-haiku-5-5-head-short-7", "try": 1, "error": false, "result": "ok", "usd": 0.0748}
+{"at": 1798787829.4, "what": "start", "job": "campaign-mapbox-claude-haiku-5-5-worse-4", "try": 1}
+{"at": 1798788113.1, "what": "end", "job": "campaign-deepagents-claude-haiku-5-5-worse-4", "try": 1, "error": false, "result": "ok", "usd": 0.0957}
+{"at": 1798788113.1, "what": "start", "job": "full-apify-claude-haiku-5-5-docs-6", "try": 1}
+{"at": 1798788134.3, "what": "end", "job": "full-apify-claude-haiku-5-5-docs-6", "try": 1, "error": false, "result": "ok", "usd": 0.0465}
+{"at": 1798788134.3, "what": "start", "job": "full-mapbox-claude-haiku-5-5-oct13-new-6", "try": 1}
+{"at": 1798788158.4, "what": "end", "job": "full-mapbox-claude-haiku-5-5-oct13-new-6", "try": 1, "error": false, "result": "ok", "usd": 0.049}
+{"at": 1798788158.4, "what": "start", "job": "full-apify-claude-haiku-5-5-docs-3", "try": 1}
+{"at": 1798788179.5, "what": "end", "job": "full-apify-claude-haiku-5-5-docs-3", "try": 1, "error": false, "result": "ok", "usd": 0.0206}
+{"at": 1798788179.6, "what": "start", "job": "full-mapbox-claude-haiku-5-5-today-8", "try": 1}
+{"at": 1798788224.8, "what": "end", "job": "full-mapbox-claude-haiku-5-5-today-8", "try": 1, "error": false, "result": "ok", "usd": 0.0909}
+{"at": 1798788224.8, "what": "start", "job": "campaign-deepagents-claude-haiku-5-5-same-3", "try": 1}
+{"at": 1798788264.4, "what": "end", "job": "campaign-deepagents-claude-haiku-5-5-change-2", "try": 1, "error": false, "result": "ok", "usd": 0.1426}
+{"at": 1798788264.4, "what": "start", "job": "full-apify-claude-haiku-5-5-head-ask-1", "try": 1}
+{"at": 1798788285.9, "what": "end", "job": "campaign-deepagents-claude-haiku-5-5-change-1", "try": 1, "error": false, "result": "ok", "usd": 0.1235}
+{"at": 1798788285.9, "what": "start", "job": "full-apify-claude-haiku-5-5-docs-8", "try": 1}
+{"at": 1798788291.9, "what": "end", "job": "full-apify-claude-haiku-5-5-head-ask-1", "try": 1, "error": false, "result": "ok", "usd": 0.0312}
+{"at": 1798788291.9, "what": "start", "job": "full-apify-claude-haiku-5-5-before-docs-3", "try": 1}
+{"at": 1798788306.9, "what": "end", "job": "full-apify-claude-haiku-5-5-docs-8", "try": 1, "error": false, "result": "ok", "usd": 0.0209}
+{"at": 1798788306.9, "what": "start", "job": "full-mapbox-claude-haiku-5-5-no-guidance-ask-2", "try": 1}
+{"at": 1798788313.0, "what": "end", "job": "full-apify-claude-haiku-5-5-before-docs-3", "try": 1, "error": false, "result": "ok", "usd": 0.023}
+{"at": 1798788313.0, "what": "start", "job": "full-deepagents-claude-haiku-5-5-trim-new-6", "try": 1}
+{"at": 1798788346.1, "what": "end", "job": "full-mapbox-claude-haiku-5-5-no-guidance-ask-2", "try": 1, "error": false, "result": "ok", "usd": 0.0867}
+{"at": 1798788346.1, "what": "start", "job": "campaign-apify-claude-sonnet-5-6-change-3", "try": 1}
+{"at": 1798788432.4, "what": "end", "job": "campaign-deepagents-claude-haiku-5-5-worse-1", "try": 1, "error": false, "result": "ok", "usd": 0.1388}
+{"at": 1798788432.4, "what": "start", "job": "full-apify-claude-haiku-5-5-docs-4", "try": 1}
+{"at": 1798788456.6, "what": "end", "job": "full-apify-claude-haiku-5-5-docs-4", "try": 1, "error": false, "result": "ok", "usd": 0.0208}
+{"at": 1798788456.6, "what": "start", "job": "campaign-apify-claude-haiku-5-5-same-2", "try": 1}
+{"at": 1798788524.1, "what": "end", "job": "campaign-apify-claude-sonnet-5-6-change-3", "try": 1, "error": false, "result": "ok", "usd": 1.1107}
+{"at": 1798788524.1, "what": "start", "job": "full-apify-claude-sonnet-5-6-docs-1", "try": 1}
+{"at": 1798788551.3, "what": "end", "job": "full-apify-claude-sonnet-5-6-docs-1", "try": 1, "error": false, "result": "ok", "usd": 0.2738}
+{"at": 1798788551.3, "what": "start", "job": "full-deepagents-claude-haiku-5-5-trim-new-2", "try": 1}
+{"at": 1798788645.0, "what": "end", "job": "full-deepagents-claude-haiku-5-5-trim-new-6", "try": 1, "error": false, "result": "ok", "usd": 0.0721}
+{"at": 1798788645.0, "what": "start", "job": "campaign-mapbox-claude-haiku-5-5-same-1", "try": 1}
+{"at": 1798788694.7, "what": "end", "job": "campaign-apify-claude-haiku-5-5-same-2", "try": 1, "error": false, "result": "ok", "usd": 0.0536}
+{"at": 1798788694.7, "what": "start", "job": "full-mapbox-claude-haiku-5-5-oct13-new-4", "try": 1}
+{"at": 1798788721.9, "what": "end", "job": "full-mapbox-claude-haiku-5-5-oct13-new-4", "try": 1, "error": false, "result": "ok", "usd": 0.049}
+{"at": 1798788721.9, "what": "start", "job": "full-apify-claude-haiku-5-5-before-docs-6", "try": 1}
+{"at": 1798788743.0, "what": "end", "job": "full-apify-claude-haiku-5-5-before-docs-6", "try": 1, "error": false, "result": "ok", "usd": 0.023}
+{"at": 1798788743.0, "what": "start", "job": "campaign-mapbox-claude-haiku-5-5-same-2", "try": 1}
+{"at": 1798788882.2, "what": "end", "job": "full-deepagents-claude-haiku-5-5-trim-new-2", "try": 1, "error": false, "result": "ok", "usd": 0.0604}
+{"at": 1798788882.2, "what": "start", "job": "full-apify-claude-haiku-5-5-head-7", "try": 1}
+{"at": 1798788900.3, "what": "end", "job": "full-apify-claude-haiku-5-5-head-7", "try": 1, "error": false, "result": "ok", "usd": 0.0314}
+{"at": 1798788900.3, "what": "start", "job": "full-apify-claude-sonnet-5-6-docs-2", "try": 1}
+{"at": 1798788927.5, "what": "end", "job": "full-apify-claude-sonnet-5-6-docs-2", "try": 1, "error": false, "result": "ok", "usd": 0.8001}
+{"at": 1798788927.5, "what": "start", "job": "campaign-deepagents-claude-haiku-5-5-same-4", "try": 1}
+{"at": 1798788973.6, "what": "end", "job": "campaign-deepagents-claude-haiku-5-5-same-3", "try": 1, "error": false, "result": "ok", "usd": 0.095}
+{"at": 1798788973.6, "what": "start", "job": "full-mapbox-claude-haiku-5-5-oct13-old-8", "try": 1}
+{"at": 1798789000.8, "what": "end", "job": "full-mapbox-claude-haiku-5-5-oct13-old-8", "try": 1, "error": false, "result": "ok", "usd": 0.0505}
+{"at": 1798789000.8, "what": "start", "job": "campaign-apify-claude-sonnet-5-6-worse-2", "try": 1}
+{"at": 1798789198.1, "what": "end", "job": "campaign-apify-claude-sonnet-5-6-worse-2", "try": 1, "error": false, "result": "ok", "usd": 0.9047}
+{"at": 1798789198.2, "what": "start", "job": "campaign-mapbox-claude-haiku-5-5-same-4", "try": 1}
+{"at": 1798789565.9, "what": "end", "job": "campaign-mapbox-claude-haiku-5-5-same-1", "try": 1, "error": false, "result": "ok", "usd": 0.2395}
+{"at": 1798789565.9, "what": "start", "job": "full-deepagents-claude-haiku-5-5-head-5", "try": 1}
+{"at": 1798789775.9, "what": "end", "job": "campaign-mapbox-claude-haiku-5-5-worse-4", "try": 1, "error": false, "result": "ok", "usd": 0.4681}
+{"at": 1798789775.9, "what": "start", "job": "campaign-apify-claude-sonnet-5-6-worse-3", "try": 1}
+{"at": 1798789894.0, "what": "end", "job": "full-deepagents-claude-haiku-5-5-head-5", "try": 1, "error": false, "result": "ok", "usd": 0.0707}
+{"at": 1798789894.0, "what": "start", "job": "full-mapbox-claude-haiku-5-5-today-1", "try": 1}
+{"at": 1798789939.5, "what": "end", "job": "full-mapbox-claude-haiku-5-5-today-1", "try": 1, "error": false, "result": "ok", "usd": 0.0998}
+{"at": 1798789939.5, "what": "start", "job": "campaign-apify-claude-haiku-5-5-worse-2", "try": 1}
+{"at": 1798789946.2, "what": "end", "job": "campaign-apify-claude-sonnet-5-6-worse-3", "try": 1, "error": false, "result": "ok", "usd": 1.1602}
+{"at": 1798789946.3, "what": "start", "job": "full-deepagents-claude-haiku-5-5-head-short-5", "try": 1}
+{"at": 1798790016.5, "what": "end", "job": "campaign-deepagents-claude-haiku-5-5-same-4", "try": 1, "error": false, "result": "ok", "usd": 0.1207}
+{"at": 1798790016.5, "what": "start", "job": "full-mapbox-claude-haiku-5-5-no-guidance-ask-7", "try": 1}
+{"at": 1798790059.7, "what": "end", "job": "campaign-mapbox-claude-haiku-5-5-same-2", "try": 1, "error": false, "result": "ok", "usd": 0.2951}
+{"at": 1798790059.7, "what": "start", "job": "full-mapbox-claude-haiku-5-5-today-2", "try": 1}
+{"at": 1798790074.8, "what": "end", "job": "full-mapbox-claude-haiku-5-5-no-guidance-ask-7", "try": 1, "error": false, "result": "ok", "usd": 0.1257}
+{"at": 1798790074.8, "what": "start", "job": "full-mapbox-claude-haiku-5-5-oct13-old-2", "try": 1}
+{"at": 1798790098.9, "what": "end", "job": "full-mapbox-claude-haiku-5-5-oct13-old-2", "try": 1, "error": false, "result": "ok", "usd": 0.0528}
+{"at": 1798790098.9, "what": "start", "job": "full-deepagents-claude-haiku-5-5-trim-old-2", "try": 1}
+{"at": 1798790101.9, "what": "end", "job": "full-mapbox-claude-haiku-5-5-today-2", "try": 1, "error": false, "result": "ok", "usd": 0.0933}
+{"at": 1798790101.9, "what": "start", "job": "full-deepagents-claude-haiku-5-5-head-3", "try": 1}
+{"at": 1798790177.9, "what": "end", "job": "campaign-apify-claude-haiku-5-5-worse-2", "try": 1, "error": false, "result": "ok", "usd": 0.0925}
+{"at": 1798790177.9, "what": "start", "job": "full-apify-claude-haiku-5-5-before-docs-7", "try": 1}
+{"at": 1798790199.0, "what": "end", "job": "full-apify-claude-haiku-5-5-before-docs-7", "try": 1, "error": false, "result": "ok", "usd": 0.0315}
+{"at": 1798790199.0, "what": "start", "job": "full-apify-claude-haiku-5-5-head-ask-8", "try": 1}
+{"at": 1798790223.0, "what": "end", "job": "full-apify-claude-haiku-5-5-head-ask-8", "try": 1, "error": false, "result": "ok", "usd": 0.0205}
+{"at": 1798790223.0, "what": "start", "job": "full-deepagents-claude-haiku-5-5-trim-new-7", "try": 1}
+{"at": 1798790253.1, "what": "end", "job": "full-deepagents-claude-haiku-5-5-head-short-5", "try": 1, "error": false, "result": "ok", "usd": 0.0707}
+{"at": 1798790253.1, "what": "start", "job": "full-apify-claude-haiku-5-5-head-4", "try": 1}
+{"at": 1798790271.2, "what": "end", "job": "full-apify-claude-haiku-5-5-head-4", "try": 1, "error": false, "result": "ok", "usd": 0.0242}
+{"at": 1798790271.2, "what": "start", "job": "full-deepagents-claude-haiku-5-5-head-short-8", "try": 1}
+{"at": 1798790400.6, "what": "end", "job": "full-deepagents-claude-haiku-5-5-trim-old-2", "try": 1, "error": false, "result": "ok", "usd": 0.0872}
+{"at": 1798790400.6, "what": "start", "job": "full-apify-claude-haiku-5-5-docs-1", "try": 1}
+{"at": 1798790406.7, "what": "end", "job": "full-deepagents-claude-haiku-5-5-head-3", "try": 1, "error": false, "result": "ok", "usd": 0.0683}
+{"at": 1798790406.7, "what": "start", "job": "full-apify-claude-haiku-5-5-before-docs-1", "try": 1}
+{"at": 1798790424.7, "what": "end", "job": "full-apify-claude-haiku-5-5-docs-1", "try": 1, "error": false, "result": "ok", "usd": 0.0229}
+{"at": 1798790424.7, "what": "start", "job": "full-mapbox-claude-haiku-5-5-today-7", "try": 1}
+{"at": 1798790436.8, "what": "end", "job": "full-apify-claude-haiku-5-5-before-docs-1", "try": 1, "error": false, "result": "ok", "usd": 0.0213}
+{"at": 1798790436.8, "what": "start", "job": "full-deepagents-claude-haiku-5-5-trim-old-5", "try": 1}
+{"at": 1798790487.9, "what": "end", "job": "full-mapbox-claude-haiku-5-5-today-7", "try": 1, "error": false, "result": "ok", "usd": 0.0921}
+{"at": 1798790487.9, "what": "start", "job": "full-mapbox-claude-haiku-5-5-oct13-old-6", "try": 1}
+{"at": 1798790524.1, "what": "end", "job": "full-mapbox-claude-haiku-5-5-oct13-old-6", "try": 1, "error": false, "result": "ok", "usd": 0.0529}
+{"at": 1798790524.1, "what": "start", "job": "campaign-mapbox-claude-haiku-5-5-same-3", "try": 1}
+{"at": 1798790536.1, "what": "end", "job": "full-deepagents-claude-haiku-5-5-trim-new-7", "try": 1, "error": false, "result": "ok", "usd": 0.074}
+{"at": 1798790536.1, "what": "start", "job": "full-apify-claude-sonnet-5-6-head-ask-all-1", "try": 1}
+{"at": 1798790581.3, "what": "end", "job": "full-apify-claude-sonnet-5-6-head-ask-all-1", "try": 1, "error": false, "result": "ok", "usd": 0.5978}
+{"at": 1798790581.3, "what": "start", "job": "campaign-apify-claude-haiku-5-5-worse-3", "try": 1}
+{"at": 1798790590.4, "what": "end", "job": "full-deepagents-claude-haiku-5-5-head-short-8", "try": 1, "error": false, "result": "ok", "usd": 0.0673}
+{"at": 1798790590.4, "what": "start", "job": "campaign-apify-claude-sonnet-5-6-change-1", "try": 1}
+{"at": 1798790717.3, "what": "end", "job": "campaign-apify-claude-sonnet-5-6-change-1", "try": 1, "error": false, "result": "ok", "usd": 1.1119}
+{"at": 1798790717.3, "what": "start", "job": "full-deepagents-claude-haiku-5-5-trim-new-1", "try": 1}
+{"at": 1798790726.8, "what": "end", "job": "campaign-mapbox-claude-haiku-5-5-same-4", "try": 1, "error": false, "result": "ok", "usd": 0.3781}
+{"at": 1798790726.8, "what": "start", "job": "full-apify-claude-sonnet-5-6-head-ask-all-2", "try": 1}
+{"at": 1798790762.9, "what": "end", "job": "full-deepagents-claude-haiku-5-5-trim-old-5", "try": 1, "error": false, "result": "ok", "usd": 0.0853}
+{"at": 1798790762.9, "what": "start", "job": "full-mapbox-claude-haiku-5-5-no-guidance-ask-5", "try": 1}
+{"at": 1798790771.9, "what": "end", "job": "full-apify-claude-sonnet-5-6-head-ask-all-2", "try": 1, "error": false, "result": "ok", "usd": 0.3222}
+{"at": 1798790771.9, "what": "start", "job": "full-deepagents-claude-haiku-5-5-trim-old-8", "try": 1}
+{"at": 1798790811.0, "what": "end", "job": "full-mapbox-claude-haiku-5-5-no-guidance-ask-5", "try": 1, "error": false, "result": "ok", "usd": 0.1106}
+{"at": 1798790811.0, "what": "start", "job": "full-apify-claude-haiku-5-5-docs-5", "try": 1}
+{"at": 1798790832.1, "what": "end", "job": "full-apify-claude-haiku-5-5-docs-5", "try": 1, "error": false, "result": "ok", "usd": 0.0303}
+{"at": 1798790832.1, "what": "start", "job": "full-deepagents-claude-haiku-5-5-trim-new-4", "try": 1}
+{"at": 1798790974.0, "what": "end", "job": "campaign-apify-claude-haiku-5-5-worse-3", "try": 1, "error": false, "result": "ok", "usd": 0.1104}
+{"at": 1798790974.1, "what": "start", "job": "campaign-apify-claude-sonnet-5-6-worse-1", "try": 1}
+{"at": 1798791028.3, "what": "end", "job": "full-deepagents-claude-haiku-5-5-trim-new-1", "try": 1, "error": false, "result": "ok", "usd": 0.0753}
+{"at": 1798791028.3, "what": "start", "job": "campaign-mapbox-claude-haiku-5-5-change-4", "try": 1}
+{"at": 1798791070.4, "what": "end", "job": "full-deepagents-claude-haiku-5-5-trim-old-8", "try": 1, "error": false, "result": "ok", "usd": 0.0808}
+{"at": 1798791070.4, "what": "start", "job": "full-apify-claude-haiku-5-5-head-ask-4", "try": 1}
+{"at": 1798791097.5, "what": "end", "job": "full-apify-claude-haiku-5-5-head-ask-4", "try": 1, "error": false, "result": "ok", "usd": 0.0208}
+{"at": 1798791097.5, "what": "start", "job": "full-mapbox-claude-haiku-5-5-oct13-old-7", "try": 1}
+{"at": 1798791109.9, "what": "end", "job": "campaign-apify-claude-sonnet-5-6-worse-1", "try": 1, "error": false, "result": "ok", "usd": 0.9876}
+{"at": 1798791109.9, "what": "start", "job": "full-mapbox-claude-haiku-5-5-oct13-old-1", "try": 1}
+{"at": 1798791122.0, "what": "end", "job": "full-mapbox-claude-haiku-5-5-oct13-old-7", "try": 1, "error": false, "result": "ok", "usd": 0.039}
+{"at": 1798791122.0, "what": "start", "job": "full-mapbox-claude-haiku-5-5-oct13-new-2", "try": 1}
+{"at": 1798791131.0, "what": "end", "job": "full-deepagents-claude-haiku-5-5-trim-new-4", "try": 1, "error": false, "result": "ok", "usd": 0.0604}
+{"at": 1798791131.0, "what": "start", "job": "campaign-deepagents-claude-haiku-5-5-change-4", "try": 1}
+{"at": 1798791134.0, "what": "end", "job": "full-mapbox-claude-haiku-5-5-oct13-old-1", "try": 1, "error": false, "result": "ok", "usd": 0.0378}
+{"at": 1798791134.0, "what": "start", "job": "full-deepagents-claude-haiku-5-5-trim-new-8", "try": 1}
+{"at": 1798791143.0, "what": "end", "job": "full-mapbox-claude-haiku-5-5-oct13-new-2", "try": 1, "error": false, "result": "ok", "usd": 0.0345}
+{"at": 1798791143.1, "what": "start", "job": "full-deepagents-claude-haiku-5-5-head-7", "try": 1}
+{"at": 1798791432.4, "what": "end", "job": "full-deepagents-claude-haiku-5-5-trim-new-8", "try": 1, "error": false, "result": "ok", "usd": 0.0602}
+{"at": 1798791432.5, "what": "start", "job": "full-mapbox-claude-haiku-5-5-oct13-old-3", "try": 1}
+{"at": 1798791438.5, "what": "end", "job": "full-deepagents-claude-haiku-5-5-head-7", "try": 1, "error": false, "result": "ok", "usd": 0.076}
+{"at": 1798791438.5, "what": "start", "job": "campaign-mapbox-claude-haiku-5-5-worse-2", "try": 1}
+{"at": 1798791453.6, "what": "end", "job": "full-mapbox-claude-haiku-5-5-oct13-old-3", "try": 1, "error": false, "result": "ok", "usd": 0.034}
+{"at": 1798791453.6, "what": "start", "job": "campaign-deepagents-claude-haiku-5-5-same-2", "try": 1}
+{"at": 1798791463.2, "what": "end", "job": "campaign-mapbox-claude-haiku-5-5-same-3", "try": 1, "error": false, "result": "ok", "usd": 0.3195}
+{"at": 1798791463.2, "what": "start", "job": "full-apify-claude-sonnet-5-6-head-4", "try": 1}
+{"at": 1798791490.3, "what": "end", "job": "full-apify-claude-sonnet-5-6-head-4", "try": 1, "error": false, "result": "ok", "usd": 0.8114}
+{"at": 1798791490.3, "what": "start", "job": "full-apify-claude-sonnet-5-6-docs-3", "try": 1}
+{"at": 1798791514.5, "what": "end", "job": "full-apify-claude-sonnet-5-6-docs-3", "try": 1, "error": false, "result": "ok", "usd": 0.4771}
+{"at": 1798791514.5, "what": "start", "job": "full-mapbox-claude-haiku-5-5-oct13-new-5", "try": 1}
+{"at": 1798791535.6, "what": "end", "job": "full-mapbox-claude-haiku-5-5-oct13-new-5", "try": 1, "error": false, "result": "ok", "usd": 0.0363}
+{"at": 1798791535.6, "what": "start", "job": "full-mapbox-claude-haiku-5-5-today-3", "try": 1}
+{"at": 1798791569.3, "what": "end", "job": "campaign-mapbox-claude-haiku-5-5-change-4", "try": 1, "error": false, "result": "ok", "usd": 0.1534}
+{"at": 1798791569.4, "what": "start", "job": "full-mapbox-claude-haiku-5-5-oct13-old-5", "try": 1}
+{"at": 1798791593.4, "what": "end", "job": "full-mapbox-claude-haiku-5-5-oct13-old-5", "try": 1, "error": false, "result": "ok", "usd": 0.0385}
+{"at": 1798791593.4, "what": "start", "job": "full-apify-claude-sonnet-5-6-head-1", "try": 1}
+{"at": 1798791596.5, "what": "end", "job": "full-mapbox-claude-haiku-5-5-today-3", "try": 1, "error": false, "result": "ok", "usd": 0.1038}
+{"at": 1798791596.5, "what": "start", "job": "campaign-apify-claude-haiku-5-5-same-3", "try": 1}
+{"at": 1798791620.6, "what": "end", "job": "full-apify-claude-sonnet-5-6-head-1", "try": 1, "error": false, "result": "ok", "usd": 0.2725}
+{"at": 1798791620.6, "what": "start", "job": "campaign-mapbox-claude-haiku-5-5-worse-1", "try": 1}
+{"at": 1798791702.5, "what": "end", "job": "campaign-apify-claude-haiku-5-5-same-3", "try": 1, "error": false, "result": "ok", "usd": 0.063}
+{"at": 1798791702.5, "what": "start", "job": "full-deepagents-claude-haiku-5-5-trim-old-4", "try": 1}
+{"at": 1798792011.0, "what": "end", "job": "full-deepagents-claude-haiku-5-5-trim-old-4", "try": 1, "error": false, "result": "ok", "usd": 0.0825}
+{"at": 1798792011.0, "what": "start", "job": "full-apify-claude-sonnet-5-6-head-2", "try": 1}
+{"at": 1798792038.2, "what": "end", "job": "full-apify-claude-sonnet-5-6-head-2", "try": 1, "error": false, "result": "ok", "usd": 0.7925}
+{"at": 1798792038.2, "what": "start", "job": "full-apify-claude-sonnet-5-6-before-docs-1", "try": 1}
+{"at": 1798792065.5, "what": "end", "job": "full-apify-claude-sonnet-5-6-before-docs-1", "try": 1, "error": false, "result": "ok", "usd": 0.4934}
+{"at": 1798792065.5, "what": "start", "job": "full-apify-claude-haiku-5-5-head-5", "try": 1}
+{"at": 1798792086.7, "what": "end", "job": "full-apify-claude-haiku-5-5-head-5", "try": 1, "error": false, "result": "ok", "usd": 0.0475}
+{"at": 1798792086.7, "what": "start", "job": "full-apify-claude-haiku-5-5-head-ask-7", "try": 1}
+{"at": 1798792113.9, "what": "end", "job": "full-apify-claude-haiku-5-5-head-ask-7", "try": 1, "error": false, "result": "ok", "usd": 0.0306}
+{"at": 1798792113.9, "what": "start", "job": "full-deepagents-claude-haiku-5-5-head-short-1", "try": 1}
+{"at": 1798792226.3, "what": "end", "job": "campaign-deepagents-claude-haiku-5-5-same-2", "try": 1, "error": false, "result": "ok", "usd": 0.1182}
+{"at": 1798792226.3, "what": "start", "job": "full-apify-claude-haiku-5-5-head-3", "try": 1}
+{"at": 1798792244.4, "what": "end", "job": "full-apify-claude-haiku-5-5-head-3", "try": 1, "error": false, "result": "ok", "usd": 0.021}
+{"at": 1798792244.4, "what": "start", "job": "full-apify-claude-haiku-5-5-before-docs-5", "try": 1}
+{"at": 1798792268.6, "what": "end", "job": "full-apify-claude-haiku-5-5-before-docs-5", "try": 1, "error": false, "result": "ok", "usd": 0.031}
+{"at": 1798792268.6, "what": "start", "job": "full-apify-claude-sonnet-5-6-head-3", "try": 1}
+{"at": 1798792295.8, "what": "end", "job": "full-apify-claude-sonnet-5-6-head-3", "try": 1, "error": false, "result": "ok", "usd": 0.2733}
+{"at": 1798792295.8, "what": "start", "job": "campaign-apify-claude-haiku-5-5-same-1", "try": 1}
+{"at": 1798792414.2, "what": "end", "job": "campaign-apify-claude-haiku-5-5-same-1", "try": 1, "error": false, "result": "ok", "usd": 0.0406}
+{"at": 1798792414.2, "what": "start", "job": "full-apify-claude-sonnet-5-6-head-ask-all-4", "try": 1}
+{"at": 1798792417.2, "what": "end", "job": "full-deepagents-claude-haiku-5-5-head-short-1", "try": 1, "error": false, "result": "ok", "usd": 0.0728}
+{"at": 1798792417.3, "what": "start", "job": "campaign-mapbox-claude-haiku-5-5-worse-3", "try": 1}
+{"at": 1798792456.6, "what": "end", "job": "full-apify-claude-sonnet-5-6-head-ask-all-4", "try": 1, "error": false, "result": "ok", "usd": 0.5921}
+{"at": 1798792456.7, "what": "start", "job": "full-apify-claude-haiku-5-5-head-ask-3", "try": 1}
+{"at": 1798792484.0, "what": "end", "job": "full-apify-claude-haiku-5-5-head-ask-3", "try": 1, "error": false, "result": "ok", "usd": 0.0302}
+{"at": 1798792484.0, "what": "start", "job": "campaign-apify-claude-haiku-5-5-same-4", "try": 1}
+{"at": 1798792609.3, "what": "end", "job": "campaign-apify-claude-haiku-5-5-same-4", "try": 1, "error": false, "result": "ok", "usd": 0.0387}
+{"at": 1798792609.4, "what": "start", "job": "full-apify-claude-haiku-5-5-head-ask-6", "try": 1}
+{"at": 1798792634.0, "what": "end", "job": "campaign-deepagents-claude-haiku-5-5-change-4", "try": 1, "error": false, "result": "ok", "usd": 0.2133}
+{"at": 1798792634.1, "what": "start", "job": "full-deepagents-claude-haiku-5-5-head-6", "try": 1}
+{"at": 1798792637.1, "what": "end", "job": "full-apify-claude-haiku-5-5-head-ask-6", "try": 1, "error": false, "result": "ok", "usd": 0.0182}
+{"at": 1798792637.1, "what": "start", "job": "full-apify-claude-sonnet-5-6-before-docs-4", "try": 1}
+{"at": 1798792664.2, "what": "end", "job": "full-apify-claude-sonnet-5-6-before-docs-4", "try": 1, "error": false, "result": "ok", "usd": 0.8147}
+{"at": 1798792664.2, "what": "start", "job": "campaign-apify-claude-sonnet-5-6-change-2", "try": 1}
+{"at": 1798792804.1, "what": "end", "job": "campaign-apify-claude-sonnet-5-6-change-2", "try": 1, "error": false, "result": "ok", "usd": 0.5373}
+{"at": 1798792804.1, "what": "start", "job": "full-deepagents-claude-haiku-5-5-head-short-4", "try": 1}
+{"at": 1798792937.3, "what": "end", "job": "full-deepagents-claude-haiku-5-5-head-6", "try": 1, "error": false, "result": "ok", "usd": 0.0751}
+{"at": 1798792937.3, "what": "start", "job": "full-apify-claude-haiku-5-5-before-docs-2", "try": 1}
+{"at": 1798792961.6, "what": "end", "job": "full-apify-claude-haiku-5-5-before-docs-2", "try": 1, "error": false, "result": "ok", "usd": 0.0467}
+{"at": 1798792961.6, "what": "start", "job": "campaign-deepagents-claude-haiku-5-5-same-1", "try": 1}
+{"at": 1798793100.9, "what": "end", "job": "full-deepagents-claude-haiku-5-5-head-short-4", "try": 1, "error": false, "result": "ok", "usd": 0.0659}
+{"at": 1798793100.9, "what": "start", "job": "full-apify-claude-sonnet-5-6-before-docs-3", "try": 1}
+{"at": 1798793128.1, "what": "end", "job": "full-apify-claude-sonnet-5-6-before-docs-3", "try": 1, "error": false, "result": "ok", "usd": 0.7947}
+{"at": 1798793128.1, "what": "start", "job": "full-apify-claude-sonnet-5-6-docs-4", "try": 1}
+{"at": 1798793155.3, "what": "end", "job": "full-apify-claude-sonnet-5-6-docs-4", "try": 1, "error": false, "result": "ok", "usd": 0.3229}
+{"at": 1798793155.3, "what": "start", "job": "full-apify-claude-haiku-5-5-before-docs-4", "try": 1}
+{"at": 1798793176.5, "what": "end", "job": "full-apify-claude-haiku-5-5-before-docs-4", "try": 1, "error": false, "result": "ok", "usd": 0.0209}
+{"at": 1798793176.5, "what": "start", "job": "full-apify-claude-haiku-5-5-docs-2", "try": 1}
+{"at": 1798793197.6, "what": "end", "job": "full-apify-claude-haiku-5-5-docs-2", "try": 1, "error": false, "result": "ok", "usd": 0.023}
+{"at": 1798793197.6, "what": "start", "job": "full-deepagents-claude-haiku-5-5-trim-old-1", "try": 1}
+{"at": 1798793516.8, "what": "end", "job": "full-deepagents-claude-haiku-5-5-trim-old-1", "try": 1, "error": false, "result": "ok", "usd": 0.0876}
+{"at": 1798793516.9, "what": "start", "job": "full-deepagents-claude-haiku-5-5-head-2", "try": 1}
+{"at": 1798793623.9, "what": "end", "job": "campaign-deepagents-claude-haiku-5-5-same-1", "try": 1, "error": false, "result": "ok", "usd": 0.0947}
+{"at": 1798793623.9, "what": "start", "job": "campaign-mapbox-claude-haiku-5-5-change-1", "try": 1}
+{"at": 1798793814.9, "what": "end", "job": "full-deepagents-claude-haiku-5-5-head-2", "try": 1, "error": false, "result": "ok", "usd": 0.0696}
+{"at": 1798793815.0, "what": "start", "job": "full-deepagents-claude-haiku-5-5-trim-old-3", "try": 1}
+{"at": 1798794134.9, "what": "end", "job": "full-deepagents-claude-haiku-5-5-trim-old-3", "try": 1, "error": false, "result": "ok", "usd": 0.0884}
+{"at": 1798794134.9, "what": "start", "job": "campaign-deepagents-claude-haiku-5-5-worse-3", "try": 1}
+{"at": 1798794254.5, "what": "end", "job": "campaign-mapbox-claude-haiku-5-5-worse-1", "try": 1, "error": false, "result": "ok", "usd": 0.6296}
+{"at": 1798794255.0, "what": "end", "job": "campaign-mapbox-claude-haiku-5-5-change-1", "try": 1, "error": false, "result": "ok", "usd": 0.1587}
+{"at": 1798794255.0, "what": "start", "job": "full-mapbox-claude-haiku-5-5-oct13-new-7", "try": 1}
+{"at": 1798794255.0, "what": "start", "job": "campaign-apify-claude-haiku-5-5-change-3", "try": 1}
+{"at": 1798794282.3, "what": "end", "job": "full-mapbox-claude-haiku-5-5-oct13-new-7", "try": 1, "error": false, "result": "ok", "usd": 0.0358}
+{"at": 1798794282.3, "what": "start", "job": "full-mapbox-claude-haiku-5-5-today-5", "try": 1}
+{"at": 1798794330.8, "what": "end", "job": "full-mapbox-claude-haiku-5-5-today-5", "try": 1, "error": false, "result": "ok", "usd": 0.0931}
+{"at": 1798794330.8, "what": "start", "job": "full-mapbox-claude-haiku-5-5-no-guidance-ask-3", "try": 1}
+{"at": 1798794376.3, "what": "end", "job": "full-mapbox-claude-haiku-5-5-no-guidance-ask-3", "try": 1, "error": false, "result": "ok", "usd": 0.0928}
+{"at": 1798794376.4, "what": "start", "job": "full-apify-claude-haiku-5-5-head-8", "try": 1}
+{"at": 1798794380.1, "what": "end", "job": "campaign-apify-claude-haiku-5-5-change-3", "try": 1, "error": false, "result": "ok", "usd": 0.0684}
+{"at": 1798794380.2, "what": "start", "job": "full-apify-claude-sonnet-5-6-head-ask-all-3", "try": 1}
+{"at": 1798794398.4, "what": "end", "job": "full-apify-claude-haiku-5-5-head-8", "try": 1, "error": false, "result": "ok", "usd": 0.0305}
+{"at": 1798794398.4, "what": "start", "job": "full-mapbox-claude-haiku-5-5-no-guidance-ask-6", "try": 1}
+{"at": 1798794425.6, "what": "end", "job": "full-apify-claude-sonnet-5-6-head-ask-all-3", "try": 1, "error": false, "result": "ok", "usd": 0.6007}
+{"at": 1798794425.7, "what": "start", "job": "full-mapbox-claude-haiku-5-5-oct13-new-8", "try": 1}
+{"at": 1798794449.9, "what": "end", "job": "full-mapbox-claude-haiku-5-5-no-guidance-ask-6", "try": 1, "error": false, "result": "ok", "usd": 0.094}
+{"at": 1798794449.9, "what": "end", "job": "full-mapbox-claude-haiku-5-5-oct13-new-8", "try": 1, "error": false, "result": "ok", "usd": 0.0387}
+{"at": 1798794449.9, "what": "start", "job": "full-deepagents-claude-haiku-5-5-head-4", "try": 1}
+{"at": 1798794449.9, "what": "start", "job": "full-deepagents-claude-haiku-5-5-head-short-6", "try": 1}
+{"at": 1798794726.6, "what": "end", "job": "campaign-deepagents-claude-haiku-5-5-worse-3", "try": 1, "error": false, "result": "ok", "usd": 0.1}
+{"at": 1798794726.6, "what": "start", "job": "full-mapbox-claude-haiku-5-5-no-guidance-ask-8", "try": 1}
+{"at": 1798794760.0, "what": "end", "job": "full-deepagents-claude-haiku-5-5-head-short-6", "try": 1, "error": false, "result": "ok", "usd": 0.0647}
+{"at": 1798794760.0, "what": "start", "job": "full-deepagents-claude-haiku-5-5-head-8", "try": 1}
+{"at": 1798794766.0, "what": "end", "job": "full-deepagents-claude-haiku-5-5-head-4", "try": 1, "error": false, "result": "ok", "usd": 0.0615}
+{"at": 1798794766.0, "what": "start", "job": "full-deepagents-claude-haiku-5-5-trim-old-6", "try": 1}
+{"at": 1798794781.2, "what": "end", "job": "full-mapbox-claude-haiku-5-5-no-guidance-ask-8", "try": 1, "error": false, "result": "ok", "usd": 0.0884}
+{"at": 1798794781.3, "what": "start", "job": "campaign-apify-claude-haiku-5-5-change-2", "try": 1}
+{"at": 1798794995.0, "what": "end", "job": "campaign-apify-claude-haiku-5-5-change-2", "try": 1, "error": false, "result": "ok", "usd": 0.0851}
+{"at": 1798794995.1, "what": "start", "job": "full-deepagents-claude-haiku-5-5-trim-new-5", "try": 1}
+{"at": 1798795080.3, "what": "end", "job": "full-deepagents-claude-haiku-5-5-head-8", "try": 1, "error": false, "result": "ok", "usd": 0.062}
+{"at": 1798795080.4, "what": "start", "job": "full-deepagents-claude-haiku-5-5-trim-new-3", "try": 1}
+{"at": 1798795089.5, "what": "end", "job": "full-deepagents-claude-haiku-5-5-trim-old-6", "try": 1, "error": false, "result": "ok", "usd": 0.0867}
+{"at": 1798795089.6, "what": "start", "job": "full-mapbox-claude-haiku-5-5-oct13-old-4", "try": 1}
+{"at": 1798795113.9, "what": "end", "job": "full-mapbox-claude-haiku-5-5-oct13-old-4", "try": 1, "error": false, "result": "ok", "usd": 0.054}
+{"at": 1798795114.0, "what": "start", "job": "full-mapbox-claude-haiku-5-5-no-guidance-ask-1", "try": 1}
+{"at": 1798795130.0, "what": "end", "job": "campaign-mapbox-claude-haiku-5-5-worse-2", "try": 1, "error": false, "result": "ok", "usd": 0.8525}
+{"at": 1798795130.0, "what": "start", "job": "campaign-mapbox-claude-haiku-5-5-change-3", "try": 1}
+{"at": 1798795169.5, "what": "end", "job": "full-mapbox-claude-haiku-5-5-no-guidance-ask-1", "try": 1, "error": false, "result": "ok", "usd": 0.0957}
+{"at": 1798795169.5, "what": "start", "job": "full-deepagents-claude-haiku-5-5-head-1", "try": 1}
+{"at": 1798795336.7, "what": "end", "job": "full-deepagents-claude-haiku-5-5-trim-new-5", "try": 1, "error": false, "result": "ok", "usd": 0.0747}
+{"at": 1798795336.7, "what": "start", "job": "full-apify-claude-haiku-5-5-head-ask-5", "try": 1}
+{"at": 1798795366.9, "what": "end", "job": "full-apify-claude-haiku-5-5-head-ask-5", "try": 1, "error": false, "result": "ok", "usd": 0.0304}
+{"at": 1798795367.0, "what": "start", "job": "full-apify-claude-haiku-5-5-head-ask-2", "try": 1}
+{"at": 1798795397.3, "what": "end", "job": "full-apify-claude-haiku-5-5-head-ask-2", "try": 1, "error": false, "result": "ok", "usd": 0.0183}
+{"at": 1798795397.3, "what": "start", "job": "campaign-deepagents-claude-haiku-5-5-change-3", "try": 1}
+{"at": 1798795424.7, "what": "end", "job": "full-deepagents-claude-haiku-5-5-trim-new-3", "try": 1, "error": false, "result": "ok", "usd": 0.0609}
+{"at": 1798795424.7, "what": "start", "job": "full-apify-claude-haiku-5-5-head-2", "try": 1}
+{"at": 1798795449.0, "what": "end", "job": "full-apify-claude-haiku-5-5-head-2", "try": 1, "error": false, "result": "ok", "usd": 0.0475}
+{"at": 1798795449.0, "what": "start", "job": "full-apify-claude-sonnet-5-6-before-docs-2", "try": 1}
+{"at": 1798795476.2, "what": "end", "job": "full-apify-claude-sonnet-5-6-before-docs-2", "try": 1, "error": false, "result": "ok", "usd": 0.7969}
+{"at": 1798795476.2, "what": "start", "job": "full-apify-claude-haiku-5-5-before-docs-8", "try": 1}
+{"at": 1798795500.4, "what": "end", "job": "full-apify-claude-haiku-5-5-before-docs-8", "try": 1, "error": false, "result": "ok", "usd": 0.0305}
+{"at": 1798795500.4, "what": "start", "job": "full-mapbox-claude-haiku-5-5-today-6", "try": 1}
+{"at": 1798795512.5, "what": "end", "job": "full-deepagents-claude-haiku-5-5-head-1", "try": 1, "error": false, "result": "ok", "usd": 0.0741}
+{"at": 1798795512.5, "what": "start", "job": "full-apify-claude-haiku-5-5-docs-7", "try": 1}
+{"at": 1798795533.6, "what": "end", "job": "full-apify-claude-haiku-5-5-docs-7", "try": 1, "error": false, "result": "ok", "usd": 0.0228}
+{"at": 1798795533.7, "what": "start", "job": "full-deepagents-claude-haiku-5-5-head-short-3", "try": 1}
+{"at": 1798795542.7, "what": "end", "job": "full-mapbox-claude-haiku-5-5-today-6", "try": 1, "error": false, "result": "ok", "usd": 0.0936}
+{"at": 1798795542.8, "what": "start", "job": "campaign-apify-claude-haiku-5-5-worse-4", "try": 1}
+{"at": 1798795640.2, "what": "end", "job": "campaign-mapbox-claude-haiku-5-5-change-3", "try": 1, "error": false, "result": "ok", "usd": 0.1191}
+{"at": 1798795640.2, "what": "start", "job": "full-apify-claude-haiku-5-5-head-1", "try": 1}
+{"at": 1798795661.4, "what": "end", "job": "full-apify-claude-haiku-5-5-head-1", "try": 1, "error": false, "result": "ok", "usd": 0.0206}
+{"at": 1798795661.4, "what": "start", "job": "campaign-apify-claude-haiku-5-5-change-4", "try": 1}
+{"at": 1798795780.8, "what": "end", "job": "campaign-apify-claude-haiku-5-5-change-4", "try": 1, "error": false, "result": "ok", "usd": 0.038}
+{"at": 1798795780.9, "what": "start", "job": "full-mapbox-claude-haiku-5-5-no-guidance-ask-4", "try": 1}
+{"at": 1798795823.4, "what": "end", "job": "full-deepagents-claude-haiku-5-5-head-short-3", "try": 1, "error": false, "result": "ok", "usd": 0.0713}
+{"at": 1798795823.4, "what": "start", "job": "campaign-deepagents-claude-haiku-5-5-worse-2", "try": 1}
+{"at": 1798795826.4, "what": "end", "job": "full-mapbox-claude-haiku-5-5-no-guidance-ask-4", "try": 1, "error": false, "result": "ok", "usd": 0.0884}
+{"at": 1798795826.5, "what": "start", "job": "full-apify-claude-haiku-5-5-head-6", "try": 1}
+{"at": 1798795847.7, "what": "end", "job": "full-apify-claude-haiku-5-5-head-6", "try": 1, "error": false, "result": "ok", "usd": 0.0208}
+{"at": 1798795847.7, "what": "start", "job": "campaign-mapbox-claude-haiku-5-5-change-2", "try": 1}
+{"at": 1798796216.4, "what": "end", "job": "campaign-deepagents-claude-haiku-5-5-change-3", "try": 1, "error": false, "result": "ok", "usd": 0.1452}
+{"at": 1798796216.4, "what": "start", "job": "full-deepagents-claude-haiku-5-5-head-short-2", "try": 1}
+{"at": 1798796399.1, "what": "end", "job": "campaign-deepagents-claude-haiku-5-5-worse-2", "try": 1, "error": false, "result": "ok", "usd": 0.0864}
+{"at": 1798796399.1, "what": "start", "job": "full-mapbox-claude-haiku-5-5-today-4", "try": 1}
+{"at": 1798796441.8, "what": "end", "job": "full-mapbox-claude-haiku-5-5-today-4", "try": 1, "error": false, "result": "ok", "usd": 0.0906}
+{"at": 1798796441.8, "what": "start", "job": "campaign-apify-claude-haiku-5-5-change-1", "try": 1}
+{"at": 1798796454.9, "what": "end", "job": "campaign-mapbox-claude-haiku-5-5-worse-3", "try": 1, "error": false, "result": "ok", "usd": 0.9198}
+{"at": 1798796454.9, "what": "start", "job": "full-deepagents-claude-haiku-5-5-trim-old-7", "try": 1}
+{"at": 1798796518.5, "what": "end", "job": "full-deepagents-claude-haiku-5-5-head-short-2", "try": 1, "error": false, "result": "ok", "usd": 0.0707}
+{"at": 1798796518.5, "what": "start", "job": "campaign-apify-claude-haiku-5-5-worse-1", "try": 1}
+{"at": 1798796552.3, "what": "end", "job": "campaign-apify-claude-haiku-5-5-change-1", "try": 1, "error": false, "result": "ok", "usd": 0.051}
+{"at": 1798796552.3, "what": "start", "job": "full-deepagents-claude-haiku-5-5-sentence-new-8", "try": 1}
+{"at": 1798796683.5, "what": "end", "job": "campaign-apify-claude-haiku-5-5-worse-4", "try": 1, "error": false, "result": "ok", "usd": 0.2114}
+{"at": 1798796683.5, "what": "start", "job": "full-deepagents-claude-haiku-5-5-sentence-old-2", "try": 1}
+{"at": 1798796771.7, "what": "end", "job": "full-deepagents-claude-haiku-5-5-trim-old-7", "try": 1, "error": false, "result": "ok", "usd": 0.0872}
+{"at": 1798796771.7, "what": "start", "job": "campaign-apify-claude-sonnet-5-6-same-3", "try": 1}
+{"at": 1798796936.5, "what": "end", "job": "campaign-apify-claude-sonnet-5-6-same-3", "try": 1, "error": false, "result": "ok", "usd": 1.0514}
+{"at": 1798796936.6, "what": "start", "job": "full-mapbox-claude-haiku-5-5-texts-before-oct13-3", "try": 1}
+{"at": 1798796988.2, "what": "end", "job": "full-mapbox-claude-haiku-5-5-texts-before-oct13-3", "try": 1, "error": false, "result": "ok", "usd": 0.1253}
+{"at": 1798796988.3, "what": "start", "job": "campaign-apify-claude-sonnet-5-6-later-3", "try": 1}
+{"at": 1798797000.4, "what": "end", "job": "full-deepagents-claude-haiku-5-5-sentence-old-2", "try": 1, "error": false, "result": "ok", "usd": 0.0752}
+{"at": 1798797000.4, "what": "start", "job": "full-deepagents-claude-haiku-5-5-sentence-new-2", "try": 1}
+{"at": 1798797018.6, "what": "end", "job": "full-deepagents-claude-haiku-5-5-sentence-new-8", "try": 1, "error": false, "result": "ok", "usd": 0.0768}
+{"at": 1798797018.7, "what": "start", "job": "campaign-mapbox-claude-haiku-5-5-tools-4", "try": 1}
+{"at": 1798797102.3, "what": "end", "job": "campaign-mapbox-claude-haiku-5-5-change-2", "try": 1, "error": false, "result": "ok", "usd": 0.2511}
+{"at": 1798797102.3, "what": "start", "job": "full-deepagents-claude-haiku-5-5-sentence-new-4", "try": 1}
+{"at": 1798797139.6, "what": "end", "job": "campaign-apify-claude-sonnet-5-6-later-3", "try": 1, "error": false, "result": "ok", "usd": 0.6156}
+{"at": 1798797139.7, "what": "start", "job": "campaign-mapbox-claude-haiku-5-5-wording-4", "try": 1}
+{"at": 1798797452.4, "what": "end", "job": "full-deepagents-claude-haiku-5-5-sentence-new-2", "try": 1, "error": false, "result": "ok", "usd": 0.0735}
+{"at": 1798797452.4, "what": "start", "job": "full-mapbox-claude-haiku-5-5-texts-before-oct13-2", "try": 1}
+{"at": 1798797491.7, "what": "end", "job": "full-mapbox-claude-haiku-5-5-texts-before-oct13-2", "try": 1, "error": false, "result": "ok", "usd": 0.0927}
+{"at": 1798797491.8, "what": "start", "job": "full-deepagents-claude-haiku-5-5-sentence-new-6", "try": 1}
+{"at": 1798797555.5, "what": "end", "job": "full-deepagents-claude-haiku-5-5-sentence-new-4", "try": 1, "error": false, "result": "ok", "usd": 0.061}
+{"at": 1798797555.5, "what": "start", "job": "campaign-apify-claude-haiku-5-5-later-1", "try": 1}
+{"at": 1798797659.1, "what": "end", "job": "campaign-apify-claude-haiku-5-5-later-1", "try": 1, "error": false, "result": "ok", "usd": 0.0516}
+{"at": 1798797659.1, "what": "start", "job": "campaign-mapbox-claude-haiku-5-5-tools-3", "try": 1}
+{"at": 1798797683.6, "what": "end", "job": "campaign-mapbox-claude-haiku-5-5-wording-4", "try": 1, "error": false, "result": "ok", "usd": 0.1889}
+{"at": 1798797683.7, "what": "start", "job": "campaign-apify-claude-sonnet-5-6-later-1", "try": 1}
+{"at": 1798797848.1, "what": "end", "job": "campaign-apify-claude-haiku-5-5-worse-1", "try": 1, "error": false, "result": "ok", "usd": 0.2419}
+{"at": 1798797848.1, "what": "start", "job": "full-apify-claude-haiku-5-5-head-cut-1", "try": 1}
+{"at": 1798797869.3, "what": "end", "job": "full-apify-claude-haiku-5-5-head-cut-1", "try": 1, "error": false, "result": "ok", "usd": 0.0273}
+{"at": 1798797869.3, "what": "start", "job": "full-mapbox-claude-haiku-5-5-texts-before-oct13-7", "try": 1}
+{"at": 1798797903.2, "what": "end", "job": "campaign-apify-claude-sonnet-5-6-later-1", "try": 1, "error": false, "result": "ok", "usd": 1.3403}
+{"at": 1798797903.2, "what": "start", "job": "full-apify-claude-haiku-5-5-head-cut-7", "try": 1}
+{"at": 1798797906.2, "what": "end", "job": "full-mapbox-claude-haiku-5-5-texts-before-oct13-7", "try": 1, "error": false, "result": "ok", "usd": 0.0949}
+{"at": 1798797906.2, "what": "start", "job": "full-apify-claude-haiku-5-5-head-cut-5", "try": 1}
+{"at": 1798797921.4, "what": "end", "job": "full-deepagents-claude-haiku-5-5-sentence-new-6", "try": 1, "error": false, "result": "ok", "usd": 0.0739}
+{"at": 1798797921.4, "what": "start", "job": "full-mapbox-claude-haiku-5-5-texts-before-oct13-8", "try": 1}
+{"at": 1798797927.4, "what": "end", "job": "full-apify-claude-haiku-5-5-head-cut-7", "try": 1, "error": false, "result": "ok", "usd": 0.0165}
+{"at": 1798797927.4, "what": "start", "job": "full-mapbox-claude-haiku-5-5-before-tilesets-7", "try": 1}
+{"at": 1798797930.4, "what": "end", "job": "full-apify-claude-haiku-5-5-head-cut-5", "try": 1, "error": false, "result": "ok", "usd": 0.0167}
+{"at": 1798797930.5, "what": "start", "job": "campaign-deepagents-claude-haiku-5-5-commit-2", "try": 1}
+{"at": 1798797960.7, "what": "end", "job": "full-mapbox-claude-haiku-5-5-texts-before-oct13-8", "try": 1, "error": false, "result": "ok", "usd": 0.0944}
+{"at": 1798797960.7, "what": "start", "job": "full-mapbox-claude-haiku-5-5-texts-before-oct13-5", "try": 1}
+{"at": 1798797969.8, "what": "end", "job": "full-mapbox-claude-haiku-5-5-before-tilesets-7", "try": 1, "error": false, "result": "ok", "usd": 0.0918}
+{"at": 1798797969.8, "what": "start", "job": "full-deepagents-claude-haiku-5-5-sentence-new-5", "try": 1}
+{"at": 1798798006.1, "what": "end", "job": "full-mapbox-claude-haiku-5-5-texts-before-oct13-5", "try": 1, "error": false, "result": "ok", "usd": 0.1024}
+{"at": 1798798006.1, "what": "start", "job": "campaign-mapbox-claude-haiku-5-5-wording-1", "try": 1}
+{"at": 1798798416.1, "what": "end", "job": "full-deepagents-claude-haiku-5-5-sentence-new-5", "try": 1, "error": false, "result": "ok", "usd": 0.0748}
+{"at": 1798798416.1, "what": "start", "job": "campaign-mapbox-claude-haiku-5-5-wording-3", "try": 1}
+{"at": 1798798557.6, "what": "end", "job": "campaign-mapbox-claude-haiku-5-5-wording-1", "try": 1, "error": false, "result": "ok", "usd": 0.1955}
+{"at": 1798798557.7, "what": "start", "job": "campaign-apify-claude-sonnet-5-6-later-2", "try": 1}
+{"at": 1798798619.1, "what": "end", "job": "campaign-mapbox-claude-haiku-5-5-tools-4", "try": 1, "error": false, "result": "ok", "usd": 0.4089}
+{"at": 1798798619.1, "what": "start", "job": "campaign-deepagents-claude-haiku-5-5-later-3", "try": 1}
+{"at": 1798798692.3, "what": "end", "job": "campaign-apify-claude-sonnet-5-6-later-2", "try": 1, "error": false, "result": "ok", "usd": 1.1652}
+{"at": 1798798692.3, "what": "start", "job": "full-apify-claude-haiku-5-5-head-cut-3", "try": 1}
+{"at": 1798798716.5, "what": "end", "job": "full-apify-claude-haiku-5-5-head-cut-3", "try": 1, "error": false, "result": "ok", "usd": 0.0302}
+{"at": 1798798716.5, "what": "start", "job": "full-deepagents-claude-haiku-5-5-sentence-old-5", "try": 1}
+{"at": 1798798874.5, "what": "end", "job": "campaign-deepagents-claude-haiku-5-5-commit-2", "try": 1, "error": false, "result": "ok", "usd": 0.1315}
+{"at": 1798798874.5, "what": "start", "job": "full-deepagents-claude-haiku-5-5-sentence-old-7", "try": 1}
+{"at": 1798799022.9, "what": "end", "job": "full-deepagents-claude-haiku-5-5-sentence-old-5", "try": 1, "error": false, "result": "ok", "usd": 0.0699}
+{"at": 1798799023.0, "what": "start", "job": "full-mapbox-claude-haiku-5-5-before-tilesets-4", "try": 1}
+{"at": 1798799068.6, "what": "end", "job": "full-mapbox-claude-haiku-5-5-before-tilesets-4", "try": 1, "error": false, "result": "ok", "usd": 0.092}
+{"at": 1798799068.6, "what": "start", "job": "campaign-mapbox-claude-haiku-5-5-tools-1", "try": 1}
+{"at": 1798799166.5, "what": "end", "job": "campaign-mapbox-claude-haiku-5-5-wording-3", "try": 1, "error": false, "result": "ok", "usd": 0.2623}
+{"at": 1798799166.5, "what": "start", "job": "full-mapbox-claude-haiku-5-5-before-tilesets-5", "try": 1}
+{"at": 1798799196.9, "what": "end", "job": "full-deepagents-claude-haiku-5-5-sentence-old-7", "try": 1, "error": false, "result": "ok", "usd": 0.0627}
+{"at": 1798799196.9, "what": "start", "job": "campaign-apify-claude-haiku-5-5-close-1", "try": 1}
+{"at": 1798799212.1, "what": "end", "job": "full-mapbox-claude-haiku-5-5-before-tilesets-5", "try": 1, "error": false, "result": "ok", "usd": 0.0827}
+{"at": 1798799212.2, "what": "start", "job": "full-deepagents-claude-haiku-5-5-sentence-new-7", "try": 1}
+{"at": 1798799656.2, "what": "end", "job": "full-deepagents-claude-haiku-5-5-sentence-new-7", "try": 1, "error": false, "result": "ok", "usd": 0.076}
+{"at": 1798799656.3, "what": "start", "job": "full-apify-claude-haiku-5-5-head-cut-2", "try": 1}
+{"at": 1798799680.7, "what": "end", "job": "full-apify-claude-haiku-5-5-head-cut-2", "try": 1, "error": false, "result": "ok", "usd": 0.017}
+{"at": 1798799680.7, "what": "start", "job": "full-mapbox-claude-haiku-5-5-before-tilesets-3", "try": 1}
+{"at": 1798799735.7, "what": "end", "job": "full-mapbox-claude-haiku-5-5-before-tilesets-3", "try": 1, "error": false, "result": "ok", "usd": 0.092}
+{"at": 1798799735.7, "what": "start", "job": "full-mapbox-claude-haiku-5-5-before-tilesets-1", "try": 1}
+{"at": 1798799739.3, "what": "end", "job": "campaign-mapbox-claude-haiku-5-5-tools-3", "try": 1, "error": false, "result": "ok", "usd": 0.4891}
+{"at": 1798799739.3, "what": "start", "job": "full-apify-claude-haiku-5-5-head-cut-6", "try": 1}
+{"at": 1798799763.6, "what": "end", "job": "full-apify-claude-haiku-5-5-head-cut-6", "try": 1, "error": false, "result": "ok", "usd": 0.016}
+{"at": 1798799763.6, "what": "start", "job": "full-deepagents-claude-haiku-5-5-sentence-new-3", "try": 1}
+{"at": 1798799791.6, "what": "end", "job": "campaign-deepagents-claude-haiku-5-5-later-3", "try": 1, "error": false, "result": "ok", "usd": 0.1412}
+{"at": 1798799791.6, "what": "end", "job": "full-mapbox-claude-haiku-5-5-before-tilesets-1", "try": 1, "error": false, "result": "ok", "usd": 0.0945}
+{"at": 1798799791.6, "what": "start", "job": "full-apify-claude-haiku-5-5-head-cut-4", "try": 1}
+{"at": 1798799791.6, "what": "start", "job": "campaign-apify-claude-haiku-5-5-later-4", "try": 1}
+{"at": 1798799815.8, "what": "end", "job": "full-apify-claude-haiku-5-5-head-cut-4", "try": 1, "error": false, "result": "ok", "usd": 0.0161}
+{"at": 1798799815.8, "what": "start", "job": "campaign-apify-claude-haiku-5-5-later-2", "try": 1}
+{"at": 1798799892.1, "what": "end", "job": "campaign-apify-claude-haiku-5-5-later-4", "try": 1, "error": false, "result": "ok", "usd": 0.0493}
+{"at": 1798799892.1, "what": "start", "job": "full-apify-claude-haiku-5-5-head-cut-8", "try": 1}
+{"at": 1798799916.3, "what": "end", "job": "full-apify-claude-haiku-5-5-head-cut-8", "try": 1, "error": false, "result": "ok", "usd": 0.0163}
+{"at": 1798799916.4, "what": "start", "job": "full-mapbox-claude-haiku-5-5-texts-before-oct13-6", "try": 1}
+{"at": 1798799926.1, "what": "end", "job": "campaign-apify-claude-haiku-5-5-later-2", "try": 1, "error": false, "result": "ok", "usd": 0.037}
+{"at": 1798799926.1, "what": "start", "job": "campaign-apify-claude-sonnet-5-6-same-2", "try": 1}
+{"at": 1798799965.5, "what": "end", "job": "full-mapbox-claude-haiku-5-5-texts-before-oct13-6", "try": 1, "error": false, "result": "ok", "usd": 0.122}
+{"at": 1798799965.5, "what": "start", "job": "full-deepagents-claude-haiku-5-5-sentence-old-4", "try": 1}
+{"at": 1798800069.1, "what": "end", "job": "campaign-apify-claude-sonnet-5-6-same-2", "try": 1, "error": false, "result": "ok", "usd": 0.9949}
+{"at": 1798800069.1, "what": "start", "job": "full-mapbox-claude-haiku-5-5-before-tilesets-2", "try": 1}
+{"at": 1798800117.7, "what": "end", "job": "full-mapbox-claude-haiku-5-5-before-tilesets-2", "try": 1, "error": false, "result": "ok", "usd": 0.0963}
+{"at": 1798800117.7, "what": "start", "job": "campaign-apify-claude-sonnet-5-6-same-1", "try": 1}
+{"at": 1798800205.8, "what": "end", "job": "full-deepagents-claude-haiku-5-5-sentence-new-3", "try": 1, "error": false, "result": "ok", "usd": 0.0743}
+{"at": 1798800205.8, "what": "start", "job": "campaign-deepagents-claude-haiku-5-5-later-1", "try": 1}
+{"at": 1798800251.8, "what": "end", "job": "campaign-apify-claude-sonnet-5-6-same-1", "try": 1, "error": false, "result": "ok", "usd": 0.4944}
+{"at": 1798800251.8, "what": "start", "job": "full-mapbox-claude-haiku-5-5-texts-before-oct13-4", "try": 1}
+{"at": 1798800297.2, "what": "end", "job": "full-mapbox-claude-haiku-5-5-texts-before-oct13-4", "try": 1, "error": false, "result": "ok", "usd": 0.1016}
+{"at": 1798800297.3, "what": "start", "job": "campaign-mapbox-claude-haiku-5-5-wording-2", "try": 1}
+{"at": 1798800312.5, "what": "end", "job": "full-deepagents-claude-haiku-5-5-sentence-old-4", "try": 1, "error": false, "result": "ok", "usd": 0.0766}
+{"at": 1798800312.5, "what": "start", "job": "full-deepagents-claude-haiku-5-5-sentence-new-1", "try": 1}
+{"at": 1798800486.4, "what": "end", "job": "campaign-mapbox-claude-haiku-5-5-tools-1", "try": 1, "error": false, "result": "ok", "usd": 0.3547}
+{"at": 1798800486.5, "what": "start", "job": "full-deepagents-claude-haiku-5-5-sentence-old-3", "try": 1}
+{"at": 1798800771.9, "what": "end", "job": "full-deepagents-claude-haiku-5-5-sentence-new-1", "try": 1, "error": false, "result": "ok", "usd": 0.0758}
+{"at": 1798800771.9, "what": "start", "job": "full-deepagents-claude-haiku-5-5-sentence-old-8", "try": 1}
+{"at": 1798800790.1, "what": "end", "job": "full-deepagents-claude-haiku-5-5-sentence-old-3", "try": 1, "error": false, "result": "ok", "usd": 0.0756}
+{"at": 1798800790.1, "what": "start", "job": "campaign-deepagents-claude-haiku-5-5-commit-4", "try": 1}
+{"at": 1798800911.7, "what": "end", "job": "campaign-deepagents-claude-haiku-5-5-later-1", "try": 1, "error": false, "result": "ok", "usd": 0.1135}
+{"at": 1798800911.8, "what": "start", "job": "campaign-apify-claude-haiku-5-5-close-3", "try": 1}
+{"at": 1798801072.4, "what": "end", "job": "full-deepagents-claude-haiku-5-5-sentence-old-8", "try": 1, "error": false, "result": "ok", "usd": 0.0617}
+{"at": 1798801072.4, "what": "start", "job": "full-mapbox-claude-haiku-5-5-texts-before-oct13-1", "try": 1}
+{"at": 1798801111.9, "what": "end", "job": "full-mapbox-claude-haiku-5-5-texts-before-oct13-1", "try": 1, "error": false, "result": "ok", "usd": 0.1007}
+{"at": 1798801111.9, "what": "start", "job": "campaign-deepagents-claude-haiku-5-5-later-4", "try": 1}
+{"at": 1798801480.1, "what": "end", "job": "campaign-mapbox-claude-haiku-5-5-wording-2", "try": 1, "error": false, "result": "ok", "usd": 0.41}
+{"at": 1798801480.2, "what": "start", "job": "campaign-deepagents-claude-haiku-5-5-commit-1", "try": 1}
+{"at": 1798801775.8, "what": "end", "job": "campaign-deepagents-claude-haiku-5-5-commit-4", "try": 1, "error": false, "result": "ok", "usd": 0.1323}
+{"at": 1798801775.8, "what": "start", "job": "full-deepagents-claude-haiku-5-5-sentence-old-6", "try": 1}
+{"at": 1798801940.6, "what": "end", "job": "campaign-deepagents-claude-haiku-5-5-later-4", "try": 1, "error": false, "result": "ok", "usd": 0.1391}
+{"at": 1798801940.6, "what": "start", "job": "campaign-apify-claude-haiku-5-5-later-3", "try": 1}
+{"at": 1798801972.0, "what": "end", "job": "campaign-apify-claude-haiku-5-5-close-1", "try": 1, "error": false, "result": "ok", "usd": 0.5337}
+{"at": 1798801972.0, "what": "start", "job": "full-mapbox-claude-haiku-5-5-before-tilesets-6", "try": 1}
+{"at": 1798802017.3, "what": "end", "job": "full-mapbox-claude-haiku-5-5-before-tilesets-6", "try": 1, "error": false, "result": "ok", "usd": 0.1116}
+{"at": 1798802017.4, "what": "start", "job": "campaign-deepagents-claude-haiku-5-5-later-2", "try": 1}
+{"at": 1798802042.2, "what": "end", "job": "campaign-apify-claude-haiku-5-5-later-3", "try": 1, "error": false, "result": "ok", "usd": 0.0473}
+{"at": 1798802042.2, "what": "start", "job": "campaign-apify-claude-haiku-5-5-close-4", "try": 1}
+{"at": 1798802084.6, "what": "end", "job": "full-deepagents-claude-haiku-5-5-sentence-old-6", "try": 1, "error": false, "result": "ok", "usd": 0.0618}
+{"at": 1798802084.6, "what": "start", "job": "full-deepagents-claude-haiku-5-5-sentence-old-1", "try": 1}
+{"at": 1798802291.0, "what": "end", "job": "campaign-deepagents-claude-haiku-5-5-commit-1", "try": 1, "error": false, "result": "ok", "usd": 0.1153}
+{"at": 1798802291.1, "what": "start", "job": "campaign-mapbox-claude-haiku-5-5-tools-2", "try": 1}
+{"at": 1798802385.0, "what": "end", "job": "full-deepagents-claude-haiku-5-5-sentence-old-1", "try": 1, "error": false, "result": "ok", "usd": 0.0611}
+{"at": 1798802385.1, "what": "start", "job": "full-mapbox-claude-haiku-5-5-before-tilesets-8", "try": 1}
+{"at": 1798802433.6, "what": "end", "job": "full-mapbox-claude-haiku-5-5-before-tilesets-8", "try": 1, "error": false, "result": "ok", "usd": 0.0883}
+{"at": 1798802433.6, "what": "start", "job": "campaign-deepagents-claude-haiku-5-5-commit-3", "try": 1}
+{"at": 1798802848.8, "what": "end", "job": "campaign-deepagents-claude-haiku-5-5-later-2", "try": 1, "error": false, "result": "ok", "usd": 0.1292}
+{"at": 1798802848.8, "what": "start", "job": "campaign-apify-claude-haiku-5-5-close-2", "try": 1}
+{"at": 1798802858.5, "what": "end", "job": "campaign-mapbox-claude-haiku-5-5-tools-2", "try": 1, "error": false, "result": "ok", "usd": 0.2137}
+{"at": 1798802858.6, "what": "start", "job": "campaign-apify-claude-haiku-5-5-same-5", "try": 1}
+{"at": 1798802965.9, "what": "end", "job": "campaign-apify-claude-haiku-5-5-same-5", "try": 1, "error": false, "result": "ok", "usd": 0.0469}
+{"at": 1798802966.0, "what": "start", "job": "campaign-deepagents-claude-haiku-5-5-later-5", "try": 1}
+{"at": 1798803390.2, "what": "end", "job": "campaign-deepagents-claude-haiku-5-5-commit-3", "try": 1, "error": false, "result": "ok", "usd": 0.1421}
+{"at": 1798803390.2, "what": "start", "job": "campaign-mapbox-claude-haiku-5-5-wording-5", "try": 1}
+{"at": 1798803647.3, "what": "end", "job": "campaign-apify-claude-haiku-5-5-close-3", "try": 1, "error": false, "result": "ok", "usd": 0.4856}
+{"at": 1798803647.4, "what": "start", "job": "campaign-deepagents-claude-haiku-5-5-worse-5", "try": 1}
+{"at": 1798803890.5, "what": "end", "job": "campaign-deepagents-claude-haiku-5-5-later-5", "try": 1, "error": false, "result": "ok", "usd": 0.1375}
+{"at": 1798803890.6, "what": "start", "job": "campaign-apify-claude-haiku-5-5-later-5", "try": 1}
+{"at": 1798804116.2, "what": "end", "job": "campaign-apify-claude-haiku-5-5-later-5", "try": 1, "error": false, "result": "ok", "usd": 0.0698}
+{"at": 1798804116.2, "what": "start", "job": "campaign-apify-claude-haiku-5-5-close-5", "try": 1}
+{"at": 1798804125.7, "what": "end", "job": "campaign-deepagents-claude-haiku-5-5-worse-5", "try": 1, "error": false, "result": "ok", "usd": 0.0867}
+{"at": 1798804125.8, "what": "start", "job": "campaign-apify-claude-haiku-5-5-change-5", "try": 1}
+{"at": 1798804302.4, "what": "end", "job": "campaign-apify-claude-haiku-5-5-change-5", "try": 1, "error": false, "result": "ok", "usd": 0.0547}
+{"at": 1798804302.5, "what": "start", "job": "campaign-mapbox-claude-haiku-5-5-change-5", "try": 1}
+{"at": 1798804699.9, "what": "end", "job": "campaign-apify-claude-haiku-5-5-close-4", "try": 1, "error": false, "result": "ok", "usd": 0.4675}
+{"at": 1798804699.9, "what": "start", "job": "campaign-deepagents-claude-haiku-5-5-same-5", "try": 1}
+{"at": 1798804740.1, "what": "end", "job": "campaign-mapbox-claude-haiku-5-5-wording-5", "try": 1, "error": false, "result": "ok", "usd": 0.4524}
+{"at": 1798804740.1, "what": "start", "job": "campaign-mapbox-claude-haiku-5-5-same-5", "try": 1}
+{"at": 1798805011.1, "what": "end", "job": "campaign-mapbox-claude-haiku-5-5-change-5", "try": 1, "error": false, "result": "ok", "usd": 0.1763}
+{"at": 1798805509.5, "what": "end", "job": "campaign-deepagents-claude-haiku-5-5-same-5", "try": 1, "error": false, "result": "ok", "usd": 0.1252}
+{"at": 1798805509.5, "what": "start", "job": "campaign-apify-claude-sonnet-5-6-later-4", "try": 1}
+{"at": 1798805583.5, "what": "end", "job": "campaign-apify-claude-haiku-5-5-close-2", "try": 1, "error": false, "result": "ok", "usd": 0.4746}
+{"at": 1798805583.5, "what": "start", "job": "campaign-deepagents-claude-haiku-5-5-commit-5", "try": 1}
+{"at": 1798805632.3, "what": "end", "job": "campaign-apify-claude-sonnet-5-6-later-4", "try": 1, "error": false, "result": "ok", "usd": 1.1839}
+{"at": 1798805632.3, "what": "start", "job": "campaign-apify-claude-haiku-5-5-worse-5", "try": 1}
+{"at": 1798806015.5, "what": "end", "job": "campaign-apify-claude-haiku-5-5-worse-5", "try": 1, "error": false, "result": "ok", "usd": 0.0942}
+{"at": 1798806341.9, "what": "end", "job": "campaign-mapbox-claude-haiku-5-5-same-5", "try": 1, "error": false, "result": "ok", "usd": 0.4624}
+{"at": 1798806341.9, "what": "start", "job": "campaign-apify-claude-sonnet-5-6-change-4", "try": 1}
+{"at": 1798806400.1, "what": "end", "job": "campaign-deepagents-claude-haiku-5-5-commit-5", "try": 1, "error": false, "result": "ok", "usd": 0.1208}
+{"at": 1798806461.0, "what": "end", "job": "campaign-apify-claude-sonnet-5-6-change-4", "try": 1, "error": false, "result": "ok", "usd": 1.036}
+{"at": 1798806461.1, "what": "start", "job": "campaign-apify-claude-sonnet-5-6-same-4", "try": 1}
+{"at": 1798806461.1, "what": "start", "job": "campaign-deepagents-claude-haiku-5-5-change-5", "try": 1}
+{"at": 1798806607.3, "what": "end", "job": "campaign-apify-claude-sonnet-5-6-same-4", "try": 1, "error": false, "result": "ok", "usd": 0.5502}
+{"at": 1798806607.4, "what": "start", "job": "campaign-apify-claude-sonnet-5-6-worse-4", "try": 1}
+{"at": 1798806744.0, "what": "end", "job": "campaign-apify-claude-sonnet-5-6-worse-4", "try": 1, "error": false, "result": "ok", "usd": 0.8627}
+{"at": 1798806744.1, "what": "start", "job": "campaign-mapbox-claude-haiku-5-5-worse-5", "try": 1}
+{"at": 1798806744.1, "what": "start", "job": "campaign-mapbox-claude-haiku-5-5-tools-5", "try": 1}
+{"at": 1798806744.1, "what": "start", "job": "campaign-mapbox-claude-haiku-5-5-same-6", "try": 1}
+{"at": 1798806809.2, "what": "end", "job": "campaign-apify-claude-haiku-5-5-close-5", "try": 1, "error": false, "result": "ok", "usd": 0.4842}
+{"at": 1798806809.2, "what": "start", "job": "campaign-apify-claude-haiku-5-5-change-6", "try": 1}
+{"at": 1798806954.8, "what": "end", "job": "campaign-apify-claude-haiku-5-5-change-6", "try": 1, "error": false, "result": "ok", "usd": 0.0606}
+{"at": 1798807291.9, "what": "end", "job": "campaign-mapbox-claude-haiku-5-5-same-6", "try": 1, "error": false, "result": "ok", "usd": 0.2314}
+{"at": 1798807295.5, "what": "end", "job": "campaign-deepagents-claude-haiku-5-5-change-5", "try": 1, "error": false, "result": "ok", "usd": 0.1579}
+{"at": 1798807380.6, "what": "end", "job": "campaign-mapbox-claude-haiku-5-5-tools-5", "try": 1, "error": false, "result": "ok", "usd": 0.2476}
+{"at": 1798807380.6, "what": "start", "job": "campaign-apify-claude-sonnet-5-6-same-5", "try": 1}
+{"at": 1798807380.6, "what": "start", "job": "campaign-apify-claude-haiku-5-5-same-6", "try": 1}
+{"at": 1798807474.7, "what": "end", "job": "campaign-apify-claude-haiku-5-5-same-6", "try": 1, "error": false, "result": "ok", "usd": 0.0625}
+{"at": 1798807474.7, "what": "start", "job": "campaign-apify-claude-haiku-5-5-worse-6", "try": 1}
+{"at": 1798807517.2, "what": "end", "job": "campaign-apify-claude-sonnet-5-6-same-5", "try": 1, "error": false, "result": "ok", "usd": 1.0436}
+{"at": 1798807728.8, "what": "end", "job": "campaign-apify-claude-haiku-5-5-worse-6", "try": 1, "error": false, "result": "ok", "usd": 0.0794}
+{"at": 1798807728.8, "what": "start", "job": "campaign-apify-claude-sonnet-5-6-change-5", "try": 1}
+{"at": 1798807864.9, "what": "end", "job": "campaign-apify-claude-sonnet-5-6-change-5", "try": 1, "error": false, "result": "ok", "usd": 0.8373}
+{"at": 1798807864.9, "what": "start", "job": "campaign-deepagents-claude-haiku-5-5-worse-6", "try": 1}
+{"at": 1798807864.9, "what": "start", "job": "campaign-mapbox-claude-haiku-5-5-worse-6", "try": 1}
+{"at": 1798807864.9, "what": "start", "job": "campaign-deepagents-claude-haiku-5-5-same-6", "try": 1}
+{"at": 1798808134.6, "what": "end", "job": "campaign-mapbox-claude-haiku-5-5-worse-5", "try": 1, "error": false, "result": "interrupted", "usd": 0.464}
+{"at": 1798808134.6, "what": "end", "job": "campaign-deepagents-claude-haiku-5-5-worse-6", "try": 1, "error": false, "result": "interrupted", "usd": 0.043}
+{"at": 1798808134.7, "what": "end", "job": "campaign-mapbox-claude-haiku-5-5-worse-6", "try": 1, "error": false, "result": "interrupted", "usd": 0.1511}
+{"at": 1798808134.7, "what": "end", "job": "campaign-deepagents-claude-haiku-5-5-same-6", "try": 1, "error": false, "result": "interrupted", "usd": 0.055}
+{"at": 1798808143.3, "what": "driver", "left": 166, "at_once": 5, "limit": 78.0, "spent": 55.5096}
+{"at": 1798808143.3, "what": "start", "job": "campaign-mapbox-claude-haiku-5-5-worse-5", "try": 2}
+{"at": 1798808143.3, "what": "start", "job": "campaign-deepagents-claude-haiku-5-5-worse-6", "try": 2}
+{"at": 1798808143.3, "what": "start", "job": "campaign-mapbox-claude-haiku-5-5-worse-6", "try": 2}
+{"at": 1798808143.3, "what": "start", "job": "campaign-deepagents-claude-haiku-5-5-same-6", "try": 2}
+{"at": 1798808736.3, "what": "end", "job": "campaign-deepagents-claude-haiku-5-5-worse-6", "try": 2, "error": false, "result": "ok", "usd": 0.0861}
+{"at": 1798808900.0, "what": "end", "job": "campaign-deepagents-claude-haiku-5-5-same-6", "try": 2, "error": false, "result": "ok", "usd": 0.103}
+{"at": 1798808900.0, "what": "start", "job": "campaign-mapbox-claude-haiku-5-5-wording-6", "try": 1}
+{"at": 1798809637.9, "what": "end", "job": "campaign-mapbox-claude-haiku-5-5-worse-5", "try": 2, "error": false, "result": "ok", "usd": 0.4291}
+{"at": 1798809637.9, "what": "start", "job": "campaign-deepagents-claude-haiku-5-5-commit-6", "try": 1}
+{"at": 1798809637.9, "what": "start", "job": "campaign-apify-claude-haiku-5-5-close-6", "try": 1}
+{"at": 1798809832.1, "what": "end", "job": "campaign-mapbox-claude-haiku-5-5-wording-6", "try": 1, "error": false, "result": "ok", "usd": 0.3495}
+{"at": 1798809832.1, "what": "start", "job": "campaign-deepagents-claude-haiku-5-5-later-6", "try": 1}
+{"at": 1798810472.1, "what": "end", "job": "campaign-deepagents-claude-haiku-5-5-commit-6", "try": 1, "error": false, "result": "ok", "usd": 0.1374}
+{"at": 1798810585.0, "what": "end", "job": "campaign-deepagents-claude-haiku-5-5-later-6", "try": 1, "error": false, "result": "ok", "usd": 0.1239}
+{"at": 1798811628.9, "what": "end", "job": "campaign-mapbox-claude-haiku-5-5-worse-6", "try": 2, "error": false, "result": "ok", "usd": 0.9658}
+{"at": 1798811629.0, "what": "start", "job": "campaign-apify-claude-sonnet-5-6-worse-5", "try": 1}
+{"at": 1798811868.5, "what": "end", "job": "campaign-apify-claude-sonnet-5-6-worse-5", "try": 1, "error": false, "result": "ok", "usd": 1.4065}
+{"at": 1798811868.5, "what": "start", "job": "campaign-mapbox-claude-haiku-5-5-tools-6", "try": 1}
+{"at": 1798811868.5, "what": "start", "job": "campaign-apify-claude-haiku-5-5-later-6", "try": 1}
+{"at": 1798812032.4, "what": "end", "job": "campaign-apify-claude-haiku-5-5-later-6", "try": 1, "error": false, "result": "ok", "usd": 0.0632}
+{"at": 1798812272.6, "what": "end", "job": "campaign-apify-claude-haiku-5-5-close-6", "try": 1, "error": false, "result": "ok", "usd": 0.553}
+{"at": 1798812604.8, "what": "end", "job": "campaign-mapbox-claude-haiku-5-5-tools-6", "try": 1, "error": false, "result": "ok", "usd": 0.2814}
+{"at": 1798812604.8, "what": "start", "job": "campaign-apify-claude-sonnet-5-6-later-5", "try": 1}
+{"at": 1798812740.8, "what": "end", "job": "campaign-apify-claude-sonnet-5-6-later-5", "try": 1, "error": false, "result": "ok", "usd": 1.1749}
+{"at": 1798812740.8, "what": "start", "job": "campaign-mapbox-claude-haiku-5-5-change-6", "try": 1}
+{"at": 1798812740.8, "what": "start", "job": "campaign-deepagents-claude-haiku-5-5-change-6", "try": 1}
+{"at": 1798812740.8, "what": "start", "job": "campaign-apify-claude-haiku-5-5-later-7", "try": 1}
+{"at": 1798812740.8, "what": "start", "job": "campaign-apify-claude-haiku-5-5-same-7", "try": 1}
+{"at": 1798812904.1, "what": "end", "job": "campaign-apify-claude-haiku-5-5-later-7", "try": 1, "error": false, "result": "ok", "usd": 0.0712}
+{"at": 1798812913.6, "what": "end", "job": "campaign-apify-claude-haiku-5-5-same-7", "try": 1, "error": false, "result": "ok", "usd": 0.0799}
+{"at": 1798813527.0, "what": "end", "job": "campaign-deepagents-claude-haiku-5-5-change-6", "try": 1, "error": false, "result": "ok", "usd": 0.1516}
+{"at": 1798813527.0, "what": "start", "job": "campaign-mapbox-claude-haiku-5-5-worse-7", "try": 1}
+{"at": 1798813542.5, "what": "end", "job": "campaign-mapbox-claude-haiku-5-5-change-6", "try": 1, "error": false, "result": "ok", "usd": 0.2099}
+{"at": 1798814290.6, "what": "start", "job": "campaign-deepagents-claude-haiku-5-5-later-7", "try": 1}
+{"at": 1798814979.5, "what": "end", "job": "campaign-deepagents-claude-haiku-5-5-later-7", "try": 1, "error": false, "result": "ok", "usd": 0.1184}
+{"at": 1798814979.5, "what": "start", "job": "campaign-mapbox-claude-haiku-5-5-same-7", "try": 1}
+{"at": 1798815743.9, "what": "end", "job": "campaign-mapbox-claude-haiku-5-5-same-7", "try": 1, "error": false, "result": "ok", "usd": 0.2509}
+{"at": 1798815743.9, "what": "start", "job": "campaign-deepagents-claude-haiku-5-5-commit-7", "try": 1}
+{"at": 1798815743.9, "what": "start", "job": "campaign-apify-claude-haiku-5-5-close-7", "try": 1}
+{"at": 1798816510.7, "what": "end", "job": "campaign-deepagents-claude-haiku-5-5-commit-7", "try": 1, "error": false, "result": "ok", "usd": 0.1101}
+{"at": 1798816510.8, "what": "start", "job": "campaign-mapbox-claude-haiku-5-5-tools-7", "try": 1}
+{"at": 1798817796.2, "what": "end", "job": "campaign-mapbox-claude-haiku-5-5-tools-7", "try": 1, "error": false, "result": "ok", "usd": 0.326}
+{"at": 1798817796.2, "what": "start", "job": "campaign-deepagents-claude-haiku-5-5-change-7", "try": 1}
+{"at": 1798818575.0, "what": "end", "job": "campaign-deepagents-claude-haiku-5-5-change-7", "try": 1, "error": false, "result": "ok", "usd": 0.1415}
+{"at": 1798818575.0, "what": "start", "job": "campaign-apify-claude-haiku-5-5-change-7", "try": 1}
+{"at": 1798818637.7, "what": "end", "job": "campaign-apify-claude-haiku-5-5-close-7", "try": 1, "error": false, "result": "ok", "usd": 0.5546}
+{"at": 1798818637.7, "what": "start", "job": "campaign-mapbox-claude-haiku-5-5-change-7", "try": 1}
+{"at": 1798818785.0, "what": "end", "job": "campaign-apify-claude-haiku-5-5-change-7", "try": 1, "error": false, "result": "ok", "usd": 0.0711}
+{"at": 1798818785.1, "what": "start", "job": "campaign-apify-claude-haiku-5-5-worse-7", "try": 1}
+{"at": 1798819109.9, "what": "end", "job": "campaign-mapbox-claude-haiku-5-5-worse-7", "try": 1, "error": false, "result": "ok", "usd": 1.3123}
+{"at": 1798819256.1, "what": "end", "job": "campaign-mapbox-claude-haiku-5-5-change-7", "try": 1, "error": false, "result": "ok", "usd": 0.1554}
+{"at": 1798819256.1, "what": "start", "job": "campaign-deepagents-claude-haiku-5-5-same-7", "try": 1}
+{"at": 1798820431.9, "what": "end", "job": "campaign-deepagents-claude-haiku-5-5-same-7", "try": 1, "error": false, "result": "ok", "usd": 0.1538}
+{"at": 1798820431.9, "what": "start", "job": "campaign-mapbox-claude-haiku-5-5-wording-7", "try": 1}
+{"at": 1798820991.5, "what": "end", "job": "campaign-mapbox-claude-haiku-5-5-wording-7", "try": 1, "error": false, "result": "ok", "usd": 0.2616}
+{"at": 1798820991.5, "what": "start", "job": "campaign-deepagents-claude-haiku-5-5-worse-7", "try": 1}
+{"at": 1798821113.1, "what": "end", "job": "campaign-apify-claude-haiku-5-5-worse-7", "try": 1, "error": false, "result": "ok", "usd": 0.493}
+{"at": 1798821113.1, "what": "start", "job": "campaign-mapbox-claude-haiku-5-5-worse-8", "try": 1}
+{"at": 1798821427.6, "what": "end", "job": "campaign-deepagents-claude-haiku-5-5-worse-7", "try": 1, "error": false, "result": "interrupted", "usd": 0.0898}
+{"at": 1798821427.7, "what": "end", "job": "campaign-mapbox-claude-haiku-5-5-worse-8", "try": 1, "error": false, "result": "interrupted", "usd": 0.1715}
+{"at": 1798821442.8, "what": "driver", "left": 138, "at_once": 5, "limit": 78.0, "spent": 65.9059}
+{"at": 1798821442.8, "what": "start", "job": "campaign-deepagents-claude-haiku-5-5-worse-7", "try": 2}
+{"at": 1798821442.8, "what": "start", "job": "campaign-mapbox-claude-haiku-5-5-worse-8", "try": 2}
+{"at": 1798821987.0, "what": "end", "job": "campaign-deepagents-claude-haiku-5-5-worse-7", "try": 2, "error": false, "result": "ok", "usd": 0.0877}
+{"at": 1798821987.0, "what": "start", "job": "campaign-mapbox-claude-haiku-5-5-wording-8", "try": 1}
+{"at": 1798822552.9, "what": "end", "job": "campaign-mapbox-claude-haiku-5-5-wording-8", "try": 1, "error": false, "result": "ok", "usd": 0.2697}
+{"at": 1798822552.9, "what": "start", "job": "campaign-apify-claude-haiku-5-5-worse-8", "try": 1}
+{"at": 1798823228.4, "what": "end", "job": "campaign-apify-claude-haiku-5-5-worse-8", "try": 1, "error": false, "result": "ok", "usd": 0.1757}
+{"at": 1798823228.4, "what": "start", "job": "campaign-deepagents-claude-haiku-5-5-worse-8", "try": 1}
+{"at": 1798823761.5, "what": "end", "job": "campaign-deepagents-claude-haiku-5-5-worse-8", "try": 1, "error": false, "result": "ok", "usd": 0.0894}
+{"at": 1798823761.5, "what": "start", "job": "campaign-deepagents-claude-haiku-5-5-same-8", "try": 1}
+{"at": 1798824276.2, "what": "end", "job": "campaign-mapbox-claude-haiku-5-5-worse-8", "try": 2, "error": false, "result": "ok", "usd": 0.8109}
+{"at": 1798824938.7, "what": "end", "job": "campaign-deepagents-claude-haiku-5-5-same-8", "try": 1, "error": false, "result": "ok", "usd": 0.1599}
+{"at": 1798824938.7, "what": "start", "job": "campaign-mapbox-claude-haiku-5-5-change-8", "try": 1}
+{"at": 1798824938.7, "what": "start", "job": "campaign-apify-claude-haiku-5-5-same-8", "try": 1}
+{"at": 1798825178.3, "what": "end", "job": "campaign-apify-claude-haiku-5-5-same-8", "try": 1, "error": false, "result": "ok", "usd": 0.0872}
+{"at": 1798825817.5, "what": "end", "job": "campaign-mapbox-claude-haiku-5-5-change-8", "try": 1, "error": false, "result": "ok", "usd": 0.2063}
+{"at": 1798825817.5, "what": "start", "job": "campaign-mapbox-claude-haiku-5-5-tools-8", "try": 1}
+{"at": 1798826927.5, "what": "end", "job": "campaign-mapbox-claude-haiku-5-5-tools-8", "try": 1, "error": false, "result": "ok", "usd": 0.3582}
+{"at": 1798826927.5, "what": "start", "job": "campaign-deepagents-claude-haiku-5-5-commit-8", "try": 1}
+{"at": 1798826927.5, "what": "start", "job": "campaign-apify-claude-haiku-5-5-later-8", "try": 1}
+{"at": 1798827070.0, "what": "end", "job": "campaign-apify-claude-haiku-5-5-later-8", "try": 1, "error": false, "result": "ok", "usd": 0.0796}
+{"at": 1798827070.0, "what": "start", "job": "campaign-apify-claude-haiku-5-5-close-8", "try": 1}
+{"at": 1798827158.0, "what": "end", "job": "campaign-apify-claude-haiku-5-5-close-8", "try": 1, "error": false, "result": "ok", "usd": 0.0402}
+{"at": 1798827158.0, "what": "start", "job": "campaign-apify-claude-haiku-5-5-change-8", "try": 1}
+{"at": 1798827255.1, "what": "end", "job": "campaign-apify-claude-haiku-5-5-change-8", "try": 1, "error": false, "result": "ok", "usd": 0.0382}
+{"at": 1798828083.4, "what": "end", "job": "campaign-deepagents-claude-haiku-5-5-commit-8", "try": 1, "error": false, "result": "ok", "usd": 0.1612}
+{"at": 1798828083.4, "what": "start", "job": "campaign-deepagents-claude-haiku-5-5-change-8", "try": 1}
+{"at": 1798828897.1, "what": "end", "job": "campaign-deepagents-claude-haiku-5-5-change-8", "try": 1, "error": false, "result": "ok", "usd": 0.1405}
+{"at": 1798828897.1, "what": "start", "job": "campaign-deepagents-claude-haiku-5-5-later-8", "try": 1}
+{"at": 1798830157.3, "what": "end", "job": "campaign-deepagents-claude-haiku-5-5-later-8", "try": 1, "error": false, "result": "ok", "usd": 0.1854}
+{"at": 1798830157.3, "what": "start", "job": "campaign-mapbox-claude-haiku-5-5-same-8", "try": 1}
+{"at": 1798830157.3, "what": "start", "job": "campaign-apify-claude-haiku-5-5-worse-9", "try": 1}
+{"at": 1798830496.2, "what": "end", "job": "campaign-apify-claude-haiku-5-5-worse-9", "try": 1, "error": false, "result": "ok", "usd": 0.1154}
+{"at": 1798831413.1, "what": "end", "job": "campaign-mapbox-claude-haiku-5-5-same-8", "try": 1, "error": false, "result": "ok", "usd": 0.4382}
+{"at": 1798831413.1, "what": "start", "job": "campaign-deepagents-claude-haiku-5-5-same-9", "try": 1}
+{"at": 1798832380.8, "what": "end", "job": "campaign-deepagents-claude-haiku-5-5-same-9", "try": 1, "error": false, "result": "ok", "usd": 0.1275}
+{"at": 1798832380.8, "what": "start", "job": "campaign-deepagents-claude-haiku-5-5-change-9", "try": 1}
+{"at": 1798832380.8, "what": "start", "job": "campaign-apify-claude-haiku-5-5-later-9", "try": 1}
+{"at": 1798832499.3, "what": "end", "job": "campaign-apify-claude-haiku-5-5-later-9", "try": 1, "error": false, "result": "ok", "usd": 0.0729}
+{"at": 1798832499.3, "what": "start", "job": "campaign-apify-claude-haiku-5-5-change-9", "try": 1}
+{"at": 1798832599.7, "what": "end", "job": "campaign-apify-claude-haiku-5-5-change-9", "try": 1, "error": false, "result": "ok", "usd": 0.038}
+{"at": 1798833129.9, "what": "end", "job": "campaign-deepagents-claude-haiku-5-5-change-9", "try": 1, "error": false, "result": "ok", "usd": 0.1178}
+{"at": 1798833129.9, "what": "start", "job": "campaign-mapbox-claude-haiku-5-5-wording-9", "try": 1}
+{"at": 1798834116.4, "what": "end", "job": "campaign-mapbox-claude-haiku-5-5-wording-9", "try": 1, "error": false, "result": "ok", "usd": 0.3702}
+{"at": 1798834116.4, "what": "start", "job": "campaign-mapbox-claude-haiku-5-5-worse-9", "try": 1}
+{"at": 1798836860.9, "what": "end", "job": "campaign-mapbox-claude-haiku-5-5-worse-9", "try": 1, "error": false, "result": "ok", "usd": 0.7211}
+{"at": 1798836860.9, "what": "start", "job": "campaign-apify-claude-haiku-5-5-close-9", "try": 1}
+{"at": 1798839546.7, "what": "end", "job": "campaign-apify-claude-haiku-5-5-close-9", "try": 1, "error": false, "result": "ok", "usd": 0.5798}
+{"at": 1798839546.7, "what": "start", "job": "campaign-mapbox-claude-haiku-5-5-tools-9", "try": 1}
+{"at": 1798840209.4, "what": "end", "job": "campaign-mapbox-claude-haiku-5-5-tools-9", "try": 1, "error": false, "result": "ok", "usd": 0.2714}
+{"at": 1798840209.4, "what": "start", "job": "campaign-mapbox-claude-haiku-5-5-same-9", "try": 1}
+{"at": 1798841056.8, "what": "end", "job": "campaign-mapbox-claude-haiku-5-5-same-9", "try": 1, "error": false, "result": "ok", "usd": 0.2844}
+{"at": 1798841056.8, "what": "start", "job": "campaign-deepagents-claude-haiku-5-5-worse-9", "try": 1}
+{"at": 1798841510.4, "what": "end", "job": "campaign-deepagents-claude-haiku-5-5-worse-9", "try": 1, "error": false, "result": "ok", "usd": 0.086}
+{"at": 1798841510.4, "what": "start", "job": "campaign-deepagents-claude-haiku-5-5-commit-9", "try": 1}
+{"at": 1798842288.3, "what": "end", "job": "campaign-deepagents-claude-haiku-5-5-commit-9", "try": 1, "error": false, "result": "ok", "usd": 0.1121}
+{"at": 1798842288.4, "what": "start", "job": "campaign-deepagents-claude-haiku-5-5-later-9", "try": 1}
+{"at": 1798843029.6, "what": "end", "job": "campaign-deepagents-claude-haiku-5-5-later-9", "try": 1, "error": false, "result": "ok", "usd": 0.1065}
+{"at": 1798843029.6, "what": "start", "job": "campaign-apify-claude-haiku-5-5-same-9", "try": 1}
+{"at": 1798843151.0, "what": "end", "job": "campaign-apify-claude-haiku-5-5-same-9", "try": 1, "error": false, "result": "ok", "usd": 0.067}
+{"at": 1798843151.0, "what": "start", "job": "campaign-deepagents-claude-haiku-5-5-same-10", "try": 1}
+{"at": 1798844158.4, "what": "end", "job": "campaign-deepagents-claude-haiku-5-5-same-10", "try": 1, "error": false, "result": "ok", "usd": 0.151}
+{"at": 1798844158.5, "what": "start", "job": "campaign-apify-claude-haiku-5-5-close-10", "try": 1}
+{"at": 1798844158.5, "what": "start", "job": "campaign-apify-claude-haiku-5-5-worse-10", "try": 1}
+{"at": 1798844633.9, "what": "end", "job": "campaign-apify-claude-haiku-5-5-worse-10", "try": 1, "error": false, "result": "ok", "usd": 0.1361}
+{"at": 1798844633.9, "what": "start", "job": "campaign-apify-claude-haiku-5-5-same-10", "try": 1}
+{"at": 1798844737.2, "what": "end", "job": "campaign-apify-claude-haiku-5-5-same-10", "try": 1, "error": false, "result": "ok", "usd": 0.0486}
+{"at": 1798845741.6, "what": "start", "job": "campaign-apify-claude-haiku-5-5-later-10", "try": 1}
+{"at": 1798845875.5, "what": "end", "job": "campaign-apify-claude-haiku-5-5-later-10", "try": 1, "error": false, "result": "ok", "usd": 0.0538}
+{"at": 1798845875.6, "what": "start", "job": "campaign-apify-claude-haiku-5-5-change-10", "try": 1}
+{"at": 1798846140.1, "what": "end", "job": "campaign-apify-claude-haiku-5-5-change-10", "try": 1, "error": false, "result": "ok", "usd": 0.0719}
+{"at": 1798846140.1, "what": "start", "job": "campaign-apify-claude-haiku-5-5-close-11", "try": 1}
+{"at": 1798846709.9, "what": "end", "job": "campaign-apify-claude-haiku-5-5-close-10", "try": 1, "error": false, "result": "ok", "usd": 0.5339}
+{"at": 1798848700.6, "what": "end", "job": "campaign-apify-claude-haiku-5-5-close-11", "try": 1, "error": false, "result": "ok", "usd": 0.5116}
+{"at": 1798848700.7, "what": "start", "job": "campaign-apify-claude-haiku-5-5-same-11", "try": 1}
+{"at": 1798848816.1, "what": "end", "job": "campaign-apify-claude-haiku-5-5-same-11", "try": 1, "error": false, "result": "ok", "usd": 0.0524}
+{"at": 1798848816.1, "what": "start", "job": "campaign-apify-claude-haiku-5-5-change-11", "try": 1}
+{"at": 1798848943.5, "what": "end", "job": "campaign-apify-claude-haiku-5-5-change-11", "try": 1, "error": false, "result": "ok", "usd": 0.0439}
+{"at": 1798848943.5, "what": "start", "job": "campaign-apify-claude-haiku-5-5-later-11", "try": 1}
+{"at": 1798849067.8, "what": "end", "job": "campaign-apify-claude-haiku-5-5-later-11", "try": 1, "error": false, "result": "ok", "usd": 0.0447}
+{"at": 1798849067.8, "what": "start", "job": "campaign-apify-claude-haiku-5-5-worse-11", "try": 1}
+{"at": 1798850138.7, "what": "end", "job": "campaign-apify-claude-haiku-5-5-worse-11", "try": 1, "error": false, "result": "ok", "usd": 0.2378}
+{"at": 1798850138.7, "what": "start", "job": "campaign-apify-claude-haiku-5-5-later-12", "try": 1}
+{"at": 1798850284.5, "what": "end", "job": "campaign-apify-claude-haiku-5-5-later-12", "try": 1, "error": false, "result": "ok", "usd": 0.0613}
+{"at": 1798850284.5, "what": "start", "job": "campaign-apify-claude-haiku-5-5-close-12", "try": 1}
+{"at": 1798852853.7, "what": "end", "job": "campaign-apify-claude-haiku-5-5-close-12", "try": 1, "error": false, "result": "ok", "usd": 0.5415}
+{"at": 1798852853.7, "what": "start", "job": "campaign-apify-claude-haiku-5-5-change-12", "try": 1}
+{"at": 1798852990.3, "what": "end", "job": "campaign-apify-claude-haiku-5-5-change-12", "try": 1, "error": false, "result": "ok", "usd": 0.0594}
+{"at": 1798852990.3, "what": "start", "job": "campaign-apify-claude-haiku-5-5-worse-12", "try": 1}
+{"at": 1798853329.5, "what": "end", "job": "campaign-apify-claude-haiku-5-5-worse-12", "try": 1, "error": false, "result": "ok", "usd": 0.0855}
+{"at": 1798853329.5, "what": "start", "job": "campaign-apify-claude-haiku-5-5-same-12", "try": 1}
+{"at": 1798853523.5, "what": "end", "job": "campaign-apify-claude-haiku-5-5-same-12", "try": 1, "error": false, "result": "ok", "usd": 0.0683}
+{"at": 1798853523.5, "what": "start", "job": "campaign-apify-claude-haiku-5-5-worse-13", "try": 1}
+{"at": 1798853922.9, "what": "end", "job": "campaign-apify-claude-haiku-5-5-worse-13", "try": 1, "error": false, "result": "ok", "usd": 0.1065}
+{"at": 1798853922.9, "what": "start", "job": "campaign-apify-claude-haiku-5-5-later-13", "try": 1}
+{"at": 1798854010.9, "what": "end", "job": "campaign-apify-claude-haiku-5-5-later-13", "try": 1, "error": false, "result": "ok", "usd": 0.045}
+{"at": 1798854010.9, "what": "start", "job": "campaign-apify-claude-haiku-5-5-change-13", "try": 1}
+{"at": 1798854141.3, "what": "end", "job": "campaign-apify-claude-haiku-5-5-change-13", "try": 1, "error": false, "result": "ok", "usd": 0.0456}
+{"at": 1798854141.3, "what": "start", "job": "campaign-apify-claude-haiku-5-5-close-13", "try": 1}
+{"at": 1798856646.8, "what": "end", "job": "campaign-apify-claude-haiku-5-5-close-13", "try": 1, "error": false, "result": "ok", "usd": 0.5169}
+{"at": 1798856646.8, "what": "stopped", "why": "money", "spent": 75.7203, "left": 88}

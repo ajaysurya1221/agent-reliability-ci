@@ -8,14 +8,15 @@ node compare/public-site/browser-checks.mjs "$OUTPUT"
 ```
 
 The first command emits the complete static site. Two builds are byte-identical. The second
-serves the twenty pages on loopback, blocks outside requests and tests six viewport widths
+serves the 21 pages on loopback, blocks outside requests and tests six viewport widths
 from 320 to 1440 px with a disposable Chrome profile. Then [layout-checks.mjs](layout-checks.mjs) looks
 at every page and every recorded failure at fourteen window sizes for text that overlaps, is covered or
 is cut off. It takes about two and a half minutes. The browser
 driver comes from the same pinned Git history as the Compare tests. The Linux CI job runs both.
 [browser-checks.mjs](browser-checks.mjs) calls the checks of the single pages: [home-checks.mjs](home-checks.mjs) and
 [home-parts-checks.mjs](home-parts-checks.mjs), [setup-checks.mjs](setup-checks.mjs),
-[real-test-checks.mjs](real-test-checks.mjs) and [trust-checks.mjs](trust-checks.mjs).
+[real-test-checks.mjs](real-test-checks.mjs), [live-test-checks.mjs](live-test-checks.mjs) and
+[trust-checks.mjs](trust-checks.mjs).
 
 ## What is where
 
@@ -32,6 +33,7 @@ driver comes from the same pinned Git history as the Compare tests. The Linux CI
 | “How does ARCI decide?” on the Research page | [rules/](rules/) |
 | Random Launch Order | [launch-order/](launch-order/) |
 | Random Case Draw | [case-draw/](case-draw/) |
+| The live test of Random Case Draw `/research/live-test/`, and its section on the home page | [live-test/](live-test/) |
 | Security and privacy, `/.well-known/security.txt` | [security.mjs](security.mjs) |
 | Simulation study | [low-disagreement.mjs](low-disagreement.mjs) and [evidence.css](evidence.css), rendered by [evidence.mjs](../preview-v4/evidence.mjs) |
 | Code boxes and their Copy button | [copy.mjs](copy.mjs), [copy.js](copy.js) |

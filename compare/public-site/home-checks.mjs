@@ -13,7 +13,7 @@ export async function checkControls(page) {
   const {nodes} = await page.send("Accessibility.getFullAXTree");
   assert.deepEqual(nodes.filter(n => !n.ignored && ["button", "link", "slider", "spinbutton", "combobox", "textbox"].includes(n.role?.value) && !n.name?.value), [], "Every control needs a name");
   assert.deepEqual(await page.evaluate(() => [...document.querySelectorAll("a, button, select, input:not(#cmd input), [tabindex]")]
-    .filter(e => { const box = (e.closest("label") ?? e).getBoundingClientRect(); return box.width && Math.min(box.width, box.height) < 24 && !e.closest("p, dd, .sr"); }).map(e => e.outerHTML.slice(0, 80))), [], "Targets need 24 px");
+    .filter(e => { const box = (e.closest("label") ?? e).getBoundingClientRect(); return box.width && Math.min(box.width, box.height) < 24 && !e.closest("p, dd, small, .sr"); }).map(e => e.outerHTML.slice(0, 80))), [], "Targets need 24 px");
 }
 
 const settled = (page, answer) => page.waitFor(answer => document.getElementById("ans").textContent === answer && !run && ended, {args:[answer], timeoutMs:15000});
@@ -169,7 +169,7 @@ export async function checkOldAddresses(page, origin, redirectTool) {
     if (name.includes("=")) await page.waitFor(() => document.getElementById("tasks").value === "50" && document.getElementById("rate").value === "90");
   }
   // A link opened while the page is already there goes the same way. The page's own links stay.
-  for (const own of ["how", "proof", "limits", "setup", "not-a-developer"]) {
+  for (const own of ["how", "proof", "live", "limits", "setup", "not-a-developer"]) {
     await page.goto("about:blank");
     await page.goto(origin + "/#" + own);
     assert.equal(await page.evaluate(() => location.pathname + location.hash), "/#" + own);
