@@ -202,7 +202,7 @@ export function liveTestPage(record, day = "") {
     broke:planned.some(answer => answer.verdict === "ERROR") ? " A test that broke off with an error counts here as if it had used all 1,000 draws, because stopping early is no saving." : "",
     models:spell(models.length) + (models.length === 1 ? " model" : " models"),
     later:openai ? LATER : "", believe:openai ? BELIEVE.both : BELIEVE.one, proof:links.proof, lean:links.lean, folder:links.folder,
-    cost:"$" + Math.round(record.usd), results:results ? `<a href="${links.results}">All results, and what went wrong</a> ` : "", first:links.first, report:links.report, plan:links.plan, now:links.now,
+    cost:`$${Math.round(record.usd)} for ${record.left ? "the tests so far" : "this whole test"}`, results:results ? `<a href="${links.results}">All results, and what went wrong</a> ` : "", first:links.first, report:links.report, plan:links.plan, now:links.now,
     near:record.near[0] ? ` <b>Close to our limit, it was the other way round:</b> in the extra tests there, the new rule used about ${(Math.round(record.near[0] / 100) * 100).toLocaleString("en-US")} runs on average, and the default rule gave up after ${Math.round(record.near[1]).toLocaleString("en-US")}.` : "",
     each:Math.round(100 * planned.reduce((sum, answer) => sum + answer.cost, 0) / planned.length),
     outside:record.every.wrong > first.wrong ? (record.every.wrong - first.wrong === 1 ? " The wrong answer named above came in an extra test, so it has no dot here." : " The wrong answers in the extra tests have no dot here.") : ""

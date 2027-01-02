@@ -182,7 +182,7 @@ test("the last extra tests still run", () => {
   const says = {"apify gpt-6-luna later 3":"BLOCK"}, repeats = "102 of 190 (anthropic), 132 of 190 (openai)";
   const {page, home, result} = shown({repeats, still:"openai", says});
   assert.equal(result.left, 58);
-  assert(page.includes("The planned tests are over, and the last extra ones still run. The plan and the five promises") && page.includes("So far, we ran 30 extra tests:") && page.includes("58 more tests are still to come. They repeat comparisons from before."));
+  assert(page.includes("The planned tests are over, and the last extra ones still run. The plan and the five promises") && page.includes("So far, we ran 30 extra tests:") && page.includes("58 more tests are still to come. They repeat comparisons from before.") && page.includes(" for the tests so far, and "));
   assert(page.includes("In the extra tests so far, ARCI gave 1 wrong answer. The plan said") && home.includes("So far, we also ran 30 extra tests. Our plan said before the first test that they do not decide. In them, ARCI gave one wrong answer."));
   // One half can be over because its money was used. Then nothing is to come there.
   for (const over of [shown({repeats, says}), shown({says})]) assert(over.result.left === 0 && !/still to come|still run|[Ss]o far/.test(over.page + over.home));
