@@ -34,6 +34,9 @@ article > .btn { justify-self: start; margin-top: 40px; }
 @media (hover: hover) { .downloads a:hover { background: var(--ink); border-color: var(--ink); color: #fff; } }
 /* model switches: the name, and below it in how many versions of the agent */
 .switches :is(th, td) { vertical-align: top; } .switches thead th { vertical-align: bottom; } .switches tbody th { font-weight: 500; } .switches b { display: block; font-weight: 650; } .switches :is(.ship, .stop) { font-weight: 650; } .switches .ship { color: var(--ship); } .switches .stop { color: var(--stop); }
+/* an edit of a skill, as Git shows it */
+.edit :is(del, ins) { display: block; padding-left: 2ch; text-indent: -2ch; text-decoration: none; }
+article > p .stop { color: var(--stop); }
 #agreement td:nth-child(2) { font-weight: 650; background: linear-gradient(to right, var(--ink) var(--share), var(--line) var(--share)) no-repeat left bottom -11px / 100% 4px content-box border-box; padding-bottom: 18px; }
 
 /* the case study: 500 issues as squares. Filled is resolved, open is not, green is new, a red cross is lost. */

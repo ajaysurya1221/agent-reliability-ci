@@ -506,7 +506,7 @@ for (const [path, source] of pages) {
   for (const tag of ["google-site-verification", "msvalidate.01"]) assert.equal(html.includes(`name="${tag}"`), path === "/", tag);
   files.set(path + "index.html", [...Object.values(tools), calculator].includes(path) ? html : unbroken(html));
 }
-assert.equal(pages.size, 23);
+assert.equal(pages.size, 24);
 const icon = '<link rel="icon" href="/favicon.png', touch = '<link rel="apple-touch-icon" href="/apple-touch-icon.png">';
 for (const [file, contents] of files) {
   if (!file.endsWith(".html")) continue;

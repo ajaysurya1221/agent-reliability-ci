@@ -222,7 +222,7 @@ ${more("What the two edits changed", `<h3>Instruction removed</h3>
 <h3>Word limit added</h3>
 <p>The other edit asked for a reply under 15 words. The original passed 117 of 120 attempts and the edit passed 115. The ship score ended at 33.55, short of 40. Neither score crossed, so the answer was “can’t tell yet”.</p>`)}
 ${more("How we ran the two tests", `<p>Each comparison ran once on 30 November 2026, with Haiku as both model and judge. ARCI 3.0.0 RC read the results. The chart uses the printed scores. “Keep testing” means that the report had no answer yet and another round followed. These two examples cannot establish typical performance.</p>
-<p class="links"><a href="${tag}/docs/recipes/claude-plugin-eval.md#real-runs">Run setup</a> <a href="${repo}/tree/v3.10.0/tests/unit/integrations/real/claude_plugin_eval/plugins">Plugin versions</a></p>`)}
+<p class="links"><a href="${tag}/docs/recipes/claude-plugin-eval.md#real-runs">Run setup</a> <a href="${repo}/tree/v3.10.0/tests/unit/integrations/real/claude_plugin_eval/plugins">Plugin versions</a> <a href="/guides/test-claude-code-skill/">Test your own skill</a></p>`)}
 ${runs.map(rows).join("")}
 </div>
 </section>

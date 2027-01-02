@@ -9,6 +9,7 @@ import {runInNewContext} from "node:vm";
 import {promptfooFixture} from "./onboarding.mjs";
 import {recordedLines} from "./public-site/home/home.mjs";
 import {plannerCommand, planningRows} from "./public-site/paired-guide.mjs";
+import {skillPlan} from "./public-site/guides/more.mjs";
 
 const cli = args => execFileSync(".venv/bin/arci", args, {encoding:"utf8", timeout:120000});
 const plan = args => JSON.parse(cli(["plan", "change", ...args, "--format", "json"]));
@@ -54,6 +55,12 @@ const guideRows = [[], ["--agreement", ".98"], ["--agreement", "1"]].map(flags =
 });
 assert.deepEqual(planningRows, guideRows);
 console.log("PASS guide agreement, verdict projections and launch costs match the CLI");
+for (const [tasks, rounds, chance, rate = ".95"] of skillPlan) {
+  const [row] = plan(["--tasks", String(tasks), "--max-rounds", String(rounds), "--margin", "1/10", "--baseline-rate", rate, "--candidate-rate", rate]).scenarios[0].rows;
+  assert.equal(row.max_launches, 2 * rounds + 1);
+  assert.equal(Math.round(Number(displayed(row.PASS, true).slice(0, -1))) + "%", chance);
+}
+console.log("PASS the chances in the guide on Claude Code skills match the CLI");
 
 const refused = [420,421,422,423,424,425];
 const interval = plan(["--rule", "interval", "--tasks", "1", "--max-rounds", [404,...refused].join(","),

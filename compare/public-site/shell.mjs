@@ -78,6 +78,7 @@ const columns = [
   ["Guides", [
     ["/guides/ai-agent-regression-testing/", "Test an AI agent after a change"],
     ["/guides/test-a-new-llm/", "Test a new model first"],
+    ["/guides/test-claude-code-skill/", "Test a Claude Code skill"],
     ["/guides/flaky-llm-evals/", "Flaky evals: a drop or luck?"],
     ["/guides/compare-llm-evals/", "Compare two sets of test results"],
     ["/guides/compare-deepeval-results/", "Compare DeepEval results"],

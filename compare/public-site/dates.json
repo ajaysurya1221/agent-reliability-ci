@@ -8,10 +8,11 @@
  "/guides/compare-deepeval-results/": {"first":"2026-12-22","changed":"2027-01-02","text":"13301d071b00"},
  "/guides/compare-llm-evals/": {"first":"2026-12-18","changed":"2027-01-02","text":"aeb0985e7b0c"},
  "/guides/flaky-llm-evals/": {"first":"2027-01-02","changed":"2027-01-02","text":"bd388e5d7175"},
+ "/guides/test-claude-code-skill/": {"first":"2027-01-02","changed":"2027-01-02","text":"e0da74a1b30f"},
  "/guides/test-a-new-llm/": {"first":"2027-01-02","changed":"2027-01-02","text":"846d132632b6"},
  "/case-studies/evaluation-coverage/": {"first": "2026-12-23", "changed": "2027-01-02", "text": "0710259b6c29"},
  "/plan/calculator/": {"changed": "2027-01-02", "text": "732d7e353766"},
- "/research/": {"changed":"2027-01-02","text":"bf282d719bca"},
+ "/research/": {"changed":"2027-01-02","text":"0633a015f799"},
  "/research/random-launch-order/": {"first":"2026-12-31","changed":"2027-01-02","text":"bfe33d908dc6"},
  "/research/random-case-draw/": {"first":"2027-01-01","changed":"2027-01-02","text":"95540f374594"},
  "/research/live-test/": {"first":"2027-01-02","changed":"2027-01-02","text":"aeb49ad0dff8"},
@@ -19,7 +20,7 @@
  "/research/agent-evaluation-audit/": {"first": "2026-12-20", "changed": "2027-01-02", "text": "dde8c674be1a"},
  "/evidence/low-disagreement/": {"first":"2026-12-19","changed":"2027-01-02","text":"e2000b42a10c"},
  "/security/": {"first": "2026-12-31", "changed": "2026-12-31", "text": "513edbc2a659"},
- "/setup/": {"changed":"2027-01-02","text":"8deac29f60f2"},
+ "/setup/": {"changed":"2027-01-02","text":"5221c8c049d8"},
  "/research/real-test/": {"first":"2027-01-01","changed":"2027-01-02","text":"84126ec100b7"},
  "/trust/": {"changed":"2027-01-02","text":"a9c2d9c5972f"}
 }

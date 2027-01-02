@@ -1,7 +1,9 @@
-// Two guides with their own text in the shell of the older ones. Every number in them comes from our recordings or is
+// Three guides with their own text in the shell of the older ones. Every number in them comes from our recordings or is
 // worked out here, so the text cannot drift away from the results.
 import assert from "node:assert/strict";
+import {readFileSync} from "node:fs";
 import {study, versions} from "../home/study.mjs";
+import {pluginRuns} from "../plugin-runs.mjs";
 import {read} from "../shell.mjs";
 
 // How often one of two runs of an unchanged agent is lower by at least so many points, if each task passes with chance p.
@@ -36,6 +38,32 @@ function line([name, rows]) {
   return `<tr><th scope="row"><b>${name.split(" to ").map(model => `<span class="nw">${model}</span>`).join(" to ")}</b>${rows.length} agent version${rows.length === 1 ? "" : "s"}</th><td>${ends.join(" to ")}&nbsp;points ${sides.has(1) ? "lower" : "higher"}</td><td>${said.join(", ").replace(/>([a-z])/, (_, first) => ">" + first.toUpperCase())}</td></tr>`;
 }
 
+// The two recorded edits of one skill. In the first one, two of the six test cases need the deleted instruction.
+const skill = new URL("../../../tests/unit/integrations/real/claude_plugin_eval/plugins/", import.meta.url), cases = 6, broken = 2;
+const word = ["", "", "two", "", "four", "", "six"];
+const lines = version => readFileSync(new URL(`verdict-explainer-${version}/skills/verdict-explainer/SKILL.md`, skill), "utf8").split("\n");
+const gone = lines("v1").slice(12, 16), [intro] = lines("v2").filter(line => !lines("v1").includes(line));
+assert(gone.length === 4 && gone[0].startsWith("4. INCONCLUSIVE") && lines("v3").length === lines("v1").length - 2);
+const added = intro.slice(lines("v1")[5].length + 1);
+assert.equal(added, "Keep the whole reply under 15 words.");
+const [stop, open] = pluginRuns().map(({old, next, rounds}) => ({old, next, rounds:rounds.length, runs:cases * rounds.length}));
+const need = broken * stop.rounds, rest = stop.runs - need; // plugin-runs.mjs checks that these two never passed again
+const recipe = readFileSync(new URL("../../../docs/recipes/claude-plugin-eval.md", import.meta.url), "utf8");
+const [stopCost, openCost] = [stop, open].map(({old, next, runs}) =>
+  recipe.match(new RegExp(`\\| ${old} of ${runs} \\| ${next} of ${runs} \\| US\\$(\\S+) \\|`))[1]);
+
+// One turn through all test cases, in the nine saved results of this skill.
+const turns = ["v1", "v2", "v3"].flatMap(version => [1, 2, 3].map(run =>
+  JSON.parse(readFileSync(new URL(`../${version}-r${run}.json`, skill), "utf8")).durationSeconds));
+const seconds = turns.reduce((sum, one) => sum + one) / turns.length;
+assert.deepEqual([turns.length, Math.round(seconds), Math.round(seconds * 41 / 60)], [9, 37, 25]);
+const question = readFileSync(new URL("verdict-explainer-v1/evals/inconclusive-cap/prompt.md", skill), "utf8").split("---")[2].trim().split("\n")[0];
+assert.equal(question, "I got this from arci check-change. Is this a pass?");
+
+// Display only: compare/verify-cli.mjs checks these chances with the planner of ARCI. The last one is for a skill that
+// passes 80% of its runs.
+export const skillPlan = [[6, 20, "65%"], [6, 40, "98%"], [10, 20, "94%"], [20, 10, "93%"], [20, 10, "40%", ".80"]];
+
 export const more = {
   "/guides/flaky-llm-evals/":{
     title:"Flaky LLM evals: a real drop or just luck? | ARCI",
@@ -47,6 +75,15 @@ export const more = {
     title:"Test a new LLM in your AI agent before you switch | ARCI",
     description:"Run your own tests with the old and the new model before you switch. The steps, the commands, and what we saw in 17 model switches of one agent.",
     fill:{all:String(switches.length), ship:String(count(switches, "ship")), stop:String(count(switches, "stop")), open:String(count(switches, "open")), table:[...kinds].map(line).join("\n")}
+  },
+  "/guides/test-claude-code-skill/":{
+    title:"Test a Claude Code skill: did your edit make it worse? | ARCI",
+    description:"You edited a Claude Code skill or plugin. Run the old and the new version on the same test cases and see if it got worse, with two real tests as examples.",
+    fill:{cases:word[cases], broken:word[broken], Broken:word[broken].replace("t", "T"), others:word[cases - broken], deleted:gone.slice(0, 2).join(" ").replace(/ +/g, " "), added, stopCost, openCost, question,
+      seconds:String(10 * Math.round(seconds / 10)), minutes:String(Math.round(seconds * 41 / 60)), at95:skillPlan[3][2], at80:skillPlan[4][2],
+      stopRounds:String(stop.rounds), need:String(need), needOld:String(need), needNew:"0", rest:String(rest), restOld:String(stop.old - need), restNew:String(stop.next),
+      openRounds:String(open.rounds), open:String(open.runs), openOld:String(open.old), openNew:String(open.next),
+      table:skillPlan.slice(0, 4).map(([tasks, rounds, chance]) => `<tr><th scope="row">${tasks}</th><td>${rounds}</td><td>${tasks * (2 * rounds + 1)}</td><td>${chance}</td></tr>`).join("\n")}
   }
 };
 assert(more["/guides/flaky-llm-evals/"].description.includes(`in ${more["/guides/flaky-llm-evals/"].fill.worse} of 100`));
