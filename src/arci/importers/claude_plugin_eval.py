@@ -232,6 +232,9 @@ def _outcome(
     for g in scored:
         if definitions[g["name"]]["type"] in ("llm", "baseline"):
             votes = g.get("judgeVotes", [])
+            idle = g.get("explanation", "").startswith("no mock stand-ins were active")
+            if idle and "judgeVotes" not in g and not g["passed"]:
+                continue  # Nothing to judge, so Claude Code asks no judge and writes a fail.
             if len(votes) != 3:
                 raise PluginEvalError("scored judge requires three judgeVotes")
             if g["passed"] != (sum(votes) >= 2):

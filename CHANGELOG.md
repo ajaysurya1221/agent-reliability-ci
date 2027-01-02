@@ -13,7 +13,8 @@
   from Claude Code's own guide. They read it now, and so does the page that compares two files in the browser.
   In `check-change` it counts like any other check. If Claude Code ran the plugin and no plugin side by side, it
   leaves this check out of the score, and so does ARCI. `arci compare` does not compare a case if different
-  checks counted in the two files. [Design record 0056](docs/design/0056-checks-left-out-of-the-score.md)
+  checks counted in the two files. ARCI also reads a judge of mocked calls that had nothing to judge because no
+  mocked server was active, and counts it as a fail. [Design record 0056](docs/design/0056-checks-left-out-of-the-score.md)
 - **Claude Code plugins and skills with several cases at once:** ARCI refused nearly every result of
   `claude plugin eval -j 2` and higher, because runs can start in the same millisecond. It reads them now.
   [Design record 0057](docs/design/0057-runs-that-start-together.md)

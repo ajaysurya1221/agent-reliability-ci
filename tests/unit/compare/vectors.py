@@ -343,6 +343,30 @@ def cases() -> Iterator[Case]:
     edited = json.loads(json.dumps(counted))
     edited["cases"][0]["arms"]["with"][0]["graders"][1]["scored"] = False
     yield case("plugin eval, mocked calls count in one run", _json(edited))
+    # NEW asks for something else in 12 cases, and all runs of these cases crashed. Nobody can know
+    # if the second check would have counted there, but the cases changed.
+    failed, rest = named("F" * 30), named("E" * 12 + "P" * 18)
+    crashed = formats.plugin_eval(
+        {"without": rest, "with": rest},
+        beside=calls,
+        left_out=True,
+        changed=frozenset(list(rest)[:12]),
+    )
+    before = formats.plugin_eval({"without": failed, "with": failed}, beside=calls, left_out=True)
+    yield case(
+        "plugin eval, mocked calls in changed cases that crashed",
+        _json(before, crashed),
+        old="with",
+        new="with",
+    )
+    # Without an active mock, Claude Code asks no judge and writes a fail without votes.
+    idle = formats.plugin_eval(
+        half, beside={"type": "llm", "config": {"focus": "mock_calls", "criteria": "x"}}
+    )
+    for one in idle["cases"]:
+        for run in (*one["arms"]["without"], *one["arms"]["with"]):
+            run["graders"][1]["explanation"] = "no mock stand-ins were active in this run"
+    yield case("plugin eval, a judge of mocked calls and no mock", _json(idle))
 
     yield case(
         "SWE-bench, five errors", _real(PUBLIC + "david-share.json", PUBLIC + "david-share.json")

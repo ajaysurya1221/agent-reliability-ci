@@ -218,14 +218,13 @@ def _plugin(raw: bytes, name: str, grade: Grade | None) -> Side:
     for row, run in zip(result.rows, stored, strict=True):
         # The digest of the case (its prompt, its limits and its graders), and the graders that
         # Claude Code left out of the score. Another choice of arms can change these (record 0056).
-        left_out = result.left_out[row.task_id]
-        check = (
-            None if left_out is None else json.dumps([result.case_digests[row.task_id], *left_out])
-        )
+        # If no run of the case finished, only the case itself is known, so it has its own field.
+        task, left_out = result.case_digests[row.task_id], result.left_out[row.task_id]
+        check = None if left_out is None else json.dumps([task, *left_out])
         if row.outcome == "error":
             stopped = run["error"] is not None or "aborted" in run
             why: Literal["crashed", "no grade"] = "crashed" if stopped else "no grade"
-            runs.append(Run(row.task_id, row.round or 1, None, why, check))
+            runs.append(Run(row.task_id, row.round or 1, None, why, check, task))
             continue
         value = (
             _score(run.get("score"), f"the case {row.task_id!r}")
@@ -239,6 +238,7 @@ def _plugin(raw: bytes, name: str, grade: Grade | None) -> Side:
                 value,
                 None if value is not None else "no grade",
                 check,
+                task,
             )
         )
     notices = [] if result.problem_notice is None else [result.problem_notice]

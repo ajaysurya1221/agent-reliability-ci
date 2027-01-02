@@ -35,7 +35,10 @@ These points replace what 0022 says about with-only graders in "Grader inventory
 5. Claude Code leaves out a `regex` check with `target: mock_calls` and an `llm` check with
    `focus: mock_calls` if the plugin itself brings every mocked server, and never with `--mocks off`.
    The export does not say that, so for these checks ARCI relies on what the file says. It must say
-   the same in all finished runs of the case, in both arms.
+   the same in all finished runs of the case, in both arms. If no mocked server was active in a run,
+   Claude Code asks no judge for the `llm` check. It writes a fail without votes, with an explanation
+   that starts `no mock stand-ins were active`. ARCI counts it as a fail. Record 0022 wanted three votes
+   there, too, so one such case made the whole file unreadable.
 6. `withOnly`, if it is there, must be the opposite of `scored`.
 
 Everything else is refused as before: a `scored` that does not fit, a missing result of a check that
@@ -51,9 +54,10 @@ a winner where nothing changed. The same can happen if one version of a plugin b
 server and the other does not.
 
 So the reader also says which checks of each case were left out, and `arci compare` takes that as part
-of "the same check". Runs with another choice are not compared. If a case has no finished run, nobody
-knows it, and nobody needs it, because such a run has no grade. `check-change` is not touched: it
-takes files with one arm, and there every check counts.
+of "the same check". Runs with another choice are not compared. If a case has no finished run in a file,
+nobody knows which checks would have counted. Then only the case itself (its prompt, its limits and the
+definitions of its checks) must be the same in both files. `check-change` is not touched: it takes files
+with one arm, and there every check counts.
 
 The page that compares two files in the browser follows the same rules.
 
@@ -78,3 +82,5 @@ The page that compares two files in the browser follows the same rules.
   kept here.
 - The command and the page in the browser gave the same answers on these files, on pairs of them and
   on copies with edits.
+- In copies with changed prompts and crashed runs, `arci compare` left out every case whose prompt had
+  changed, and no other.

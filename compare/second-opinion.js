@@ -211,7 +211,8 @@ const ArciCompare = (() => {
   const kept = (numbered, planned) => [...numbered.values()]
     .filter(run => planned === null || run.number <= planned).sort((a, b) => a.number - b.number);
   function regraded(old, now) {
-    return new Set([...old, ...now].map(run => run.check).filter(check => check !== null)).size > 1;
+    return ["check", "task"].some(key =>
+      new Set([...old, ...now].map(run => run[key]).filter(held => held !== null)).size > 1);
   }
   function cell(numbered, planned, changed) {
     const runs = planned !== null ? planned : Math.max(1, ...numbered.keys());
@@ -643,7 +644,8 @@ const ArciCompare = (() => {
   // --- readers. Each gives the sides of a file: their names and a function that reads one.
 
   const OUTCOMES = {pass: 1, fail: 0};
-  const run = (test, number, grade, why = null, check = null) => ({test, number, grade, why, check});
+  const run = (test, number, grade, why = null, check = null, task = null) =>
+    ({test, number, grade, why, check, task});
   const newSide = (tool, grade, unit, runs, more = {}) => ({tool, grade, unit, runs, name: null,
     listed: new Set(), listsAll: false, planned: null, version: null, notices: [], ...more});
   function only(grade, held, tool) {
@@ -1002,8 +1004,10 @@ const ArciCompare = (() => {
       apart.set(name, left);
       // The case, and the checks that Claude Code left out of the score. Another choice of arms can
       // change these, and then two grades say nothing about each other.
-      checks.set(name, [...left.values()].includes(null) ? null :
-        canonical([definition, [...left.keys()].filter(key => left.get(key)).sort(byCodePoint)]));
+      // If no run of the case finished, only the case itself is known.
+      checks.set(name, [[...left.values()].includes(null) ? null :
+        canonical([definition, [...left.keys()].filter(key => left.get(key)).sort(byCodePoint)]),
+        canonical(definition)]);
     }
     return {names: without ? ["without", "with"] : ["with"], read};
   }
@@ -1052,12 +1056,12 @@ const ArciCompare = (() => {
     for (const [name, left] of found) apart.set(name, left);
     return apart;
   }
-  function pluginRun(entry, one, number, arm, grade, check, apart) {
+  function pluginRun(entry, one, number, arm, grade, held, apart) {
     const need = (ok, message) => { if (!ok) refuse(message); };
     need(isObject(one), "run must be an object");
     const error = get(one, "error");
     need(error === null || typeof error === "string", "error must be a string or null");
-    if (error !== null || has(one, "aborted")) return run(entry.name, number, null, "crashed", check);
+    if (error !== null || has(one, "aborted")) return run(entry.name, number, null, "crashed", ...held);
     const flag = key => {
       need(typeof get(one, key) === "boolean", `${key} must be a boolean`);
       return one[key];
@@ -1083,7 +1087,7 @@ const ArciCompare = (() => {
     // Without the plugin Claude Code does not even run a check that it leaves out of the score.
     need([...defined.keys()].every(name => seen.has(name) ||
       (arm === "without" && apart.get(name) !== false)), "missing grader result");
-    const none = () => run(entry.name, number, null, "no grade", check);
+    const none = () => run(entry.name, number, null, "no grade", ...held);
     if (skipped || !scored.length) return none();
     if (scored.some(([result]) => String(get(result, "explanation") ?? "").startsWith("grader threw:"))) {
       return none();
@@ -1092,6 +1096,9 @@ const ArciCompare = (() => {
     for (const [result, definition] of scored) {
       if (["llm", "baseline"].includes(definition.type)) {
         const votes = get(result, "judgeVotes") ?? [];
+        // Nothing to judge, so Claude Code asks no judge and writes a fail.
+        if (String(get(result, "explanation") ?? "").startsWith("no mock stand-ins were active") &&
+          !has(result, "judgeVotes") && !result.passed) continue;
         need(Array.isArray(votes) && votes.length === 3, "scored judge requires three judgeVotes");
         if (result.passed !== votes.filter(vote => vote === true).length >= 2) split = true;
       }
@@ -1099,7 +1106,7 @@ const ArciCompare = (() => {
     if (split) return none();
     need(passed === scored.every(([result]) => result.passed), "run passed contradicts scored graders");
     const value = grade === "score" ? scoreOf(get(one, "score"), `the case ${quote(entry.name)}`) : Number(passed);
-    return run(entry.name, number, value, value === null ? "no grade" : null, check);
+    return run(entry.name, number, value, value === null ? "no grade" : null, ...held);
   }
 
   // --- one or two files

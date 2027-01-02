@@ -855,6 +855,29 @@ def test_a_case_without_a_finished_run_does_not_say_what_counts() -> None:
     assert found.left_out["prime-number"] == ("marked-with-only", "says-yes", "skill-fired")
 
 
+def test_a_judge_of_mocked_calls_without_an_active_mock_is_a_fail() -> None:
+    """Claude Code then asks no judge: the result has no votes and says why."""
+    doc = checked("none")
+    judge = next(g for g in doc["cases"][0]["graders"] if g["name"] == "judged")
+    judge["config"]["focus"] = "mock_calls"
+    found = result_of(doc, 0, "with", "judged")
+    del found["judgeVotes"]
+    found.update(
+        passed=False, explanation="no mock stand-ins were active in this run (--mocks off)"
+    )
+    doc["cases"][0]["arms"]["with"][0]["passed"] = False
+    assert reader.read(json.dumps(doc)).rows[0].outcome == "fail"
+    for edit in (
+        {"passed": True},
+        {"judgeVotes": []},
+        {"explanation": "the judge said no"},
+    ):
+        again = json.loads(json.dumps(doc))
+        result_of(again, 0, "with", "judged").update(edit)
+        with pytest.raises(reader.PluginEvalError, match="requires three judgeVotes"):
+            reader.read(json.dumps(again))
+
+
 def test_what_is_left_out_of_each_case() -> None:
     assert reader.read(json.dumps(checked("with-without")), arm="with").left_out == {
         "prime-number": ("marked-with-only", "skill-fired"),
@@ -865,7 +888,7 @@ def test_what_is_left_out_of_each_case() -> None:
 
 
 def test_runs_that_start_in_the_same_millisecond() -> None:
-    """Claude Code wrote this file with ``--runs 2 -j 4`` (record 0057). 3.17.0 refused it."""
+    """Claude Code wrote this file with ``--runs 2 -j 4`` (record 0057)."""
     raw = (CHECKS / "2.1.358-at-once.json").read_bytes()
     found = reader.read(raw)
     assert [(row.round, row.outcome) for row in found.rows] == [(1, "pass"), (2, "pass")] * 3

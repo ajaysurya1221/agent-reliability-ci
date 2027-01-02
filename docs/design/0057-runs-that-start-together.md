@@ -27,6 +27,7 @@ What still catches reuse:
 ## Checks
 
 - `2.1.358-at-once.json` in `tests/unit/integrations/real/plugin_eval_checks/` was written with
-  `--runs 2 -j 4`: 6 runs, 3 different start times, 6 different trace paths. 3.17.0 refuses it.
+  `--runs 2 -j 4`: 6 runs, 3 different start times, 6 different trace paths. With record 0056
+  alone, ARCI refused it for the repeated start times. 3.17.0 stops earlier, at its check of the skill.
 - The same file with one run copied over another is refused.
 - The tests for start times that repeat between two launches are unchanged.
