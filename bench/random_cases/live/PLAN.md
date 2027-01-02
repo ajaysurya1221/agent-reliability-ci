@@ -403,3 +403,23 @@ change:
 
 And two smaller ones: next to mark 3, the default rule with up to 40 rounds plays 500 campaigns and not 2,000, and the
 column "No verdict" in the table of losses also counts the campaigns that ended in ERROR.
+
+## Added later: two programs changed
+
+Added on 2 January 2027 at 02:45 (UTC). The `anthropic` half was done by then. In the `openai` half, the repeats of
+part 2 were still running, and nobody had opened a result. Two programs changed while that half ran. Nothing
+changed in the jobs, their order, the tasks, the versions, the rule or the limits of money. [setup.sha256](setup.sha256)
+stays as it was before the first campaign.
+
+- **`drive_openai.py`, 1 January at 16:37.** OpenAI takes at most 2 million tokens a minute for Luna and 1 million for
+  Terra. The runner shared out the limit of Luna, but not the one of Terra. So part 2 began with three campaigns of
+  Apify with Terra at the same time. They went over the limit, and four first runs of all tasks lost 31 answers in
+  all. These campaigns had no pair yet, so they started again. Since then, only one job with Terra runs at a time.
+  The new SHA-256 is `c6083247122f4d84d7ee18bb13518b2dce32d512eb639976025fc70cfcce96bc`. One campaign of part 1
+  ended after this change, `campaign-mapbox-gpt-6-luna-same-2`. So the results page gives the marks with and
+  without it.
+- **`keep_openai.py`, 2 January at 00:51.** This program starts the runner again after a stop, if every failed run lost
+  its tasks to blocked requests. Now it knows a second sign of the same trouble: for the task that OpenAI often
+  blocks, there is sometimes no answer at all, and after 15 minutes the connection ends. That had happened in 4 runs.
+  The program also checks now that no other task was lost. At the next stop, at 01:04, it started the runner again.
+  Before the change, the runner would have waited for a person there.
