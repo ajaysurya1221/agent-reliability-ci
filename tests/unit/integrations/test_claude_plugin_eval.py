@@ -302,8 +302,9 @@ def test_a2_synthetic_outcomes(edit: str, expected: str, tmp_path: Path) -> None
     if edit == "none scored":
         case["graders"][0]["config"] = {"focus": "mock_calls"}
         case["graders"][1]["config"] = {"target": "mock_calls"}
-        for grader in (judge, regex):
-            grader.update(withOnly=True, scored=False, passed=True)
+        for results in (run["graders"], case["arms"]["with"][0]["graders"]):
+            for grader in results:
+                grader.update(withOnly=True, scored=False, passed=True)
         run["passed"] = True
     if edit == "baseline":
         case["graders"][0]["type"] = "baseline"
@@ -392,15 +393,11 @@ def test_a9_real_exports_are_scrubbed_and_prompts_match_examples() -> None:
         assert "/private/tmp/" not in raw and "trace.jsonl" not in raw
 
 
-@pytest.mark.parametrize("field", ["startedAt", "tracePath"])
-def test_duplicate_run_identity(field: str) -> None:
+def test_duplicate_run_identity() -> None:
     doc = document("v1-runs3")
     first, second = doc["cases"][0]["arms"]["with"][:2]
-    if field == "startedAt":
-        second[field] = first[field].replace("Z", "z")
-    else:
-        first[field], second[field] = "/private/var/e/out", "/var/./e/out"
-    with pytest.raises(reader.PluginEvalError, match=field):
+    first["tracePath"], second["tracePath"] = "/private/var/e/out", "/var/./e/out"
+    with pytest.raises(reader.PluginEvalError, match="tracePath"):
         reader.read(json.dumps(doc))
 
 
@@ -729,6 +726,7 @@ def test_a_posix_trace_path_is_absolute_on_every_system(monkeypatch: pytest.Monk
 
 
 CHECKS = Path(__file__).with_name("real") / "plugin_eval_checks"
+ARMS = ("with", "without")
 
 
 @pytest.mark.parametrize("version", ["2.1.322", "2.1.358"])
@@ -805,9 +803,8 @@ def test_checks_that_do_not_fit_the_export_are_refused(
         reader.read(json.dumps(doc), arm=arm)
 
 
-@pytest.mark.parametrize("left_out", [False, True])
-def test_checks_of_mocked_calls_are_read_either_way(left_out: bool) -> None:
-    """Whether they count depends on who brings the mocked server, which the export does not say."""
+def mocked(*, left_out: bool) -> dict[str, Any]:
+    """The real export, with one ordinary check turned into a check of mocked calls."""
     doc = checked("with-without")
     case = doc["cases"][0]
     next(g for g in case["graders"] if g["name"] == "says-yes")["config"]["target"] = "mock_calls"
@@ -816,7 +813,66 @@ def test_checks_of_mocked_calls_are_read_either_way(left_out: bool) -> None:
         missing = result_of(doc, 0, "without", "says-yes")
         case["arms"]["without"][0]["graders"].remove(missing)
         case["arms"]["without"][0]["passed"] = True
-    outcomes = [
-        reader.read(json.dumps(doc), arm=arm).rows[0].outcome for arm in ("with", "without")
-    ]
-    assert outcomes == ["pass", "pass" if left_out else "fail"]
+    return doc
+
+
+@pytest.mark.parametrize("left_out", [False, True])
+def test_checks_of_mocked_calls_are_read_either_way(left_out: bool) -> None:
+    """Whether they count depends on who brings the mocked server, which the export does not say."""
+    both = [reader.read(json.dumps(mocked(left_out=left_out)), arm=arm) for arm in ARMS]
+    assert [found.rows[0].outcome for found in both] == ["pass", "pass" if left_out else "fail"]
+    names = ("marked-with-only", "says-yes", "skill-fired")
+    expected = names if left_out else (names[0], names[2])
+    assert [found.left_out["prime-number"] for found in both] == [expected, expected]
+
+
+@pytest.mark.parametrize("arm", ["with", "without"])
+@pytest.mark.parametrize("edited", ["with", "without"])
+def test_a_check_of_mocked_calls_counts_in_all_runs_of_a_case_or_in_none(
+    arm: str, edited: str
+) -> None:
+    doc = mocked(left_out=False)
+    found = result_of(doc, 0, edited, "says-yes")
+    if edited == "with":
+        found.update(withOnly=True, scored=False)
+    else:
+        doc["cases"][0]["arms"]["without"][0]["graders"].remove(found)
+    with pytest.raises(reader.PluginEvalError, match="counts in one run of a case and not in an"):
+        reader.read(json.dumps(doc), arm=arm)
+
+
+def test_a_case_without_a_finished_run_does_not_say_what_counts() -> None:
+    doc = mocked(left_out=True)
+    for arm in ARMS:
+        doc["cases"][0]["arms"][arm][0].update(error="stopped", graders=[], tracePath="")
+    found = reader.read(json.dumps(doc), arm="with", crashed_runs=True)
+    assert found.rows[0].outcome == "error"
+    assert found.left_out["prime-number"] is None
+    # One finished run is enough, in either arm.
+    one = mocked(left_out=True)
+    one["cases"][0]["arms"]["with"][0].update(error="stopped", graders=[], tracePath="")
+    found = reader.read(json.dumps(one), arm="with", crashed_runs=True)
+    assert found.left_out["prime-number"] == ("marked-with-only", "says-yes", "skill-fired")
+
+
+def test_what_is_left_out_of_each_case() -> None:
+    assert reader.read(json.dumps(checked("with-without")), arm="with").left_out == {
+        "prime-number": ("marked-with-only", "skill-fired"),
+        "skill-alone": (),
+        "small-talk": (),
+    }
+    assert set(reader.read(json.dumps(checked("none"))).left_out.values()) == {()}
+
+
+def test_runs_that_start_in_the_same_millisecond() -> None:
+    """Claude Code wrote this file with ``--runs 2 -j 4`` (record 0057). 3.17.0 refused it."""
+    raw = (CHECKS / "2.1.358-at-once.json").read_bytes()
+    found = reader.read(raw)
+    assert [(row.round, row.outcome) for row in found.rows] == [(1, "pass"), (2, "pass")] * 3
+    assert len(set(found.run_times)) == 3
+    assert len(found.trace_paths) == 6
+    doc = json.loads(raw)
+    runs = doc["cases"][0]["arms"]["with"]
+    runs[1] = runs[0]
+    with pytest.raises(reader.PluginEvalError, match="repeated claude plugin eval tracePath"):
+        reader.read(json.dumps(doc))

@@ -10,8 +10,13 @@
   refusal says `can miss PASS`. Which plans are refused is the same as before, and so is every verdict.
 - **Claude Code plugins and skills with a check that Claude used the skill:** `check-change`, `convert` and
   `compare` refused every result of `claude plugin eval` with such a check, for example the check `skill-fired`
-  from Claude Code's own guide. They read it now. In `check-change` it counts like any other check.
-  [Design record 0056](docs/design/0056-checks-left-out-of-the-score.md)
+  from Claude Code's own guide. They read it now, and so does the page that compares two files in the browser.
+  In `check-change` it counts like any other check. If Claude Code ran the plugin and no plugin side by side, it
+  leaves this check out of the score, and so does ARCI. `arci compare` does not compare a case if different
+  checks counted in the two files. [Design record 0056](docs/design/0056-checks-left-out-of-the-score.md)
+- **Claude Code plugins and skills with several cases at once:** ARCI refused nearly every result of
+  `claude plugin eval -j 2` and higher, because runs can start in the same millisecond. It reads them now.
+  [Design record 0057](docs/design/0057-runs-that-start-together.md)
 
 ## v3.17.0 (2027-01-01)
 

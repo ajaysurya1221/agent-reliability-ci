@@ -927,7 +927,7 @@ def test_started_at_requires_an_instant_with_offset(
             "startedAt",
             "2026-11-30T00:30:00.123456789Z",
             "2026-11-29T19:30:00.1234567890-05:00",
-            True,
+            False,  # Updated after record 0057: with `-j`, runs of one export can start together.
         ),
         (
             "startedAt",

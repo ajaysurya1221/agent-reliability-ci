@@ -1,6 +1,6 @@
 # Checks that Claude Code can leave out of the score
 
-Claude Code 2.1.322 and 2.1.358 wrote these files on 2 January 2027. No model answered: [stand_in.py](stand_in.py) took the place of the API on the same machine and gave fixed answers, so the files show the format and say nothing about a model. ARCI 3.17.0 refused all four.
+Claude Code 2.1.322 and 2.1.358 wrote these files on 2 January 2027. No model answered: [stand_in.py](stand_in.py) took the place of the API on the same machine and gave fixed answers, so the files show the format and say nothing about a model. ARCI 3.17.0 refused all five.
 
 The tiny plugin [yes-or-no](yes-or-no/) has three cases:
 
@@ -19,6 +19,8 @@ What Claude Code does with `skill-fired` and `marked-with-only`, the same in bot
 | `--ablation with-without`, and the case has no other check | They count, and `withOnly` is `false`. | They count, and `withOnly` is `false`. |
 
 The setting `arm` stands in the `config` of a check and nowhere else. 2.1.269, the first version with this command, did the same with another plugin.
+
+`2.1.358-at-once.json` was written with `--ablation none --runs 2 -j 4`, so four runs went on at once. Its 6 runs have 3 different start times.
 
 To write the files again, run `python stand_in.py` in one terminal and this in another one, with an empty folder as `HOME`. Then run [scrub.py](../claude_plugin_eval/scrub.py) on each file.
 

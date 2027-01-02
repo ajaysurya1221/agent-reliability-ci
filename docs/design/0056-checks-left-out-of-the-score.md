@@ -7,7 +7,8 @@ authorizes no release.
 ## The problem
 
 Claude Code has a check for "Claude used this skill": a grader of the type `tool_used` with
-`tool: Skill`. The normal suite in its own guide has one. ARCI refused each file with such a check:
+`tool: Skill`. The normal suite in its own guide has one. ARCI refused each file with such a check,
+unless every run had crashed:
 
 - `arci check-change` ended in ERROR at the first run, with `withOnly contradicts grader
   eligibility`. It asks for `--ablation none`.
@@ -31,14 +32,30 @@ These points replace what 0022 says about with-only graders in "Grader inventory
 3. **Two arms** (`--ablation with-without`): such a check counts in neither arm. With the plugin its
    result is there with `scored: false`. Without the plugin there is no result, and ARCI accepts that.
 4. **Two arms, and every check of the case can be left out:** they all count, in both arms.
-5. A `regex` check with `target: mock_calls` and an `llm` check with `focus: mock_calls` are left out
-   if the plugin itself brings the mocked servers. The export does not say that, so ARCI takes the
-   result as Claude Code wrote it.
+5. Claude Code leaves out a `regex` check with `target: mock_calls` and an `llm` check with
+   `focus: mock_calls` if the plugin itself brings every mocked server, and never with `--mocks off`.
+   The export does not say that, so for these checks ARCI relies on what the file says. It must say
+   the same in all finished runs of the case, in both arms.
 6. `withOnly`, if it is there, must be the opposite of `scored`.
 
 Everything else is refused as before: a `scored` that does not fit, a missing result of a check that
 counts, and a run whose `passed` contradicts its checks. So an ordinary check can still not declare
 itself out of the score.
+
+## Two files that count different checks
+
+The same plugin with the same answers can now give two different grades. With `--ablation none` a
+failed check of the skill makes the run a fail. With two arms, which is the default of Claude Code, it
+does not count. The definitions of the checks are the same in both files, so `arci compare` would name
+a winner where nothing changed. The same can happen if one version of a plugin brings the mocked
+server and the other does not.
+
+So the reader also says which checks of each case were left out, and `arci compare` takes that as part
+of "the same check". Runs with another choice are not compared. If a case has no finished run, nobody
+knows it, and nobody needs it, because such a run has no grade. `check-change` is not touched: it
+takes files with one arm, and there every check counts.
+
+The page that compares two files in the browser follows the same rules.
 
 `2.1.358` joins the tested versions, because its files are now among the tests.
 
@@ -55,3 +72,9 @@ itself out of the score.
 - A check that does not fit its export is refused, for each of the points above.
 - Every saved export in the older test folder converts to the same bytes as in 3.17.0.
 - Seven tests with made-up exports changed, because they demanded what no version writes.
+- We let Claude Code 2.1.358 write about 350 more files with this stand-in: each kind of check, with
+  and without an `arm`, mocked servers that the plugin brings or not, crashed runs, time limits, a
+  judge that is down. Within a case a check had the same state in every finished run. They are not
+  kept here.
+- The command and the page in the browser gave the same answers on these files, on pairs of them and
+  on copies with edits.

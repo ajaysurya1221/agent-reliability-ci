@@ -949,13 +949,13 @@ const ArciCompare = (() => {
     const all = isObject(get(doc, "aggregates")) ? get(doc.aggregates, "casesTotal") : undefined;
     need(all === undefined || (whole(all) && all.value === cases.length),
       "aggregates.casesTotal differs from case count");
-    const digests = new Map();
+    const checks = new Map(), apart = new Map();
     const read = arm => {
       const runs = [];
       for (const entry of cases) {
         const list = get(entry.arms, arm) ?? [];
         list.forEach((one, index) => runs.push(pluginRun(entry, one, index + 1, arm, grade,
-          digests.get(entry.name))));
+          checks.get(entry.name), apart.get(entry.name))));
       }
       const notices = [];
       if (problem !== null) {
@@ -967,14 +967,14 @@ const ArciCompare = (() => {
       }
       return newSide("claude plugin eval", grade || "pass",
         grade === "score" ? "a weighted score from 0 to 1" : PASS_OR_FAIL, runs, {name: arm, version,
-          listed: new Set(digests.keys()), listsAll: !doc.partial, notices});
+          listed: new Set(checks.keys()), listsAll: !doc.partial, notices});
     };
     let without = false;
     for (const entry of cases) {
       need(isObject(entry), "case must be an object");
       const name = get(entry, "name"), graders = get(entry, "graders"), arms = get(entry, "arms");
       need(typeof name === "string" && name, "case name must be a non-empty string");
-      need(!digests.has(name), "duplicate case name");
+      need(!checks.has(name), "duplicate case name");
       need(Array.isArray(graders), "case.graders must be a list");
       need(isObject(arms), "arms must be an object");
       for (const arm of ["with", "without"]) {
@@ -998,7 +998,12 @@ const ArciCompare = (() => {
         definition.push(["name", "type", "weight", "config", "graderMarkdown", "arm"]
           .filter(key => has(grader, key)).map(key => [key, grader[key]]));
       }
-      digests.set(name, canonical(definition));
+      const left = leftOut(entry, get(doc.suite, "ablation"));
+      apart.set(name, left);
+      // The case, and the checks that Claude Code left out of the score. Another choice of arms can
+      // change these, and then two grades say nothing about each other.
+      checks.set(name, [...left.values()].includes(null) ? null :
+        canonical([definition, [...left.keys()].filter(key => left.get(key)).sort(byCodePoint)]));
     }
     return {names: without ? ["without", "with"] : ["with"], read};
   }
@@ -1012,7 +1017,42 @@ const ArciCompare = (() => {
     }
     return JSON.stringify(value);
   }
-  function pluginRun(entry, one, number, arm, grade, check) {
+  // Which checks of a case Claude Code leaves out of the score (record 0056). If the definitions do
+  // not say it, the finished runs of both arms do. null: no run of the case finished.
+  function leftOut(entry, ablation) {
+    const apart = new Map(entry.graders.map(({name, type, config, arm}) => {
+      const wish = arm === undefined ? get(config, "arm") : arm;
+      if (ablation !== "with-without" || wish === "both") return [name, false];
+      if (wish === "with-only") return [name, true];
+      if (type === "tool_used") return [name, get(config, "tool") === "Skill"];
+      const reads = type === "regex" ? "target" : type === "llm" ? "focus" : null;
+      return [name, reads && get(config, reads) === "mock_calls" ? null : false];
+    }));
+    // With no other check in the case nothing would be left to score, so Claude Code scores them.
+    if (apart.size && ![...apart.values()].includes(false)) {
+      const open = [...apart.values()].includes(null);
+      for (const name of apart.keys()) apart.set(name, open ? null : false);
+    }
+    const unsure = [...apart.keys()].filter(name => apart.get(name) === null), found = new Map();
+    if (!unsure.length) return apart;
+    for (const one of ["with", "without"].flatMap(arm => get(entry.arms, arm) ?? [])) {
+      if (!isObject(one)) refuse("run must be an object");
+      if (get(one, "error") !== null || has(one, "aborted")) continue;
+      const results = get(one, "graders");
+      if (!Array.isArray(results)) refuse("run.graders must be a list");
+      for (const name of unsure) {
+        const left = !results.some(result => isObject(result) && get(result, "name") === name &&
+          get(result, "scored") === true);
+        if (found.has(name) && found.get(name) !== left) {
+          refuse("a check counts in one run of a case and not in another");
+        }
+        found.set(name, left);
+      }
+    }
+    for (const [name, left] of found) apart.set(name, left);
+    return apart;
+  }
+  function pluginRun(entry, one, number, arm, grade, check, apart) {
     const need = (ok, message) => { if (!ok) refuse(message); };
     need(isObject(one), "run must be an object");
     const error = get(one, "error");
@@ -1037,13 +1077,12 @@ const ArciCompare = (() => {
       need(["string", "undefined"].includes(typeof get(result, "explanation")), "grader explanation must be a string");
       need(get(result, "weight") instanceof Num && result.weight.value === definition.weight.value,
         "grader weight differs from definition");
-      const withOnly = get(definition, "arm") === "with-only" ||
-        (definition.type === "tool_used" && get(definition.config, "tool") === "Skill");
-      need(result.scored === !(arm === "without" && withOnly),
-        "scored contradicts grader eligibility for this arm");
+      need(result.scored !== apart.get(result.name), "scored contradicts grader eligibility for this arm");
       if (result.scored) scored.push([result, definition]);
     }
-    need(seen.size === defined.size, "missing grader result");
+    // Without the plugin Claude Code does not even run a check that it leaves out of the score.
+    need([...defined.keys()].every(name => seen.has(name) ||
+      (arm === "without" && apart.get(name) !== false)), "missing grader result");
     const none = () => run(entry.name, number, null, "no grade", check);
     if (skipped || !scored.length) return none();
     if (scored.some(([result]) => String(get(result, "explanation") ?? "").startsWith("grader threw:"))) {

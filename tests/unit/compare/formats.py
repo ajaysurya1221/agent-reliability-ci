@@ -86,11 +86,14 @@ def plugin_eval(
     prompt: str = "Do it",
     partial: bool = False,
     changed: frozenset[str] = frozenset(),
+    beside: Mapping[str, Any] | None = None,
+    left_out: bool = False,
 ) -> dict[str, Any]:
+    """``beside`` is a second check, which always fails, and ``left_out`` says if it counts."""
     names = list(dict.fromkeys(name for tests in arms.values() for name in tests))
     clock = iter(range(100_000))
 
-    def run(mark: str) -> dict[str, Any]:
+    def run(mark: str, arm: str) -> dict[str, Any]:
         second = next(clock)
         clock_time = f"{second // 3600:02d}:{second // 60 % 60:02d}:{second % 60:02d}"
         base = {
@@ -105,7 +108,11 @@ def plugin_eval(
             return {**base, "error": "stopped", "tracePath": "", "graders": []}
         thrown = {"explanation": "grader threw: down"} if mark == "N" else {}
         grader = {"name": "says", "weight": 1, "passed": mark == "P", "scored": True, **thrown}
-        return {**base, "graders": [grader]}
+        if beside is None:
+            return {**base, "graders": [grader]}
+        second = {"name": "beside", "weight": 1, "passed": False, "scored": not left_out}
+        results = [grader] if left_out and arm == "without" else [grader, second]
+        return {**base, "passed": base["passed"] and left_out, "graders": results}
 
     cases = [
         {
@@ -120,10 +127,11 @@ def plugin_eval(
                     "type": "regex",
                     "weight": 1,
                     "config": {"pattern": "strict" if name in changed else "x"},
-                }
+                },
+                *([] if beside is None else [{"name": "beside", "weight": 1, **beside}]),
             ],
             "arms": {
-                arm: [run(mark) for mark in tests.get(name, "")] for arm, tests in arms.items()
+                arm: [run(mark, arm) for mark in tests.get(name, "")] for arm, tests in arms.items()
             },
         }
         for name in names

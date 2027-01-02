@@ -6,7 +6,7 @@ import json
 import math
 import os
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from decimal import Decimal, InvalidOperation
 from fractions import Fraction
 from typing import Any, cast
@@ -48,6 +48,7 @@ class PluginEvalResult:
     judge_model: str | None
     threshold: int | Decimal
     partial: bool = False
+    left_out: dict[str, tuple[str, ...] | None] = field(default_factory=dict[str, Any])
 
     @property
     def problem_notice(self) -> str | None:
@@ -139,6 +140,31 @@ def _apart(definitions: dict[str, dict[str, Any]], ablation: object) -> dict[str
         return apart
     # With no other check in the case nothing would be left to score, so Claude Code scores them.
     return dict.fromkeys(apart, None if None in apart.values() else False)
+
+
+def _settled(apart: dict[str, bool | None], runs: list[Any]) -> dict[str, bool | None]:
+    """Fill in what the definitions leave open, from all runs of the case in both arms.
+
+    Claude Code decides it once for a case, so two finished runs never disagree. ``None`` stays if
+    no run of the case finished.
+    """
+    unsure = [name for name, left in apart.items() if left is None]
+    if not unsure:
+        return apart
+    found: dict[str, bool] = {}
+    for entry in runs:
+        run = _object(entry, "run")
+        if _crashed(run):
+            continue
+        counts: dict[str, bool] = {}
+        for result in _array(run.get("graders"), "run.graders"):
+            grader = _object(result, "grader result")
+            counts[_string(grader.get("name"), "grader name")] = _boolean(grader, "scored")
+        for name in unsure:
+            left = not counts.get(name, False)
+            if found.setdefault(name, left) != left:
+                raise PluginEvalError("a check counts in one run of a case and not in another")
+    return {**apart, **found}
 
 
 def _scored_graders(
@@ -369,6 +395,7 @@ def _read_export(
     repeated_path = False
     paired = True
     digests: dict[str, str] = {}
+    left_out: dict[str, tuple[str, ...] | None] = {}
     baseline_grader = has_without = False
     for value in cases:
         case = _object(value, "case")
@@ -376,7 +403,6 @@ def _read_export(
         if task in digests:
             raise PluginEvalError("duplicate case name")
         definitions = _definitions(case)
-        apart = _apart(definitions, suite.get("ablation"))
         definition: dict[str, Any] = {"name": task}
         for key in ("promptMarkdown", "timeoutSeconds", "maxTurns"):
             if key not in case:
@@ -389,6 +415,12 @@ def _read_export(
         arms = _object(case.get("arms"), "arms")
         with_runs = _array(arms.get("with", []), "with arm")
         without_runs = _array(arms.get("without", []), "without arm")
+        apart = _settled(_apart(definitions, suite.get("ablation")), [*with_runs, *without_runs])
+        left_out[task] = (
+            None
+            if None in apart.values()
+            else tuple(sorted(name for name, left in apart.items() if left))
+        )
         if not with_runs and not incomplete:
             raise PluginEvalError("with arm missing or empty for suite.ablation")
         expected_ablation = "with-without" if without_runs else "none"
@@ -426,8 +458,7 @@ def _read_export(
                 repeated_path |= not paths.isdisjoint(identities)
                 paths.update(identities)
 
-    if len(set(times)) != len(times):
-        raise PluginEvalError("repeated claude plugin eval startedAt within export")
+    # Runs of one export can start in the same millisecond, for example with `-j` (record 0057).
     if repeated_path:
         raise PluginEvalError("repeated claude plugin eval tracePath within export")
 
@@ -449,6 +480,7 @@ def _read_export(
         judge_model=_optional_string(suite.get("judgeModel")),
         threshold=threshold,
         partial=partial,
+        left_out=left_out,
     )
 
 

@@ -38,7 +38,7 @@ One file is enough when it holds both sides. For a skill or plugin, OLD is the s
 |---|---|---|
 | Your own script | JSONL or CSV with `task_id`, `outcome` (`pass`, `fail` or `error`) or `score` (0 to 1, empty if not graded), and `round` from 1 for repeats | `task_checksum` is optional. When it differs, the test counts as changed. |
 | Anthropic's skill-creator | `benchmark.json`, or its iteration folder | The file leaves out runs without a grade. The folder shows them. |
-| `claude plugin eval` | the `--json` file or `aggregate-result.json` | A crashed run is missing, although the file scores it 0. |
+| `claude plugin eval` | the `--json` file or `aggregate-result.json` | A crashed run is missing, although the file scores it 0. Make both files with the same `--ablation`: it can change which checks count. |
 | SWE-bench, OpenHands | the report with `resolved_ids` | An empty patch is a fail, as in the harness. |
 | Harbor, Terminal-Bench | the job folder | Uses the reward. `--grade pass` counts reward 1 as solved. |
 | Inspect AI | a log, JSON or `.eval` | Choose with `--score NAME` when a log has several scorers. Numbers need `--pass-at-least 1/2`. Zstandard `.eval` files need Python 3.14 or newer. A JSON log opens on every version. |

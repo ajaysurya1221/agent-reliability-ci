@@ -23,9 +23,9 @@ Every launch runs Claude on your own account and costs money. Six cases at the d
 
 Keep the cases and graders identical in both plugin folders. Discovery registers their names and definition digests before evaluation. Changing a prompt, grader, weight, criterion or limit under the same name stops the campaign. External reference files used by baseline graders cannot be verified from an export, so check-change refuses those graders. Keep the model and judge fixed. Pin dated model IDs in `--model` and `--judge-model` where you have them. Matching aliases such as `haiku` establish equal requests. A model-judged label depends on the judge, and the verdict covers the whole pipeline.
 
-A check that Claude used your skill at all (`type: tool_used` with `tool: Skill`, called `skill-fired` in Claude Code's own guide) counts like any other check. ARCI 3.17.0 and earlier stop with `withOnly contradicts grader eligibility` when they meet one, so leave it out there. [Design record 0056](../design/0056-checks-left-out-of-the-score.md)
+A check that Claude used your skill at all (`type: tool_used` with `tool: Skill`, called `skill-fired` in Claude Code's own guide) counts like any other check in `check-change`. ARCI 3.17.0 and earlier stop with `withOnly contradicts grader eligibility` when they meet one, so leave it out there. [Design record 0056](../design/0056-checks-left-out-of-the-score.md)
 
-With `--threshold 0`, a launch can exit successfully and still contain genuine failed runs. ARCI uses the individual scored grader results. Each round needs fresh launches and answers. Repeated bytes, start times or trace paths expose reuse. Regenerated metadata and answers served by an external cache can escape these checks.
+With `--threshold 0`, a launch can exit successfully and still contain genuine failed runs. ARCI uses the individual scored grader results. Each round needs fresh launches and answers. Bytes, start times or trace paths that repeat in another launch expose reuse. Claude Code can run several cases at once with `-j`. ARCI 3.17.0 and earlier cannot read such results and stop with `repeated claude plugin eval startedAt within export`, so leave `-j` out there. Regenerated metadata and answers served by an external cache can escape these checks.
 
 The saved runs used the earlier skill and grader wording preserved in [the fixture plugins](../../tests/unit/integrations/real/claude_plugin_eval/plugins/). Version 2 adds “Keep the whole reply under 15 words.” In three saved launches on 29 November 2026 it passed every case. To compare the trimmed skill, replace the candidate folder with `./verdict-explainer-v3` before starting a new campaign. Version 3 removes the INCONCLUSIVE instruction. It failed both INCONCLUSIVE cases in all three saved launches and also failed pass-equal in the third. These observations describe the saved runs. A fresh campaign decides on its own paired rounds.
 
@@ -75,6 +75,8 @@ arci convert --from claude-plugin-eval round-001/baseline.json --out check.jsonl
 ```
 
 Run this inside the campaign directory to reproduce the scored snapshot. For a saved with-without ablation, convert twice with `--arm with` and `--arm without` and separate output paths. Pair by case and run position when `convert` prints its pairing notice. Both come from one Claude launch. Saved results support a descriptive verdict. To ask whether the average really moved, give the saved file to [`arci compare`](compare.md) as it is. One file with both arms is enough.
+
+With two arms, Claude Code leaves the check that it used the skill out of the score, and ARCI does too. It counts only if the case has no other check. So a file with two arms and a file made with `--ablation none` can grade the same answers differently, and `arci compare` does not compare such cases.
 
 A run that crashed before Claude answered becomes an `error` row. `check-change` refuses such a file, because a fresh round needs complete launches.
 
