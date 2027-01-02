@@ -295,12 +295,15 @@ def test_a2_synthetic_outcomes(edit: str, expected: str, tmp_path: Path) -> None
         judge["judgeVotes"] = [False, True, False]
         if edit == "majority fail":
             run["passed"] = judge["passed"] = False
-    if edit in ("unscored", "none scored"):
+    if edit == "unscored":
         case["graders"][0]["arm"] = "with-only"
-        if edit == "none scored":
-            case["graders"][1].update(type="tool_used", config={"tool": "Skill"})
         judge.update(withOnly=True, scored=False, passed=False)
-        regex.update(withOnly=edit == "none scored", scored=edit != "none scored", passed=True)
+        regex["passed"] = run["passed"] = True
+    if edit == "none scored":
+        case["graders"][0]["config"] = {"focus": "mock_calls"}
+        case["graders"][1]["config"] = {"target": "mock_calls"}
+        for grader in (judge, regex):
+            grader.update(withOnly=True, scored=False, passed=True)
         run["passed"] = True
     if edit == "baseline":
         case["graders"][0]["type"] = "baseline"
@@ -519,17 +522,20 @@ def test_fx2_trace_alias(tmp_path: Path, alias: str) -> None:
         reader.read(json.dumps(doc))
 
 
-def test_fx2_nested_arm() -> None:
+def test_arm_in_the_config_counts() -> None:
+    """Claude Code writes the `arm` of a check into its `config` and nowhere else (record 0056)."""
     doc = document("v1-withwithout")
     case = next(c for c in doc["cases"] if c["name"] == "block-close")
     run = case["arms"]["without"][0]
     grade = next(g for g in run["graders"] if not g["passed"])
     definition = next(g for g in case["graders"] if g["name"] == grade["name"])
-    definition["config"]["arm"] = "with-only"
     grade.update(withOnly=True, scored=False)
     run["passed"] = True
     with pytest.raises(reader.PluginEvalError, match="eligibility"):
         reader.read(json.dumps(doc), arm="without")
+    definition["config"]["arm"] = "with-only"
+    rows = reader.read(json.dumps(doc), arm="without").rows
+    assert next(row.outcome for row in rows if row.task_id == "block-close") == "pass"
 
 
 def test_fx2_decimal_digest() -> None:
@@ -720,3 +726,97 @@ def test_a_posix_trace_path_is_absolute_on_every_system(monkeypatch: pytest.Monk
     doc["cases"][0]["arms"]["with"][0]["tracePath"] = "export/trace.jsonl"
     with pytest.raises(reader.PluginEvalError, match="must be absolute"):
         reader.read(json.dumps(doc).encode())
+
+
+CHECKS = Path(__file__).with_name("real") / "plugin_eval_checks"
+
+
+@pytest.mark.parametrize("version", ["2.1.322", "2.1.358"])
+@pytest.mark.parametrize(
+    ("ablation", "arm", "outcomes"),
+    [
+        ("none", "with", ["pass", "pass", "pass"]),
+        ("with-without", "with", ["pass", "pass", "pass"]),
+        ("with-without", "without", ["fail", "fail", "pass"]),
+    ],
+)
+def test_checks_of_the_skill_itself(
+    version: str, ablation: str, arm: str, outcomes: list[str]
+) -> None:
+    """Claude Code wrote these files. ARCI 3.17.0 refused all four of them (record 0056)."""
+    raw = (CHECKS / f"{version}-{ablation}.json").read_bytes()
+    result = reader.read(raw, arm=arm)
+    assert [row.task_id for row in result.rows] == ["prime-number", "skill-alone", "small-talk"]
+    assert [row.outcome for row in result.rows] == outcomes
+    assert result.tool_version == version in reader.TESTED_VERSIONS
+
+
+def checked(ablation: str) -> dict[str, Any]:
+    return json.loads((CHECKS / f"2.1.358-{ablation}.json").read_bytes())
+
+
+def result_of(doc: dict[str, Any], case: int, arm: str, name: str) -> dict[str, Any]:
+    return next(g for g in doc["cases"][case]["arms"][arm][0]["graders"] if g["name"] == name)
+
+
+def test_a_failed_check_of_the_skill_counts_when_one_version_runs() -> None:
+    doc = checked("none")
+    result_of(doc, 0, "with", "skill-fired")["passed"] = False
+    with pytest.raises(reader.PluginEvalError, match="run passed contradicts"):
+        reader.read(json.dumps(doc))
+    doc["cases"][0]["arms"]["with"][0]["passed"] = False
+    assert reader.read(json.dumps(doc)).rows[0].outcome == "fail"
+
+
+def test_a_failed_check_of_the_skill_does_not_count_beside_a_run_without_it() -> None:
+    doc = checked("with-without")
+    result_of(doc, 0, "with", "skill-fired")["passed"] = False
+    assert reader.read(json.dumps(doc), arm="with").rows[0].outcome == "pass"
+
+
+@pytest.mark.parametrize(
+    ("ablation", "arm", "name", "edit", "reason"),
+    [
+        # Nothing is left out of the score if only the plugin runs.
+        ("none", "with", "skill-fired", {"withOnly": True, "scored": False}, "scored contradicts"),
+        ("none", "with", "says-yes", {"withOnly": True, "scored": False}, "scored contradicts"),
+        ("with-without", "with", "skill-fired", {"withOnly": False, "scored": True}, "scored con"),
+        ("with-without", "with", "says-yes", {"withOnly": True, "scored": False}, "scored con"),
+        ("with-without", "without", "says-yes", {"withOnly": True, "scored": False}, "scored con"),
+        # The two fields say the same thing.
+        ("none", "with", "skill-fired", {"withOnly": True}, "withOnly contradicts"),
+        ("with-without", "with", "skill-fired", {"withOnly": False}, "withOnly contradicts"),
+        # A result may be missing only where Claude Code does not run the check.
+        ("none", "with", "skill-fired", None, "missing grader result"),
+        ("with-without", "with", "skill-fired", None, "missing grader result"),
+        ("with-without", "without", "says-yes", None, "missing grader result"),
+    ],
+)
+def test_checks_that_do_not_fit_the_export_are_refused(
+    ablation: str, arm: str, name: str, edit: dict[str, bool] | None, reason: str
+) -> None:
+    doc = checked(ablation)
+    found = result_of(doc, 0, arm, name)
+    if edit is None:
+        doc["cases"][0]["arms"][arm][0]["graders"].remove(found)
+    else:
+        found.update(edit)
+    with pytest.raises(reader.PluginEvalError, match=reason):
+        reader.read(json.dumps(doc), arm=arm)
+
+
+@pytest.mark.parametrize("left_out", [False, True])
+def test_checks_of_mocked_calls_are_read_either_way(left_out: bool) -> None:
+    """Whether they count depends on who brings the mocked server, which the export does not say."""
+    doc = checked("with-without")
+    case = doc["cases"][0]
+    next(g for g in case["graders"] if g["name"] == "says-yes")["config"]["target"] = "mock_calls"
+    if left_out:
+        result_of(doc, 0, "with", "says-yes").update(withOnly=True, scored=False)
+        missing = result_of(doc, 0, "without", "says-yes")
+        case["arms"]["without"][0]["graders"].remove(missing)
+        case["arms"]["without"][0]["passed"] = True
+    outcomes = [
+        reader.read(json.dumps(doc), arm=arm).rows[0].outcome for arm in ("with", "without")
+    ]
+    assert outcomes == ["pass", "pass" if left_out else "fail"]

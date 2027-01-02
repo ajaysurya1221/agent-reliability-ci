@@ -8,6 +8,10 @@
 - **Corrected text:** if `--rule random-order` refuses a plan because PASS can be out of reach, the plan said
   `no PASS within 40 rounds`. For some orders that was wrong. It now says that some orders give no PASS. The
   refusal says `can miss PASS`. Which plans are refused is the same as before, and so is every verdict.
+- **Claude Code plugins and skills with a check that Claude used the skill:** `check-change`, `convert` and
+  `compare` refused every result of `claude plugin eval` with such a check, for example the check `skill-fired`
+  from Claude Code's own guide. They read it now. In `check-change` it counts like any other check.
+  [Design record 0056](docs/design/0056-checks-left-out-of-the-score.md)
 
 ## v3.17.0 (2027-01-01)
 

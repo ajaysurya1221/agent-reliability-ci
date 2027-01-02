@@ -1,0 +1,57 @@
+# 0056: read plugin evals that check the skill itself
+
+Record of 2027-01-02. It changes how `claude-plugin-eval/1` reads checks that Claude Code can leave
+out of the score. It changes no rule and no stored record. This record sets no version and
+authorizes no release.
+
+## The problem
+
+Claude Code has a check for "Claude used this skill": a grader of the type `tool_used` with
+`tool: Skill`. The normal suite in its own guide has one. ARCI refused each file with such a check:
+
+- `arci check-change` ended in ERROR at the first run, with `withOnly contradicts grader
+  eligibility`. It asks for `--ablation none`.
+- `arci convert` and `arci compare` refused the saved file, with or without a second arm.
+
+Record 0022 says that only the arm without the plugin leaves such a check out, that a result's
+`withOnly` always follows from its definition, and that an `arm` inside `config` has no effect. No
+real file had such a check then, and the tests used made-up ones. Claude Code does something else. We
+ran 2.1.269 (the first version with the command), 2.1.322 and 2.1.358 on this machine with a stand-in
+for the model, and all three agree. Four of the files are in
+`tests/unit/integrations/real/plugin_eval_checks/`.
+
+## The decision
+
+These points replace what 0022 says about with-only graders in "Grader inventory".
+
+1. A check can be left out if its `arm` is `with-only`, or if it is a `tool_used` check of the tool
+   `Skill` whose `arm` is not `both`. ARCI reads `arm` at the top of the definition and, if it is not
+   there, in `config`, which is where Claude Code writes it.
+2. **One arm** (`--ablation none`): every check counts.
+3. **Two arms** (`--ablation with-without`): such a check counts in neither arm. With the plugin its
+   result is there with `scored: false`. Without the plugin there is no result, and ARCI accepts that.
+4. **Two arms, and every check of the case can be left out:** they all count, in both arms.
+5. A `regex` check with `target: mock_calls` and an `llm` check with `focus: mock_calls` are left out
+   if the plugin itself brings the mocked servers. The export does not say that, so ARCI takes the
+   result as Claude Code wrote it.
+6. `withOnly`, if it is there, must be the opposite of `scored`.
+
+Everything else is refused as before: a `scored` that does not fit, a missing result of a check that
+counts, and a run whose `passed` contradicts its checks. So an ordinary check can still not declare
+itself out of the score.
+
+`2.1.358` joins the tested versions, because its files are now among the tests.
+
+## What changes for users
+
+- Files that ARCI refused are read now. No file that it read before gives another outcome, unless
+  someone edited it by hand.
+- In `check-change` a check that Claude used the skill counts like any other check. A change that
+  makes Claude skip the skill can now lead to BLOCK.
+
+## Checks
+
+- All four files give the outcomes that Claude Code itself reports for each run.
+- A check that does not fit its export is refused, for each of the points above.
+- Every saved export in the older test folder converts to the same bytes as in 3.17.0.
+- Seven tests with made-up exports changed, because they demanded what no version writes.

@@ -368,8 +368,13 @@ def test_outcome_order(tmp_path: Path, kind: str, outcome: str) -> None:
             case["graders"], run["graders"], case["arms"]["with"][0]["graders"], strict=True
         ):
             if result is judge or kind == "no-scored":
-                definition["arm"] = "with-only"
-                with_result["withOnly"] = True
+                # Record 0056: if every check is set apart, Claude Code scores them all. Checks of
+                # mocked calls are the one kind that can leave a run without a scored check.
+                if kind == "no-scored":
+                    definition["config"] = {"focus": "mock_calls", "target": "mock_calls"}
+                else:
+                    definition["arm"] = "with-only"
+                with_result.update(withOnly=True, scored=False)
                 result.update(withOnly=True, scored=False)
                 result.pop("judgeVotes", None)
         if kind == "one-unscored":
@@ -979,11 +984,12 @@ def test_grader_scoring_by_export_and_arm(
         definition.update(
             type="tool_used", config={"tool": "Skill" if declaration == "skill" else "Read"}
         )
-    for side, runs in case["arms"].items():
+    for runs in case["arms"].values():
         for run in runs:
             grader = run["graders"][0]
             grader.pop("withOnly", None)
-            grader["scored"] = mode == "none" or side == "with" or declaration == "other-tool"
+            # Updated after record 0056: the arm with the plugin leaves the check out, too.
+            grader["scored"] = mode == "none" or declaration == "other-tool"
             run["passed"] = all(g["passed"] for g in run["graders"] if g["scored"])
     path = tmp_path / "synthetic.json"
     put(path, doc)
@@ -1018,9 +1024,12 @@ def test_optional_with_only_agrees_with_definition(
     case = doc["cases"][0]
     if with_only:
         case["graders"][0]["arm"] = "with-only"
-    for arm, runs in case["arms"].items():
+    # Updated after record 0056: `withOnly` says that the check is left out of this export's score.
+    # With one arm Claude Code leaves nothing out.
+    with_only = with_only and export == "v1-withwithout"
+    for runs in case["arms"].values():
         for run in runs:
-            run["graders"][0].update(withOnly=with_only, scored=arm == "with" or not with_only)
+            run["graders"][0].update(withOnly=with_only, scored=not with_only)
             run["passed"] = all(g["passed"] for g in run["graders"] if g["scored"])
     path = tmp_path / "synthetic.json"
     put(path, doc)
