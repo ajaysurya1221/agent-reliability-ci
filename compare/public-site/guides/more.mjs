@@ -1,5 +1,5 @@
-// Three guides with their own text in the shell of the older ones. Every number in them comes from our recordings or is
-// worked out here, so the text cannot drift away from the results.
+// Three guides with their own text in the shell of the older ones. Every number in them comes from our recordings,
+// is worked out here, or is checked against the planner by compare/verify-cli.mjs, so the text cannot drift away.
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import {study, versions} from "../home/study.mjs";

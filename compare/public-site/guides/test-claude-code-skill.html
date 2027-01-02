@@ -27,15 +27,15 @@
       prompt.md
       graders/
         not-a-pass.md</pre>
-<p>This shows one test case. With fewer than four, ARCI stops with an error, because 20 rounds are then too few to call any edit good enough.</p>
-<p>Write what a user asks into <code>prompt.md</code>. It needs nothing else. One of ours asks “{{question}}” and then shows a result with the word <code>INCONCLUSIVE</code>. Each file in <code>graders</code> is one check of the answer. This is <code>not-a-pass.md</code>:</p>
+<p>This shows one test case. With fewer than four, ARCI stops with an error, because 20 rounds are then too few to say ship, even if your edit changed nothing.</p>
+<p>Write what a user asks into <code>prompt.md</code>. It needs nothing else. One of ours asks “{{question}}” and then shows a result with the word <code>INCONCLUSIVE</code>. Each file in <code>graders</code> is one check of the answer, and a test case passes only if all its checks pass. This is <code>not-a-pass.md</code>:</p>
 <pre><code>---
 type: regex
 pattern: "not a pass"
 flags: i
 target: last_message
 ---</code></pre>
-<p>It looks for the words “not a pass” in the last answer, and capital letters do not matter. Such a check costs nothing, and the same answer always gets the same grade. Claude Code can also ask a model to grade the answer. That costs extra, and a model can grade the same answer differently the next time. <a href="https://code.claude.com/docs/en/plugin-evals">See all kinds of checks in the Claude Code docs</a></p>
+<p>It looks for the words “not a pass” in the last answer, and capital letters do not matter. Such a check costs nothing, and the same answer always gets the same grade. Claude Code can also ask a model to grade the answer. That costs extra, and a model can grade the same answer differently the next time. <a href="https://code.claude.com/docs/en/plugin-evals">See all kinds of checks in the Claude Code docs</a>. ARCI does not accept the kind <code>baseline</code>.</p>
 <p>Write test cases for rare questions, too. They are easy to forget when you shorten a skill.</p>
 
 <h2>Compare your edit with the main branch</h2>
@@ -51,7 +51,8 @@ arci check-change --against main --format claude-plugin-eval \
     --no-publish --trust-plugin --json {out}'</code></pre>
 <p>If pip says “externally managed”, run <code>python3 <span>-m</span> venv .venv &amp;&amp; . .venv/bin/activate</code> first.</p>
 <p>First, ARCI says how many test cases the old version passed. If one failed, you can stop with Ctrl+C and check it. Then ARCI runs both versions on the same test cases, round after round, and you see nothing until the answer comes. It stops when the evidence is clear, or after 20 rounds.</p>
-<p>In the output, look for the line that starts with <code>VERDICT</code>. Your limit is the number after <code>--margin</code>, here 10 points.</p>
+<p>Did you add a rule and a test case for it? The old version fails that test case, so ARCI counts a gain, and a gain can hide a loss. Take the folder of this test case out of <code>evals</code> for this test.</p>
+<p>Scroll up to the line that starts with <code>VERDICT</code>. A long list of saved files comes after it. Your limit is the number after <code>--margin</code>, here 10 points.</p>
 <div class="scroll"><table class="answers">
 <caption>What each answer means</caption>
 <thead><tr><th scope="col">Answer</th><th scope="col">Printed as</th></tr></thead>
@@ -60,7 +61,8 @@ arci check-change --against main --format claude-plugin-eval \
 <tr><th scope="row"><b>Stop</b> The new version loses more than your limit.</th><td><code class="nw">BLOCK</code></td></tr>
 <tr><th scope="row"><b>Can’t tell yet</b> The runs do not show it clearly.</th><td><code class="nw">INCONCLUSIVE</code></td></tr>
 </tbody></table></div>
-<p>Then look for the line <code>Tasks lost in two or more rounds</code>, also after <code>PASS</code>. A task is one of your test cases. This list says how often the new version failed one that the old version passed. If the line is missing, no test case lost twice. Two or three losses can be luck. Losses in almost every round are not, even if the next list says <code>None flagged</code>.</p>
+<p>If it says <code>ERROR</code>, there is no answer. For example, a run broke, or a test case needed more than 10 turns or 5 minutes, which are the limits of Claude Code. The next line says more. Repair that and start again.</p>
+<p>After every answer, look for the line <code>Tasks lost in two or more rounds</code>. A task is one of your test cases. This list says how often the new version failed one that the old version passed. If the line is missing, no test case lost twice. Two or three losses can be luck. Losses in almost every round are not, even if the next list says <code>None flagged</code>.</p>
 
 <h2>Make the command fit your skill</h2>
 <p>Put in the folder of your skill, twice. If it belongs to a plugin, put the folder of the plugin after <code>claude plugin eval</code>, and the folder with your test cases after <code>--tests</code>. Leave <code>{out}</code> as it is.</p>
@@ -76,7 +78,7 @@ arci check-change --against main --format claude-plugin-eval \
 <h2>What it costs, and how long it takes</h2>
 <p>ARCI is free, but the answers of the model are not. Our two tests cost about ${{stopCost}} and ${{openCost}} with Claude Haiku, by Claude Code’s own estimate. One turn through our {{cases}} test cases took about {{seconds}} seconds, so 20 rounds take about {{minutes}} minutes. Every test case then runs 41 times: once at the start and twice in each round.</p>
 <p>To limit the cost, add <code>--max-cost-usd 2</code> to the options of <code>arci</code>. ARCI then starts a new round only if the money left is enough for two more turns at the highest price so far. If a round costs more than that, the total can end above 2 dollars. If the money runs out first, the answer is “can’t tell yet”.</p>
-<p>ARCI waits 10 minutes for one turn through all test cases. If yours take longer, add <code>--timeout-seconds 1800</code>.</p>
+<p>ARCI waits 10 minutes for one turn through all test cases. If yours take longer, add <code>--timeout-seconds 1800</code> to the options of <code>arci</code>.</p>
 
 <h2>How many test cases and rounds?</h2>
 <p>Say that your edit changed nothing and both versions pass 95% of their runs. Then ARCI should say ship. How often it gets there depends mostly on the number of runs:</p>
